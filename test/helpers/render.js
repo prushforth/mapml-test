@@ -34,6 +34,38 @@ export function trackRequests(page, match = /\.(png|jpe?g|webp|mapml)(\?|$)/) {
 }
 
 /**
+ * The failed requests (`trackRequests().failed`) no renderer may have: every
+ * one but a tile outside the view. Which tiles beyond the view a renderer asks
+ * for is its business (MapML-MapLibre's CBMTILE re-gridding fetches a ring of
+ * them, to have them when the map pans), and the test data covers the view
+ * only. `tileOf(url)` reads a tile URL's `{ zoom, col, row }`, or returns null
+ * for anything else; the view's tiles come from the viewer's
+ * `extent.topLeft/bottomRight.tilematrix` at its zoom.
+ */
+export async function failedInView(page, failed, tileOf, selector = ANY_VIEWER) {
+  const view = await page.locator(selector).evaluate((v) => {
+    const zoom = +v.zoom;
+    const tl = v.extent.topLeft.tilematrix[zoom];
+    const br = v.extent.bottomRight.tilematrix[zoom];
+    return {
+      zoom,
+      cols: [Math.floor(tl.horizontal), Math.ceil(br.horizontal) - 1],
+      rows: [Math.floor(tl.vertical), Math.ceil(br.vertical) - 1]
+    };
+  });
+  const within = (n, [lo, hi]) => n >= lo && n <= hi;
+  return failed.filter((url) => {
+    const tile = tileOf(url);
+    return (
+      tile === null ||
+      (tile.zoom === view.zoom &&
+        within(tile.col, view.cols) &&
+        within(tile.row, view.rows))
+    );
+  });
+}
+
+/**
  * Screenshot of the middle of the map, clear of every control corner, as a
  * buffer to compare against another call. Not a snapshot assertion: the ports
  * never agree pixel for pixel, only on whether anything was drawn at all.

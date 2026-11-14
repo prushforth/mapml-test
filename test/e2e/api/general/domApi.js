@@ -8,6 +8,7 @@
 import { test, expect } from '@playwright/test';
 import {
   trackRequests,
+  failedInView,
   mapPixels,
   settledMapPixels
 } from '../../../helpers/render.js';
@@ -50,17 +51,23 @@ export default function runTests(is, fixture) {
   const titles = TITLES[is];
 
   // Per projection: a viewer position whose view the layer's local tiles cover,
-  // and that layer.
+  // that layer, and how to read its tile URLs (see failedInView).
+  const tile = (re) => (url) => {
+    const m = url.match(re);
+    return m && { zoom: +m[1], col: +m[2], row: +m[3] };
+  };
   const PROJECTIONS = {
     OSMTILE: {
       zoom: 1,
       layer: 'tiles/osmtile/osmtile.mapml',
-      title: 'OpenStreetMap (test tiles)'
+      title: 'OpenStreetMap (test tiles)',
+      tileOf: tile(/\/osmtile\/(\d+)\/(\d+)\/(\d+)\.png$/)
     },
     CBMTILE: {
       zoom: 2,
       layer: 'tiles/cbmt/cbmt.mapml',
-      title: 'Canada Base Map - Transportation (CBMT)'
+      title: 'Canada Base Map - Transportation (CBMT)',
+      tileOf: tile(/\/cbmt\/(\d+)\/c(\d+)_r(\d+)\.png$/)
     }
   };
 
@@ -77,7 +84,7 @@ export default function runTests(is, fixture) {
     await page.goto(fixture, { waitUntil: 'networkidle' });
   });
 
-  for (const [projection, { zoom, layer, title }] of Object.entries(
+  for (const [projection, { zoom, layer, title, tileOf }] of Object.entries(
     PROJECTIONS
   )) {
     // The upstream scenarios, in an order-independent form.
@@ -141,7 +148,10 @@ export default function runTests(is, fixture) {
           await expect
             .poll(async () => (await mapPixels(page)).equals(blankMap))
             .toBe(false);
-          expect(requests.failed).toEqual([]);
+          // Nothing it needed failed to load.
+          expect(await failedInView(page, requests.failed, tileOf)).toEqual(
+            []
+          );
         });
 
         test(titles.reattach, async ({ page }) => {
@@ -171,7 +181,10 @@ export default function runTests(is, fixture) {
           await expect
             .poll(async () => (await mapPixels(page)).equals(paintedMap))
             .toBe(true);
-          expect(requests.failed).toEqual([]);
+          // Nothing it needed failed to load.
+          expect(await failedInView(page, requests.failed, tileOf)).toEqual(
+            []
+          );
         });
 
         test(titles.toggle, async ({ page }) => {

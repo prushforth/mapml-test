@@ -67,9 +67,10 @@ export const IMPLEMENTATIONS = [
     // declarations (*.d.ts, controls/, core/, ...) are not needed.
     include: ['mapml-maplibre.js', 'mapml-maplibre.js.map', 'assets'],
     entry: 'mapml-maplibre.js',
-    // MapLibre GL only accepts Web Mercator tile grids
-    // (MapML-MapLibre src/core/projection.ts).
-    capabilities: ['OSMTILE'],
+    // MapML's built-in CRSs, registered with MapLibre's addProjection
+    // (MapML-MapLibre src/renderer/maplibreProjection.ts). Custom TCRSs
+    // (defineCustomProjection) are not ported yet.
+    capabilities: ['OSMTILE', 'CBMTILE', 'WGS84', 'APSTILE'],
     portTests: { dir: 'tests', match: /\.spec\.ts$/ }
   }
 ];
