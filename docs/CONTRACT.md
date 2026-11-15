@@ -104,6 +104,24 @@ Like MapML.js, implementations return focus to the map after fullscreen,
 reload, starting or stopping geolocation, following a link to a place, and
 closing the context menu.
 
+### The feature index control (capability `feature-index-control`)
+
+MapML-MapLibre and MapML-OpenLayers add a way to switch the overlay on from
+the map; MapML.js doesn't have it yet, so specs that use it require the
+`feature-index-control` capability ([PLAN.md](PLAN.md), D3).
+
+- `controlslist="featureindex"` shows the `feature-index-control` in the top
+  right, below the `static-control`. It holds a `<button>` named and
+  `aria-label`led with the locale's `btnFeatureIndex` ("Feature index"),
+  whose `aria-pressed` says whether the overlay is on. Clicking it toggles
+  the overlay and returns focus to the map.
+- The viewer's boolean `featureindex` attribute turns the overlay on, at
+  load or later, and its `featureIndex` property reads and sets it. Setting
+  the property to false removes the attribute; the button never adds it.
+- When `M.options.featureIndexOverlayOption` is on, that wins: the overlay
+  is on, `featureIndex` stays true, and the button is pressed, `disabled`
+  and `aria-disabled="true"`.
+
 ## Debug mode: `.mapml-debug`
 
 `viewer.toggleDebug()` (or the map menu's `toggle-debug` item) turns debug

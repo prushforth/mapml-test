@@ -8,8 +8,9 @@
 // found by their contract data-testid, menu items by data-id, and the
 // feature index overlay by its contract classes (docs/CONTRACT.md). What each
 // test asserts is upstream's.
-import { test, expect } from '@playwright/test';
+import { test } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
+import { expectOverlay } from '../../helpers/featureIndex.js';
 
 test.use({
   geolocation: { longitude: -75.705278, latitude: 45.397778 },
@@ -20,11 +21,6 @@ const PROJECTIONS = {
   CBMTILE: 'featureIndexOverlay.html',
   OSMTILE: 'featureIndexOverlayOSMTILE.html'
 };
-
-const RETICLE = '.mapml-feature-index-box';
-const OVERLAY = 'output.mapml-feature-index';
-// The overlay's live region is visually hidden while the map isn't focused.
-const SR_ONLY = /(^|\s)mapml-screen-reader-output(\s|$)/;
 
 // Load the page and wait for every viewer's layers.
 async function open(page, file) {
@@ -38,29 +34,15 @@ async function open(page, file) {
   );
 }
 
-// The reticle is visible and the overlay's live region is not visually hidden
-// (or, with `shown` false, the reverse).
-async function expectOverlay(viewer, shown = true) {
-  const reticle = viewer.locator(RETICLE);
-  const overlay = viewer.locator(OVERLAY);
-  if (shown) {
-    await expect(reticle).toBeVisible();
-    await expect(overlay).not.toHaveClass(SR_ONLY);
-  } else {
-    await expect(reticle).toBeHidden();
-    await expect(overlay).toHaveClass(SR_ONLY);
-  }
-}
-
-// Press `key` with focus in `viewer`'s map and wait for the move it makes.
-// The listener is in place before the key is pressed.
-async function move(viewer, key) {
+// Run `action` (by default, press `key` with focus in `viewer`'s map) and
+// wait for the move it makes. The listener is in place before it runs.
+async function move(viewer, key, action = () => viewer.page().keyboard.press(key)) {
   await viewer.evaluate((v) => {
     window.moved = new Promise((resolve) =>
       v.addEventListener('map-moveend', resolve, { once: true })
     );
   });
-  await viewer.page().keyboard.press(key);
+  await action();
   await viewer.page().evaluate(() => window.moved);
 }
 
@@ -112,9 +94,12 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
         for (const key of ['ArrowRight', 'ArrowUp', 'ArrowRight', 'ArrowLeft']) {
           await move(map1, key);
         }
+        // Each Back is waited for: the map takes focus back from the closed
+        // menu after it, which the next Shift+F10 needs (upstream's slowMo
+        // gave it the time).
         for (let i = 0; i < 2; i++) {
           await page.keyboard.press('Shift+F10');
-          await back.click();
+          await move(map1, null, () => back.click());
         }
         await expectOverlay(map1);
       });

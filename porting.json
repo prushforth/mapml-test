@@ -514,16 +514,46 @@
     "core/dragDropMap-leaflet.test.js": {
       "status": "not-started"
     },
+    "core/featureIndexControl.test.js": {
+      "status": "converted",
+      "results": {
+        "MapML.js": {
+          "passed": 0,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 14,
+          "build": "cross-port-tests@97f3a4a",
+          "date": "2026-11-15"
+        },
+        "MapML-OpenLayers": {
+          "passed": 14,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@057e860+dirty",
+          "date": "2026-11-15"
+        },
+        "MapML-MapLibre": {
+          "passed": 14,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@75e9942+dirty",
+          "date": "2026-11-15"
+        }
+      },
+      "notes": "No upstream original: the controlslist=\"featureindex\" control (and the viewer's featureindex attribute / featureIndex property) was added by MapML-MapLibre (its dd76bf2) and ported to MapML-OpenLayers; MapML.js switches the overlay on only through M.options.featureIndexOverlayOption. So the spec requires the new feature-index-control capability, which MapML.js lacks (its 14 tests are skipped with that reason) until it gets the control. Moved in from MapML-MapLibre tests/feature-index-control.spec.ts and MapML-OpenLayers test/feature-index.test.js: token gating, label and aria-pressed, placement (top right, below the static control, judged by bounding boxes), the button toggling the overlay, the featureindex attribute (the button never adds it; set later, it turns the overlay on; featureIndex=false removes it), the attribute at load, and the user preference forcing the overlay on with the button disabled. Added: the attribute at load (both ports supported it untested). Not asserted: MapML-MapLibre adds the attribute back when featureIndex is set true after an author set it; MapML-OpenLayers doesn't. Runs in CBMTILE and OSMTILE (D3) on new fixtures featureIndexControl.html / featureIndexControlOSMTILE.html (?preference and ?featureindex vary them at load). The overlay is judged as in core/featureIndexOverlayFocus.test.js (shared helper test/helpers/featureIndex.js), shown only while the map has focus."
+    },
     "core/featureIndexOverlayFocus.test.js": {
       "status": "converted",
-      "notes": "Upstream ran in one headed persistent context (slowMo 250) where each test started from the focus and map position the previous one left, slept after Tab, and found controls and menu items by their English titles and text. Now each test loads its own page (D4) and does what it needs to get there (Tab into the map before the keyboard moves, instead of upstream's locator.focus(), which only worked because focus was already in the map); upstream's scenario runs in CBMTILE (@CBMTILE, upstream's fixture) and again in OSMTILE (D3) on a new counterpart, featureIndexOverlayOSMTILE.html (#map1 and #map3). Controls are found by contract data-testid, the Back item by data-id, and the overlay through the contract (CONTRACT.md, new 'Feature index overlay' section): reticle by visibility, output by its mapml-screen-reader-output class. #map3's tiles now come from the local data/cbmt tiles instead of geoappext.nrcan.gc.ca (D8). The assertions are upstream's. Both ports showed the overlay from page load when featureIndexOverlayOption was on; MapML.js shows it only while the map itself has focus, so the other tests passed vacuously there. Fixed in both: the overlay follows map focus (the viewer element or OL viewport; the MapLibre canvas), porting _addOrRemoveFeatureIndex (a blur into a popup hides only the reticle; aria-hidden while hidden, removed 100ms after refocus), and focus returns to the map after fullscreen, reload (MapML-OpenLayers) and geolocation start/stop as in MapML.js; with the overlay on, Escape from a feature popup returns focus to the map (MapML.js focusMap). MapML-MapLibre also: a click on the map now focuses the canvas (Leaflet focuses its container; MapLibre cancels mousedown), and its overlay CSS gained the reticle's pointer-events:none and MapML.js's container queries. The port-only feature-index (megaphone) control returns focus to the map after toggling, like MapML.js's map buttons.",
+      "notes": "Upstream ran in one headed persistent context (slowMo 250) where each test started from the focus and map position the previous one left, slept after Tab, and found controls and menu items by their English titles and text. Now each test loads its own page (D4) and does what it needs to get there, waiting for each history Back to finish before the next Shift+F10 (MapML.js refocuses the map a tick after its menu closes; upstream's slowMo hid that race) (Tab into the map before the keyboard moves, instead of upstream's locator.focus(), which only worked because focus was already in the map); upstream's scenario runs in CBMTILE (@CBMTILE, upstream's fixture) and again in OSMTILE (D3) on a new counterpart, featureIndexOverlayOSMTILE.html (#map1 and #map3). Controls are found by contract data-testid, the Back item by data-id, and the overlay through the contract (CONTRACT.md, new 'Feature index overlay' section): reticle by visibility, output by its mapml-screen-reader-output class. #map3's tiles now come from the local data/cbmt tiles instead of geoappext.nrcan.gc.ca (D8). The assertions are upstream's. Both ports showed the overlay from page load when featureIndexOverlayOption was on; MapML.js shows it only while the map itself has focus, so the other tests passed vacuously there. Fixed in both: the overlay follows map focus (the viewer element or OL viewport; the MapLibre canvas), porting _addOrRemoveFeatureIndex (a blur into a popup hides only the reticle; aria-hidden while hidden, removed 100ms after refocus), and focus returns to the map after fullscreen, reload (MapML-OpenLayers) and geolocation start/stop as in MapML.js; with the overlay on, Escape from a feature popup returns focus to the map (MapML.js focusMap). MapML-MapLibre also: a click on the map now focuses the canvas (Leaflet focuses its container; MapLibre cancels mousedown), and its overlay CSS gained the reticle's pointer-events:none and MapML.js's container queries. The port-only feature-index (megaphone) control returns focus to the map after toggling, like MapML.js's map buttons.",
       "results": {
         "MapML.js": {
           "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@045e700+dirty",
+          "build": "cross-port-tests@97f3a4a",
           "date": "2026-11-15"
         },
         "MapML-OpenLayers": {
@@ -531,7 +561,7 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@416903f+dirty",
+          "build": "cross-port-tests@057e860+dirty",
           "date": "2026-11-15"
         },
         "MapML-MapLibre": {
@@ -539,7 +569,7 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@f9a3cb3+dirty",
+          "build": "cross-port-tests@75e9942+dirty",
           "date": "2026-11-15"
         }
       }
@@ -967,7 +997,7 @@
       },
       "test/feature-index.test.js": {
         "status": "pending",
-        "notes": "Covers the port-only megaphone control and the results list/paging, which belong to core/featureIndexOverlayResults.test.js. Its preference test now expects the overlay hidden until the map has focus, and it gained 'Escape from a popup returns focus to the map while the overlay is on' (core/featureIndexOverlayFocus port fixes)."
+        "notes": "Its megaphone-control tests (token, label/aria-pressed, user preference) moved to core/featureIndexControl.test.js and were deleted, with fixture test/fixtures/feature-index-preference.html. The rest covers the results list/paging and number keys (core/featureIndexOverlayResults.test.js) and the control tab order. It gained 'Escape from a popup returns focus to the map while the overlay is on' (core/featureIndexOverlayFocus port fixes)."
       },
       "test/feature-interaction.test.js": {
         "status": "pending"
@@ -1176,7 +1206,7 @@
       },
       "tests/feature-index-control.spec.ts": {
         "status": "pending",
-        "notes": "Covers the port-only megaphone control and the results list/paging, which belong to core/featureIndexOverlayResults.test.js. Changed toward MapML.js with the core/featureIndexOverlayFocus fixes: the preference test expects the overlay hidden until the map has focus; activating a popup-less feature leaves the reticle hidden (focus is on the feature); Escape returns focus to the map."
+        "notes": "Its control tests (token, label/aria-pressed, placement, button toggling, featureindex attribute reflection, user preference) moved to core/featureIndexControl.test.js and were deleted; demo/feature-index-preference.html stays as a demo. The rest covers the results list and number keys (core/featureIndexOverlayResults.test.js); changed toward MapML.js with the core/featureIndexOverlayFocus fixes (a popup-less feature activated from the index keeps the reticle hidden; Escape returns focus to the map)."
       },
       "tests/feature-navigation.spec.ts": {
         "status": "pending"
