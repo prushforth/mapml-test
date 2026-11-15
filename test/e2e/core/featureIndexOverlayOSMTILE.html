@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Feature Index Overlay (OSMTILE)</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- OSMTILE counterpart of featureIndexOverlay.html (#map1 and #map3) for
+       core/featureIndexOverlayFocus.test.js: the same viewers, places and
+       linked feature, drawn from the local OSMTILE test tiles. -->
+  <script>
+    let options = document.createElement("map-options");
+    options.innerHTML = '{"featureIndexOverlayOption":true}';
+    document.head.appendChild(options);
+  </script>
+  <script type="module" src="mapml.js"></script>
+  <style>
+    map-layer { display: none; }
+  </style>
+</head>
+
+<body>
+<mapml-viewer id="map1" style="width: 500px;height: 500px;" projection="OSMTILE" zoom="2" lat="45.5052040" lon="-75.2202344" controls>
+  <map-layer id="tiles" src="data/osmtile/osmtile-z18.mapml" checked></map-layer>
+</mapml-viewer>
+<mapml-viewer id="map3" style="width: 500px;height: 500px;" projection="OSMTILE" zoom="2" lat="45.5052040" lon="-75.2202344" controls controlslist="geolocation">
+  <map-layer label="Linked feature" checked>
+    <map-meta name="projection" content="OSMTILE"></map-meta>
+      <map-extent units="OSMTILE" checked hidden>
+        <map-input name="z" type="zoom" value="17" min="0" max="17"></map-input>
+        <map-input name="x" type="location" units="tilematrix" axis="column" min="0" max="131071"></map-input>
+        <map-input name="y" type="location" units="tilematrix" axis="row" min="0" max="131071"></map-input>
+        <map-link rel="tile" tref="data/osmtile/{z}/{x}/{y}.png"></map-link>
+      </map-extent>
+      <map-feature id="linkedfeature">
+        <map-featurecaption>Test link</map-featurecaption>
+          <map-geometry cs="gcrs">
+            <map-a href="#6,-75.705278,45.39777833216">
+              <map-point>
+                <map-coordinates>-75.705278 45.397778</map-coordinates>
+              </map-point>
+            </map-a>
+          </map-geometry>
+      </map-feature>
+  </map-layer>
+</mapml-viewer>
+
+</body>
+
+</html>

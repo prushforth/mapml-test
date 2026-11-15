@@ -89,6 +89,21 @@ feature-index overlay's `<output>`, which shares it
 when a move leaves the layers' bounds the map goes back, and the live region
 gives the bound message first and then, once the map is back, `zoom level N`.
 
+## Feature index overlay: `.mapml-feature-index-box`, `output.mapml-feature-index`
+
+With `M.options.featureIndexOverlayOption` on
+(`<map-options>{"featureIndexOverlayOption":true}</map-options>` in the
+`<head>` before the implementation loads), each viewer has, in its shadow
+root, a reticle `<div class="mapml-feature-index-box">` and a live region
+`<output class="mapml-feature-index">` listing the features under it. As in
+MapML.js, both show only while the map itself has focus (not a control,
+feature or popup inside it): the reticle is visible, and the output loses
+the class `mapml-screen-reader-output`, which visually hides it the rest of
+the time. Specs judge the reticle by visibility and the output by that class.
+Like MapML.js, implementations return focus to the map after fullscreen,
+reload, starting or stopping geolocation, following a link to a place, and
+closing the context menu.
+
 ## Debug mode: `.mapml-debug`
 
 `viewer.toggleDebug()` (or the map menu's `toggle-debug` item) turns debug
