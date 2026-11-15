@@ -10,7 +10,7 @@
 // test asserts is upstream's.
 import { test } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
-import { expectOverlay } from '../../helpers/featureIndex.js';
+import { expectOverlay, move, open } from '../../helpers/featureIndex.js';
 
 test.use({
   geolocation: { longitude: -75.705278, latitude: 45.397778 },
@@ -21,30 +21,6 @@ const PROJECTIONS = {
   CBMTILE: 'featureIndexOverlay.html',
   OSMTILE: 'featureIndexOverlayOSMTILE.html'
 };
-
-// Load the page and wait for every viewer's layers.
-async function open(page, file) {
-  await page.goto(file);
-  await page.evaluate(() =>
-    Promise.all(
-      [...document.querySelectorAll('mapml-viewer')].map((v) =>
-        v.whenLayersReady()
-      )
-    )
-  );
-}
-
-// Run `action` (by default, press `key` with focus in `viewer`'s map) and
-// wait for the move it makes. The listener is in place before it runs.
-async function move(viewer, key, action = () => viewer.page().keyboard.press(key)) {
-  await viewer.evaluate((v) => {
-    window.moved = new Promise((resolve) =>
-      v.addEventListener('map-moveend', resolve, { once: true })
-    );
-  });
-  await action();
-  await viewer.page().evaluate(() => window.moved);
-}
 
 for (const [projection, file] of Object.entries(PROJECTIONS)) {
   test.describe(

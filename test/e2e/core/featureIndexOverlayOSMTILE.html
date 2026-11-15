@@ -5,9 +5,13 @@
   <title>Feature Index Overlay (OSMTILE)</title>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- OSMTILE counterpart of featureIndexOverlay.html (#map1 and #map3) for
-       core/featureIndexOverlayFocus.test.js: the same viewers, places and
-       linked feature, drawn from the local OSMTILE test tiles. -->
+  <!-- OSMTILE counterpart of featureIndexOverlay.html for
+       core/featureIndexOverlayFocus.test.js and
+       core/featureIndexOverlayResults.test.js: the same viewers, places,
+       states, restaurants and linked feature. #map1 is at zoom 3 (its
+       layer's only zoom) and #map2 at zoom 13, which cover about as much
+       ground as upstream's CBMTILE zoom 2 and 16; #map3 is drawn from the
+       local OSMTILE test tiles. -->
   <script>
     let options = document.createElement("map-options");
     options.innerHTML = '{"featureIndexOverlayOption":true}';
@@ -20,8 +24,26 @@
 </head>
 
 <body>
-<mapml-viewer id="map1" style="width: 500px;height: 500px;" projection="OSMTILE" zoom="2" lat="45.5052040" lon="-75.2202344" controls>
-  <map-layer id="tiles" src="data/osmtile/osmtile-z18.mapml" checked></map-layer>
+<mapml-viewer id="map1" style="width: 500px;height: 500px;" projection="OSMTILE" zoom="3" lat="45.5052040" lon="-75.2202344" controls>
+  <map-layer id="vector" label="vector states" src="data/us_pop_density_osmtile.mapml" checked></map-layer>
+</mapml-viewer>
+<mapml-viewer id="map2" style="width: 500px;height: 500px;"  projection="OSMTILE" zoom="13" lat="45.4069740362364" lon="-75.70155300710053">
+  <map-layer label="Restaurants" checked>
+    <map-meta name="cs" content="gcrs" ></map-meta>
+    <map-meta name="extent" content="top-left-longitude=-75.716,top-left-latitude=45.42,bottom-right-longitude=-75.689,bottom-right-latitude=45.40" ></map-meta>
+    <map-extent units="OSMTILE" checked>
+      <map-select id="restaurants" name="cuisine">
+        <map-option selected label="All cuisines" value="restaurants">restaurants</map-option>
+        <map-option label="Italian">italian</map-option>
+        <map-option label="African">african</map-option>
+        <map-option label="Asian">asian</map-option>
+        <map-option label="Cajun">cajun</map-option>
+        <map-option label="Mexican">mexican</map-option>
+        <map-option label="Indian">indian</map-option>
+      </map-select>
+      <map-link tref="restaurants/{cuisine}.mapml" rel="features"></map-link>
+    </map-extent>
+  </map-layer>
 </mapml-viewer>
 <mapml-viewer id="map3" style="width: 500px;height: 500px;" projection="OSMTILE" zoom="2" lat="45.5052040" lon="-75.2202344" controls controlslist="geolocation">
   <map-layer label="Linked feature" checked>

@@ -104,6 +104,18 @@ Like MapML.js, implementations return focus to the map after fullscreen,
 reload, starting or stopping geolocation, following a link to a place, and
 closing the context menu.
 
+The output's `<span class="mapml-feature-index-content">` holds the results
+as MapML.js builds them: one `<span>` per row, reading `<kbd>N</kbd> label`,
+for the features whose PCRS box overlaps the reticle, nearest the map centre
+first. Keys `1` to `7` number a page of features; a `9 More results` row
+follows when there are more, and later pages end with `8 Previous results`
+(and `9 More results` if another page follows). With no features under the
+reticle it holds a single `<span>` with the locale's `fIndexNoFeatures`
+("No features found"). While the map or a feature popup in it has focus, `1`
+to `7` activate that row's feature (open its popup, else focus it), and `8`
+and `9` page back and forward. Like MapML.js, Tab leaves focus on the map
+itself, and the keys work from there.
+
 ### The feature index control (capability `feature-index-control`)
 
 MapML-MapLibre and MapML-OpenLayers add a way to switch the overlay on from
@@ -121,6 +133,17 @@ the map; MapML.js doesn't have it yet, so specs that use it require the
 - When `M.options.featureIndexOverlayOption` is on, that wins: the overlay
   is on, `featureIndex` stays true, and the button is pressed, `disabled`
   and `aria-disabled="true"`.
+
+## Feature popups: `.mapml-popup-content`
+
+A feature's popup (its `<map-properties>`, opened by clicking the feature, by
+Enter on it, or by its feature index number key) has, in the viewer's shadow
+root, a visible `.mapml-popup-content` element holding that content. A map
+shows at most one: opening another closes the first. A closed popup's content
+may stay in the DOM, so specs count only visible ones
+(`locator('.mapml-popup-content').filter({ visible: true })`). As in
+MapML.js, focus moving from the map into a popup hides the feature index
+reticle but leaves the results list shown.
 
 ## Debug mode: `.mapml-debug`
 

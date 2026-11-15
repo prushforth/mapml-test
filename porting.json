@@ -26,16 +26,16 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@416903f",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@7fa3fb6",
+          "date": "2026-11-15"
         },
         "MapML-MapLibre": {
           "passed": 2,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@f9a3cb3",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@2b77177",
+          "date": "2026-11-15"
         }
       },
       "notes": "Upstream read each layer's name from Leaflet's MapLayer (layer._layer.getName()); the spec reads it where a user meets it, the layer's group in the layer control (getByRole('group', {name}) within layer-control, named via aria-labelledby as in MapML.js), alongside the public label property. Sleeps replaced by waiting for the fixture's labels. OSMTILE only, as upstream: the layers' content is OSMTILE and naming is projection-independent. Absorbs MapML-OpenLayers test/domApi-HTMLLayerElement.test.js (its 'rejected labels never appear' check is the spec's second test). MapML-MapLibre had no label setter (assigning one threw), now added. Not asserted: MapML-OpenLayers and MapML-MapLibre wrap the layer list in an unnamed <fieldset> (an extra unnamed group); MapML.js uses a <div>.",
@@ -61,16 +61,16 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@416903f",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@7fa3fb6",
+          "date": "2026-11-15"
         },
         "MapML-MapLibre": {
           "passed": 34,
           "failed": 0,
           "flaky": 0,
           "skipped": 1,
-          "build": "cross-port-tests@f9a3cb3",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@2b77177",
+          "date": "2026-11-15"
         }
       },
       "notes": "Runs in OSMTILE and CBMTILE (@CBMTILE) plus a @custom-projection test; MapML-MapLibre skips the @custom-projection test (no custom projections yet); its CBMTILE run passes since it drew CBMTILE (MapML-MapLibre custom-projections, Phase 5), once the 'no failed requests' check excused tiles outside the view (helper failedInView): its CBMTILE re-gridding prefetches a ring of tiles around the view, which the test data lacks. MapML-MapLibre was changed to create controls once and hide/show them, with MapML.js size budget and default 300x150 object size (CONTRACT.md). Scenarios shared with domApi-web-map.test.js via test/e2e/api/general/domApi.js.",
@@ -97,16 +97,16 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@416903f",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@7fa3fb6",
+          "date": "2026-11-15"
         },
         "MapML-MapLibre": {
           "passed": 34,
           "failed": 0,
           "flaky": 0,
           "skipped": 1,
-          "build": "cross-port-tests@f9a3cb3",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@2b77177",
+          "date": "2026-11-15"
         }
       }
     },
@@ -126,16 +126,16 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@416903f",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@7fa3fb6",
+          "date": "2026-11-15"
         },
         "MapML-MapLibre": {
           "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@f9a3cb3",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@2b77177",
+          "date": "2026-11-15"
         }
       },
       "notes": "Was quarantined as map-change-event-leaflet.test.js: it found the layer checkbox by Leaflet's .leaflet-control-layers-selector, reached the checkboxes with a fixed number of Tab presses (MapML.js's tab order) and ran in a headed persistent context with each test building on the last. Now each test builds its own viewer (D4) in OSMTILE and CBMTILE (D3), with an inline layer on the local tiles instead of tile.openstreetmap.org; checkboxes are found in the layer control by role and name, the layer settings button by aria-expanded (not its localized title); the keyboard tests focus the checkbox and press Space. The extent is given an explicit label: unlabelled extents are named differently (MapML.js and MapML-MapLibre: locale dfExtent, \"Sub-layer\"; MapML-OpenLayers: its units). Supersedes MapML-MapLibre tests/map-change-event.spec.ts."
@@ -156,16 +156,16 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@416903f",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@7fa3fb6",
+          "date": "2026-11-15"
         },
         "MapML-MapLibre": {
           "passed": 3,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@f9a3cb3",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@2b77177",
+          "date": "2026-11-15"
         }
       },
       "notes": "Upstream shared one persistent browser context across the file, slept (waitForTimeout) instead of waiting for the event the spec is named after, and drew the OSMTILE extent from server.arcgisonline.com. Now each test loads its own page (D4), the switch sets the public projection property and waits for map-projectionchange (so the extents' disabled state is asserted when the event fires, which is what MapML.js defers the event for), and the OSMTILE extent uses the local test tiles (D8); the fixture's changeProjection() script is gone. Tagged @CBMTILE (it is about the OSMTILE to CBMTILE switch). MapML-MapLibre ran it once it drew CBMTILE, and failed 'adapt' and 'History is empty': changing projection dispatched the event but did not redraw the map. Fixed MapML-MapLibre: live projection switching, ported from MapML.js's projection case of attributeChangedCallback (keep lat/lon/zoom, switch the map's CRS, re-attach the layers, re-apply the layers' zoom range and the view, start the history over, rebuild debug mode, dispatch map-projectionchange on a timer). Upstream's skipped 'History is empty' test passes on MapML.js and MapML-OpenLayers and now runs: it moves the map first (reload enabled) so the history reset is actually tested, and finds reload by its contract testid and role instead of getByLabel('Reload'). MapML-OpenLayers test/projection-switch.test.js stays pending: it covers centre/scale preservation, matchMedia and layer state, which belong to core/projectionChange.test.js."
@@ -186,16 +186,16 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@416903f",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@7fa3fb6",
+          "date": "2026-11-15"
         },
         "MapML-MapLibre": {
           "passed": 8,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@f9a3cb3",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@2b77177",
+          "date": "2026-11-15"
         }
       },
       "notes": "Runs in OSMTILE and CBMTILE (@CBMTILE); MapML-MapLibre runs the CBMTILE run too, since it drew CBMTILE. Each test builds its own viewer; the locate button is found through the locate-control testid instead of its English title; locate() results are polled for instead of read straight away / after waitForTimeout. The OSMTILE run uses tiles/osmtile/osmtile-z18.mapml: the map's zoom range is its layers', so locate()'s zoom 16 needs a layer that reaches it (as upstream's cbmt.mapml, 0-17, does). Upstream's locationerror test dispatched the event itself, testing no implementation; it now withdraws the geolocation permission so locate() really fails. The button test also checks that locate() turns location tracking off, as MapML.js does (GeolocationButton.stop()). MapML-MapLibre's locate() left tracking on and was changed to stop it; MapML-OpenLayers and MapML-MapLibre were changed to limit the map's zoom range to their layers' as MapML.js does (setMapMinAndMaxZoom), which no converted spec asserts yet. MapML-OpenLayers test/locate.test.js stays pending: its button tests belong to mapml-viewer/locateButton.test.js.",
@@ -221,16 +221,16 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@416903f",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@7fa3fb6",
+          "date": "2026-11-15"
         },
         "MapML-MapLibre": {
           "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@f9a3cb3",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@2b77177",
+          "date": "2026-11-15"
         }
       },
       "notes": "Upstream shared one persistent browser context across the file (each test undoing its change for the next) and launched a second browser by hand for fr-CA. Now each test loads its own page (D4), with locale and colour scheme set through test.use (the fr-CA case is its own describe), and waits for the viewers' whenLayersReady() plus a macrotask, so the fixture's initial evaluation has run and 'All conditions are met' can't pass before the query is evaluated. The projection switch waits for map-projectionchange and is tagged @CBMTILE (D3); it runs on MapML-MapLibre since it switches projections live (see api/events/map-projectionchange). Fixture unchanged. Supersedes the 'compound queries' describe of MapML-OpenLayers test/match-media.test.js and MapML-MapLibre tests/match-media.spec.ts (removed); the rest of those files belongs to the other api/matchMedia specs."
@@ -251,16 +251,16 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@416903f",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@7fa3fb6",
+          "date": "2026-11-15"
         },
         "MapML-MapLibre": {
           "passed": 1,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@f9a3cb3",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@2b77177",
+          "date": "2026-11-15"
         }
       },
       "notes": "Was quarantined as map-bounding-box-leaflet.test.js: it clicked Leaflet's .leaflet-control-zoom-in/-out, ran in a headed persistent context and slept 500ms between steps. Now the zoom buttons are found by data-testid (contract), the test loads its own page with waitUntil networkidle (D4) and waits for whenLayersReady(), and the sleeps are replaced by polling the viewer's public zoom. Upstream's assertions are unchanged. The fixture's query includes (map-zoom < 14) and the viewer starts at 14, so the query only starts matching after the first zoom-out; the panning steps run at zoom 13, so they flip the bbox conditions alone. OSMTILE only, as upstream: the fixture's query and layer are written for OSMTILE. Fixture unchanged. Supersedes the 'bounding-box features' describe of MapML-OpenLayers test/match-media.test.js and MapML-MapLibre tests/match-media.spec.ts (removed)."
@@ -281,16 +281,16 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@416903f",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@7fa3fb6",
+          "date": "2026-11-15"
         },
         "MapML-MapLibre": {
           "passed": 1,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@f9a3cb3",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@2b77177",
+          "date": "2026-11-15"
         }
       },
       "notes": "Upstream ran in a headed persistent context shared across the file and slept 500ms after each button click. Now the test loads its own page (D4) and waits for whenLayersReady() plus a macrotask, so the fixture's initial evaluation (itself in a whenLayersReady() callback) has run; the sleeps are gone because the attribute assertions retry, after first waiting for the viewer's projection attribute to change. Besides upstream's assertions (the non-matching layer is hidden after each switch) it checks the initial state and that the matching layer is shown, which is what the MapML-OpenLayers port test covered. Tagged @CBMTILE (D3); runs on MapML-MapLibre since it draws CBMTILE and switches projections live (see api/events/map-projectionchange). Fixture unchanged. Supersedes the 'map-projection' describe of MapML-OpenLayers test/match-media.test.js (removed); MapML-MapLibre had no projection-switch test."
@@ -311,16 +311,16 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@416903f",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@7fa3fb6",
+          "date": "2026-11-15"
         },
         "MapML-MapLibre": {
           "passed": 3,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@f9a3cb3",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@2b77177",
+          "date": "2026-11-15"
         }
       },
       "notes": "Was quarantined as map-zoom-leaflet.test.js: it ran in a persistent context shared across the file and slept 500ms after each zoom-in click. Now the test loads its own page (D4) and waits for whenLayersReady(); the sleeps are gone because the #zoom-indicator assertion retries before the next click. The zoom-in button is found by data-testid (contract). Marked test.slow(): 17 animated zooms take ~22s on MapML-MapLibre. Fixture: the tile tref now points at the local tiles/osmtile tiles instead of tile.openstreetmap.org (D8); live tile loading slowed MapML-MapLibre's clicks enough to near the 30s timeout. MapML-MapLibre lacked the documented zoomend viewer event the fixture listens for; added to CONTRACT.md and implemented (dispatched after reflecting the view, as MapML.js does). Two tests moved in from the 'map-zoom' describes of MapML-OpenLayers test/match-media.test.js and MapML-MapLibre tests/match-media.spec.ts (removed): map-zoom comparisons and change events on zoomTo, and zoomend firing on a zoom but not on a pan."
@@ -341,16 +341,16 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@416903f",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@7fa3fb6",
+          "date": "2026-11-15"
         },
         "MapML-MapLibre": {
           "passed": 3,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@f9a3cb3",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@2b77177",
+          "date": "2026-11-15"
         }
       },
       "notes": "Upstream shared one page from a persistent context across the file (and opened a second, unused page). Now each test emulates its colour scheme on its own page before loading the fixture (D4), and the #preferred-color text assertion retries. Besides upstream assertions each scheme test checks that the (prefers-color-scheme: light) and (prefers-color-scheme: dark) matchers agree. One test moved in from the prefers-color-scheme describes of MapML-OpenLayers test/match-media.test.js and MapML-MapLibre tests/match-media.spec.ts (removed): a matcher fires change when the emulated colour scheme flips. Fixture unchanged. Passed on all three as converted."
@@ -371,16 +371,16 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@416903f",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@7fa3fb6",
+          "date": "2026-11-15"
         },
         "MapML-MapLibre": {
           "passed": 2,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@f9a3cb3",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@2b77177",
+          "date": "2026-11-15"
         }
       },
       "notes": "Upstream launched a new browser by hand for each locale (and never closed it), outside the config, so the page did not inherit its context. Now each locale is a describe that sets it through test.use, and each test loads its own page (D4). Besides upstream's assertion that the other language's layer is hidden, each test checks that layer is unchecked, that the preferred layer stays shown and checked, and (moved in from the prefers-lang describes of MapML-OpenLayers test/match-media.test.js and MapML-MapLibre tests/match-media.spec.ts, both now removed) that the (prefers-lang: en) and (prefers-lang: fr) matchers agree with the locale. Fixture unchanged: it is CBMTILE, but the test checks DOM state set by the fixture script, not rendering, so it is not tagged and runs on MapML-MapLibre too. Passed on all three as converted."
@@ -402,16 +402,16 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@416903f",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@7fa3fb6",
+          "date": "2026-11-15"
         },
         "MapML-MapLibre": {
           "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@f9a3cb3",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@2b77177",
+          "date": "2026-11-15"
         }
       }
     },
@@ -432,16 +432,16 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@416903f",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@7fa3fb6",
+          "date": "2026-11-15"
         },
         "MapML-MapLibre": {
           "passed": 10,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@f9a3cb3",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@2b77177",
+          "date": "2026-11-15"
         }
       }
     },
@@ -461,16 +461,16 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@416903f",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@7fa3fb6",
+          "date": "2026-11-15"
         },
         "MapML-MapLibre": {
           "passed": 8,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@f9a3cb3",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@2b77177",
+          "date": "2026-11-15"
         }
       },
       "notes": "Upstream shared one persistent browser context across the file and slept 1s before reading. Now each test loads its own page (D4) and polls the layer's public extent. Upstream's scenario runs unchanged in CBMTILE (@CBMTILE, upstream's fixture) and again in OSMTILE (D3) on a new counterpart, axisInferringOSMTILE.html: the same four layers and Arizona feature, with extent metas written for OSMTILE's grid; its expected values were measured on MapML.js, as upstream's were. Coordinates are compared to six decimal places rather than exactly: in OSMTILE the implementations agree only to the last few bits (MapML-OpenLayers goes through its resolutions table). MapML-MapLibre runs the CBMTILE run too, since it drew CBMTILE. Fix: MapML-OpenLayers clamped every CRS's latitude to its gcrs area of use before projecting (Proj.CRS.project), so in CBMTILE every gcrs feature south of 40.04N was flattened onto that parallel (Arizona drew as a line) and feature/layer extents were wrong; it now clamps only EPSG:3857, as Leaflet's SphericalMercator does (proj4leaflet CRSs never clamp). Supersedes the OSMTILE axisInferring port at the end of MapML-MapLibre tests/extent-derivation.spec.ts (removed); the rest of that file covers other extent behaviour and stays pending."
@@ -491,16 +491,16 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@416903f",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@7fa3fb6",
+          "date": "2026-11-15"
         },
         "MapML-MapLibre": {
           "passed": 14,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@f9a3cb3",
-          "date": "2026-11-14"
+          "build": "cross-port-tests@2b77177",
+          "date": "2026-11-15"
         }
       },
       "notes": "Upstream ran in one headed persistent context (slowMo 350), slept after loading and moving, and judged the tile grid and each layer's bounds rectangle by Leaflet's DOM (three tests were quarantined for it). Now each test loads its own page (D4); upstream's scenario runs in CBMTILE (@CBMTILE, upstream's fixture) and again in OSMTILE (D3) on a new counterpart, debugModeOSMTILE.html, whose inline/large/beyond-range layers are laid out like upstream's. The coordinate panel is read through the contract (CONTRACT.md, new 'Debug mode' section, and toggleDebug added to the public API). What the overlay draws is judged by pixels (D5) in the upper middle of the map, clear of the controls and the panel: debug mode on changes them, unchecking each layer changes them and checking it again restores them exactly, and the layer-control path is tested too. The tests that uncheck layers abort tile requests, because two layers drawing the same semi-transparent tile differ from one, so tile pixels would otherwise change too. Accurate debug coordinates: tile, tilematrix, map and tcrs are upstream's values (OSMTILE's measured on MapML.js); pcrs and gcrs were compared to MapML.js's figures to the centimetre, but Leaflet rounds its pixel origin to a whole pixel, so they are now checked against where the viewer's own extent puts the pointer's pixel (pcrs) and the map centre to within a pixel (gcrs). The OSMTILE fixture's centre is placed less than half a pixel past a whole tcrs pixel, so Leaflet's rounding and OpenLayers' exact centre give the same integer rows. Added: debug mode toggled on and off from the map's context menu (moved in from MapML-OpenLayers test/debug-mode.test.js, now deleted). MapML-MapLibre fixes: it removed the author's inline style width/height when the width/height attributes were absent (every <mapml-viewer style='width:500px;height:500px'> drew at 300x150); its panel rows were in a different order from MapML.js's; its debug boxes didn't update when a layer was checked or unchecked (mapml:layerschanged skips checked; now also a MutationObserver on checked/disabled, as its crosshair does); and a layer's disabled tally skipped hidden extents, which MapML.js counts, so a layer whose only extent is hidden never went disabled. Accurate debug coordinates (OSMTILE) failed on MapML-MapLibre for a while: it drew zoom N at OSMTILE zoom N+1's scale (MapLibre zooms are for 512px tiles), so its tile/tilematrix/tcrs rows were one zoom level off. Passes since MapML-MapLibre draws MapML zoom N at MapML.js's scale (its 3ee0724), as does the CBMTILE run."
@@ -530,7 +530,7 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@057e860+dirty",
+          "build": "cross-port-tests@7fa3fb6",
           "date": "2026-11-15"
         },
         "MapML-MapLibre": {
@@ -538,7 +538,7 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@75e9942+dirty",
+          "build": "cross-port-tests@2b77177",
           "date": "2026-11-15"
         }
       },
@@ -546,14 +546,14 @@
     },
     "core/featureIndexOverlayFocus.test.js": {
       "status": "converted",
-      "notes": "Upstream ran in one headed persistent context (slowMo 250) where each test started from the focus and map position the previous one left, slept after Tab, and found controls and menu items by their English titles and text. Now each test loads its own page (D4) and does what it needs to get there, waiting for each history Back to finish before the next Shift+F10 (MapML.js refocuses the map a tick after its menu closes; upstream's slowMo hid that race) (Tab into the map before the keyboard moves, instead of upstream's locator.focus(), which only worked because focus was already in the map); upstream's scenario runs in CBMTILE (@CBMTILE, upstream's fixture) and again in OSMTILE (D3) on a new counterpart, featureIndexOverlayOSMTILE.html (#map1 and #map3). Controls are found by contract data-testid, the Back item by data-id, and the overlay through the contract (CONTRACT.md, new 'Feature index overlay' section): reticle by visibility, output by its mapml-screen-reader-output class. #map3's tiles now come from the local data/cbmt tiles instead of geoappext.nrcan.gc.ca (D8). The assertions are upstream's. Both ports showed the overlay from page load when featureIndexOverlayOption was on; MapML.js shows it only while the map itself has focus, so the other tests passed vacuously there. Fixed in both: the overlay follows map focus (the viewer element or OL viewport; the MapLibre canvas), porting _addOrRemoveFeatureIndex (a blur into a popup hides only the reticle; aria-hidden while hidden, removed 100ms after refocus), and focus returns to the map after fullscreen, reload (MapML-OpenLayers) and geolocation start/stop as in MapML.js; with the overlay on, Escape from a feature popup returns focus to the map (MapML.js focusMap). MapML-MapLibre also: a click on the map now focuses the canvas (Leaflet focuses its container; MapLibre cancels mousedown), and its overlay CSS gained the reticle's pointer-events:none and MapML.js's container queries. The port-only feature-index (megaphone) control returns focus to the map after toggling, like MapML.js's map buttons.",
+      "notes": "Upstream ran in one headed persistent context (slowMo 250) where each test started from the focus and map position the previous one left, slept after Tab, and found controls and menu items by their English titles and text. Now each test loads its own page (D4) and does what it needs to get there, waiting for each history Back to finish before the next Shift+F10 (MapML.js refocuses the map a tick after its menu closes; upstream's slowMo hid that race) (Tab into the map before the keyboard moves, instead of upstream's locator.focus(), which only worked because focus was already in the map); upstream's scenario runs in CBMTILE (@CBMTILE, upstream's fixture) and again in OSMTILE (D3) on a new counterpart, featureIndexOverlayOSMTILE.html (#map1 and #map3; #map1 now shows the states at zoom 3, as upstream's #map1 does, since core/featureIndexOverlayResults.test.js added an OSMTILE copy of them). Controls are found by contract data-testid, the Back item by data-id, and the overlay through the contract (CONTRACT.md, new 'Feature index overlay' section): reticle by visibility, output by its mapml-screen-reader-output class. #map3's tiles now come from the local data/cbmt tiles instead of geoappext.nrcan.gc.ca (D8). The assertions are upstream's. Both ports showed the overlay from page load when featureIndexOverlayOption was on; MapML.js shows it only while the map itself has focus, so the other tests passed vacuously there. Fixed in both: the overlay follows map focus (the viewer element or OL viewport; the MapLibre canvas), porting _addOrRemoveFeatureIndex (a blur into a popup hides only the reticle; aria-hidden while hidden, removed 100ms after refocus), and focus returns to the map after fullscreen, reload (MapML-OpenLayers) and geolocation start/stop as in MapML.js; with the overlay on, Escape from a feature popup returns focus to the map (MapML.js focusMap). MapML-MapLibre also: a click on the map now focuses the canvas (Leaflet focuses its container; MapLibre cancels mousedown), and its overlay CSS gained the reticle's pointer-events:none and MapML.js's container queries. The port-only feature-index (megaphone) control returns focus to the map after toggling, like MapML.js's map buttons.",
       "results": {
         "MapML.js": {
           "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@97f3a4a",
+          "build": "cross-port-tests@33a8ec0",
           "date": "2026-11-15"
         },
         "MapML-OpenLayers": {
@@ -561,7 +561,7 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@057e860+dirty",
+          "build": "cross-port-tests@7fa3fb6",
           "date": "2026-11-15"
         },
         "MapML-MapLibre": {
@@ -569,13 +569,40 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@75e9942+dirty",
+          "build": "cross-port-tests@2b77177",
           "date": "2026-11-15"
         }
       }
     },
     "core/featureIndexOverlayResults.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "results": {
+        "MapML.js": {
+          "passed": 14,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@33a8ec0",
+          "date": "2026-11-15"
+        },
+        "MapML-OpenLayers": {
+          "passed": 14,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@7fa3fb6",
+          "date": "2026-11-15"
+        },
+        "MapML-MapLibre": {
+          "passed": 14,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@2b77177",
+          "date": "2026-11-15"
+        }
+      },
+      "notes": "Upstream ran in one headed persistent context (slowMo 1000) where each test started from the page and map position the previous one left, slept after each key, read the results list through Leaflet-specific DOM paths (div > output > span > span:nth-child), and found popups in Leaflet's popup pane (those two tests were quarantined). Now each test loads its own page (D4) and makes the moves it needs, waiting for map-moveend; upstream's scenario runs in CBMTILE (@CBMTILE, upstream's fixture) and again in OSMTILE (D3) on featureIndexOverlayOSMTILE.html, which gained a #map2 (the restaurants, at zoom 13) and whose #map1 now shows the states at zoom 3 from a new data/tiles/osmtile/us_pop_density_osmtile.mapml (the CBMTILE document with OSMTILE projection, extent and zoom metas); those zooms cover about the ground of upstream's CBMTILE zoom 2 and 16, and the expected values were measured on MapML.js (the same except that the pan leaves only Maine). The results list and popups are read through the contract (CONTRACT.md: the 'Feature index overlay' section now describes the rows of .mapml-feature-index-content, and a new 'Feature popups' section names the visible .mapml-popup-content). Upstream's (10, 600) page click is a locator click near #map2's left edge, and the number keys wait for the list to show the restaurants (upstream's slowMo). Added (moved in from MapML-MapLibre tests/feature-index-control.spec.ts): the reticle stays hidden behind a popup opened from the index. MapML-OpenLayers fixes: MapKeyboard panned 128px per arrow with Ctrl dividing by 4, so every keyboard move landed elsewhere (after ArrowRight the reticle missed Maine and Massachusetts); it now pans 80px, Shift x3, Ctrl /5, as MapML.js (Leaflet's panDelta, handlers/keyboard.js). Its number keys were ignored while focus rested on the viewer element itself, which is where Tab leaves it (9 didn't page); the overlay now also takes keys on the host. MapML-MapLibre fixes: it tested the reticle against lng/lat boxes, which in a conic CRS aren't the screen-aligned boxes MapML.js tests, so in CBMTILE it listed a different set (no Connecticut or Rhode Island, so no second page; four states after the pan, not two); the overlap now runs in PCRS against each feature's vertex box (MapML.js's path _bounds, new shapesToVertexPcrsBounds) with Leaflet's strict Bounds.overlaps, and the reticle comes from the viewport's PCRS bounds (renderer.getViewPcrsBounds). Opening a popup from the index hid the results list, because MapLibre's focusAfterOpen moves focus into the popup before the popup's open event; a focusin that leaves the map is now judged a tick later, like focusout, so the list stays, as in MapML.js. Not asserted, left as is: MapML-OpenLayers orders page 1 Maine before Connecticut (MapML.js measures distance from Leaflet's whole-pixel origin, ~0.35px off the true centre, and the two are 1.4 km apart), and it indexes a multi-geometry at its whole box's centre, where MapML.js uses the centre of its member paths' centres (Rhode Island ranks differently; same page). Supersedes the results/paging/number-key/'No features found' tests of MapML-OpenLayers test/feature-index.test.js and the listing and number-key popup tests of MapML-MapLibre tests/feature-index-control.spec.ts (removed)."
     },
     "core/featureLinks.test.js": {
       "status": "not-started"
@@ -997,7 +1024,7 @@
       },
       "test/feature-index.test.js": {
         "status": "pending",
-        "notes": "Its megaphone-control tests (token, label/aria-pressed, user preference) moved to core/featureIndexControl.test.js and were deleted, with fixture test/fixtures/feature-index-preference.html. The rest covers the results list/paging and number keys (core/featureIndexOverlayResults.test.js) and the control tab order. It gained 'Escape from a popup returns focus to the map while the overlay is on' (core/featureIndexOverlayFocus port fixes)."
+        "notes": "Its megaphone-control tests (token, label/aria-pressed, user preference) moved to core/featureIndexControl.test.js and were deleted, with fixture test/fixtures/feature-index-preference.html. Its results list, 9/8 paging, number key 1 popup and 'No features found' tests were deleted, superseded by core/featureIndexOverlayResults.test.js. What remains: the control tab order, OpenLayers' pointerdown refocus, 'Escape from a popup returns focus to the map while the overlay is on' (core/featureIndexOverlayFocus port fixes) and a property-less feature dismissing a popup."
       },
       "test/feature-interaction.test.js": {
         "status": "pending"
@@ -1206,7 +1233,7 @@
       },
       "tests/feature-index-control.spec.ts": {
         "status": "pending",
-        "notes": "Its control tests (token, label/aria-pressed, placement, button toggling, featureindex attribute reflection, user preference) moved to core/featureIndexControl.test.js and were deleted; demo/feature-index-preference.html stays as a demo. The rest covers the results list and number keys (core/featureIndexOverlayResults.test.js); changed toward MapML.js with the core/featureIndexOverlayFocus fixes (a popup-less feature activated from the index keeps the reticle hidden; Escape returns focus to the map)."
+        "notes": "Its control tests (token, label/aria-pressed, placement, button toggling, featureindex attribute reflection, user preference) moved to core/featureIndexControl.test.js and were deleted; demo/feature-index-preference.html stays as a demo. Its listing and number-key popup-switching tests were deleted, superseded by core/featureIndexOverlayResults.test.js (which took over their reticle-hidden-behind-the-popup check). What remains: the list following a programmatic camera move, and number-key popups being dismissed (a popup-less feature activated from the index keeps the reticle hidden; Escape returns focus to the map), changed toward MapML.js with the core/featureIndexOverlayFocus fixes."
       },
       "tests/feature-navigation.spec.ts": {
         "status": "pending"
