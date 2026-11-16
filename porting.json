@@ -635,7 +635,39 @@
       }
     },
     "core/featureNavigation.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "results": {
+        "MapML.js": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@7d48fcf",
+          "date": "2026-11-17"
+        },
+        "MapML-OpenLayers": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@b6900cd",
+          "date": "2026-11-17"
+        },
+        "MapML-MapLibre": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@c42b3ab",
+          "date": "2026-11-17"
+        }
+      },
+      "notes": "Upstream ran in one persistent context where each test started from the page and focus the previous one left: the second checked the remote states layer and Tabbed at once, relying on the quarantined first test's sleeps for the layer to load (so it failed on MapML.js too once the first was test.fixme), and the fourth continued from the third's focus; the first identified the focused feature by the d of Leaflet's SVG path and counted the children of Leaflet's tooltip pane. Now each test loads its own page (D4), in CBMTILE on upstream's fixtures and again in OSMTILE (D3) on new counterparts, featureNavigationOSMTILE.html (zoom 3, the only zoom of data/us_pop_density_osmtile.mapml; the inline features keep their coordinate systems and their order from the centre, and the remote fire danger tiles become the local OSMTILE test tiles) and ../layers/templatedFeaturesFilterOSMTILE.html (zoom 15, which shows four of the restaurants, not six). Features are identified by accessible name: two of featureNavigation.html's inline features gained a <map-featurecaption>, the third keeps the default name, Feature. The tooltip is read through the contract (CONTRACT.md, Feature focus stops: role=tooltip, and the arrow keys taking the stop they leave out of the tab order). Added: ArrowUp at the first feature goes to the last (moved in from MapML-OpenLayers test/feature-a11y.test.js); after Shift+Tab focus is on the map, not a feature, with no tooltip. Not asserted: in CBMTILE, the order of Connecticut and Maine after Massachusetts (upstream expected Connecticut): Maine's centre is 0.24px nearer the map centre, but MapML.js measures from the centre of its whole-pixel bounds, about 0.4px off, which puts Connecticut first; both ports put Maine first (in OSMTILE all three agree on Connecticut). MapML.js names a feature by its caption's innerHTML, so Hareg Cafe & Variety is named Hareg Cafe &amp; Variety (its tooltip is right); the spec reads that stop by its tooltip. MapML-OpenLayers fixes: checking a layer (or extent) didn't index its features until the map next moved, so the states were not focus stops; the arrow keys left the nearest stop at tabindex 0, so Shift+Tab landed back on it instead of the map, and the next Tab went to the controls; keyboard focus showed no tooltip (only hover did), and its tooltip had no role. MapML-MapLibre fixes: its caption popup had no role=tooltip; an uncaptioned feature showed no tooltip, leaving the previous feature's on screen; a linked sub-part's stop showed its feature's caption, which MapML.js doesn't.",
+      "supersedes": {
+        "MapML-MapLibre": [
+          "tests/feature-navigation.spec.ts"
+        ]
+      }
     },
     "core/focusControls.test.js": {
       "status": "not-started"
@@ -1263,7 +1295,9 @@
         "notes": "Its control tests (token, label/aria-pressed, placement, button toggling, featureindex attribute reflection, user preference) moved to core/featureIndexControl.test.js and were deleted; demo/feature-index-preference.html stays as a demo. Its listing and number-key popup-switching tests were deleted, superseded by core/featureIndexOverlayResults.test.js (which took over their reticle-hidden-behind-the-popup check). What remains: the list following a programmatic camera move, and number-key popups being dismissed (a popup-less feature activated from the index keeps the reticle hidden; Escape returns focus to the map), changed toward MapML.js with the core/featureIndexOverlayFocus fixes."
       },
       "tests/feature-navigation.spec.ts": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "core/featureNavigation.test.js",
+        "notes": "Its two tests were upstream tests 2 and 4 (fetched features are focus stops; Tab back in lands on the centre feature), both covered by the spec, the fetched features through both <map-layer src> and <map-link rel=features>."
       },
       "tests/fullscreen-control.spec.ts": {
         "status": "pending"

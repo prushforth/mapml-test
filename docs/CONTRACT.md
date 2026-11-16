@@ -170,10 +170,23 @@ The stops are, in order of distance from the map centre:
   member whose parent is a `<map-a>`. A sub-part's link is its innermost
   `<map-a>`.
 
-A stop is in view when its location is inside the map's extent. A linked
-feature's stop has `role="link"` and an `aria-label` that is its
-`<map-featurecaption>`. Enter on a stop follows its link (a sub-part's own
-link, not its feature's), or opens the feature's popup.
+A stop is in view when its location is inside the map's extent. A feature's
+stop has an `aria-label` that is its `<map-featurecaption>`, or the locale's
+`dfFeatureCaption` ("Feature") when it has none; it is a link
+(`role="link"`) when the feature is linked, else a button (`role="button"`,
+or a `<button>`). Enter on a stop follows its link (a sub-part's own link,
+not its feature's), or opens the feature's popup.
+
+As in MapML.js, an arrow key takes the stop it leaves out of the tab order,
+so once the arrows have moved off the nearest stop, Shift+Tab goes back to
+the map (focus on the viewer element, not a stop), and the next Tab lands on
+the stop nearest the map centre again.
+
+While a feature's stop has focus, the viewer's shadow root shows one visible
+`role="tooltip"` element whose text is the stop's name (MapML.js: the
+feature's Leaflet tooltip). A linked sub-part's stop shows none, and none
+shows once focus has left the stops. MapML.js fades a closing tooltip out
+over 200ms, so specs wait for the count of visible ones to settle.
 
 ## Debug mode: `.mapml-debug`
 
