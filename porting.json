@@ -605,7 +605,34 @@
       "notes": "Upstream ran in one headed persistent context (slowMo 1000) where each test started from the page and map position the previous one left, slept after each key, read the results list through Leaflet-specific DOM paths (div > output > span > span:nth-child), and found popups in Leaflet's popup pane (those two tests were quarantined). Now each test loads its own page (D4) and makes the moves it needs, waiting for map-moveend; upstream's scenario runs in CBMTILE (@CBMTILE, upstream's fixture) and again in OSMTILE (D3) on featureIndexOverlayOSMTILE.html, which gained a #map2 (the restaurants, at zoom 13) and whose #map1 now shows the states at zoom 3 from a new data/tiles/osmtile/us_pop_density_osmtile.mapml (the CBMTILE document with OSMTILE projection, extent and zoom metas); those zooms cover about the ground of upstream's CBMTILE zoom 2 and 16, and the expected values were measured on MapML.js (the same except that the pan leaves only Maine). The results list and popups are read through the contract (CONTRACT.md: the 'Feature index overlay' section now describes the rows of .mapml-feature-index-content, and a new 'Feature popups' section names the visible .mapml-popup-content). Upstream's (10, 600) page click is a locator click near #map2's left edge, and the number keys wait for the list to show the restaurants (upstream's slowMo). Added (moved in from MapML-MapLibre tests/feature-index-control.spec.ts): the reticle stays hidden behind a popup opened from the index. MapML-OpenLayers fixes: MapKeyboard panned 128px per arrow with Ctrl dividing by 4, so every keyboard move landed elsewhere (after ArrowRight the reticle missed Maine and Massachusetts); it now pans 80px, Shift x3, Ctrl /5, as MapML.js (Leaflet's panDelta, handlers/keyboard.js). Its number keys were ignored while focus rested on the viewer element itself, which is where Tab leaves it (9 didn't page); the overlay now also takes keys on the host. MapML-MapLibre fixes: it tested the reticle against lng/lat boxes, which in a conic CRS aren't the screen-aligned boxes MapML.js tests, so in CBMTILE it listed a different set (no Connecticut or Rhode Island, so no second page; four states after the pan, not two); the overlap now runs in PCRS against each feature's vertex box (MapML.js's path _bounds, new shapesToVertexPcrsBounds) with Leaflet's strict Bounds.overlaps, and the reticle comes from the viewport's PCRS bounds (renderer.getViewPcrsBounds). Opening a popup from the index hid the results list, because MapLibre's focusAfterOpen moves focus into the popup before the popup's open event; a focusin that leaves the map is now judged a tick later, like focusout, so the list stays, as in MapML.js. Not asserted, left as is: MapML-OpenLayers orders page 1 Maine before Connecticut (MapML.js measures distance from Leaflet's whole-pixel origin, ~0.35px off the true centre, and the two are 1.4 km apart), and it indexes a multi-geometry at its whole box's centre, where MapML.js uses the centre of its member paths' centres (Rhode Island ranks differently; same page). Supersedes the results/paging/number-key/'No features found' tests of MapML-OpenLayers test/feature-index.test.js and the listing and number-key popup tests of MapML-MapLibre tests/feature-index-control.spec.ts (removed)."
     },
     "core/featureLinks.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream ran in one persistent context where each test started from the map the previous one left (the second and third removed the first test’s layer through Leaflet’s layer control DOM, so they were quarantined), slept after every key press, and counted the map’s child elements (Leaflet’s DOM) to see a layer added. Now each test loads its own page (D4), in CBMTILE on upstream’s fixture and again in OSMTILE on a counterpart, featureLinksOSMTILE.html (the same features shifted to lie around the map centre as they do upstream, linking to the new data/tiles/osmtile/osmtile-nw.mapml and to osmtile.mapml) (D3). Each test reaches its stop from the initial view, so the second and third tests press ArrowDown 6 and 5 times (upstream’s 9 and 8 counted from where the first test left the map); a layer being added is read through viewer.layers and the new layer’s label; remote tiles are not requested. Added: before Enter on the Inplace feature, the focused stop is a link named Inplace. The zoomed-to extent is checked in pcrs to within a pixel of MapML.js’s (upstream compared gcrs exactly, but Leaflet rounds its pixel origin to a whole pixel). CONTRACT.md gains a ‘Feature focus stops’ section (MapML.js’s FeatureIndex order, role=link on linked stops). Fixed MapML-OpenLayers: a <map-a>-wrapped <map-geometrycollection> member was dropped (not drawn, not a focus stop, its link unreachable); a collection’s focus stop was placed at its extent centre rather than at the centre of its members’ centres (geometry.js getPCRSCenter), which put features 4 and 5 out of view; <map-layer>/<map-extent> zoomTo used an unconstrained view.fit, leaving the map at zoom 1.98 while its zoom attribute said 1 (now MapML.js’s centre + Util.getMaxZoom, ported). Fixed MapML-MapLibre: no linked sub-part focus stops and the collection centre (its index cycled Feature, Accessible Square, Inplace), linked stops were not role=link, Enter on a sub-part followed the feature’s link, and following a link never zoomed to the new layer (handleFeatureLink is now a port of _handleLink incl. postTraversalSetup and the hash rules); in OSMTILE the camera kept the whole viewport inside the world and viewer.extent clamped to it, so MapML.js’s zoom-1 view of the north-west quarter (past the pole) was unreachable: now only the centre is held in the world, as in Leaflet, and a flat view’s extent is the unclamped viewport. Not asserted: MapML-OpenLayers wraps extent gcrs longitudes into ±180 (94.22 where MapML.js reports -265.78). The port tests on <map-a> (MapML-OpenLayers test/map-a.test.js, test/map-a-subring.test.js; MapML-MapLibre tests/map-a.spec.ts) stay pending: they mostly cover link targets (core/linkTypes.test.js), pointer hover/click and the element API.",
+      "results": {
+        "MapML.js": {
+          "passed": 6,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@beadb4c+dirty",
+          "date": "2026-11-16"
+        },
+        "MapML-OpenLayers": {
+          "passed": 6,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@f1e747d+dirty",
+          "date": "2026-11-16"
+        },
+        "MapML-MapLibre": {
+          "passed": 6,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@4c40d80+dirty",
+          "date": "2026-11-16"
+        }
+      }
     },
     "core/featureNavigation.test.js": {
       "status": "not-started"

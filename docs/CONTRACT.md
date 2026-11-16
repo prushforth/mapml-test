@@ -154,6 +154,27 @@ may stay in the DOM, so specs count only visible ones
 MapML.js, focus moving from the map into a popup hides the feature index
 reticle but leaves the results list shown.
 
+## Feature focus stops
+
+As in MapML.js (`FeatureIndex`, `geometry.js` `updateInteraction`), the
+features in view are keyboard focus stops inside the viewer's shadow root:
+Tab from the map moves to the one nearest the map centre, and ArrowDown /
+ArrowRight (ArrowUp / ArrowLeft) move to the next (previous), wrapping.
+The stops are, in order of distance from the map centre:
+
+- each feature with a popup (`<map-properties>`) or a link, located at the
+  centre of its geometry's bounds, except that a `<map-geometrycollection>`
+  is located at the centre of the bounds of its members' centres;
+- each linked sub-part, located at the centre of its own bounds: a
+  `<map-a>` run inside `<map-coordinates>`, and a `<map-geometrycollection>`
+  member whose parent is a `<map-a>`. A sub-part's link is its innermost
+  `<map-a>`.
+
+A stop is in view when its location is inside the map's extent. A linked
+feature's stop has `role="link"` and an `aria-label` that is its
+`<map-featurecaption>`. Enter on a stop follows its link (a sub-part's own
+link, not its feature's), or opens the feature's popup.
+
 ## Debug mode: `.mapml-debug`
 
 `viewer.toggleDebug()` (or the map menu's `toggle-debug` item) turns debug
