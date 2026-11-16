@@ -43,6 +43,21 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
         await expectOverlay(map1);
       });
 
+      // Added: static stops the map moving, not what happens on focus.
+      test('Feature index overlay and reticle show on focus on a static map', async ({
+        page
+      }) => {
+        const map1 = page.locator('#map1');
+        await map1.evaluate((map) => map.setAttribute('static', ''));
+        await expectOverlay(map1, false);
+
+        await page.keyboard.press('Tab');
+        await expectOverlay(map1);
+
+        await page.keyboard.press('Shift+Tab');
+        await expectOverlay(map1, false);
+      });
+
       test('Feature index overlay and reticle show on fullscreen', async ({
         page
       }) => {

@@ -17,20 +17,20 @@ not `visibility: hidden`), never by a particular attribute; see
 `controlState` in [test/helpers/viewer.js](../test/helpers/viewer.js). How an
 implementation hides a control is its own business.
 
-| `data-testid`           | Control                                                                                            |
-| ----------------------- | -------------------------------------------------------------------------------------------------- |
-| `zoom-control`          | zoom in/out                                                                                        |
-| `zoom-in-button`        | the zoom-in button, inside `zoom-control`                                                          |
-| `zoom-out-button`       | the zoom-out button, inside `zoom-control`                                                         |
-| `reload-control`        | reload (back to the initial view)                                                                  |
-| `fullscreen-control`    | fullscreen toggle                                                                                  |
-| `search-control`        | search (opt-in: `controlslist="search"`)                                                           |
-| `layer-control`         | layer control                                                                                      |
-| `scale-control`         | scale bar                                                                                          |
-| `locate-control`        | geolocation (opt-in: `controlslist="geolocation"`)                                                 |
-| `static-control`        | static toggle (opt-in: `controlslist="static"`)                                                    |
-| `attribution-control`   | attribution                                                                                        |
-| `feature-index-control` | feature index overlay toggle (opt-in: `controlslist="featureindex"`; MapML.js has no such control) |
+| `data-testid`           | Control                                                              |
+| ----------------------- | -------------------------------------------------------------------- |
+| `zoom-control`          | zoom in/out                                                          |
+| `zoom-in-button`        | the zoom-in button, inside `zoom-control`                            |
+| `zoom-out-button`       | the zoom-out button, inside `zoom-control`                           |
+| `reload-control`        | reload (back to the initial view)                                    |
+| `fullscreen-control`    | fullscreen toggle                                                    |
+| `search-control`        | search (opt-in: `controlslist="search"`)                             |
+| `layer-control`         | layer control                                                        |
+| `scale-control`         | scale bar                                                            |
+| `locate-control`        | geolocation (opt-in: `controlslist="geolocation"`)                   |
+| `static-control`        | static toggle (opt-in: `controlslist="static"`)                      |
+| `attribution-control`   | attribution                                                          |
+| `feature-index-control` | feature index overlay toggle (opt-in: `controlslist="featureindex"`) |
 
 ### Default object size
 
@@ -100,6 +100,8 @@ MapML.js, both show only while the map itself has focus (not a control,
 feature or popup inside it): the reticle is visible, and the output loses
 the class `mapml-screen-reader-output`, which visually hides it the rest of
 the time. Specs judge the reticle by visibility and the output by that class.
+A `static` map is no different: `static` stops the map moving, not what
+happens when it is focused.
 Like MapML.js, implementations return focus to the map after fullscreen,
 reload, starting or stopping geolocation, following a link to a place, and
 closing the context menu.
@@ -116,23 +118,30 @@ to `7` activate that row's feature (open its popup, else focus it), and `8`
 and `9` page back and forward. Like MapML.js, Tab leaves focus on the map
 itself, and the keys work from there.
 
-### The feature index control (capability `feature-index-control`)
+### The feature index control
 
-MapML-MapLibre and MapML-OpenLayers add a way to switch the overlay on from
-the map; MapML.js doesn't have it yet, so specs that use it require the
-`feature-index-control` capability ([PLAN.md](PLAN.md), D3).
+A way to switch the overlay on from the map, which MapML-MapLibre added and
+MapML-OpenLayers and MapML.js took from it. It works the same on
+`<mapml-viewer>` and `<map is="web-map">`.
 
 - `controlslist="featureindex"` shows the `feature-index-control` in the top
   right, below the `static-control`. It holds a `<button>` named and
   `aria-label`led with the locale's `btnFeatureIndex` ("Feature index"),
-  whose `aria-pressed` says whether the overlay is on. Clicking it toggles
-  the overlay and returns focus to the map.
+  whose `aria-pressed` says whether the overlay is on. Its icon says so
+  too, as the static control's lock does: a megaphone while the overlay is
+  on, crossed out while it is off. Clicking it toggles the overlay and
+  returns focus to the map.
 - The viewer's boolean `featureindex` attribute turns the overlay on, at
   load or later, and its `featureIndex` property reads and sets it. Setting
   the property to false removes the attribute; the button never adds it.
 - When `M.options.featureIndexOverlayOption` is on, that wins: the overlay
-  is on, `featureIndex` stays true, and the button is pressed, `disabled`
-  and `aria-disabled="true"`.
+  is on, `featureIndex` stays true, and the button is pressed and
+  `aria-disabled="true"`, but not natively `disabled`: it stays focusable,
+  and a click on it does nothing, and doesn't focus the map (a natively
+  disabled button gets no mouse events, so the click would focus the map
+  around it). Its icon is the one for the forced state (the megaphone), drawn as
+  MapML.js draws its disabled buttons (mapml.css): in `#bbb` on a `#f4f4f4`
+  background, with a `not-allowed` cursor.
 
 ## Feature popups: `.mapml-popup-content`
 

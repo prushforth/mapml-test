@@ -95,3 +95,34 @@ export async function settledMapPixels(page, selector, size) {
     .toBe(true);
   return previous;
 }
+
+/**
+ * The [r, g, b] of every pixel of a screenshot of `locator`, less `inset` CSS
+ * px on each side (to keep clear of borders and rounded corners). For checking
+ * the colours a control is drawn in, which the ports must match.
+ */
+export async function pixels(locator, inset = 0) {
+  const png = await locator.screenshot();
+  return locator.page().evaluate(
+    async ({ b64, inset }) => {
+      const blob = await (await fetch(`data:image/png;base64,${b64}`)).blob();
+      const image = await createImageBitmap(blob);
+      const canvas = new OffscreenCanvas(image.width, image.height);
+      const context = canvas.getContext('2d');
+      context.drawImage(image, 0, 0);
+      const k = Math.round(inset * devicePixelRatio);
+      const { data } = context.getImageData(
+        k,
+        k,
+        image.width - 2 * k,
+        image.height - 2 * k
+      );
+      const out = [];
+      for (let i = 0; i < data.length; i += 4) {
+        out.push([data[i], data[i + 1], data[i + 2]]);
+      }
+      return out;
+    },
+    { b64: png.toString('base64'), inset }
+  );
+}

@@ -17,14 +17,7 @@ const ALL_PROJECTIONS = [
   'APSTILE',
   'custom-projection'
 ];
-export const CAPABILITIES = [
-  ...ALL_PROJECTIONS,
-  // The controlslist="featureindex" toggle for the feature index overlay,
-  // with the viewer's featureindex attribute / featureIndex property
-  // (docs/CONTRACT.md). New in MapML-MapLibre and MapML-OpenLayers; MapML.js
-  // switches the overlay on only through M.options.featureIndexOverlayOption.
-  'feature-index-control'
-];
+export const CAPABILITIES = [...ALL_PROJECTIONS];
 
 export const IMPLEMENTATIONS = [
   {
@@ -59,7 +52,7 @@ export const IMPLEMENTATIONS = [
     dist: 'dist',
     include: ['mapml-ol.js', 'mapml-ol.js.map'],
     entry: 'mapml-ol.js',
-    capabilities: [...ALL_PROJECTIONS, 'feature-index-control'],
+    capabilities: ALL_PROJECTIONS,
     // Port-specific tests, to be superseded by test/e2e (docs/PLAN.md).
     // test/unit holds vitest unit tests of OL internals: port-specific by nature.
     portTests: { dir: 'test', match: /\.test\.js$/, exclude: /^test\/unit\// }
@@ -77,13 +70,7 @@ export const IMPLEMENTATIONS = [
     // MapML's built-in CRSs, registered with MapLibre's addProjection
     // (MapML-MapLibre src/renderer/maplibreProjection.ts). Custom TCRSs
     // (defineCustomProjection) are not ported yet.
-    capabilities: [
-      'OSMTILE',
-      'CBMTILE',
-      'WGS84',
-      'APSTILE',
-      'feature-index-control'
-    ],
+    capabilities: ['OSMTILE', 'CBMTILE', 'WGS84', 'APSTILE'],
     portTests: { dir: 'tests', match: /\.spec\.ts$/ }
   }
 ];
