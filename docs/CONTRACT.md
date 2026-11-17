@@ -171,6 +171,15 @@ them with `locator('iframe').contentFrame()`). As in
 MapML.js, focus moving from the map into a popup hides the feature index
 reticle but leaves the results list shown.
 
+## Keyboard shortcuts dialog: `dialog.shortcuts-dialog`
+
+As in MapML.js (`AttributionButton`), the expanded `attribution-control`
+begins with a `<button>` named with the locale's `kbdShortcuts` ("Keyboard
+shortcuts"), the next focus stop after the control's disclosure toggle. It
+opens, as a modal (`showModal()`), a `<dialog class="shortcuts-dialog">` in
+the viewer's shadow root listing the map's keyboard shortcuts, with focus on
+its `<button aria-label="Close">`, which closes it (by click or Enter).
+
 ## Feature focus stops
 
 As in MapML.js (`FeatureIndex`, `geometry.js` `updateInteraction`), the

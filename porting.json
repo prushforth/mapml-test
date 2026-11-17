@@ -760,7 +760,34 @@
       }
     },
     "core/kbdAttribution.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream ran in one persistent context, reached the attribution control with a fixed eight Tab presses (MapML.js's control tab order) and closed in its second test the dialog its first had opened, finding it as 'body > mapml-viewer div > dialog'. Now each test loads its own page (D4) and tabs until focus is in the attribution control, in CBMTILE on upstream's fixture and again in OSMTILE on historyOSMTILE.html (D3); the dialog is found by contract class (CONTRACT.md, 'Keyboard shortcuts dialog', added). Moved in from MapML-OpenLayers test/attribution.test.js: opening and closing the dialog with the mouse. No implementation changes were needed.",
+      "results": {
+        "MapML.js": {
+          "passed": 6,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@cf83752",
+          "date": "2026-11-17"
+        },
+        "MapML-OpenLayers": {
+          "passed": 6,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@744e8ea",
+          "date": "2026-11-17"
+        },
+        "MapML-MapLibre": {
+          "passed": 6,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@b11b055",
+          "date": "2026-11-17"
+        }
+      }
     },
     "core/layerAttributes.test.js": {
       "status": "not-started"
@@ -1121,7 +1148,8 @@
         "notes": "Deleted with its fixture test/fixtures/announce-movement.html. Its live-region ARIA check and bounce-restores-centre check moved into the spec."
       },
       "test/attribution.test.js": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Its 'keyboard-shortcuts button is left-most and opens the dialog' test was deleted: superseded by core/kbdAttribution.test.js, which took over opening the dialog with the mouse."
       },
       "test/context-menu-copy.test.js": {
         "status": "pending"

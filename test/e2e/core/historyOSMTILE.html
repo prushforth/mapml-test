@@ -20,10 +20,11 @@
 
 <body>
   <!-- The OSMTILE counterpart of ../mapml-viewer/mapml-viewer.html, for
-       history.test.js. The map starts at its layer's minimum zoom (2), and the
-       layer covers the world, so the spec's moves (three ArrowUp presses, a
-       zoom in and one more ArrowUp) never leave it. Starting at 30°S keeps
-       the view inside the world all the way. -->
+       history.test.js and kbdAttribution.test.js. The map starts at its
+       layer's minimum zoom (2), and the layer covers the world, so
+       history.test.js's moves (three ArrowUp presses, a zoom in and one more
+       ArrowUp) never leave it. Starting at 30°S keeps the view inside the
+       world all the way. -->
   <mapml-viewer data-testid="testviewer" style="height: 600px;width:500px;" projection="OSMTILE" zoom="2" lat="-30" lon="0" controls>
     <map-layer data-testid="testlayer" label="OSMTILE - INLINE" checked>
       <map-extent units="OSMTILE" checked hidden>
