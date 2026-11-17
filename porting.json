@@ -670,7 +670,34 @@
       }
     },
     "core/focusControls.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "results": {
+        "MapML.js": {
+          "passed": 4,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@7d48fcf",
+          "date": "2026-11-17"
+        },
+        "MapML-OpenLayers": {
+          "passed": 4,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@b6900cd",
+          "date": "2026-11-17"
+        },
+        "MapML-MapLibre": {
+          "passed": 4,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@c42b3ab",
+          "date": "2026-11-17"
+        }
+      },
+      "notes": "Upstream opened the page in a persistent context and slept a second for it to load. Now each test loads its own page and waits for the viewers' whenLayersReady() (D4), in CBMTILE on upstream's fixture and again in OSMTILE (D3) on a new counterpart, focusControlsOSMTILE.html, whose query returns a new data/tiles/osmtile/query-feature.mapml (the CBMTILE response with an OSMTILE projection meta and a gcrs polygon). Upstream's assertion is kept; added: the query popup opens with the response's properties (read in its sandboxed iframe, which all three use; CONTRACT.md 'Feature popups' now says so) and is closed by the button, as MapML.js's handler does. Added (moved in from MapML-MapLibre tests/map-feature.spec.ts): the same button in an inline feature's popup, on a second viewer (data-testid inline-viewer) added to both fixtures. All three implementations passed as they were; no implementation changes. All three title the button 'Focus controls'; upstream's getByTitle('Focus Controls') matches it case-insensitively."
     },
     "core/fullscreenControl.test.js": {
       "status": "not-started"
@@ -1360,7 +1387,8 @@
         "status": "pending"
       },
       "tests/map-feature.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Its test of the popup's Focus controls button (closes the popup and focuses the first control button) moved to core/focusControls.test.js (the inline feature popup case) and was deleted."
       },
       "tests/map-layer-media.spec.ts": {
         "status": "pending"
@@ -1465,7 +1493,8 @@
         "status": "pending"
       },
       "tests/wms-query.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Its 'Focus Controls button after query closes the popup and focuses the zoom-in control' test (a parity port of upstream's) was deleted, superseded by core/focusControls.test.js."
       },
       "tests/wms-tile-mapml.spec.ts": {
         "status": "pending"

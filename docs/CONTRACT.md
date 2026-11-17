@@ -150,7 +150,10 @@ Enter on it, or by its feature index number key) has, in the viewer's shadow
 root, a visible `.mapml-popup-content` element holding that content. A map
 shows at most one: opening another closes the first. A closed popup's content
 may stay in the DOM, so specs count only visible ones
-(`locator('.mapml-popup-content').filter({ visible: true })`). As in
+(`locator('.mapml-popup-content').filter({ visible: true })`). A
+`<map-link rel="query">` response opens the same popup, with the features'
+properties in a sandboxed `<iframe>` inside `.mapml-popup-content` (read
+them with `locator('iframe').contentFrame()`). As in
 MapML.js, focus moving from the map into a popup hides the feature index
 reticle but leaves the results list shown.
 
