@@ -76,6 +76,20 @@ class names: `.mapml-contextmenu` (map), `.mapml-layer-menu` (layer),
 - **Layer menu:** `zoom-to-layer`, `copy-layer`.
 - **Extent menu:** `zoom-to-extent`, `copy-extent`.
 
+An item's text is MapML.js's: the locale's label, then its shortcut in
+parentheses, as `Label (<kbd>K</kbd>)` (so its text reads `Back (Alt+Left
+Arrow)`); Copy adds an empty `<span>` after it, which carries the disclosure
+arrow, and the copy submenu's items are the bare label. The fullscreen item
+reads the locale's `btnExitFullScreen` while its viewer is fullscreen, and
+`btnFullScreen` otherwise. The menus look as MapML.js's do (its
+`.mapml-contextmenu` rules in `mapml.css`).
+
+| Implementation   | Conforms?                                                                                                                 |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                       |
+| MapML-OpenLayers | yes, since its `cross-port: core/fullscreenControl` commit (it wrote `<span>Label</span><kbd>K</kbd>`, as a key-cap chip) |
+| MapML-MapLibre   | yes, since its `cross-port: core/fullscreenControl` commit (likewise)                                                     |
+
 ## Movement announcements: `.mapml-screen-reader-output`
 
 With `M.options.announceMovement` on (`<map-options>{"announceMovement":true}</map-options>`

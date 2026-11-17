@@ -700,7 +700,34 @@
       "notes": "Upstream opened the page in a persistent context and slept a second for it to load. Now each test loads its own page and waits for the viewers' whenLayersReady() (D4), in CBMTILE on upstream's fixture and again in OSMTILE (D3) on a new counterpart, focusControlsOSMTILE.html, whose query returns a new data/tiles/osmtile/query-feature.mapml (the CBMTILE response with an OSMTILE projection meta and a gcrs polygon). Upstream's assertion is kept; added: the query popup opens with the response's properties (read in its sandboxed iframe, which all three use; CONTRACT.md 'Feature popups' now says so) and is closed by the button, as MapML.js's handler does. Added (moved in from MapML-MapLibre tests/map-feature.spec.ts): the same button in an inline feature's popup, on a second viewer (data-testid inline-viewer) added to both fixtures. All three implementations passed as they were; no implementation changes. All three title the button 'Focus controls'; upstream's getByTitle('Focus Controls') matches it case-insensitively."
     },
     "core/fullscreenControl.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream opened each page in one headed persistent context (slowMo 250) and found the button by Leaflet's control DOM, so its button tests were quarantined as Leaflet-only. Now each test loads its own page and waits for the viewers' whenLayersReady() (D4), finds the button through the contract's fullscreen-control, and polls document.fullscreenElement (the Fullscreen API settles asynchronously; real fullscreen, no mock). Upstream's scenarios run for <mapml-viewer> and <map is=\"web-map\"> in CBMTILE on upstream's fixtures and again in OSMTILE (D3) on new counterparts, fullscreenControlMapmlViewerOSMTILE.html and fullscreenControlWebMapOSMTILE.html (local data/tiles/osmtile tiles). Upstream's assertions are kept, including that the first viewer's button can't take fullscreen from the second (it is covered). Added (moved in from MapML-OpenLayers test/fullscreen.test.js and MapML-MapLibre tests/fullscreen-control.spec.ts and tests/context-menu.spec.ts): the button's title follows the state ('View fullscreen'/'Exit fullscreen'), the context menu item exits fullscreen as well as entering it, and the item's label follows the state as MapML.js's setViewFullScreenInnerHTML makes it. All three passed the fullscreen behaviour as they were. The label check exposed a menu-wide difference in both ports: MapML.js writes every map/layer/extent menu item as 'Label (<kbd>K</kbd>)', both ports wrote '<span>Label</span><kbd>K</kbd>' styled as a grey key-cap chip, with their own menu look (border, blue highlight, 13px font, 200px min width). Both now write MapML.js's markup (Copy's disclosure arrow on a trailing empty span) and carry MapML.js's .mapml-contextmenu CSS (compared by screenshot); CONTRACT.md 'Context menus' now says so. This should also move core/mapContextMenu and mapml-viewer/viewerContextMenu, whose text assertions read 'Back (Alt+Left Arrow)', closer to passing.",
+      "results": {
+        "MapML.js": {
+          "passed": 12,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@55a7022",
+          "date": "2026-11-17"
+        },
+        "MapML-OpenLayers": {
+          "passed": 12,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@929b2b1",
+          "date": "2026-11-17"
+        },
+        "MapML-MapLibre": {
+          "passed": 12,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@deb1e2c",
+          "date": "2026-11-17"
+        }
+      }
     },
     "core/history.test.js": {
       "status": "not-started"
@@ -1119,7 +1146,8 @@
         "status": "pending"
       },
       "test/fullscreen.test.js": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Its toggleFullScreen() API tests (stubbed requestFullscreen/exitFullscreen) and its light-DOM button test were deleted: superseded by core/fullscreenControl.test.js, which exercises both through the button and the menu with real fullscreen. The two shadow-root tests remain; they belong to elements/mapml-viewer/mapml-viewer-in-shadow-root.test.js."
       },
       "test/hidden-toggle.test.js": {
         "status": "pending"
@@ -1295,7 +1323,7 @@
       },
       "tests/context-menu.spec.ts": {
         "status": "pending",
-        "notes": "Its 'ContextMenu — arrow-key navigation' describe was deleted: superseded by core/ArrowKeyNavContextMenu.test.js, which took over its ArrowUp-wrap checks. The rest belongs to core/mapContextMenu*.test.js."
+        "notes": "Its 'ContextMenu — arrow-key navigation' describe was deleted: superseded by core/ArrowKeyNavContextMenu.test.js, which took over its ArrowUp-wrap checks. The rest belongs to core/mapContextMenu*.test.js. Its 'fullscreen menu label flips' test was deleted: superseded by core/fullscreenControl.test.js."
       },
       "tests/controls-list.spec.ts": {
         "status": "deleted",
@@ -1327,7 +1355,9 @@
         "notes": "Its two tests were upstream tests 2 and 4 (fetched features are focus stops; Tab back in lands on the centre feature), both covered by the spec, the fetched features through both <map-layer src> and <map-link rel=features>."
       },
       "tests/fullscreen-control.spec.ts": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "core/fullscreenControl.test.js",
+        "notes": "Its enter, exit and two-viewer cases are the spec's, with real fullscreen instead of a mocked API. Its 'second viewer's button transfers ownership' case asserted what only the mock allowed; with real fullscreen the first viewer is covered, as upstream asserts."
       },
       "tests/i18n.spec.ts": {
         "status": "pending"
