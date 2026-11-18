@@ -883,7 +883,34 @@
       "status": "not-started"
     },
     "core/mapContextMenu.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream ran on mapElement.html in one persistent context where each test went on from the state the previous one left, found menu items by position, pasted the clipboard into a <textarea> to read it, read focus through the web-map shadow root, slept after moves, and set the copy coordinate systems through the private _map.contextMenu (those four copy/paste tests and the opacity one, which used Leaflet layer-control markup, were quarantined as Leaflet-only, and an OL-only edit had broken its layer-menu tests). Now each test loads its own page (D4), in CBMTILE on upstream fixture and again in OSMTILE (D3) on a new counterpart, mapElementOSMTILE.html (a whole-world layer at z2-3, since a 500x600 map cannot sit at an integer zoom below 2 in every implementation; upstream textareas in OSMTILE). Items are found by contract data-id, menus by class and judged by visibility, the clipboard is read and written directly, controls are judged with expectControls (scoped to the first map, since upstream fixture has two), and moves are awaited on map-moveend at the target zoom (MapML.js back()/forward() pan, then zoom). Where the map is, is the top-left of its extent in TCRS at its zoom to within a pixel (MapML.js history replays scaled pixel positions, which land half a pixel either way): upstream values in CBMTILE, MapML.js measurements in OSMTILE. Copy Extent corners are checked to within half a pixel and Copy Location to within about half a pixel, with MapML.js markup otherwise exact. The copy coordinate systems are set through M.options, which the map menu reads each time it opens (as upstream tilematrix test noted), so the quarantined tests run again. Invalid pastes are judged by pasting a valid layer after them and finding only it added. Upstream layer-menu tests reach the layer control by Tab until it has focus. Added (moved in from MapML-OpenLayers test/context-menu.test.js, context-menu-copy.test.js, paste.test.js and toggle-controls.test.js, and MapML-MapLibre tests/context-menu.spec.ts): an item closes the menu, Back and Reload disabled with Forward enabled after going back to the start, Reload empties the history, Toggle Controls hides the scale bar but leaves the attribution, T toggles controls only while the menu is open, Toggle Controls disabled on a map created without controls, items enabled and Copy aria-haspopup, Copy Extent in gcrs, a pasted layer enabled in the layer control, pasting a GeoJSON Feature, a GeoJSON URL and a MapML URL, and View Map Source (click and V) showing the markup as connected. CONTRACT.md Context menus now says what the map menu items do. Fixed MapML-OpenLayers: Toggle Controls was disabled whenever controls were off, so the menu could not bring them back (MapML.js sets the item only when the map is created or controlslist changes); Copy Map kept web-map shadow host div and style, the tabindex OL adds to the host, and lat/lon rewritten by the first (unmoved) moveend round-tripping the centre through EPSG:4326 (lat=\"46.99999999999995\"; also after a re-attach); the copy coordinate systems were read from M.options only once. Fixed MapML-MapLibre: Copy Map kept web-map shadow host div; viewers lacked role=\"application\" (MapML.js issue #274); Copy Location fell back to gcrs outside OSMTILE (the CRS helpers already handled every projection); the map menu was clamped against the web-map border box, so near the right edge an item wrapped and the menu overhung the bottom of the map. Left for core/mapContextMenuKeyboard: the ports Alt+Arrow, ContextMenu-key and Shift+F10-toggle tests, MapML-MapLibre reload-control-after-Back and long-press tests.",
+      "results": {
+        "MapML.js": {
+          "passed": 74,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@fcf2a58",
+          "date": "2026-11-18"
+        },
+        "MapML-OpenLayers": {
+          "passed": 74,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@b142954",
+          "date": "2026-11-18"
+        },
+        "MapML-MapLibre": {
+          "passed": 74,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@5b3f857",
+          "date": "2026-11-18"
+        }
+      }
     },
     "core/mapContextMenuKeyboard.test.js": {
       "status": "not-started"
@@ -1234,11 +1261,13 @@
         "notes": "Its 'keyboard-shortcuts button is left-most and opens the dialog' test was deleted: superseded by core/kbdAttribution.test.js, which took over opening the dialog with the mouse."
       },
       "test/context-menu-copy.test.js": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "core/mapContextMenu.test.js",
+        "notes": "Its Copy submenu, aria-haspopup, Copy Map/Extent/Location tests moved into the spec; its ArrowRight-on-Copy test is covered by core/ArrowKeyNavContextMenu.test.js."
       },
       "test/context-menu.test.js": {
         "status": "pending",
-        "notes": "'arrow keys navigate the open menu without panning the map' was deleted: superseded by core/ArrowKeyNavContextMenu.test.js, which took over its no-pan check. The rest belongs to core/mapContextMenu*.test.js."
+        "notes": "Superseded and deleted: its menu items, Back/Reload states, Back, an item closing the menu, Escape and View Source (click and V) tests, by core/mapContextMenu.test.js; its arrow-key no-pan test, by core/ArrowKeyNavContextMenu.test.js. What remains (Alt+ArrowLeft) belongs to core/mapContextMenuKeyboard.test.js."
       },
       "test/custom-projection-disable.test.js": {
         "status": "pending"
@@ -1384,7 +1413,9 @@
         "status": "pending"
       },
       "test/paste.test.js": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "core/mapContextMenu.test.js",
+        "notes": "Its Paste item, <map-feature>, <map-layer> and invalid-text tests are covered by the spec."
       },
       "test/pmtiles.test.js": {
         "status": "pending"
@@ -1447,7 +1478,9 @@
         "status": "pending"
       },
       "test/toggle-controls.test.js": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "core/mapContextMenu.test.js",
+        "notes": "Its hide/restore and T-shortcut tests moved into the spec; its assertion that the item is disabled while controls are off was wrong (see the spec notes)."
       },
       "test/web-map.test.js": {
         "status": "pending"
@@ -1464,7 +1497,7 @@
       },
       "tests/context-menu.spec.ts": {
         "status": "pending",
-        "notes": "Its 'ContextMenu — arrow-key navigation' describe was deleted: superseded by core/ArrowKeyNavContextMenu.test.js, which took over its ArrowUp-wrap checks. The rest belongs to core/mapContextMenu*.test.js. Its 'fullscreen menu label flips' test was deleted: superseded by core/fullscreenControl.test.js."
+        "notes": "Its arrow-key navigation describe was deleted, superseded by core/ArrowKeyNavContextMenu.test.js; its fullscreen menu label test, by core/fullscreenControl.test.js. Its open/Escape, labels, Back/Forward/Reload state, Back, Reload, T, Toggle Controls, enabled-items and item-order tests, and its Copy submenu, Paste and View Source describes were deleted, superseded by core/mapContextMenu.test.js (ArrowLeft in the submenu by core/ArrowKeyNavContextMenu.test.js). What remains (Alt+Arrow, the ContextMenu key, Shift+F10 toggling, the reload control after Back, menu fullscreen targeting the host, long press) belongs to core/mapContextMenuKeyboard.test.js and later specs."
       },
       "tests/controls-list.spec.ts": {
         "status": "deleted",

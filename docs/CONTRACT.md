@@ -82,13 +82,43 @@ Arrow)`); Copy adds an empty `<span>` after it, which carries the disclosure
 arrow, and the copy submenu's items are the bare label. The fullscreen item
 reads the locale's `btnExitFullScreen` while its viewer is fullscreen, and
 `btnFullScreen` otherwise. The menus look as MapML.js's do (its
-`.mapml-contextmenu` rules in `mapml.css`).
+`.mapml-contextmenu` rules in `mapml.css`), and a menu opened near an edge
+of the map is moved to fit inside it.
 
-| Implementation   | Conforms?                                                                                                                 |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference)                                                                                                       |
-| MapML-OpenLayers | yes, since its `cross-port: core/fullscreenControl` commit (it wrote `<span>Label</span><kbd>K</kbd>`, as a key-cap chip) |
-| MapML-MapLibre   | yes, since its `cross-port: core/fullscreenControl` commit (likewise)                                                     |
+What the map menu's items do is MapML.js's (`ContextMenu.js`,
+`Util._pasteLayer`):
+
+- **Toggle Controls** switches `controls` both ways (as does `T` while the
+  menu is open). As in MapML.js (`_toggleControls`), the item is disabled on
+  a map that had no `controls` when it was created, or when its
+  `controlslist` last changed; switching `controls` leaves it as it is.
+- **Copy Map** copies the viewer's markup, as `outerHTML` gives it but without
+  anything the implementation put in the viewer's light DOM for itself
+  (MapML.js strips web-map's `<div class="mapml-web-map">` and its `<style>`s).
+  The viewer element carries `role="application"`, as in MapML.js, and its
+  `lat` and `lon` are only rewritten when the map moves.
+- **Copy Extent** copies a `<map-meta name="extent">` in the coordinate
+  system named by `M.options.defaultExtCoor` (`pcrs` by default: corners
+  rounded to the metre; `gcrs`: the extent's longitudes and latitudes as
+  `viewer.extent` gives them).
+- **Copy Location** copies MapML.js's `<map-feature>` snippet for the point
+  where the menu was opened (the map centre when it was opened from the
+  keyboard), in the coordinate system named by `M.options.defaultLocCoor`
+  (`gcrs` by default, to six decimals; `tilematrix` puts the tile's column
+  and row in the properties and keeps the point in `gcrs`). Both options are
+  read each time the map menu opens, so a page can change them at any time.
+- **Paste** appends what is on the clipboard: a `<map-layer>` as it is, a
+  `<map-feature>` in a "Pasted Layer" in the map's projection, GeoJSON
+  through `geojson2mapml`, and a URL as GeoJSON (by its content type or
+  extension) or else as a `<map-layer src>`. Anything else is ignored.
+- **View Map Source** opens, in a new window, the viewer's markup as it was
+  when it connected, as text.
+
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                         |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                                                                                                                                                                                                                                                                                               |
+| MapML-OpenLayers | yes, since its `cross-port: core/fullscreenControl` commit (it wrote `<span>Label</span><kbd>K</kbd>`, as a key-cap chip); the map menu's actions since its `cross-port: core/mapContextMenu` commit (Toggle Controls was disabled while controls were off, Copy Map kept web-map's internals, its own `tabindex` and a round-tripped `lat`, and the copy coordinate systems were read only once) |
+| MapML-MapLibre   | yes, since its `cross-port: core/fullscreenControl` commit (likewise); the map menu's actions since its `cross-port: core/mapContextMenu` commit (Copy Map kept web-map's shadow host div and lacked `role="application"`, Copy Location fell back to `gcrs` outside OSMTILE, and the menu overhung a web-map's bottom edge)                                                                      |
 
 ## Movement announcements: `.mapml-screen-reader-output`
 

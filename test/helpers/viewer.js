@@ -86,12 +86,13 @@ export const CONTROLS = {
  * the same check as upstream's `toBeHidden()`. It is deliberately not any one
  * attribute: MapML.js, for one, hides a control by setting `hidden` on it and
  * on its children, and can leave the container without `hidden` while the
- * control is still invisible (docs/PLAN.md, D9).
+ * control is still invisible (docs/PLAN.md, D9). Pass a viewer's locator as
+ * `scope` on a page with more than one viewer.
  */
-export async function controlState(page, names) {
+export async function controlState(page, names, scope = page) {
   const state = {};
   for (const name of names) {
-    const control = page.locator(`[data-testid="${CONTROLS[name]}"]`);
+    const control = scope.locator(`[data-testid="${CONTROLS[name]}"]`);
     const count = await control.count();
     if (count > 1) state[name] = `duplicated (${count})`;
     else if (count === 0) state[name] = 'absent';
@@ -103,10 +104,10 @@ export async function controlState(page, names) {
 /**
  * Wait (up to the expect timeout) for the named controls to reach `expected`,
  * e.g. `{ zoom: 'shown', layer: 'hidden' }`. A mismatch reports every named
- * control at once.
+ * control at once. `scope` as for controlState.
  */
-export async function expectControls(page, expected) {
+export async function expectControls(page, expected, scope = page) {
   await expect
-    .poll(() => controlState(page, Object.keys(expected)))
+    .poll(() => controlState(page, Object.keys(expected), scope))
     .toEqual(expected);
 }
