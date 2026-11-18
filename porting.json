@@ -850,7 +850,34 @@
       }
     },
     "core/layerContextMenuKeyboard.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream ran in one persistent context where each test went on from the state the previous one left, reached the layer control through Leaflet's markup (the fourth a[role=button], the layer by its 'CBMT - INLINE✕' row text), pressed each key on a locator (which focuses the element first, so its Tab and Shift+Tab steps never had to move focus themselves), pasted the clipboard into a <textarea> to read it, and judged Zoom To by the map's exact lat/lon. Now each test loads its own page (D4), in CBMTILE on upstream's fixture and in OSMTILE (D3) on layerContextMenu.test.js's counterpart, layerContextMenuOSMTILE.html. The keyboard walk is upstream's: Tab from the map until focus is in the layer-control (not a fixed count of controls), Enter to open it, Shift+F10 on the layer's checkbox; the keys then go to the focused menu item, checked at each step (by data-id), so Tab and Shift+Tab are seen to move and wrap. The clipboard is read directly (emptied first, so the copy is seen to happen). Zoom To is checked as the map's TCRS bounds at its zoom from the public extent, as in layerContextMenu.test.js (the same as its extent's): the three agree on them, where their lat/lon after Zoom To differ by a fraction of a pixel (MapML.js 78.35553, -151.71482, upstream's values; the ports 78.35932, -151.92384). The starting position is compared to 6 decimals: MapML-OpenLayers reports lat 46.99999999999995 for the fixture's 47 (its centre round-trips through transform()). No implementation changes. MapML-MapLibre tests/layer-context-menu.spec.ts's Shift+F10 describe was deleted (superseded).",
+      "results": {
+        "MapML.js": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@e92b65a",
+          "date": "2026-11-17"
+        },
+        "MapML-OpenLayers": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@6b7a3a9",
+          "date": "2026-11-17"
+        },
+        "MapML-MapLibre": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@5fe51fa",
+          "date": "2026-11-17"
+        }
+      }
     },
     "core/linkTypes.test.js": {
       "status": "not-started"
@@ -1484,7 +1511,7 @@
       },
       "tests/layer-context-menu.spec.ts": {
         "status": "pending",
-        "notes": "Its 'layer context menu' tests (except one) and its 'layer / extent menu — arrow-key navigation' describe were deleted: superseded by core/layerContextMenu.test.js (which took over its labels, Escape, Z/L, the hidden-layer regression, the extent menu's precedence, the mouse-click Zoom To and the right-click-on-the-map checks) and core/ArrowKeyNavContextMenu.test.js; their mouse-open focus expectation is superseded by the spec's MapML.js behaviour. Left: 'extent menu Z falls back to the owning layer's <map-meta name=\"extent\">' (an extent's bounds when its inputs are unbounded; belongs with the map-extent specs) and the Shift+F10 describe, for core/layerContextMenuKeyboard.test.js."
+        "notes": "Its 'layer context menu' tests (except one) and its 'layer / extent menu — arrow-key navigation' describe were deleted: superseded by core/layerContextMenu.test.js (which took over its labels, Escape, Z/L, the hidden-layer regression, the extent menu's precedence, the mouse-click Zoom To and the right-click-on-the-map checks) and core/ArrowKeyNavContextMenu.test.js; their mouse-open focus expectation is superseded by the spec's MapML.js behaviour. Left: 'extent menu Z falls back to the owning layer's <map-meta name=\"extent\">' (an extent's bounds when its inputs are unbounded; belongs with the map-extent specs). Its Shift+F10 describe was deleted too: superseded by core/layerContextMenuKeyboard.test.js."
       },
       "tests/layer-reorder.spec.ts": {
         "status": "pending"
