@@ -114,6 +114,13 @@ What the map menu's items do is MapML.js's (`ContextMenu.js`,
 - **View Map Source** opens, in a new window, the viewer's markup as it was
   when it connected, as text.
 
+The map menu's keys are MapML.js's: Shift+F10 and the ContextMenu key open
+it on its first enabled item, and close it again; Tab and ArrowDown
+(Shift+Tab and ArrowUp) move to the next (previous) enabled item, wrapping,
+without scrolling the page. While the map has focus, with the menu closed,
+Alt+Left Arrow, Alt+Right Arrow and Ctrl+R are Back, Forward and Reload
+(the map's, not the page's).
+
 | Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                         |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | MapML.js         | yes (the reference)                                                                                                                                                                                                                                                                                                                                                                               |
