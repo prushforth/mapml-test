@@ -1000,7 +1000,34 @@
       }
     },
     "core/mapFeature.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream ran each describe in one persistent context where each test started from the page, map position and focus the previous one left, read the map zoom right after zoomTo() (only Leaflet moves synchronously), and judged popups, focus and visited links by Leaflet’s panes, SVG <g>/<path>s and private _groupEl/_map, so five tests were quarantined. Now each test loads its own page (D4). The element API and event tests run in CBMTILE on upstream’s mapFeature.html and a new mapFeature1CBMTILE.html, and in OSMTILE on a new mapFeatureOSMTILE.html (the button, table, link and event features in gcrs around the centre, linking to data/osmtile layers, with us_pop_density_osmtile.mapml as the remote layer) and upstream’s mapFeature1.html (D3); the point extents, their zoomTo() and mapml2geojson() stay CBMTILE. zoomTo() is judged once map-moveend has fired, the ‘zoom attribute = 2’ case after first moving the map away (upstream’s map was already at zoom 2). Focus is read as the focused stop’s accessible name, ‘on the map’ as :focus-within with no stop focused, and popups as visible .mapml-popup-content. Interactivity: upstream compared two extents with ===, which always differ; now the .table feature’s bottom edge is moved south and its extent is polled until it follows (MapML.js updates it only once its MutationObserver has run). Default click: the link feature’s click() is judged by the layer its own link adds (MapML.js follows the linked point’s link too and adds two, which upstream counted); the visited marking is the renderer’s and not asserted. Upstream’s expected GeoJSON for the tilematrix and tcrs features recorded a MapML.js bug: Util.mapml2geojson unprojects every coordinate as map-CRS pcrs, whatever the cs (11 11 came out ~11 m from CBMTILE’s origin). mapFeature.data.js now holds the coordinates transformed from their cs at zoom 2 (computed with proj4 and checked against MapML.js’s own extent.gcrs), and the two geojson tests are test.fixme on MapML.js and MapML-OpenLayers (which ported the same code). CONTRACT.md gains ‘Feature elements: <map-feature> methods and events’. Fixed MapML-OpenLayers: no focus/blur events on <map-feature>, originalEvent.stopPropagation() did not stop the popup (click() set no originalEvent), focus() did nothing for a feature out of view, an edited feature kept its old extent (the subtree MutationObserver, now ported), zoomTo() fitted the raw geometry (a point went to the layer max zoom; now getZoomToZoom, ported). Fixed MapML-MapLibre: no focus()/blur()/click() of its own (focus and blur did nothing, click opened no popup and followed no link), no focus/blur events, a pointer click dispatched no click on the <map-feature>, zoomTo() ignored the zoom attribute and fitted points at their native zoom (now getZoomToZoom), extent.zoom lacked minNativeZoom/maxNativeZoom, and mapml2geojson() ignored cs, returned an empty geometry for a <map-a>-wrapped collection and kept whitespace in prop0. The port tests on features (MapML-OpenLayers test/feature.test.js, feature-a11y.test.js, feature-interaction.test.js, mapml2geojson.test.js; MapML-MapLibre tests/map-feature.spec.ts, mapml2geojson.spec.ts) stay pending: they mostly cover rendering, keyboard navigation, popups, tooltips and geometry types, for other specs.",
+      "results": {
+        "MapML.js": {
+          "passed": 26,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 2,
+          "build": "cross-port-tests@035172d",
+          "date": "2026-11-19"
+        },
+        "MapML-OpenLayers": {
+          "passed": 26,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 2,
+          "build": "cross-port-tests@11f795a",
+          "date": "2026-11-19"
+        },
+        "MapML-MapLibre": {
+          "passed": 28,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@e52c19b",
+          "date": "2026-11-19"
+        }
+      }
     },
     "core/mapSpan-leaflet.test.js": {
       "status": "not-started"

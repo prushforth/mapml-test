@@ -251,6 +251,57 @@ feature's Leaflet tooltip). A linked sub-part's stop shows none, and none
 shows once focus has left the stops. MapML.js fades a closing tooltip out
 over 200ms, so specs wait for the count of visible ones to settle.
 
+## Feature elements: `<map-feature>` methods and events
+
+As in MapML.js (`map-feature.js`, and `Util.mapml2geojson` for one feature):
+
+- `focus()` moves focus to the feature's focus stop (see "Feature focus
+  stops"), and `blur()`, while that stop has focus, moves focus back to the
+  map (inside the viewer, not on a stop). As MapML.js draws, and so can
+  focus, every feature of a shown layer in its zoom range, `focus()` also
+  works on a feature out of view, whose stop is then out of the tab order.
+- When a feature's stop gains or loses focus, by keyboard, pointer,
+  `focus()` or `blur()`, a `focus` or `blur` event (a `FocusEvent`) is
+  dispatched on its `<map-feature>`, so the element's `onfocus`/`onblur`
+  handlers (property or content attribute) and its listeners run.
+- A click on a feature, by the pointer or by its `click()`, dispatches a
+  cancelable `click` event on its `<map-feature>` whose `originalEvent` is
+  the event behind it (for `click()`, a synthetic `MouseEvent`). A linked
+  feature then follows its link. Unless a handler has called
+  `originalEvent.stopPropagation()`, a feature with `<map-properties>` opens
+  its popup, or closes it if it is open; a feature without opens none.
+  (MapML.js's `click()` follows the link of every linked part of the
+  feature, so a linked feature whose collection holds a linked point follows
+  both; specs only rely on the feature's own link.)
+- A change to the feature's content (`<map-coordinates>`,
+  `<map-properties>`, ...) or to its `zoom`, `min` or `max` re-renders it,
+  and its `extent` follows once the change has been observed (MapML.js
+  observes with a `MutationObserver`, so not synchronously).
+- `extent` is MapML.js's object: `topLeft` and `bottomRight`, each with
+  `tcrs` and `tilematrix` (one `{horizontal, vertical}` per zoom of the
+  projection), `gcrs` and `pcrs`; `projection`; and `zoom`, `{minZoom,
+maxZoom, minNativeZoom, maxNativeZoom}`: the feature's `min` and `max`, and
+  its native zoom twice. The native zoom is the `zoom` attribute, or else the
+  map's zoom when the feature connected. A lone `<map-point>`'s extent is a
+  tile centred on it at that zoom.
+- `zoomTo()` centres the map on the centre of the feature's `extent`, at
+  MapML.js's `getZoomToZoom()`: the `zoom` attribute if there is one, else
+  the greatest zoom at which the extent fits in the map, kept within the
+  feature's `min` and `max`; either way kept within its layer's zoom range.
+- `mapml2geojson(options)` returns MapML.js's GeoJSON `Feature`: coordinates
+  transformed from the feature's `cs` (at its native zoom, for `tcrs` and
+  `tilematrix`) to `gcrs` unless `transform` is false; `<map-a>` and
+  `<map-span>` wrappers dropped, so a wrapped `<map-geometrycollection>` is a
+  `GeometryCollection`; `properties` from `propertyFunction`, else from a
+  `<table>` in `<map-properties>`, else `{prop0: <its text>}`, or `null`
+  without `<map-properties>`.
+
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference), except that `mapml2geojson()` unprojects every coordinate from the map's CRS as if it were `pcrs`, whatever the `cs` (`Util.mapml2geojson`; `test.fixme` in core/mapFeature)                                                                                                       |
+| MapML-OpenLayers | yes, since its `cross-port: core/mapFeature` commit (no `focus`/`blur` events, `stopPropagation()` on `originalEvent` was ignored, `focus()` did nothing out of view, an edited feature kept its old extent, and `zoomTo()` fitted the raw geometry), except `mapml2geojson()`'s `cs`, as MapML.js      |
+| MapML-MapLibre   | yes, since its `cross-port: core/mapFeature` commit (no `focus()`, `blur()` or `click()` beyond the native ones, no `focus`/`blur` events, no `click` on a pointer click, `zoomTo()` ignored `zoom`, `extent.zoom` lacked the native zooms, and `mapml2geojson()` ignored `cs` and wrapped collections) |
+
 ## Debug mode: `.mapml-debug`
 
 `viewer.toggleDebug()` (or the map menu's `toggle-debug` item) turns debug
