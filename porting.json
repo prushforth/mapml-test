@@ -970,7 +970,34 @@
       "notes": "Upstream ran in one persistent context where each test went on from the state the previous one left, found menu items by their text, and pressed each key on a locator, which focuses the element first, so its Tab, Shift+Tab and ArrowDown steps never had to move focus themselves; it reached the feature the same way and judged scrolling by the map's position on the page. Now each test loads its own page (D4), in CBMTILE on upstream's fixtures and in OSMTILE (D3) on counterparts: historyOSMTILE.html for mapml-viewer.html, and a new mapContextMenuOSMTILE.html for mapContextMenu.html (its tile layer is osmtile-z18.mapml, so the map can sit at zoom 2). The menu is opened as upstream opens it (a click on the map, then Shift+F10) and the keys go to the focused item, checked at every step by data-id, so Tab and Shift+Tab are seen to move and wrap. The feature is reached by Tab from the map (two Tabs in MapML.js and MapML-MapLibre, one in MapML-OpenLayers), and scrolling is judged by window.scrollY as well as the map's position (an ArrowDown the menu didn't stop scrolls this page 434px). Shift+F10 on the feature asserts only upstream's no error: MapML.js opens no menu there (ContextMenu._show returns early for features, added with the fix for that error in MapML.js #844), while MapML-OpenLayers and MapML-MapLibre open the map menu; left as it is, by decision. Added (moved in from MapML-OpenLayers test/context-menu.test.js and MapML-MapLibre tests/context-menu.spec.ts): Alt+Left Arrow and Alt+Right Arrow go back and forward with the menu closed, the reload control following; Ctrl+R reloads the map and not the page (untested anywhere before, though the menu advertises it); Shift+F10 and the ContextMenu key open the menu on its first enabled item (Back, after a move) and close it again. CONTRACT.md Context menus now says what the map menu's keys do. No implementation changes."
     },
     "core/mapElement.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream ran in one persistent context where each test went on from the map position the previous one left, slept after loading and moving, compared the extent exactly, found the reload button by Leaflet control markup and read the private _history (quarantined as Leaflet-only), and read the attribution control through the private _map. Now each test loads its own page (D4), in CBMTILE on upstream fixture and again in OSMTILE on mapElementOSMTILE.html (D3), and moves are awaited on map-moveend. The extent's top-left is checked to within a pixel at the map's zoom in pcrs, gcrs, and tilematrix and tcrs at zoom 0 (Leaflet rounds its pixel origin to a whole pixel; MapML-OpenLayers is up to half a pixel off it): upstream values in CBMTILE, MapML.js measurements in OSMTILE. gcrs is checked in OSMTILE only: MapML.js's extent takes the top-left longitude from the bottom-left corner and the latitude from the top-right one (Util._convertAndFormatPCRS unprojects only the PCRS min and max), which is the top-left corner only where meridians and parallels are straight; in CBMTILE (LCC) it is neither corner (upstream's z0 view reports (-128.08, -3.39) where the corner is (125.84, -1.43)), and upstream's views reach past the North Pole anyway. All three implementations currently agree with MapML.js on this. Reload is the contract reload-control, and the emptied history is the reload button disabled. Added: the default projection of a <mapml-viewer> as well as a web-map, and the attribution control's role and label in a French viewer; moved in from MapML-OpenLayers test/attribution.test.js: the attribution toggle named (aria-label and title) with the same label. Fixed MapML-MapLibre: the attribution group's aria-label was hardcoded in English, so a lang=fr viewer announced 'Map data attribution' while its toggle read the French btnAttribution (MapML.js and MapML-OpenLayers use the locale's btnAttribution).",
+      "results": {
+        "MapML.js": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@5014aef",
+          "date": "2026-11-19"
+        },
+        "MapML-OpenLayers": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@37a7967",
+          "date": "2026-11-19"
+        },
+        "MapML-MapLibre": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@d5f0666",
+          "date": "2026-11-19"
+        }
+      }
     },
     "core/mapFeature.test.js": {
       "status": "not-started"
@@ -1312,7 +1339,7 @@
       },
       "test/attribution.test.js": {
         "status": "pending",
-        "notes": "Its 'keyboard-shortcuts button is left-most and opens the dialog' test was deleted: superseded by core/kbdAttribution.test.js, which took over opening the dialog with the mouse."
+        "notes": "Its 'keyboard-shortcuts button is left-most and opens the dialog' test was deleted: superseded by core/kbdAttribution.test.js, which took over opening the dialog with the mouse. Its 'exposes a localized aria-label and role on the control' test was deleted: superseded by core/mapElement.test.js, which took over the toggle's name."
       },
       "test/context-menu-copy.test.js": {
         "status": "deleted",
@@ -1549,7 +1576,8 @@
         "notes": "Its live-region ARIA check moved into the spec. Not moved: the repeated-Minus-at-min-zoom test, which accepted either of two outcomes, and the out-of-bounds zoom via renderer.map.jumpTo (private; the spec reaches it by keyboard). It also expected the bound message to remain after a bounce, contrary to upstream; MapML-MapLibre was fixed. demo/announce-movement.html stays as a demo."
       },
       "tests/attribution.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Its first test's role and aria-label check is covered by core/mapElement.test.js; the rest (attribution kept with controls off or any controlslist token, the Community Group prefix and attribution order) is not yet."
       },
       "tests/context-menu.spec.ts": {
         "status": "pending",
@@ -1771,7 +1799,9 @@
         "status": "pending"
       },
       "tests/map-element.spec.ts": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "core/mapElement.test.js",
+        "notes": "A port of upstream's spec; deleted with its fixture demo/map-element.html. Its reload check read the MapML-MapLibre historyLength; the spec judges the reload button instead."
       },
       "tests/maplibre-projection.spec.ts": {
         "status": "pending"
