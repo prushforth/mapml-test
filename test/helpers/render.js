@@ -8,6 +8,11 @@
 //   trackRequests - the layer is ACTIVE: it fetched its content, and it loaded
 //   mapPixels     - something RENDERED: the map surface changed
 //
+// and differingPixels / pixelsOfColour say WHERE two captures differ, or where
+// a capture shows a colour, for specs about what a piece of markup draws
+// (compare it with markup that should draw the same, or style it in a colour
+// nothing else on the map has).
+//
 // The tiles are the real ones under e2e/data/tiles, so a failing run's
 // screenshot still looks like a map.
 import { expect } from '@playwright/test';
@@ -82,18 +87,89 @@ export async function mapPixels(page, selector = ANY_VIEWER, size = 200) {
   });
 }
 
-/** Same, but waits for two identical captures, so a baseline is never mid-paint. */
-export async function settledMapPixels(page, selector, size) {
+/**
+ * Same, but waits for two identical captures, so a baseline is never
+ * mid-paint. `timeout` (ms) is the poll's, for content slow to draw.
+ */
+export async function settledMapPixels(page, selector, size, { timeout } = {}) {
   let previous = null;
   await expect
-    .poll(async () => {
-      const current = await mapPixels(page, selector, size);
-      const settled = previous !== null && current.equals(previous);
-      previous = current;
-      return settled;
-    })
+    .poll(
+      async () => {
+        const current = await mapPixels(page, selector, size);
+        const settled = previous !== null && current.equals(previous);
+        previous = current;
+        return settled;
+      },
+      { timeout }
+    )
     .toBe(true);
   return previous;
+}
+
+/**
+ * Where two same-sized captures (`mapPixels`, `settledMapPixels`) differ: the
+ * [x, y] of every pixel where some channel differs by more than `tolerance`
+ * (by default, at all), in CSS px from the captures' top left. Empty when
+ * they are the same.
+ */
+export function differingPixels(page, a, b, tolerance = 0) {
+  return pixelPositions(page, [a, b], { tolerance });
+}
+
+/**
+ * Where a capture is drawn in `colour` ([r, g, b]): the [x, y] of every pixel
+ * whose channels are each within `tolerance` of it, in CSS px from the
+ * capture's top left.
+ */
+export function pixelsOfColour(page, capture, colour, tolerance = 0) {
+  return pixelPositions(page, [capture], { colour, tolerance });
+}
+
+// The positions of the pixels of captures[0] that differ from captures[1] by
+// more than `tolerance` in some channel, or, given a colour, that are within
+// `tolerance` of it in every channel.
+function pixelPositions(page, captures, { colour, tolerance }) {
+  return page.evaluate(
+    async ({ captures, colour, tolerance }) => {
+      const decode = async (b64) => {
+        const blob = await (await fetch(`data:image/png;base64,${b64}`)).blob();
+        const image = await createImageBitmap(blob);
+        const canvas = new OffscreenCanvas(image.width, image.height);
+        const context = canvas.getContext('2d');
+        context.drawImage(image, 0, 0);
+        return context.getImageData(0, 0, image.width, image.height);
+      };
+      const [first, second] = await Promise.all(captures.map(decode));
+      const selected = colour
+        ? (i) =>
+            colour.every(
+              (c, channel) => Math.abs(first.data[i + channel] - c) <= tolerance
+            )
+        : (i) =>
+            [0, 1, 2, 3].some(
+              (channel) =>
+                Math.abs(first.data[i + channel] - second.data[i + channel]) >
+                tolerance
+            );
+      const out = [];
+      for (let i = 0; i < first.data.length; i += 4) {
+        if (selected(i)) {
+          const p = i / 4;
+          out.push([
+            (p % first.width) / devicePixelRatio,
+            Math.floor(p / first.width) / devicePixelRatio
+          ]);
+        }
+      }
+      return out;
+    },
+    {
+      captures: captures.map((c) => c.toString('base64')),
+      colour,
+      tolerance
+    }
+  );
 }
 
 /**

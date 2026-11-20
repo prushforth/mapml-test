@@ -123,7 +123,10 @@ remaining tests are reported as not run instead of failing misleadingly.
 
 Use [test/helpers/render.js](../test/helpers/render.js): `trackRequests` (the
 layer fetched its resources) and `mapPixels` / `settledMapPixels` (the map
-changed). Pixels are only compared with another capture from the same run;
+changed). To test what a piece of markup draws, compare its capture with one
+of markup that should draw the same, or style it in a colour nothing else on
+the map has: `differingPixels` and `pixelsOfColour` say where (e.g.
+core/mapSpan). Pixels are only compared with another capture from the same run;
 the implementations never agree pixel for pixel. Upstream's screenshot
 baselines are Leaflet renderings and are not used for the other
 implementations.
