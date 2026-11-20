@@ -26,8 +26,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 2,
@@ -61,8 +61,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 34,
@@ -97,8 +97,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 34,
@@ -126,8 +126,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 12,
@@ -156,8 +156,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 3,
@@ -186,8 +186,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 8,
@@ -221,8 +221,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 12,
@@ -251,8 +251,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 1,
@@ -281,8 +281,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 1,
@@ -311,8 +311,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 3,
@@ -341,8 +341,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 3,
@@ -371,8 +371,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 2,
@@ -402,8 +402,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 12,
@@ -432,8 +432,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 10,
@@ -461,8 +461,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 8,
@@ -491,8 +491,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 14,
@@ -530,8 +530,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 44,
@@ -561,8 +561,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 14,
@@ -590,8 +590,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 14,
@@ -621,8 +621,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 6,
@@ -650,8 +650,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 10,
@@ -685,8 +685,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 4,
@@ -716,8 +716,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 12,
@@ -746,8 +746,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 12,
@@ -776,8 +776,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 6,
@@ -805,8 +805,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 14,
@@ -836,8 +836,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 26,
@@ -866,8 +866,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 8,
@@ -896,8 +896,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@05d2e28",
-          "date": "2026-11-19"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 16,
@@ -926,8 +926,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 74,
@@ -955,8 +955,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8b4a94a",
-          "date": "2026-11-18"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 16,
@@ -986,8 +986,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@37a7967",
-          "date": "2026-11-19"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 10,
@@ -1016,8 +1016,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 2,
-          "build": "cross-port-tests@11f795a",
-          "date": "2026-11-19"
+          "build": "cross-port-tests@ed02588",
+          "date": "2026-11-20"
         },
         "MapML-MapLibre": {
           "passed": 28,
@@ -1045,7 +1045,7 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@94dc2ef",
+          "build": "cross-port-tests@ed02588",
           "date": "2026-11-20"
         },
         "MapML-MapLibre": {
@@ -1057,7 +1057,7 @@
           "date": "2026-11-20"
         }
       },
-      "notes": "Was quarantined as mapSpan-leaflet.test.js: it read Leaflet's SVG (the style and d of the paths of the first feature in the first tile, found by position) in one persistent context. Its second test (MapML.js#559) only reached the feature it meant, fclass.73, because the fixture's tref ({row}_{col}) loaded a single tile file holding that feature alone (data/osmtile/2/1_1.mapml) and 404ed the rest; with the tiles' real paths ({row}/{col}) its selector found another feature. Rewritten to judge what the viewers paint (D5): each test loads its own page (D4), in WGS84 (@WGS84, upstream's projection for the first test, mapSpan.html) and OSMTILE (mapSpanOSMTILE.html), each with seven viewers that differ only in their markup. Tile boundaries: upstream's tiles (all of them now), with the noline spans styled red; drawn, the red lies only along tile boundaries (from the viewer's public extent), and with display:none there is none. Outline: an inline square whose western edge is a hidden span (the ring's last run; and the first and last, each half the edge) paints the same as a fill-only polygon plus a line along the rest of its outline, and not like the closed polygon. Each span wraps just the segment it styles (no vertex is repeated in the text run), as in the tile data, so the edges joining a text run to its neighbouring spans must be drawn too. #559: the same square pretty-printed and compact paints the same. Pixels are compared within 2 levels per channel: MapLibre's GPU fill rounds a level differently when the ring starts at another vertex. Checked the tests catch what they should: with MapML.js's #559 fix taken out of its build, both inline tests fail (the outline becomes the pin); without display:none, all six fail. New render.js helpers differingPixels and pixelsOfColour (positions where two captures differ, or a capture shows a colour), and a timeout option on settledMapPixels. Fixed MapML-MapLibre: stroke:none / fill:none became an invalid colour in the paint expression, so MapLibre dropped every author style on the layer (the reference drew in the default blue); none is now a transparent colour. Fixed MapML-MapLibre: it stroked each text run of a span-bearing boundary on its own, without the edges joining it to its neighbouring spans (MapML.js path.js _generateOutlinePoints), so wherever a text run and a span don't share a vertex (the tile data's case) the outline had a gap; boundarySegmentsFromElement now joins them, wrapping around in a polygon ring. Not fixed, noted: MapML-OpenLayers takes ~5s to draw the two WGS84 tile documents (1.7MB) per viewer, mostly in <map-feature>.getMeta()/_getFallbackCS(), which query the <map-link>'s whole shadow root for a cs/zoom meta for every grafted feature; beforeEach waits up to 20s for the tiled viewers to settle. Removed (superseded): the <map-span> tests of MapML-OpenLayers test/text-mapml-tiles.test.js and MapML-MapLibre tests/link-tile-mapml.spec.ts. data/tiles/osmtile/2/1_1.mapml is now unused, kept as upstream data; mapSpan.css, the old fixture's stylesheet, is deleted (each layer now carries its own <map-style>)."
+      "notes": "Was quarantined as mapSpan-leaflet.test.js: it read Leaflet's SVG (the style and d of the paths of the first feature in the first tile, found by position) in one persistent context. Its second test (MapML.js#559) only reached the feature it meant, fclass.73, because the fixture's tref ({row}_{col}) loaded a single tile file holding that feature alone (data/osmtile/2/1_1.mapml) and 404ed the rest; with the tiles' real paths ({row}/{col}) its selector found another feature. Rewritten to judge what the viewers paint (D5): each test loads its own page (D4), in WGS84 (@WGS84, upstream's projection for the first test, mapSpan.html) and OSMTILE (mapSpanOSMTILE.html), each with seven viewers that differ only in their markup. Tile boundaries: upstream's tiles (all of them now), with the noline spans styled red; drawn, the red lies only along tile boundaries (from the viewer's public extent), and with display:none there is none. Outline: an inline square whose western edge is a hidden span (the ring's last run; and the first and last, each half the edge) paints the same as a fill-only polygon plus a line along the rest of its outline, and not like the closed polygon. Each span wraps just the segment it styles (no vertex is repeated in the text run), as in the tile data, so the edges joining a text run to its neighbouring spans must be drawn too. #559: the same square pretty-printed and compact paints the same. Pixels are compared within 2 levels per channel: MapLibre's GPU fill rounds a level differently when the ring starts at another vertex. Checked the tests catch what they should: with MapML.js's #559 fix taken out of its build, both inline tests fail (the outline becomes the pin); without display:none, all six fail. New render.js helpers differingPixels and pixelsOfColour (positions where two captures differ, or a capture shows a colour), and a timeout option on settledMapPixels. Fixed MapML-MapLibre: stroke:none / fill:none became an invalid colour in the paint expression, so MapLibre dropped every author style on the layer (the reference drew in the default blue); none is now a transparent colour. Fixed MapML-MapLibre: it stroked each text run of a span-bearing boundary on its own, without the edges joining it to its neighbouring spans (MapML.js path.js _generateOutlinePoints), so wherever a text run and a span don't share a vertex (the tile data's case) the outline had a gap; boundarySegmentsFromElement now joins them, wrapping around in a polygon ring. Fixed MapML-OpenLayers (separate commit, 'cross-port: contract — faster <map-meta> lookup for grafted features'): it stalled ~5s drawing the two tiled viewers' WGS84 tile documents (1.7MB), in <map-feature>.getMeta()/_getFallbackCS(), which searched the <map-link>'s whole shadow root for a cs/zoom meta on every call for every grafted feature; they now scan its direct children, where the metas are grafted (getMeta 1931ms -> 304ms, page settled in ~3.4s instead of ~6.7s). beforeEach waits up to 10s for the tiled viewers to settle. Removed (superseded): the <map-span> tests of MapML-OpenLayers test/text-mapml-tiles.test.js and MapML-MapLibre tests/link-tile-mapml.spec.ts. data/tiles/osmtile/2/1_1.mapml is now unused, kept as upstream data; mapSpan.css, the old fixture's stylesheet, is deleted (each layer now carries its own <map-style>)."
     },
     "core/metaDefault.test.js": {
       "status": "not-started"

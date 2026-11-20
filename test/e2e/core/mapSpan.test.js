@@ -91,11 +91,11 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
         )
       );
       // The tiled viewers fetch their tile documents after the page settles,
-      // and drawing them can keep the page busy for seconds (the WGS84 tiles
-      // are 1.7MB of coordinates, loaded by both viewers), so every test
-      // starts once they have finished.
+      // and drawing them can keep the page busy for a few seconds (the WGS84
+      // tiles are 1.7MB of coordinates, loaded by both viewers), so every
+      // test starts once they have finished.
       for (const tiled of ['#tiles-hidden', '#tiles-shown']) {
-        await settledMapPixels(page, tiled, SIZE, { timeout: 20_000 });
+        await settledMapPixels(page, tiled, SIZE, { timeout: 10_000 });
       }
     });
 
