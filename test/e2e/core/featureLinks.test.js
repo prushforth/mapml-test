@@ -123,7 +123,8 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
 
       test.beforeEach(async ({ page }) => {
         await page.route(/^https:\/\//, (route) => route.abort());
-        await page.goto(config.file);
+        await page.goto(config.file, { waitUntil: 'networkidle' });
+        await page.waitForLoadState('load');
         await viewer(page).evaluate((map) => map.whenLayersReady());
       });
 

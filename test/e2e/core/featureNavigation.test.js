@@ -54,7 +54,8 @@ const viewer = (page) => page.locator('mapml-viewer');
 
 async function open(page, file) {
   await page.route(/^https:\/\//, (route) => route.abort());
-  await page.goto(file);
+  await page.goto(file, { waitUntil: 'networkidle' });
+  await page.waitForLoadState('load');
   await viewer(page).evaluate((map) => map.whenLayersReady());
 }
 

@@ -12,7 +12,8 @@ import { test, expect } from '@playwright/test';
 
 test.describe('matchMedia map-zoom tests', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('map-zoom.html');
+    await page.goto('map-zoom.html', { waitUntil: 'networkidle' });
+    await page.waitForLoadState('load');
     await page.evaluate(() =>
       document.querySelector('mapml-viewer').whenLayersReady()
     );

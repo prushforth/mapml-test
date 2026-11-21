@@ -34,7 +34,8 @@ export function results(viewer) {
 
 /** Load `file` and wait for every viewer's layers. */
 export async function open(page, file) {
-  await page.goto(file);
+  await page.goto(file, { waitUntil: 'networkidle' });
+  await page.waitForLoadState('load');
   await page.evaluate(() =>
     Promise.all(
       [...document.querySelectorAll('mapml-viewer')].map((v) =>

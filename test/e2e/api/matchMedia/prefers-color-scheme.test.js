@@ -22,14 +22,14 @@ test.describe('matchMedia prefers-color-scheme tests', () => {
 
   test('matchMedia recognizes light scheme', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
-    await page.goto('prefers-color-scheme.html');
+    await page.goto('prefers-color-scheme.html', { waitUntil: 'networkidle' });
     await expect(page.locator('#preferred-color')).toHaveText('Prefers light');
     expect(await matches(page)).toEqual({ light: true, dark: false });
   });
 
   test('matchMedia recognizes dark scheme', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
-    await page.goto('prefers-color-scheme.html');
+    await page.goto('prefers-color-scheme.html', { waitUntil: 'networkidle' });
     await expect(page.locator('#preferred-color')).toHaveText('Prefers dark');
     expect(await matches(page)).toEqual({ light: false, dark: true });
   });
@@ -38,7 +38,8 @@ test.describe('matchMedia prefers-color-scheme tests', () => {
     page
   }) => {
     await page.emulateMedia({ colorScheme: 'light' });
-    await page.goto('prefers-color-scheme.html');
+    await page.goto('prefers-color-scheme.html', { waitUntil: 'networkidle' });
+    await page.waitForLoadState('load');
     await page.evaluate(() => {
       const mql = document
         .querySelector('mapml-viewer')

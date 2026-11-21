@@ -47,7 +47,8 @@ async function expectFocus(page, name, id, key) {
 
 // Load the page and wait for its layers.
 async function open(page, file) {
-  await page.goto(file);
+  await page.goto(file, { waitUntil: 'networkidle' });
+  await page.waitForLoadState('load');
   await page
     .locator('mapml-viewer')
     .evaluate((viewer) => viewer.whenLayersReady());

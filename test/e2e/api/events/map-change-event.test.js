@@ -58,6 +58,7 @@ for (const [projection, { zoom, extent }] of Object.entries(PROJECTIONS)) {
         await page.goto('events/map-change-event.html', {
           waitUntil: 'networkidle'
         });
+        await page.waitForLoadState('load');
         await page.evaluate(
           async ({ projection, zoom, extent, LAYER, EXTENT }) => {
             const viewer = document.createElement('mapml-viewer');

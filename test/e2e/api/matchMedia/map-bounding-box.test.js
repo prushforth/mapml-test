@@ -16,6 +16,7 @@ import { test, expect } from '@playwright/test';
 test.describe('matchMedia map-bounding-box tests', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('map-bounding-box.html', { waitUntil: 'networkidle' });
+    await page.waitForLoadState('load');
     await page.evaluate(() =>
       document.querySelector('mapml-viewer').whenLayersReady()
     );

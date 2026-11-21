@@ -131,6 +131,7 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
       async function open(page, { tiles = true } = {}) {
         if (!tiles) await page.route(/\.png$/, (route) => route.abort());
         await page.goto(config.file, { waitUntil: 'networkidle' });
+        await page.waitForLoadState('load');
         await viewer(page).evaluate((viewer) => viewer.whenLayersReady());
         plain = await settledPixels(page);
         await toggleDebug(page);

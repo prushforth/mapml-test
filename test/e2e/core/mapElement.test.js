@@ -102,6 +102,7 @@ const reload = (page) =>
 // Load the page and wait for its layer.
 async function open(page, file) {
   await page.goto(file, { waitUntil: 'networkidle' });
+  await page.waitForLoadState('load');
   await viewer(page).evaluate((v) => v.whenLayersReady());
 }
 

@@ -82,6 +82,7 @@ export default function runTests(is, fixture) {
     page.on('pageerror', (err) => pageErrors.push(err.message));
     requests = trackRequests(page);
     await page.goto(fixture, { waitUntil: 'networkidle' });
+    await page.waitForLoadState('load');
   });
 
   for (const [projection, { zoom, layer, title, tileOf }] of Object.entries(

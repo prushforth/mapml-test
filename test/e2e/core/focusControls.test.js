@@ -18,7 +18,8 @@ const PROJECTIONS = {
 
 async function open(page, file) {
   await page.route(/^https:\/\//, (route) => route.abort());
-  await page.goto(file);
+  await page.goto(file, { waitUntil: 'networkidle' });
+  await page.waitForLoadState('load');
   await page
     .locator('mapml-viewer')
     .evaluateAll((viewers) =>

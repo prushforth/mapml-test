@@ -28,7 +28,8 @@ const PROJECTIONS = {
 };
 
 async function open(page, file, selector) {
-  await page.goto(file);
+  await page.goto(file, { waitUntil: 'networkidle' });
+  await page.waitForLoadState('load');
   await page
     .locator(selector)
     .evaluateAll((viewers) =>

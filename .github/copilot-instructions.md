@@ -22,7 +22,12 @@ Running: `node scripts/run.mjs <impl|all> [--no-build|--no-copy] [-- <playwright
   `page.reload`, `page.goBack`, `page.goForward`, `page.setContent`) passes
   `{ waitUntil: 'networkidle' }`, adding it where it's missing, so the test
   doesn't race the viewer's layers and tiles loading (a common source of
-  flakes).
+  flakes). When the test next calls a viewer or layer method
+  (`whenLayersReady()`, `whenReady()`, `matchMedia()`, ...), follow the
+  navigation with `await page.waitForLoadState('load')`: networkidle doesn't
+  wait for `load`, and on a busy machine it can fire while the
+  implementation's bundle is still compiling, before its elements are
+  defined.
 
 ## Commits
 

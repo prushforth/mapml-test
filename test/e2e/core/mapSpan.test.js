@@ -80,9 +80,13 @@ async function distanceFromTileBoundary(page, selector) {
 for (const [projection, file] of Object.entries(PROJECTIONS)) {
   test.describe(`<map-span> (${projection})`, { tag: `@${projection}` }, () => {
     requires(test, projection);
+    // Seven viewers, two of them drawing tile documents: on a busy machine
+    // the page takes far longer than usual to settle.
+    test.slow();
 
     test.beforeEach(async ({ page }) => {
       await page.goto(file, { waitUntil: 'networkidle' });
+      await page.waitForLoadState('load');
       await page.evaluate(() =>
         Promise.all(
           [...document.querySelectorAll('mapml-viewer')].map((v) =>
@@ -93,9 +97,11 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
       // The tiled viewers fetch their tile documents after the page settles,
       // and drawing them can keep the page busy for a few seconds (the WGS84
       // tiles are 1.7MB of coordinates, loaded by both viewers), so every
-      // test starts once they have finished.
+      // test starts once they have finished. A screenshot waits for the page
+      // to finish drawing, so on a busy machine the first capture alone can
+      // take 10s or more (about 3s otherwise).
       for (const tiled of ['#tiles-hidden', '#tiles-shown']) {
-        await settledMapPixels(page, tiled, SIZE, { timeout: 10_000 });
+        await settledMapPixels(page, tiled, SIZE, { timeout: 30_000 });
       }
     });
 

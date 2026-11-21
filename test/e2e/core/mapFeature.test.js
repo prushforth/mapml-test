@@ -45,6 +45,7 @@ const PROJECTIONS = {
 async function open(page, file, selector) {
   await page.route(/^https:\/\//, (route) => route.abort());
   await page.goto(file, { waitUntil: 'networkidle' });
+  await page.waitForLoadState('load');
   const viewer = page.locator(selector);
   await viewer.evaluate((map) => map.whenLayersReady());
   return viewer;

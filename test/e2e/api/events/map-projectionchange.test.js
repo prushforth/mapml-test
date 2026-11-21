@@ -38,6 +38,7 @@ test.describe('map-projectionchange test ', { tag: '@CBMTILE' }, () => {
     await page.goto('events/map-projectionchange.html', {
       waitUntil: 'networkidle'
     });
+    await page.waitForLoadState('load');
     viewer = page.locator('mapml-viewer');
     osmtileExtent = page.locator('map-extent[units=OSMTILE]');
     cbmtileExtent = page.locator('map-extent[units=CBMTILE]');

@@ -27,6 +27,7 @@ const dialog = (page) => viewer(page).locator('dialog.shortcuts-dialog');
 
 async function open(page, file) {
   await page.goto(file, { waitUntil: 'networkidle' });
+  await page.waitForLoadState('load');
   await viewer(page).evaluate((v) => v.whenLayersReady());
 }
 

@@ -17,7 +17,8 @@ test.describe('matchMedia map-projection tests', { tag: '@CBMTILE' }, () => {
   requires(test, 'CBMTILE');
 
   test.beforeEach(async ({ page }) => {
-    await page.goto('map-projection.html');
+    await page.goto('map-projection.html', { waitUntil: 'networkidle' });
+    await page.waitForLoadState('load');
     await page.evaluate(async () => {
       await document.querySelector('mapml-viewer').whenLayersReady();
       await new Promise((resolve) => setTimeout(resolve));

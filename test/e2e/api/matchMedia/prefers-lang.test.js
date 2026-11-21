@@ -33,7 +33,7 @@ test.describe('mapml-viewer matchMedia API tests', () => {
       test.use({ locale });
 
       test(`Test prefers-lang: ${lang} media feature`, async ({ page }) => {
-        await page.goto('prefers-lang.html');
+        await page.goto('prefers-lang.html', { waitUntil: 'networkidle' });
         const preferred = page.locator(`map-layer[lang=${lang}]`);
         const notPreferred = page.locator(`map-layer[lang=${other}]`);
         await expect(notPreferred).toHaveAttribute('hidden');

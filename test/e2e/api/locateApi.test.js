@@ -49,6 +49,7 @@ for (const [projection, { zoom, layer, label }] of Object.entries(
 
       test.beforeEach(async ({ page }) => {
         await page.goto('locateApi.html', { waitUntil: 'networkidle' });
+        await page.waitForLoadState('load');
         await createViewer(page, {
           projection,
           zoom,

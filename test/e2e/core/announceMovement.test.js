@@ -39,7 +39,8 @@ const SETTLED = /zoom level \d+$/;
 
 // Load the page, wait for its layer, and focus the map as upstream does.
 async function open(page, file) {
-  await page.goto(file);
+  await page.goto(file, { waitUntil: 'networkidle' });
+  await page.waitForLoadState('load');
   await page.getByTestId('testlayer').evaluate((l) => l.whenReady());
   await page.keyboard.press('Tab');
   // Record every text the live region takes from now on.
@@ -55,11 +56,15 @@ async function open(page, file) {
 }
 
 // Press a key and wait for the map to settle; returns what was announced.
+// On a busy machine the page can take several seconds to receive the key
+// (measured up to 8s on the first press, while the map is still drawing).
 async function press(page, key) {
   await page.evaluate(() => (window.announcements.length = 0));
   await page.keyboard.press(key);
   await expect
-    .poll(() => page.evaluate(() => window.announcements.at(-1) ?? ''))
+    .poll(() => page.evaluate(() => window.announcements.at(-1) ?? ''), {
+      timeout: 15_000
+    })
     .toMatch(SETTLED);
   return page.evaluate(() => window.announcements);
 }

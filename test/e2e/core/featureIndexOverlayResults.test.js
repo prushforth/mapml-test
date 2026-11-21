@@ -104,12 +104,23 @@ for (const [projection, { file, moved }] of Object.entries(PROJECTIONS)) {
       });
 
       // Focus #map2 and move until the two restaurants are under the reticle.
+      // Every move re-fetches the layer's restaurants, and until they arrive
+      // the list can still name the features the move cleared, which number
+      // keys can't open; upstream's slowMo gave them time to, so each move
+      // waits for its fetch, and for the response to be drawn.
       async function restaurants(page) {
         const map2 = page.locator('#map2');
         await map2.click({ position: { x: 10, y: 100 } });
-        await move(map2, 'ArrowRight');
-        await move(map2, 'Control+ArrowUp');
-        // Upstream's slowMo let the list catch up before the number keys.
+        for (const key of ['ArrowRight', 'Control+ArrowUp']) {
+          const fetched = page.waitForResponse(/\/restaurants\//);
+          await move(map2, key);
+          await (await fetched).finished();
+          await page.evaluate(async () => {
+            for (let i = 0; i < 2; i++) {
+              await new Promise((resolve) => requestAnimationFrame(resolve));
+            }
+          });
+        }
         await expect(results(map2).nth(0)).toContainText(
           '1 Hareg Cafe & Variety'
         );

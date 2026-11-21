@@ -21,7 +21,8 @@ const mapTypes = ['mapml-viewer', 'map'];
 // fixture sets the layer's initial visibility in a whenLayersReady()
 // callback; the macrotask after ours resolves runs after that callback too.
 async function load(page) {
-  await page.goto('combined-matchMedia.html');
+  await page.goto('combined-matchMedia.html', { waitUntil: 'networkidle' });
+  await page.waitForLoadState('load');
   await page.evaluate(async (mapTypes) => {
     for (const m of mapTypes) {
       await document.querySelector(m).whenLayersReady();

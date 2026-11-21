@@ -116,6 +116,7 @@ const layerGroup = (page, name) =>
 // Load the page and wait for its layers.
 async function open(page, file) {
   await page.goto(file, { waitUntil: 'networkidle' });
+  await page.waitForLoadState('load');
   await viewer(page).evaluate((v) => v.whenLayersReady());
 }
 

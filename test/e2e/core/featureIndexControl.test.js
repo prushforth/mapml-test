@@ -65,7 +65,8 @@ function likeness(a, b) {
 
 // Load the page (with `query`, e.g. '?preference') and wait for its layers.
 async function open(page, file, element, query = '') {
-  await page.goto(file + query);
+  await page.goto(file + query, { waitUntil: 'networkidle' });
+  await page.waitForLoadState('load');
   const viewer = page.locator(SELECTORS[element]);
   await viewer.evaluate((v) => v.whenLayersReady());
   return viewer;

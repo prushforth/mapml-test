@@ -146,6 +146,7 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
               : route.abort()
           );
         await page.goto(config.file, { waitUntil: 'networkidle' });
+        await page.waitForLoadState('load');
         await viewer(page).evaluate((map) => map.whenLayersReady());
       });
 

@@ -9,7 +9,8 @@ import { test, expect } from '@playwright/test';
 
 test.describe('HTMLLayerElement DOM API Tests', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('domApi-HTMLLayerElement.html');
+    await page.goto('domApi-HTMLLayerElement.html', { waitUntil: 'networkidle' });
+    await page.waitForLoadState('load');
     await page
       .locator('mapml-viewer')
       .evaluate((viewer) => viewer.whenLayersReady());
