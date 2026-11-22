@@ -64,6 +64,22 @@ As in MapML.js (`_createControls`, `_toggleControls`):
 | MapML-OpenLayers | yes                                                                                                                                                   |
 | MapML-MapLibre   | yes, since its `cross-port: api/domApi-mapml-viewer` commit (it used to remove and re-create controls, and had no size budget or default object size) |
 
+### Tab order
+
+As in MapML.js, Tab from the map goes to the features (one stop; see
+"Feature focus stops"), then to the controls, corner by corner: top left,
+top right, bottom left, bottom right. A control button that can't act
+(reload, with nothing to go back to) is `aria-disabled="true"`, not natively
+`disabled`, so it stays a focus stop. With the controls off, the attribution
+is the only control left: its toggle, named with the locale's
+`btnAttribution` ("Map data attribution"), is the controls' first focus stop.
+
+| Implementation   | Conforms?                                                                                                                  |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                        |
+| MapML-OpenLayers | yes, since its `cross-port: core/popupTabNavigation` commit (a disabled reload was natively `disabled`, so Tab skipped it) |
+| MapML-MapLibre   | yes, since its `cross-port: core/popupTabNavigation` commit (likewise)                                                     |
+
 ## Context menus: `data-id`
 
 Each menu item is a `<button>` with a `data-id`. The menus keep MapML.js's
@@ -207,6 +223,35 @@ properties in a sandboxed `<iframe>` inside `.mapml-popup-content` (read
 them with `locator('iframe').contentFrame()`). As in
 MapML.js, focus moving from the map into a popup hides the feature index
 reticle but leaves the results list shown.
+
+The popup is a `role="dialog"` element holding, after the content, a
+"Zoom to here" link (the locale's `popupZoom`) and MapML.js's navigation bar:
+buttons titled with the locale's `kbdFocusMap`, `kbdPrevFeature` and (after
+the count, `1/1` in a feature's popup) `kbdNextFeature` and
+`kbdFocusControls`; then a close button named "Close popup". Opened from the
+keyboard, it focuses `.mapml-popup-content`, and Tab goes through the
+content's links, "Zoom to here", the four buttons and the close button, in
+that order. As in MapML.js (`MapLayer._attachSkipButtons`):
+
+- Escape, Enter on the close button, Tab from the close button, and
+  Shift+Tab from the content or its first link close the popup and return
+  focus to its feature's stop, which shows its tooltip. For a query popup, or
+  while the feature index overlay is on, focus goes to the map instead, and
+  Tab from the close button only closes the popup.
+- "Zoom to here" closes it and calls its feature's `zoomTo()`.
+- Focus Map closes it and focuses the map (the viewer, not a stop).
+- Previous and Next Feature close it and focus the previous or next feature
+  stop, stopping at the first and last (no wrap). In a query popup they page
+  through its features instead.
+- Focus Controls closes it and focuses the controls' first focus stop (see
+  "Tab order" under "Controls"): zoom in, or with the controls off, the
+  attribution's toggle, whether it is expanded or not.
+
+| Implementation   | Conforms?                                                                                                                                                                                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| MapML.js         | yes (the reference), since its `cross-port: core/popupTabNavigation` commit (Focus Controls focused the first visible `<a>` among the controls: with the controls off, a link in the expanded attribution, or, collapsed, nothing, losing focus to the page) |
+| MapML-OpenLayers | yes, since its `cross-port: core/popupTabNavigation` commit (its close button came first in the popup, only Escape left it, and Focus Controls, with the controls off, skipped the attribution's toggle)                                                     |
+| MapML-MapLibre   | yes, since its `cross-port: core/popupTabNavigation` commit (Previous and Next Feature did nothing in a feature's popup, and Focus Controls, with the controls off, left focus on the map)                                                                   |
 
 ## Keyboard shortcuts dialog: `dialog.shortcuts-dialog`
 
