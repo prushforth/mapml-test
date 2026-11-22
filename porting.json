@@ -1060,7 +1060,34 @@
       "notes": "Was quarantined as mapSpan-leaflet.test.js: it read Leaflet's SVG (the style and d of the paths of the first feature in the first tile, found by position) in one persistent context. Its second test (MapML.js#559) only reached the feature it meant, fclass.73, because the fixture's tref ({row}_{col}) loaded a single tile file holding that feature alone (data/osmtile/2/1_1.mapml) and 404ed the rest; with the tiles' real paths ({row}/{col}) its selector found another feature. Rewritten to judge what the viewers paint (D5): each test loads its own page (D4), in WGS84 (@WGS84, upstream's projection for the first test, mapSpan.html) and OSMTILE (mapSpanOSMTILE.html), each with seven viewers that differ only in their markup. Tile boundaries: upstream's tiles (all of them now), with the noline spans styled red; drawn, the red lies only along tile boundaries (from the viewer's public extent), and with display:none there is none. Outline: an inline square whose western edge is a hidden span (the ring's last run; and the first and last, each half the edge) paints the same as a fill-only polygon plus a line along the rest of its outline, and not like the closed polygon. Each span wraps just the segment it styles (no vertex is repeated in the text run), as in the tile data, so the edges joining a text run to its neighbouring spans must be drawn too. #559: the same square pretty-printed and compact paints the same. Pixels are compared within 2 levels per channel: MapLibre's GPU fill rounds a level differently when the ring starts at another vertex. Checked the tests catch what they should: with MapML.js's #559 fix taken out of its build, both inline tests fail (the outline becomes the pin); without display:none, all six fail. New render.js helpers differingPixels and pixelsOfColour (positions where two captures differ, or a capture shows a colour), and a timeout option on settledMapPixels. Fixed MapML-MapLibre: stroke:none / fill:none became an invalid colour in the paint expression, so MapLibre dropped every author style on the layer (the reference drew in the default blue); none is now a transparent colour. Fixed MapML-MapLibre: it stroked each text run of a span-bearing boundary on its own, without the edges joining it to its neighbouring spans (MapML.js path.js _generateOutlinePoints), so wherever a text run and a span don't share a vertex (the tile data's case) the outline had a gap; boundarySegmentsFromElement now joins them, wrapping around in a polygon ring. Fixed MapML-OpenLayers (separate commit, 'cross-port: contract — faster <map-meta> lookup for grafted features'): it stalled ~5s drawing the two tiled viewers' WGS84 tile documents (1.7MB), in <map-feature>.getMeta()/_getFallbackCS(), which searched the <map-link>'s whole shadow root for a cs/zoom meta on every call for every grafted feature; they now scan its direct children, where the metas are grafted (getMeta 1931ms -> 304ms, page settled in ~3.4s instead of ~6.7s). beforeEach waits up to 10s for the tiled viewers to settle. Removed (superseded): the <map-span> tests of MapML-OpenLayers test/text-mapml-tiles.test.js and MapML-MapLibre tests/link-tile-mapml.spec.ts. data/tiles/osmtile/2/1_1.mapml is now unused, kept as upstream data; mapSpan.css, the old fixture's stylesheet, is deleted (each layer now carries its own <map-style>)."
     },
     "core/metaDefault.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "results": {
+        "MapML.js": {
+          "passed": 4,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@d51bb1c",
+          "date": "2026-11-22"
+        },
+        "MapML-OpenLayers": {
+          "passed": 4,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@d6326d4",
+          "date": "2026-11-22"
+        },
+        "MapML-MapLibre": {
+          "passed": 4,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@938374a",
+          "date": "2026-11-22"
+        }
+      },
+      "notes": "Upstream opened one persistent context (slowMo 250), slept, and compared the extents exactly; its two render tests read Leaflet SVG (the layers’ first path having a d) and were quarantined. Now each test loads its own page and waits for whenLayersReady() (D4); the spec stays in CBMTILE (@CBMTILE), since it is about the defaults in a viewer whose projection isn’t MapML.js’s OSMTILE fallback. Fetched layer extent: upstream expected the CBMTILE reading of data/missing_min_max.mapml’s zoom-17 tilematrix <map-meta name=extent> until MapML.js#916, which swapped in what MapML.js then produced: map-extent._calculateBounds and MapLayer._calculateBounds read the meta with Util.getBoundsFromMeta, which falls back to OSMTILE when there’s no projection meta, while map-link.getFallbackBounds read the same meta in the extent’s units, and the layer extent was the union (gcrs 26N to 11S, -164 to 70; layer.zoomTo() went to the Bering Sea though getProjection() said CBMTILE). The pre-#916 values are restored (MapML-MapLibre already produced them). pcrs is compared to the centimetre (MapML-OpenLayers goes through its rounded resolutions table, ~1.5 mm off), gcrs to six decimals. Render tests rewritten (D5): each layer with no <map-meta> is shown alone, the view centred on its point at zoom 8 with zoomTo(), and the capture compared with the same view without it: it must paint, its painted box must cover the point (to 2 px) and nothing may paint more than 50 px away (MapML.js’s pin stands ~47 px tall on its point). Checked: centring 0.3° (about 30 km) away from the point fails both render tests on all three. Fixed MapML.js and MapML-OpenLayers: Util.getBoundsFromMeta takes a fallback projection, the <map-extent>’s units or the layer’s getProjection() (projection meta, then consistent extent units, then the viewer’s), before OSMTILE. MapML.js’s full own suite with the fix: 705 passed, 6 skipped, its metaDefault copy failing only on the old values, which it now carries restored. No port-specific test is superseded: MapML-OpenLayers test/meta.test.js covers the <map-meta> element and OSMTILE extents, MapML-MapLibre’s nearest is a query response’s default cs (layers/queryFeatureCSFallback)."
     },
     "core/mismatchedLayerWithMap-leaflet.test.js": {
       "status": "not-started"
@@ -1349,36 +1376,6 @@
     },
     "web-map/mapStatic-leaflet.test.js": {
       "status": "not-started"
-    },
-    "zz-probe/probe.test.js": {
-      "status": "not-started",
-      "results": {
-        "MapML.js": {
-          "passed": 1,
-          "failed": 0,
-          "flaky": 0,
-          "skipped": 0,
-          "build": "cross-port-tests@cfb13b7+dirty",
-          "date": "2026-11-01"
-        },
-        "MapML-OpenLayers": {
-          "passed": 1,
-          "failed": 0,
-          "flaky": 0,
-          "skipped": 0,
-          "build": "cross-port-tests@bb499ef+dirty",
-          "date": "2026-11-01"
-        },
-        "MapML-MapLibre": {
-          "passed": 1,
-          "failed": 0,
-          "flaky": 0,
-          "skipped": 0,
-          "build": "cross-port-tests@c9d3735+dirty",
-          "date": "2026-11-01"
-        }
-      },
-      "missing": true
     }
   },
   "portTests": {
