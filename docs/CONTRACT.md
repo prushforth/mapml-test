@@ -302,6 +302,34 @@ maxZoom, minNativeZoom, maxNativeZoom}`: the feature's `min` and `max`, and
 | MapML-OpenLayers | yes, since its `cross-port: core/mapFeature` commit (no `focus`/`blur` events, `stopPropagation()` on `originalEvent` was ignored, `focus()` did nothing out of view, an edited feature kept its old extent, and `zoomTo()` fitted the raw geometry), except `mapml2geojson()`'s `cs`, as MapML.js      |
 | MapML-MapLibre   | yes, since its `cross-port: core/mapFeature` commit (no `focus()`, `blur()` or `click()` beyond the native ones, no `focus`/`blur` events, no `click` on a pointer click, `zoomTo()` ignored `zoom`, `extent.zoom` lacked the native zooms, and `mapml2geojson()` ignored `cs` and wrapped collections) |
 
+## Layer extents: `<map-layer>.extent`, `<map-extent>.extent`
+
+As for `<map-feature>`, `extent` is MapML.js's object, and its `zoom` is
+`{minZoom, maxZoom, minNativeZoom, maxNativeZoom}`, MapML.js's `zoomBounds`:
+
+- A `<map-extent>`'s `minZoom`/`maxZoom` come from a
+  `<map-meta name="zoom">` (its own, else its layer's), else from its
+  `<map-input type="zoom">`; its native zooms come only from that input's
+  `min`/`max` (MapML.js `map-link._getZoomBounds`).
+- A `<map-layer>`'s bounds and zoom start from its own
+  `<map-meta name="extent">` and `<map-meta name="zoom">` (whose `value` is
+  a native zoom), and widen to take in each of its `<map-extent>`s, its own
+  `<map-feature>`s (their `min`, `max` and native zoom) and its
+  `<map-tile>`s (their zoom). The features a `<map-link>` has fetched are
+  that extent's content, which its `<map-input>`s already bound; they don't
+  widen the layer.
+- What nothing sets: the projection's bounds, zoom `0` to its maximum
+  zoom, and native zooms equal to `minZoom`/`maxZoom`.
+
+A `<map-tile>` without a `zoom` attribute is at the map's zoom when it
+connected (MapML.js `map-tile.js`).
+
+| Implementation   | Conforms?                                                                                                                                                                                                                                                 |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                                                                                                                                                       |
+| MapML-OpenLayers | yes                                                                                                                                                                                                                                                       |
+| MapML-MapLibre   | yes, since its `cross-port: core/missingMetaParameters` commit (no native zooms; a layer's zoom ignored its features; a templated layer's bounds grew with each response's features; a `<map-tile>` without `zoom` was put at zoom 0, so it wasn't drawn) |
+
 ## Debug mode: `.mapml-debug`
 
 `viewer.toggleDebug()` (or the map menu's `toggle-debug` item) turns debug

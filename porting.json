@@ -1120,7 +1120,34 @@
       "notes": "Was quarantined as mismatchedLayerWithMap-leaflet.test.js: it hovered the layer control by Leaflet's .leaflet-control-container (no longer matching even on MapML.js) and read each layer's disabled attribute, in one persistent context. Now each test loads its own page (D4) with upstream's two layers, a CBMTILE one and an OSMTILE one, in a CBMTILE and an OSMTILE map (@CBMTILE / @OSMTILE), each with both viewer elements (upstream had a CBMTILE <map is=\"web-map\"> and an OSMTILE <mapml-viewer>). Upstream's disabled check is unchanged. Added: the mismatched layer fetches no tiles, at load or after a move (D5, trackRequests; the intent of MapML.js d3f84193, 'Doesn't add leaflet layer if projection isnt a match'); a third layer with an extent in each projection (its tiles reached through /data so its requests can be told apart) stays enabled with only its other extent disabled; an author can neither clear the mismatched extent's disabled nor set the matching one's (re-validated on the next move, as core/layerAttributes does for a layer); and the layer control marks the mismatched layer (disabled checkbox, italic name, settings still enabled) and the mixed layer's mismatched extent. Dropped: upstream right-clicked the mismatched layer's name and expected the layer menu's style.display to be ''. It was written when MapML.js didn't open the layer menu for such a layer (492c967d, 2020); MapML.js has since opened it, as for any disabled layer (core/layerContextMenu relies on that), and shows its menus with hidden, so the check had become vacuous. All three open it. Fixed MapML-OpenLayers: a <map-extent> in another CRS than the map's created its ol/layer/Group visible, and was only hidden by the deferred _validateDisabled, so the first frame fetched tiles from its template on the map's tile grid (9 or 2 wrong-grid tile requests per scenario here, all 404s; with a real server, wrong tiles). MapML.js only adds _extentLayer from _handleChange, when the extent is checked and not disabled. The group now starts hidden when its units aren't the map's projection. Checked: without the fix the four fetch tests fail on MapML-OpenLayers. Supersedes MapML-MapLibre tests/disabled-layers.spec.ts (removed)."
     },
     "core/missingMetaParameters.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream opened one persistent context, slept before each read and compared layer extents exactly. Now each test loads its own page and waits for whenLayersReady() on both maps (D4); the four layers of the first map run in CBMTILE (@CBMTILE) and the templated-tiles layer of the second in WGS84 (@WGS84), as upstream's fixture has them (D3). Layers are found by label instead of nth-child. pcrs is compared to the centimetre (MapML-OpenLayers goes through its rounded resolutions table, ~4e-9 m off), zoom exactly, with upstream's native zooms. CONTRACT.md gains 'Layer extents: <map-layer>.extent, <map-extent>.extent' (the zoom object's native zooms and where they come from). Fixed MapML-MapLibre: a <map-tile> without zoom was put at zoom 0 instead of the map's zoom when it connected, so the fixture's three zoomless tiles weren't drawn (screenshot of the tiles layer alone: MapML.js draws them, MapLibre drew nothing) and the layer extent ran to 83,200 km; the layer's minZoom ignored <map-meta name=zoom> min=1 (the zoom-0 tiles widened it); layer and extent zoom had no minNativeZoom/maxNativeZoom (extent native zooms come from the zoom <map-input>, layer native zooms from the meta value, features and tiles, as MapML.js); a layer's zoom ignored its features' min/max; and a templated rel=features layer's extent grew to take in each response's features (Alabama ran from -123 to -21 longitude once data/alabama_feature.mapml arrived, and was right with that request blocked). MapML-MapLibre tests/extent-derivation.spec.ts and tests/smoke.spec.ts asserted the old zoom shape; their expectations now carry the native zooms MapML.js gives for their markup. No port-specific test is superseded: MapML-MapLibre tests/extent-derivation.spec.ts and MapML-OpenLayers test/static-tiles.test.js cover other extent derivation (map-link extents, mixed tile/feature/extent layers, OSMTILE).",
+      "results": {
+        "MapML.js": {
+          "passed": 5,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@9bc634b",
+          "date": "2026-11-22"
+        },
+        "MapML-OpenLayers": {
+          "passed": 5,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@33703d2",
+          "date": "2026-11-22"
+        },
+        "MapML-MapLibre": {
+          "passed": 5,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@e903c10",
+          "date": "2026-11-22"
+        }
+      }
     },
     "core/popupTabNavigation.test.js": {
       "status": "not-started"
@@ -1403,6 +1430,10 @@
     },
     "web-map/mapStatic-leaflet.test.js": {
       "status": "not-started"
+    },
+    "zz-probe/probe.test.js": {
+      "status": "not-started",
+      "missing": true
     }
   },
   "portTests": {
