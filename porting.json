@@ -1089,8 +1089,35 @@
       },
       "notes": "Upstream opened one persistent context (slowMo 250), slept, and compared the extents exactly; its two render tests read Leaflet SVG (the layers’ first path having a d) and were quarantined. Now each test loads its own page and waits for whenLayersReady() (D4); the spec stays in CBMTILE (@CBMTILE), since it is about the defaults in a viewer whose projection isn’t MapML.js’s OSMTILE fallback. Fetched layer extent: upstream expected the CBMTILE reading of data/missing_min_max.mapml’s zoom-17 tilematrix <map-meta name=extent> until MapML.js#916, which swapped in what MapML.js then produced: map-extent._calculateBounds and MapLayer._calculateBounds read the meta with Util.getBoundsFromMeta, which falls back to OSMTILE when there’s no projection meta, while map-link.getFallbackBounds read the same meta in the extent’s units, and the layer extent was the union (gcrs 26N to 11S, -164 to 70; layer.zoomTo() went to the Bering Sea though getProjection() said CBMTILE). The pre-#916 values are restored (MapML-MapLibre already produced them). pcrs is compared to the centimetre (MapML-OpenLayers goes through its rounded resolutions table, ~1.5 mm off), gcrs to six decimals. Render tests rewritten (D5): each layer with no <map-meta> is shown alone, the view centred on its point at zoom 8 with zoomTo(), and the capture compared with the same view without it: it must paint, its painted box must cover the point (to 2 px) and nothing may paint more than 50 px away (MapML.js’s pin stands ~47 px tall on its point). Checked: centring 0.3° (about 30 km) away from the point fails both render tests on all three. Fixed MapML.js and MapML-OpenLayers: Util.getBoundsFromMeta takes a fallback projection, the <map-extent>’s units or the layer’s getProjection() (projection meta, then consistent extent units, then the viewer’s), before OSMTILE. MapML.js’s full own suite with the fix: 705 passed, 6 skipped, its metaDefault copy failing only on the old values, which it now carries restored. No port-specific test is superseded: MapML-OpenLayers test/meta.test.js covers the <map-meta> element and OSMTILE extents, MapML-MapLibre’s nearest is a query response’s default cs (layers/queryFeatureCSFallback)."
     },
-    "core/mismatchedLayerWithMap-leaflet.test.js": {
-      "status": "not-started"
+    "core/mismatchedLayerWithMap.test.js": {
+      "status": "converted",
+      "results": {
+        "MapML.js": {
+          "passed": 20,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@ce7efc0",
+          "date": "2026-11-22"
+        },
+        "MapML-OpenLayers": {
+          "passed": 20,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@33703d2",
+          "date": "2026-11-22"
+        },
+        "MapML-MapLibre": {
+          "passed": 20,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@57d5309",
+          "date": "2026-11-22"
+        }
+      },
+      "notes": "Was quarantined as mismatchedLayerWithMap-leaflet.test.js: it hovered the layer control by Leaflet's .leaflet-control-container (no longer matching even on MapML.js) and read each layer's disabled attribute, in one persistent context. Now each test loads its own page (D4) with upstream's two layers, a CBMTILE one and an OSMTILE one, in a CBMTILE and an OSMTILE map (@CBMTILE / @OSMTILE), each with both viewer elements (upstream had a CBMTILE <map is=\"web-map\"> and an OSMTILE <mapml-viewer>). Upstream's disabled check is unchanged. Added: the mismatched layer fetches no tiles, at load or after a move (D5, trackRequests; the intent of MapML.js d3f84193, 'Doesn't add leaflet layer if projection isnt a match'); a third layer with an extent in each projection (its tiles reached through /data so its requests can be told apart) stays enabled with only its other extent disabled; an author can neither clear the mismatched extent's disabled nor set the matching one's (re-validated on the next move, as core/layerAttributes does for a layer); and the layer control marks the mismatched layer (disabled checkbox, italic name, settings still enabled) and the mixed layer's mismatched extent. Dropped: upstream right-clicked the mismatched layer's name and expected the layer menu's style.display to be ''. It was written when MapML.js didn't open the layer menu for such a layer (492c967d, 2020); MapML.js has since opened it, as for any disabled layer (core/layerContextMenu relies on that), and shows its menus with hidden, so the check had become vacuous. All three open it. Fixed MapML-OpenLayers: a <map-extent> in another CRS than the map's created its ol/layer/Group visible, and was only hidden by the deferred _validateDisabled, so the first frame fetched tiles from its template on the map's tile grid (9 or 2 wrong-grid tile requests per scenario here, all 404s; with a real server, wrong tiles). MapML.js only adds _extentLayer from _handleChange, when the extent is checked and not disabled. The group now starts hidden when its units aren't the map's projection. Checked: without the fix the four fetch tests fail on MapML-OpenLayers. Supersedes MapML-MapLibre tests/disabled-layers.spec.ts (removed)."
     },
     "core/missingMetaParameters.test.js": {
       "status": "not-started"
@@ -1643,7 +1670,9 @@
         "status": "pending"
       },
       "tests/disabled-layers.spec.ts": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "core/mismatchedLayerWithMap.test.js",
+        "notes": "Deleted with its fixture demo/disabled-layers.html. Its projection-mismatch checks (extent and layer disabled, a layer with a mix of extents stays enabled, the layer control's disabled checkbox, italic name and still-enabled settings button, a disabled extent in an enabled layer) and its extent-side 'author-set disabled is overwritten' check moved into the spec. Not moved: flipping a <map-extent>'s units at runtime re-validating it, which MapML.js doesn't do (its attributeChangedCallback has no side effects for units)."
       },
       "tests/disabled-out-of-view.spec.ts": {
         "status": "pending"
