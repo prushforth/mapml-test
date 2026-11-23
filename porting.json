@@ -1210,7 +1210,34 @@
       }
     },
     "core/projectionDefault.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream opened one persistent context, read Leaflet's CRS (_map.options.projection, .crs.code) in a test quarantined as Leaflet-only, and judged the layer's rendering by the d of the feature's SVG path after a 500ms sleep. Now each test loads its own page and waits for whenLayersReady() (D4). The default is checked through the contract: no projection attribute, viewer.projection is OSMTILE and matchMedia('(map-projection: OSMTILE)') matches. The fixture styles the rectangle in a colour nothing else on the map has (a <map-style>, class on the feature), and its drawn edges are found by pixels (D5) within 1.5 CSS px of upstream's path (M62 27 ... 206 75, container px): MapML.js and MapML-MapLibre draw it at exactly 62,27-206,75, MapML-OpenLayers at 63,27-205,75. That position is also what says the map is Web Mercator, which upstream read from Leaflet's CRS (drawn equirectangular, the top edge would be at 35). Runs on upstream's <mapml-viewer> fixture and on a new <map is=\"web-map\"> counterpart, projectionDefaultWebMap.html, since MapML.js keeps a projection default in each. OSMTILE only: the spec is about the default. No implementation changed; no port-specific test is superseded (MapML-MapLibre tests/projection-viewer.spec.ts and MapML-OpenLayers test/smoke.test.js cover explicit projection attributes, through renderer internals).",
+      "results": {
+        "MapML.js": {
+          "passed": 4,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@fcd60f9",
+          "date": "2026-11-23"
+        },
+        "MapML-OpenLayers": {
+          "passed": 4,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@870517a",
+          "date": "2026-11-23"
+        },
+        "MapML-MapLibre": {
+          "passed": 4,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@ea8de0f",
+          "date": "2026-11-23"
+        }
+      }
     },
     "core/reticle.test.js": {
       "status": "not-started"
