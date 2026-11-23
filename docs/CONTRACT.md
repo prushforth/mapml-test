@@ -225,11 +225,16 @@ these hold:
 - one of its layers is `queryable()`: checked, not `hidden`, with a checked
   `<map-extent>` holding a `<map-link rel="query">` that isn't disabled.
 
-| Implementation   | Conforms?                                                                                                                                                                              |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference), since its `cross-port: contract — crosshair shows when the map gains focus` commit (it waited for a key, so focus returned to the map by a script didn't show it) |
-| MapML-OpenLayers | yes, since its `cross-port: core/reticle` commit (it had none) and its `cross-port: contract — crosshair shows when the map gains focus` commit (likewise)                             |
-| MapML-MapLibre   | yes                                                                                                                                                                                    |
+As in MapML.js (`QueryHandler._queryTopLayerAtMapCenter`), Space or Enter
+while the map itself has focus queries the map where the crosshair is, at
+its centre, as a click there would (see "Feature popups"), and Space doesn't
+scroll the page. The Enter that closes a popup doesn't query too.
+
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                   |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference), since its `cross-port: contract — crosshair shows when the map gains focus` commit (it waited for a key, so focus returned to the map by a script didn't show it)                                                                                                                                                                      |
+| MapML-OpenLayers | yes, since its `cross-port: core/reticle` commit (it had none) and its `cross-port: contract — crosshair shows when the map gains focus` commit (likewise); Space and Enter query since its `cross-port: core/reticle — keyboard query` commit (they were only heard on the OL viewport, while Tab leaves focus on the viewer, and Space scrolled the page) |
+| MapML-MapLibre   | yes                                                                                                                                                                                                                                                                                                                                                         |
 
 ## Feature popups: `.mapml-popup-content`
 

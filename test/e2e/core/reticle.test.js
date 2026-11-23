@@ -19,6 +19,31 @@ const PROJECTIONS = {
 
 const CROSSHAIR = '.mapml-crosshair';
 
+// Answer the Fire layer's GetFeatureInfo (registered after the beforeEach's
+// abort, so it wins) and record each request's query string.
+async function stubQuery(page) {
+  const queries = [];
+  await page.route(/GetFeatureInfo/, (route) => {
+    queries.push(new URL(route.request().url()).searchParams);
+    return route.fulfill({
+      status: 200,
+      contentType: 'text/html',
+      body: '<p>Fire danger: low</p>'
+    });
+  });
+  return queries;
+}
+
+// The visible popup's query response.
+function queryResponse(page) {
+  return page
+    .locator('.mapml-popup-content')
+    .filter({ visible: true })
+    .locator('iframe')
+    .contentFrame()
+    .locator('body');
+}
+
 for (const [projection, file] of Object.entries(PROJECTIONS)) {
   test.describe(
     `Crosshair Reticle Tests (${projection})`,
@@ -130,6 +155,63 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
         await expect(crosshair).toBeHidden();
         await feature.evaluate((f) => f.blur());
         await expect(crosshair).toBeVisible();
+      });
+
+      // Added (moved in from MapML-MapLibre tests/crosshair.spec.ts): Space
+      // and Enter query the map where the crosshair is, the map centre, and
+      // Space doesn't scroll the page.
+      for (const key of ['Space', 'Enter']) {
+        test(`${key} queries the map at the crosshair`, async ({ page }) => {
+          const queries = await stubQuery(page);
+          await page.evaluate(() => {
+            const spacer = document.createElement('div');
+            spacer.style.height = '3000px';
+            document.body.appendChild(spacer);
+          });
+          await page.keyboard.press('Tab');
+          await expect(page.locator(CROSSHAIR)).toBeVisible();
+          await page.keyboard.press(key);
+
+          await expect(queryResponse(page)).toHaveText('Fire danger: low');
+          expect(queries).toHaveLength(1);
+          expect(queries[0].get('i')).toBe('250');
+          expect(queries[0].get('j')).toBe('250');
+          expect(await page.evaluate(() => window.scrollY)).toBe(0);
+        });
+      }
+
+      // Added (moved in from MapML-MapLibre tests/crosshair.spec.ts): with no
+      // queryable layer, neither key queries.
+      test('Space and Enter do not query without a queryable layer', async ({
+        page
+      }) => {
+        const queries = await stubQuery(page);
+        await page.locator('#query').evaluate((l) => (l.checked = false));
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Space');
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(500);
+        expect(queries).toHaveLength(0);
+      });
+
+      // Added: as in MapML.js (_popupClosed), the Enter that closes the
+      // popup doesn't query the map again.
+      test('Enter on the popup close button does not query again', async ({
+        page
+      }) => {
+        const queries = await stubQuery(page);
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Enter');
+        await expect(queryResponse(page)).toHaveText('Fire danger: low');
+
+        const close = page.getByRole('button', { name: 'Close popup' });
+        await close.focus();
+        await page.keyboard.press('Enter');
+        await expect(
+          page.locator('.mapml-popup-content').filter({ visible: true })
+        ).toHaveCount(0);
+        await page.waitForTimeout(500);
+        expect(queries).toHaveLength(1);
       });
 
       // Added (moved in from MapML-MapLibre tests/crosshair.spec.ts): a mouse

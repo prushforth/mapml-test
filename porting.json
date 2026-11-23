@@ -1241,10 +1241,10 @@
     },
     "core/reticle.test.js": {
       "status": "converted",
-      "notes": "Upstream ran in one headed persistent context (slowMo 500) where each test started from the focus and map position the previous one left, slept after each arrow key, and read the crosshair's computed display through Leaflet's DOM (div > div.mapml-crosshair). Now each test loads its own page (D4) and does what it needs to get there, waiting for each move; upstream's scenario runs in CBMTILE (@CBMTILE, upstream's fixture) and again in OSMTILE (D3) on a new counterpart, reticleOSMTILE.html (a queryable Fire layer drawn from the local OSMTILE tiles, a feature with a popup around Arizona, the unchecked states). The Fire layer's remote WMS tiles and query are aborted; no test needs them. The crosshair is read through the contract (CONTRACT.md, new 'Query crosshair' section, MapML.js's Crosshair.js semantics) and judged by visibility. The assertions are upstream's. Added (moved in from MapML-MapLibre tests/crosshair.spec.ts): the crosshair marks the map centre (in place of its check that the crosshair is mounted beside the canvas), unchecking and re-checking the query extent rather than its layer, and a mouse press on the map hiding it. MapML-OpenLayers had no crosshair: Crosshair.js ported from MapML.js (src/mapml/layers/Crosshair.js, crosshair.css.js), in the OL viewport, following keydown/keyup/pointerdown and popup opening on the viewer, the layer tree's changes, mapml:layerschanged and moveend, and the viewer's :focus-within in place of MapML.js's .leaflet-container:not(:focus-within) rule (a web-map's focus rests on the <map>, outside the shadow host). Checked by hand on <map is=\"web-map\"> in all three (Tab in shows it, Tab to a feature hides it, Shift+Tab back shows it). Added: focus the map gains other than by a mouse press (here a feature's blur() returning it) shows the crosshair, as MapML-MapLibre did; MapML.js and MapML-OpenLayers waited for a key, and now show it on such focus too (cross-port: contract — crosshair shows when the map gains focus; the test fails on both without it). MapML.js's keyboard focus outline (.mapml-outline) still waits for a key: drawing it on such focus too broke its own templatedPMTilesMVTLayer screenshot after reload().",
+      "notes": "Upstream ran in one headed persistent context (slowMo 500) where each test started from the focus and map position the previous one left, slept after each arrow key, and read the crosshair's computed display through Leaflet's DOM (div > div.mapml-crosshair). Now each test loads its own page (D4) and does what it needs to get there, waiting for each move; upstream's scenario runs in CBMTILE (@CBMTILE, upstream's fixture) and again in OSMTILE (D3) on a new counterpart, reticleOSMTILE.html (a queryable Fire layer drawn from the local OSMTILE tiles, a feature with a popup around Arizona, the unchecked states). The Fire layer's remote WMS tiles and query are aborted; no test needs them. The crosshair is read through the contract (CONTRACT.md, new 'Query crosshair' section, MapML.js's Crosshair.js semantics) and judged by visibility. The assertions are upstream's. Added (moved in from MapML-MapLibre tests/crosshair.spec.ts): the crosshair marks the map centre (in place of its check that the crosshair is mounted beside the canvas), unchecking and re-checking the query extent rather than its layer, and a mouse press on the map hiding it. MapML-OpenLayers had no crosshair: Crosshair.js ported from MapML.js (src/mapml/layers/Crosshair.js, crosshair.css.js), in the OL viewport, following keydown/keyup/pointerdown and popup opening on the viewer, the layer tree's changes, mapml:layerschanged and moveend, and the viewer's :focus-within in place of MapML.js's .leaflet-container:not(:focus-within) rule (a web-map's focus rests on the <map>, outside the shadow host). Checked by hand on <map is=\"web-map\"> in all three (Tab in shows it, Tab to a feature hides it, Shift+Tab back shows it). Added: focus the map gains other than by a mouse press (here a feature's blur() returning it) shows the crosshair, as MapML-MapLibre did; MapML.js and MapML-OpenLayers waited for a key, and now show it on such focus too (cross-port: contract — crosshair shows when the map gains focus; the test fails on both without it). MapML.js's keyboard focus outline (.mapml-outline) still waits for a key: drawing it on such focus too broke its own templatedPMTilesMVTLayer screenshot after reload(). Added (moved in from MapML-MapLibre tests/crosshair.spec.ts): Space and Enter, with the map focused by Tab, query the map at its centre (the request's i and j) and show the response in a popup, Space without scrolling the page, and neither queries without a queryable layer; and, as in MapML.js (_popupClosed), the Enter that closes the popup doesn't query again (the GetFeatureInfo is answered with a stub). MapML-OpenLayers fix: Space and Enter were only heard on the OL viewport, while Tab leaves focus on the viewer element, so they never queried a map focused by Tab, and Space scrolled the page; reported by hand with a GeoServer WMS layer (rel=image + rel=query, application/json GetFeatureInfo), whose mouse-click query worked.",
       "results": {
         "MapML.js": {
-          "passed": 14,
+          "passed": 22,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
@@ -1252,19 +1252,19 @@
           "date": "2026-11-23"
         },
         "MapML-OpenLayers": {
-          "passed": 14,
+          "passed": 22,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@7164324",
+          "build": "cross-port-tests@c8f1df0",
           "date": "2026-11-23"
         },
         "MapML-MapLibre": {
-          "passed": 14,
+          "passed": 22,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@b2f2ddb",
+          "build": "cross-port-tests@a2a1280",
           "date": "2026-11-23"
         }
       }
@@ -1810,7 +1810,7 @@
       },
       "tests/crosshair.spec.ts": {
         "status": "pending",
-        "notes": "Its visibility tests (the 'crosshair (keyboard-query centre reticle)' describe) were removed, superseded by core/reticle.test.js, which took over its mouse-press and extent-uncheck cases and, in place of its mounted-beside-the-canvas check, checks the crosshair marks the map centre. Its 'shows immediately on canvas focus' became the spec's scripted-focus test, which MapML.js and MapML-OpenLayers now pass too. Not moved: its aria-hidden check, which MapML.js doesn't do. What remains (Space/Enter queries at the crosshair, the arrow-key pan bindings) is still pending."
+        "notes": "Its crosshair visibility and Space/Enter query tests were removed, superseded by core/reticle.test.js, which took over their mouse-press, extent-uncheck, scripted-focus, Space/Enter query (centre i/j, popup, no page scroll, nothing without a queryable layer) cases and, in place of its mounted-beside-the-canvas check, checks the crosshair marks the map centre. Not moved: its aria-hidden check, which MapML.js doesn't do. What remains (the arrow-key pan bindings) is still pending."
       },
       "tests/disabled-layers.spec.ts": {
         "status": "deleted",
