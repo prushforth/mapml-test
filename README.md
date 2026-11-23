@@ -111,6 +111,23 @@ MAPML_IMPL=ol npx playwright test test/e2e/core/mapElement.test.js:38 --debug
   when run on its own, debug the whole file and step through to it in the
   Inspector.
 
+### Publishing to the experiments checkout
+
+[scripts/experiments.mjs](scripts/experiments.mjs) runs each sibling's own
+`experiments` target, which builds it and copies its `dist/` into the sibling
+`experiments` checkout (`experiments/dist/<name>/dist`). `--no-build` only
+copies the build already in each sibling's `dist/`:
+
+```bash
+npm run experiments                       # build + copy all three
+npm run experiments:copy                  # copy existing builds only
+node scripts/experiments.mjs ol maplibre  # aliases as for run.mjs
+node scripts/experiments.mjs leaflet --no-build
+```
+
+MapML.js's target is `grunt experiments`, whose build includes the `format`
+step, so it may rewrite that checkout's sources (`run.mjs` skips that step).
+
 ## How it works
 
 - [test/server.js](test/server.js) is a port of MapML.js's `test/server.js`:

@@ -38,6 +38,12 @@ export const IMPLEMENTATIONS = [
     dist: 'dist',
     include: null, // everything: mapml.css, images/ and pmtilesRules.js too
     entry: 'mapml.js',
+    // Its `experiments` target (scripts/experiments.mjs): `build` builds and
+    // copies into ../experiments/dist/MapML.js/dist, `copy` only copies.
+    experiments: {
+      build: ['npx', 'grunt', 'experiments'],
+      copy: ['npx', 'grunt', 'clean:experiments', 'copy:experiments']
+    },
     // The reference implementation: *-leaflet.test.js specs only run here.
     leaflet: true,
     capabilities: ALL_PROJECTIONS,
@@ -52,6 +58,10 @@ export const IMPLEMENTATIONS = [
     dist: 'dist',
     include: ['mapml-ol.js', 'mapml-ol.js.map'],
     entry: 'mapml-ol.js',
+    experiments: {
+      build: ['npm', 'run', 'experiments'],
+      copy: ['node', 'scripts/copy-to-experiments.js']
+    },
     capabilities: ALL_PROJECTIONS,
     // Port-specific tests, to be superseded by test/e2e (docs/PLAN.md).
     // test/unit holds vitest unit tests of OL internals: port-specific by nature.
@@ -67,6 +77,10 @@ export const IMPLEMENTATIONS = [
     // declarations (*.d.ts, controls/, core/, ...) are not needed.
     include: ['mapml-maplibre.js', 'mapml-maplibre.js.map', 'assets'],
     entry: 'mapml-maplibre.js',
+    experiments: {
+      build: ['npm', 'run', 'experiments'],
+      copy: ['node', 'scripts/copy-to-experiments.mjs']
+    },
     // MapML's built-in CRSs, registered with MapLibre's addProjection
     // (MapML-MapLibre src/renderer/maplibreProjection.ts). Custom TCRSs
     // (defineCustomProjection) are not ported yet.
@@ -89,6 +103,19 @@ export function findImpl(name) {
   return IMPLEMENTATIONS.find(
     (i) => i.name.toLowerCase() === key || i.aliases.includes(key)
   );
+}
+
+// The implementation's sibling checkout in `siblings`.
+export function siblingDir(impl, siblings) {
+  const dir = impl.dirs
+    .map((d) => join(siblings, d))
+    .find((d) => existsSync(join(d, 'package.json')));
+  if (!dir) {
+    throw new Error(
+      `${impl.name}: no checkout in ${siblings} (looked for ${impl.dirs.join(', ')}). Use --siblings DIR.`
+    );
+  }
+  return dir;
 }
 
 // The most recently built implementation in dist/, or undefined.

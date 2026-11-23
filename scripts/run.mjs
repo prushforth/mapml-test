@@ -31,7 +31,7 @@ import {
 } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { IMPLEMENTATIONS, findImpl } from '../implementations.js';
+import { IMPLEMENTATIONS, findImpl, siblingDir } from '../implementations.js';
 import { updateStatus } from '../tools/status.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -109,18 +109,6 @@ function convertedSpecs() {
     throw new Error('--converted: no spec is marked converted at HEAD.');
   }
   return specs;
-}
-
-function siblingDir(impl, siblings) {
-  const dir = impl.dirs
-    .map((d) => join(siblings, d))
-    .find((d) => existsSync(join(d, 'package.json')));
-  if (!dir) {
-    throw new Error(
-      `${impl.name}: no checkout in ${siblings} (looked for ${impl.dirs.join(', ')}). Use --siblings DIR.`
-    );
-  }
-  return dir;
 }
 
 function build(impl, src) {
