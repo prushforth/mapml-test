@@ -391,6 +391,35 @@ debug mode is turned off. What else debug mode draws (a tile grid, each
 checked layer's bounds, their union, the projection centre) belongs to the
 renderer, so specs judge it by pixels.
 
+## Projection change
+
+As in MapML.js (the `projection` case of the viewers'
+`attributeChangedCallback`), setting a viewer's `projection` redraws the map
+in that CRS: every `<map-layer>` is rebuilt in it (so each `<map-extent>`'s
+`disabled` says whether it matches), the history starts over, debug mode is
+redrawn, and `map-projectionchange` is dispatched once that has settled.
+
+The map keeps its centre (`lat`, `lon`) and its scale: it lands on the new
+CRS's zoom level whose resolution, in metres per pixel, is nearest by ratio
+the one in use (the coarser of two equally near; a degree counts as
+2π·6378137/360 m), within the layers' zoom range. The zoom number alone would
+move the map: OSMTILE zoom 3 is 19568 m/px and CBMTILE zoom 3 is 7938 m/px,
+so the map lands on CBMTILE zoom 1 (22490 m/px).
+
+A layer whose content is in another projection than its map's, and that has
+no `<map-link rel="alternate">` in the map's projection, switches the map to
+its own projection when it is the map's only layer (MapML.js
+`selectAlternateOrChangeProjection`); its `whenReady()` settles once it has
+been rebuilt in that projection. Following a `<map-a>` link to such a layer
+(`_parent`, or `_self` from the map's only layer) therefore switches the map,
+and then zooms to the new layer, or to the link's location.
+
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| MapML.js         | yes (the reference), since its `cross-port: contract — projection change keeps the scale` commit (it kept the zoom number) and its `cross-port: core/projectionChange` commit (after a `_self` link to a layer in another projection, the switch sometimes restored the old view after the zoom to the new layer)                                                                                                                    |
+| MapML-OpenLayers | yes, since its `cross-port: contract — projection change keeps the scale` commit (it compared WGS84's degrees per pixel with metres, so OSMTILE zoom 3 went to WGS84 zoom 0, and back to OSMTILE zoom 18) and its `cross-port: core/projectionChange` commit (after a `_self` link to a layer in another projection, the switch always restored the old view after the zoom to the new layer)                                        |
+| MapML-MapLibre   | yes, since its `cross-port: contract — projection change keeps the scale` commit (it kept the zoom number) and its `cross-port: core/projectionChange` commit (a map's only layer in another projection was disabled instead of switching the map); but it can't zoom out further than the level at which the world fills the map's height (in a 500 px high OSMTILE map, zoom 1), so a layer that would be zoomed to below it isn't |
+
 ## Public API that specs may use
 
 The elements' documented API: attributes and properties (`lat`, `lon`,
