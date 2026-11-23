@@ -217,18 +217,19 @@ As in MapML.js (`Crosshair.js`), each viewer has, in its shadow root, a
 or Enter queries. Specs judge it by visibility. It is visible while both of
 these hold:
 
-- the map itself has keyboard focus: a key was last pressed or released with
-  focus on the map (the viewer, not a control, feature or popup inside it),
-  other than Shift+Tab leaving it, and no mouse button has been pressed on
-  the map and no popup has opened since; focus leaving the viewer hides it;
+- the map itself has keyboard focus: it gained focus other than by a mouse
+  press on it (by Tab, or by a script, e.g. a feature's `blur()`), or a key
+  was last pressed or released with focus on it, other than Shift+Tab
+  leaving it; and no mouse button has been pressed on the map and no popup
+  has opened since. Focus leaving the viewer hides it;
 - one of its layers is `queryable()`: checked, not `hidden`, with a checked
   `<map-extent>` holding a `<map-link rel="query">` that isn't disabled.
 
-| Implementation   | Conforms?                                                                                                              |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference)                                                                                                    |
-| MapML-OpenLayers | yes, since its `cross-port: core/reticle` commit (it had none)                                                         |
-| MapML-MapLibre   | yes, except that it also shows the crosshair when the map gains focus without a key or mouse press (e.g. by `focus()`) |
+| Implementation   | Conforms?                                                                                                                                                                              |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference), since its `cross-port: contract — crosshair shows when the map gains focus` commit (it waited for a key, so focus returned to the map by a script didn't show it) |
+| MapML-OpenLayers | yes, since its `cross-port: core/reticle` commit (it had none) and its `cross-port: contract — crosshair shows when the map gains focus` commit (likewise)                             |
+| MapML-MapLibre   | yes                                                                                                                                                                                    |
 
 ## Feature popups: `.mapml-popup-content`
 

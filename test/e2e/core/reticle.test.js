@@ -112,6 +112,26 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
         await expect(crosshair).toBeVisible();
       });
 
+      // Added: focus that a mouse press didn't cause, here a feature's
+      // blur() returning focus to the map, shows the crosshair as a key
+      // does; a mouse press doesn't.
+      test('Crosshair shows when a script focuses the map, not on a mouse press', async ({
+        page
+      }) => {
+        const viewer = page.locator('mapml-viewer');
+        const crosshair = page.locator(CROSSHAIR);
+        const feature = page.locator('map-feature').first();
+        const box = await viewer.boundingBox();
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        await expect(viewer).toBeFocused();
+        await expect(crosshair).toBeHidden();
+
+        await feature.evaluate((f) => f.focus());
+        await expect(crosshair).toBeHidden();
+        await feature.evaluate((f) => f.blur());
+        await expect(crosshair).toBeVisible();
+      });
+
       // Added (moved in from MapML-MapLibre tests/crosshair.spec.ts): a mouse
       // user doesn't need the crosshair, so pressing the mouse button on the
       // map hides it, though the map keeps focus.
