@@ -1180,7 +1180,34 @@
       }
     },
     "core/projectionChange.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream ran in one persistent context, reached the _parent feature with 11 Tabs counted from where its first test left focus (its assertions then read the first map again), slept after every key, linked to a layer drawn from a remote tile server, and judged debug mode by Leaflet's tile grid DOM. Now each test loads its own page (D4) and Tabs into its own map, the features link to data/osmtile/osmtile-nw.mapml (local tiles, D8; the north-west quarter, which every implementation can zoom to at zoom 1), and each test waits for map-projectionchange. Runs on upstream's <map is=\"web-map\"> fixture and on a new <mapml-viewer> counterpart, projectionChangeMapmlViewer.html. Tagged @CBMTILE. Besides upstream's 'the new layer is checked and enabled': the map is in the layer's projection, fetched its tiles and is zoomed to it, and the other map is untouched. Upstream's debug test expected lat/lon unchanged and the grid at zoom 0: MapML.js had zoomed to the (whole world) layer but left the lat/lon attributes stale; its intent, that debug mode is redrawn in the new projection, is judged by pixels (D5). Added (moved in from MapML-OpenLayers test/projection-switch.test.js): setting projection keeps the centre and the scale, a WGS84 round trip returns to the same zoom, layers' disabled follows the projection and back (with a <map-style> layer, no page errors), and a map's only inline layer in another projection switches the map. CONTRACT.md gains 'Projection change'. The scale rule was MapML-OpenLayers' own (89beff3); at the user's request MapML.js and MapML-MapLibre adopted it (they kept the zoom number), and MapML-OpenLayers was fixed to compare metres per pixel (it compared WGS84's degrees with metres: OSMTILE z3 went to WGS84 z0, and back to OSMTILE z18). Fixed MapML.js: after a _self link to a layer in another projection, the switch's view restore undid the zoom to the new layer in about 1 run in 8 (two 200ms whenReady polls racing); _handleLink now waits for map-projectionchange whenever the projection changed while the new layer loaded, not only for _parent (which also drops the unconditional 5s wait before a same-projection _parent link zoomed). Fixed MapML-OpenLayers: likewise, always (Path B resolved the layer's whenReady before the switch); same _handleLink change. Fixed MapML-MapLibre: a map's only layer in another projection was disabled instead of switching the map (MapML.js selectAlternateOrChangeProjection 'Path B' was not ported), and a layer with <map-extent>s in two projections now declares none, as in MapML.js (it took the first one's, which with Path B bounced api/events/map-projectionchange's switches back); same _handleLink change. Not asserted: MapML-MapLibre can't zoom out past the level at which the world fills the map's height (zoom 1 in a 500px OSMTILE map), so a whole-world layer is zoomed to at 1 where the others use 0 (recorded in CONTRACT.md).",
+      "results": {
+        "MapML.js": {
+          "passed": 14,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@fcd60f9",
+          "date": "2026-11-23"
+        },
+        "MapML-OpenLayers": {
+          "passed": 14,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@870517a",
+          "date": "2026-11-23"
+        },
+        "MapML-MapLibre": {
+          "passed": 14,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@ea8de0f",
+          "date": "2026-11-23"
+        }
+      }
     },
     "core/projectionDefault.test.js": {
       "status": "not-started"
@@ -1641,7 +1668,9 @@
         "status": "pending"
       },
       "test/projection-switch.test.js": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "core/projectionChange.test.js",
+        "notes": "Deleted with its fixture test/fixtures/projection-switch.html. Its centre, scale (nearest level, within half a level, the zoom number giving way), layer state, switch back and styled-layer page-error checks moved into the spec; its matchMedia check is api/matchMedia/map-projection.test.js; its View projection code and extent group visibility checks read OpenLayers internals (what a mismatched extent draws is core/mismatchedLayerWithMap's)."
       },
       "test/query-geojson.test.js": {
         "status": "pending"
