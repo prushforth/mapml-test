@@ -86,7 +86,9 @@ projections: MapML-MapLibre draws MapML's built-in CRSs but not yet custom
 projections (`defineCustomProjection`). This is declared, not hidden:
 
 - `implementations.js` lists each implementation's `capabilities`
-  (`OSMTILE`, `CBMTILE`, `WGS84`, `APSTILE`, `custom-projection`).
+  (`OSMTILE`, `CBMTILE`, `WGS84`, `APSTILE`, `custom-projection`, and
+  `layer-`, MapML.js's legacy name for `<map-layer>`, which the ports don't
+  define).
 - A test that needs one is tagged with it and calls `requires()` from
   [test/helpers/capabilities.js](../test/helpers/capabilities.js). An
   implementation without it reports the test as **skipped, with the reason**,

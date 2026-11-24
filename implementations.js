@@ -17,7 +17,9 @@ const ALL_PROJECTIONS = [
   'APSTILE',
   'custom-projection'
 ];
-export const CAPABILITIES = [...ALL_PROJECTIONS];
+// `layer-`: MapML.js's legacy name for `<map-layer>`, which the ports don't
+// define.
+export const CAPABILITIES = [...ALL_PROJECTIONS, 'layer-'];
 
 export const IMPLEMENTATIONS = [
   {
@@ -46,7 +48,7 @@ export const IMPLEMENTATIONS = [
     },
     // The reference implementation: *-leaflet.test.js specs only run here.
     leaflet: true,
-    capabilities: ALL_PROJECTIONS,
+    capabilities: [...ALL_PROJECTIONS, 'layer-'],
     // Its own e2e suite is the upstream of test/e2e; see docs/PLAN.md.
     portTests: null
   },

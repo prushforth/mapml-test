@@ -1539,8 +1539,35 @@
         }
       }
     },
-    "elements/layer-/layer-dash-extent-leaflet.test.js": {
-      "status": "not-started"
+    "elements/layer-/layer-dash-extent.test.js": {
+      "status": "converted",
+      "results": {
+        "MapML.js": {
+          "passed": 5,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@6a8ea65",
+          "date": "2026-11-24"
+        },
+        "MapML-OpenLayers": {
+          "passed": 0,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 5,
+          "build": "cross-port-tests@cf6753a",
+          "date": "2026-11-24"
+        },
+        "MapML-MapLibre": {
+          "passed": 0,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 5,
+          "build": "cross-port-tests@dfbaaf2",
+          "date": "2026-11-24"
+        }
+      },
+      "notes": "Quarantined as layer-dash-extent-leaflet.test.js because upstream compared bounds with Leaflet L.bounds imported from the test server; renamed back to upstream's name and the comparisons rewritten as plain numbers. Each test loads its own page (D4), waiting on each <layer->'s whenReady() (viewer.whenLayersReady() covers <map-layer> only). <layer-> is MapML.js's legacy name for <map-layer>, which the ports don't define: new capability `layer-` (MapML.js only), so MapML-OpenLayers and MapML-MapLibre report the spec skipped; its <map-layer> twin, elements/map-layer/layer-extent-leaflet.test.js (same five tests), is where they will be checked once converted. No port-specific tests covered it."
     },
     "elements/layer-/layer-dash-src.test.js": {
       "status": "not-started"
