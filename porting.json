@@ -1450,7 +1450,34 @@
       }
     },
     "core/styleParsing.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "results": {
+        "MapML.js": {
+          "passed": 7,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@c53baeb",
+          "date": "2026-11-24"
+        },
+        "MapML-OpenLayers": {
+          "passed": 7,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@77a6317",
+          "date": "2026-11-24"
+        },
+        "MapML-MapLibre": {
+          "passed": 7,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@4f34832",
+          "date": "2026-11-24"
+        }
+      },
+      "notes": "Upstream compared the ids of each place's <map-style>/<map-link rel=stylesheet> elements, in source order, with the <style>/<link> elements MapML.js renders into its Leaflet containers (layer._layer._container, _extentLayer._container, the .leaflet-tile of a text/mapml tile), in one persistent context. That order matters for the cascade (later wins at equal specificity), so the spec now judges what is painted (D5): styleParsing.html has one viewer per place a style can come from (inline layer, rel=features response, inline map-extent, text/mapml tile, map-layer src map-head, remote map-extent, remote tiles), each showing three squares styled by a stylesheet link (all red), a map-style (b and c lime) and another link (c blue); in source order they paint red, lime and blue, any other order or a missing source loses a colour. Each test loads its own page (D4). OSMTILE only: the order styles apply in doesn't depend on the projection (upstream's CBMTILE and WGS84 came with the data it reused). New data in data/tiles/osmtile/styleParsing; styleParsing.css (upstream's, unused by the new fixture) removed. The features/tile document (styled.mapml) links its stylesheets root-relative: all three resolve a relative stylesheet href in a rel=features response against the page, not the document (the grafted link's shadow host is the <map-link rel=features>, which has no src), and MapML.js and MapML-OpenLayers do the same in a text/mapml tile (MapML.js takes the DOMParser document's URL, which is the page's); upstream never noticed because its hrefs named files that don't exist. Not asserted here (upstream didn't), left to fix. Fixed MapML-OpenLayers: <map-extent> child styles weren't applied at all (deferred until now); the extent is now a styling host that fans out to its templated links' controllers, which also seed from its rendered styles. Fixed MapML-OpenLayers: a <link> reloads whenever it's inserted, and only the original's load restyled, so a copy (or a moved original) that loaded later left features resolved without it (remote extent: c lime); renderStyles now restyles the layer a <link> was inserted into when it loads. Fixed MapML-MapLibre: a layer's styles compiled in registration order, and a stylesheet link registers after fetching, after map-styles that follow it (inline layer and extent: b red); they now compile in shadow-including document order. Fixed MapML-MapLibre: styles in text/mapml tile documents were ignored; they are harvested per tile (linked CSS fetched once per URL, resolved against the tile) and applied after the layer's. No port-specific test covered style order; their map-style/stylesheet tests belong to elements/map-style and the map-link stylesheet specs."
     },
     "core/tms.test.js": {
       "status": "not-started"
