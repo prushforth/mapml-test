@@ -1539,9 +1539,6 @@
         }
       }
     },
-    "core/zoomChangeProjection.test.js": {
-      "status": "not-started"
-    },
     "elements/layer-/layer-dash-extent-leaflet.test.js": {
       "status": "not-started"
     },
