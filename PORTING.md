@@ -6,7 +6,7 @@
 How to use this: [docs/PLAN.md](docs/PLAN.md). Upstream baseline:
 MapML.js `c50003d3` (Update playwright (#1068)).
 
-Specs: 52 converted, 0 in progress, 81 not started, of 133.
+Specs: 53 converted, 0 in progress, 80 not started, of 133.
 
 Results are from the latest unfiltered run of each file: ✓ passed,
 ✗ failed, ~ flaky, ⊘ skipped (unsupported capability or quarantined).
@@ -70,7 +70,7 @@ Results are from the latest unfiltered run of each file: ✓ passed,
 | core/touchDevice.test.js | converted | 6✓ | 6✓ | 6✓ | Upstream ran in one persistent context (chromium.launchPersistentContext, whose newPage ignored the Pixel 5 options), read Leaflet's _isExpanded and leaflet-control-layers-expanded, found the settings button by its place in Leaflet's DOM and the layer menu's display through the shadow root. Its 'long press' was tap({ delay: 800 }), but tap() has no delay option: a plain tap, so 'no layer menu after a long press' couldn't fail. Now each test loads its own page (D4) with hasTouch (test.use); the control is open when its layers are visible, the settings closed when the layer's settings button is aria-expanded=false and its opacity slider hidden; menus are found by contract class. Projection-neutral: upstream's CBMTILE fixture is kept. A long press is made as Chrome on a touch screen makes one (CONTRACT.md 'Touch'): headless Chromium recognizes none, from Input.dispatchTouchEvent or synthesizeTapGesture, and ends a held touch in a tap, so the spec sends real CDP touches, dispatches the contextmenu (PointerEvent, pointerType touch) on the element under the finger, and cancels the touchend. Added: a long press on the closed control opens it and no menu (the intent of upstream's #771), a long press on a layer opens the layer menu and leaves the control open, and (moved in from MapML-MapLibre tests/context-menu.spec.ts) a long press on the map opens the map menu, a touch pan moves the map and opens nothing, a tap on Copy opens its submenu. The Copy test first moves Playwright's mouse to the long-press point: on a touch screen the mouse is where the finger was, and from (0,0) Chrome's mouse replay after the tap left the menu, which MapML.js closes on mouseleave. CONTRACT.md gains 'Touch'. Fixed MapML-OpenLayers: a long press on the closed layer control opened the map menu (its contextmenu was handled on the list only, so it reached the viewport's; now handled, cancelled and stopped on the whole control, as MapML.js's _preventDefaultContextMenu); a tap on Copy opened the submenu on mouseenter and its click toggled it shut (now click only shows it, as MapML.js's _copyCoords). |
 | elements/layer-/layer-dash-extent.test.js | converted | 5✓ | 0✓ 5⊘ | 0✓ 5⊘ | Quarantined as layer-dash-extent-leaflet.test.js because upstream compared bounds with Leaflet L.bounds imported from the test server; renamed back to upstream's name and the comparisons rewritten as plain numbers. Each test loads its own page (D4), waiting on each <layer->'s whenReady() (viewer.whenLayersReady() covers <map-layer> only). <layer-> is MapML.js's legacy name for <map-layer>, which the ports don't define: new capability `layer-` (MapML.js only), so MapML-OpenLayers and MapML-MapLibre report the spec skipped; its <map-layer> twin, elements/map-layer/layer-extent-leaflet.test.js (same five tests), is where they will be checked once converted. No port-specific tests covered it. |
 | elements/layer-/layer-dash-src.test.js | converted | 2✓ | 0✓ 2⊘ | 0✓ 2⊘ | Each test loads its own page (D4): upstream's second test built on the inline layer the first left behind, so it now makes the layer inline itself. Fixed waits replaced by the <layer->'s whenReady() and polling; the missing await on the disabled assertion added. <layer-> is MapML.js's legacy name for <map-layer>: capability `layer-` (MapML.js only), so MapML-OpenLayers and MapML-MapLibre report the spec skipped; its <map-layer> twin, elements/map-layer/layer-src.test.js, is where they will be checked once converted. No port-specific tests covered it. |
-| elements/map-a/map-a-inline-or-remote-templated.test.js | not-started |  |  |  |  |
+| elements/map-a/map-a-inline-or-remote-templated.test.js | converted | 18✓ | 18✓ | 18✓ | Upstream ran in one persistent context (its last test removed three of the four layers for good), judged a feature rendered by Leaflet's private _groupEl, and read the link preview's text without checking it was shown. Now each test loads its own page (D4), in OSMTILE on upstream's fixture and again in CBMTILE on a counterpart, map-aCBMTILE.html with remote-featuresCBMTILE.mapml and remote-rel-featuresCBMTILE.mapml (the same features in gcrs, at zoom 21) (D3). A feature is judged rendered by its focus stop (a link for the <map-a>-wrapped one, a button for the other), with the other layers removed so the stops are the layer's own. Upstream's long-href test is the inline layer's case of a new hover test run for all four content locations: hovering the linked feature shows its href in a visible .mapml-link-preview, hovering the unlinked one or an empty part of the map hides it. Added: the preview shows while the linked stop has keyboard focus (MapML.js shows it on keyup), and goes when an arrow key moves on. CONTRACT.md gains 'Link preview: .mapml-link-preview', and its public API section says where a remote layer's and a templated link's content is (their shadow roots). Fixed MapML-OpenLayers: the keyboard never showed the preview (only the pointer did), and the preview's text was in the page's font rather than MapML.js's 12px Helvetica/Arial. Fixed MapML-MapLibre: it had no link preview at all. |
 | elements/map-extent/handleChange-bug.test.js | not-started |  |  |  |  |
 | elements/map-extent/map-extent-api.test.js | not-started |  |  |  |  |
 | elements/map-extent/map-extent-checked-ordering-leaflet.test.js | not-started |  |  |  |  |
@@ -151,7 +151,7 @@ Results are from the latest unfiltered run of each file: ✓ passed,
 
 ## MapML-OpenLayers port-specific tests
 
-59 pending, 12 deleted, 1 kept, of 72.
+58 pending, 13 deleted, 1 kept, of 72.
 
 | Test | Status | Superseded by / reason |
 |---|---|---|
@@ -186,9 +186,9 @@ Results are from the latest unfiltered run of each file: ✓ passed,
 | test/legend.test.js | pending |  |
 | test/localization.test.js | pending |  |
 | test/locate.test.js | pending |  |
-| test/map-a-inline-or-remote-templated.test.js | pending |  |
+| test/map-a-inline-or-remote-templated.test.js | deleted | elements/map-a/map-a-inline-or-remote-templated.test.js |
 | test/map-a-subring.test.js | pending |  |
-| test/map-a.test.js | pending | Its pan link (#z,lon,lat) test and the window-opening and no-popup checks of its text/html _blank test were deleted: superseded by core/linkTypes.test.js. Its visited check remains as its own test, with the element, hover preview and javascript: URL tests. |
+| test/map-a.test.js | pending | Its pan link (#z,lon,lat) test and the window-opening and no-popup checks of its text/html _blank test were deleted: superseded by core/linkTypes.test.js. Its hover preview test was deleted: superseded by elements/map-a/map-a-inline-or-remote-templated.test.js. Its visited check remains as its own test, with the element and javascript: URL tests. |
 | test/map-area.test.js | pending |  |
 | test/map-caption.test.js | pending |  |
 | test/map-layer-media.test.js | pending |  |

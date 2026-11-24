@@ -1600,7 +1600,34 @@
       "notes": "Each test loads its own page (D4): upstream's second test built on the inline layer the first left behind, so it now makes the layer inline itself. Fixed waits replaced by the <layer->'s whenReady() and polling; the missing await on the disabled assertion added. <layer-> is MapML.js's legacy name for <map-layer>: capability `layer-` (MapML.js only), so MapML-OpenLayers and MapML-MapLibre report the spec skipped; its <map-layer> twin, elements/map-layer/layer-src.test.js, is where they will be checked once converted. No port-specific tests covered it."
     },
     "elements/map-a/map-a-inline-or-remote-templated.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream ran in one persistent context (its last test removed three of the four layers for good), judged a feature rendered by Leaflet's private _groupEl, and read the link preview's text without checking it was shown. Now each test loads its own page (D4), in OSMTILE on upstream's fixture and again in CBMTILE on a counterpart, map-aCBMTILE.html with remote-featuresCBMTILE.mapml and remote-rel-featuresCBMTILE.mapml (the same features in gcrs, at zoom 21) (D3). A feature is judged rendered by its focus stop (a link for the <map-a>-wrapped one, a button for the other), with the other layers removed so the stops are the layer's own. Upstream's long-href test is the inline layer's case of a new hover test run for all four content locations: hovering the linked feature shows its href in a visible .mapml-link-preview, hovering the unlinked one or an empty part of the map hides it. Added: the preview shows while the linked stop has keyboard focus (MapML.js shows it on keyup), and goes when an arrow key moves on. CONTRACT.md gains 'Link preview: .mapml-link-preview', and its public API section says where a remote layer's and a templated link's content is (their shadow roots). Fixed MapML-OpenLayers: the keyboard never showed the preview (only the pointer did), and the preview's text was in the page's font rather than MapML.js's 12px Helvetica/Arial. Fixed MapML-MapLibre: it had no link preview at all.",
+      "results": {
+        "MapML.js": {
+          "passed": 18,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@9b74dcf",
+          "date": "2026-11-24"
+        },
+        "MapML-OpenLayers": {
+          "passed": 18,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@536ea9b",
+          "date": "2026-11-24"
+        },
+        "MapML-MapLibre": {
+          "passed": 18,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@659044c",
+          "date": "2026-11-24"
+        }
+      }
     },
     "elements/map-extent/handleChange-bug.test.js": {
       "status": "not-started"
@@ -1951,14 +1978,15 @@
         "status": "pending"
       },
       "test/map-a-inline-or-remote-templated.test.js": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "elements/map-a/map-a-inline-or-remote-templated.test.js"
       },
       "test/map-a-subring.test.js": {
         "status": "pending"
       },
       "test/map-a.test.js": {
         "status": "pending",
-        "notes": "Its pan link (#z,lon,lat) test and the window-opening and no-popup checks of its text/html _blank test were deleted: superseded by core/linkTypes.test.js. Its visited check remains as its own test, with the element, hover preview and javascript: URL tests."
+        "notes": "Its pan link (#z,lon,lat) test and the window-opening and no-popup checks of its text/html _blank test were deleted: superseded by core/linkTypes.test.js. Its hover preview test was deleted: superseded by elements/map-a/map-a-inline-or-remote-templated.test.js. Its visited check remains as its own test, with the element and javascript: URL tests."
       },
       "test/map-area.test.js": {
         "status": "pending"

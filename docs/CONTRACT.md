@@ -461,6 +461,25 @@ maxZoom, minNativeZoom, maxNativeZoom}`: the feature's `min` and `max`, and
 | MapML-OpenLayers | yes, since its `cross-port: core/mapFeature` commit (no `focus`/`blur` events, `stopPropagation()` on `originalEvent` was ignored, `focus()` did nothing out of view, an edited feature kept its old extent, and `zoomTo()` fitted the raw geometry), except `mapml2geojson()`'s `cs`, as MapML.js      |
 | MapML-MapLibre   | yes, since its `cross-port: core/mapFeature` commit (no `focus()`, `blur()` or `click()` beyond the native ones, no `focus`/`blur` events, no `click` on a pointer click, `zoomTo()` ignored `zoom`, `extent.zoom` lacked the native zooms, and `mapml2geojson()` ignored `cs` and wrapped collections) |
 
+## Link preview: `.mapml-link-preview`
+
+As in MapML.js (`Path.attachLinkHandler`), while the pointer is over a
+linked feature or linked sub-part (see "Feature focus stops"), the viewer's
+shadow root shows one visible `.mapml-link-preview` element at the map's
+bottom left, holding a `<p>` whose text is the link's `href` resolved
+against the page (as an `<a href>` in the page would resolve it). It goes
+when the pointer moves off the link, onto an unlinked feature or the map. A
+key released on a linked stop (so once Tab or an arrow key has moved focus
+onto it) shows it too, and the next key pressed there hides it. A hidden
+preview may stay in the DOM, so specs count only visible ones
+(`locator('.mapml-link-preview').filter({ visible: true })`).
+
+| Implementation   | Conforms?                                                                                                                          |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                                |
+| MapML-OpenLayers | yes, since its `cross-port: elements/map-a/map-a-inline-or-remote-templated` commit (only the pointer showed it, not the keyboard) |
+| MapML-MapLibre   | yes, since its `cross-port: elements/map-a/map-a-inline-or-remote-templated` commit (it had none)                                  |
+
 ## Layer extents: `<map-layer>.extent`, `<map-extent>.extent`
 
 As for `<map-feature>`, `extent` is MapML.js's object, and its `zoom` is
@@ -545,5 +564,10 @@ and events (`map-moveend`, `zoomend`, `map-change`, `loadedmetadata`, ...).
 `zoomend` is dispatched on the viewer after the map's zoom has changed, with
 `zoom` (and so `matchMedia('(map-zoom: …)')`) already reflecting the new
 zoom.
+
+As in MapML.js, a `<map-layer src>`'s content (from its `<map-head>` and
+`<map-body>`) is in the layer's open shadow root once it has loaded, and the
+`<map-feature>`s of a `<map-link rel="features">` response are in the link's
+open shadow root.
 
 Anything else a spec relies on must be added to this document first.
