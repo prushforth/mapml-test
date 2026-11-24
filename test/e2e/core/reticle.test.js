@@ -194,6 +194,38 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
         expect(queries).toHaveLength(0);
       });
 
+      // Added: once the query popup is closed, the result leaves no focus
+      // stop behind: with no other features to stop at (Arizona unchecked),
+      // Tab from the map goes to the first control.
+      for (const close of ['Escape', 'Enter on the close button']) {
+        test(`Tab from the map goes to the controls after the query popup closes (${close})`, async ({
+          page
+        }) => {
+          await stubQuery(page);
+          await page
+            .locator('map-layer[label="Arizona"]')
+            .evaluate((l) => (l.checked = false));
+          await page.keyboard.press('Tab');
+          await page.keyboard.press('Space');
+          await expect(queryResponse(page)).toHaveText('Fire danger: low');
+          if (close === 'Escape') {
+            await page.keyboard.press('Escape');
+          } else {
+            await page
+              .getByRole('button', { name: 'Close popup' })
+              .focus();
+            await page.keyboard.press('Enter');
+          }
+          await expect(
+            page.locator('.mapml-popup-content').filter({ visible: true })
+          ).toHaveCount(0);
+          await expect(page.locator(CROSSHAIR)).toBeVisible();
+
+          await page.keyboard.press('Tab');
+          await expect(page.getByTestId('zoom-in-button')).toBeFocused();
+        });
+      }
+
       // Added: as in MapML.js (_popupClosed), the Enter that closes the
       // popup doesn't query the map again.
       test('Enter on the popup close button does not query again', async ({
