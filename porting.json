@@ -1270,7 +1270,34 @@
       }
     },
     "core/scroll.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream ran in one persistent context, widened a textarea so the page could scroll sideways, Tabbed into the map, pressed ArrowRight and, after fixed sleeps, checked window.scrollX was still 0; it never checked the page would have scrolled, and from (0,0) only ArrowRight could show a scroll. Now each test loads its own page (D4), in CBMTILE on upstream's fixture (mapml-viewer/mapml-viewer.html) and in OSMTILE (D3) on historyOSMTILE.html. The test makes the page scrollable both ways and scrolls it to (100,100), so a scroll in any direction shows; upstream's check is made for all four arrow keys, each move waited for (map-moveend) instead of slept. Added (moved in from MapML-MapLibre tests/scroll.spec.ts): the mouse wheel over the map moves it without scrolling the page, and, so neither test can pass because the page can't scroll, the same keys (focus on the body) and the wheel (beside the map) do scroll it. Key scrolling is animated, so the control waits for the scroll to stop before judging it. The wheel test checks the map moved, not how far it zoomed, which differs: from CBMTILE zoom 0, one 100px wheel notch takes MapML.js to zoom 2, MapML-MapLibre to 1, and MapML-OpenLayers a third of a level (OL's MouseWheelZoom deltaPerZoom is 300), leaving its zoom attribute at 0. No implementation changes.",
+      "results": {
+        "MapML.js": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@1e76899",
+          "date": "2026-11-24"
+        },
+        "MapML-OpenLayers": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@84cd28c",
+          "date": "2026-11-24"
+        },
+        "MapML-MapLibre": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@c91a723",
+          "date": "2026-11-24"
+        }
+      }
     },
     "core/searchCustomHandler.test.js": {
       "status": "not-started"
@@ -1971,7 +1998,9 @@
         "status": "pending"
       },
       "tests/scroll.spec.ts": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "core/scroll.test.js",
+        "notes": "Its ArrowRight, wheel-over-the-map and page-is-scrollable cases moved into the spec."
       },
       "tests/search-control.spec.ts": {
         "status": "pending"
