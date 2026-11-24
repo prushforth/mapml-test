@@ -290,6 +290,63 @@ opens, as a modal (`showModal()`), a `<dialog class="shortcuts-dialog">` in
 the viewer's shadow root listing the map's keyboard shortcuts, with focus on
 its `<button aria-label="Close">`, which closes it (by click or Enter).
 
+## Search control: `.mapml-search-*`
+
+As in MapML.js (`SearchButton.js`), with the class names it uses:
+
+- **The button**, `<button class="mapml-search-button">` inside
+  `search-control`, named and titled `Search`. It sits in the top-left
+  column between `zoom-control` and `reload-control` (at the top when zoom
+  is hidden). It is `aria-disabled="true"` unless a checked `<map-layer>`
+  has a `<map-link rel="search">`, inline or in its `src` document, and
+  `"false"` otherwise, following links, layers, `checked` and `src` as they
+  change. A disabled button doesn't open the panel, and an open panel closes
+  when the button becomes disabled.
+- **The panel**, `.mapml-search-panel` in the viewer's shadow root: `hidden`
+  while closed, with the class `mapml-search-panel-open` while open. The
+  button opens it empty, with focus on its `<input class="mapml-search-input">`
+  (named `Search`, placeholder `Search…`). Its
+  `<button class="mapml-search-close">` (named and titled `Close search`)
+  closes it, as does Escape in an empty input (Escape in a non-empty one
+  clears it and the results); closing puts focus back on the button and
+  drops any pending suggestions or search.
+- **The results**, `<button class="mapml-search-result">`s in the panel's
+  `.mapml-search-results`, which a page's own handler may also fill.
+  ArrowDown in the input focuses the first; ArrowDown/ArrowRight and
+  ArrowUp/ArrowLeft move between them without wrapping, ArrowUp from the
+  first and Escape go back to the input.
+
+**Requests.** Typing a query of two or more characters fetches, 300 ms after
+the last keystroke (and not during an IME composition, but once it ends),
+every checked layer's `<map-link rel="suggestions">`; a shorter query clears
+the results. Enter (cancelling pending suggestions) fetches every checked
+layer's `<map-link rel="search">`. `{searchTerms}` in the link's `tref` is
+replaced by the query, URI-encoded, and the URL resolved against the
+link's base.
+
+**Events.** With the responses in, the viewer dispatches a cancelable,
+bubbling `mapsuggestions` or `mapsearch` `CustomEvent` whose `detail` is
+`{ query, responses, setResults }`: `responses` is one
+`{ data, link, layer }` per layer that answered (the parsed JSON, the
+`<map-link>` and its `<map-layer>`), in layer order. If no listener cancels
+it, the default handler lists each GeoJSON feature in `responses` by its
+`properties.display_name`, or else its `name` followed by its `city`,
+`county`, `state` and `country` (comma-separated, without repeating the
+name). Clicking a listed result puts that text in the input and searches for
+it. A search also takes the map to the first feature: fitted to its `bbox`
+(or `properties.extent`), `[west, south, east, north]`, or else centred on
+its point at its `properties.zoom`, or zoom 14. `setResults(items)` lists
+`{ text, value?, lat?, lng?, bbox? }` items instead: clicking one with a
+`value` searches for it, and clicking one without a `value` fits the map to
+its `bbox` or centres it on `lat`/`lng` at zoom 14. Zooms are MapML zoom
+levels, as the viewer's `zoom` reports them.
+
+| Implementation   | Conforms?                                                                                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                                                                 |
+| MapML-OpenLayers | yes; its close button stays inside a map narrower than the panel (its design experiment DE-3), where MapML.js's hangs past the map's edge                           |
+| MapML-MapLibre   | yes, since its `cross-port: core/search*` commit (a point result, or an item with `lat`/`lng`, went to MapLibre's zoom 14: MapML zoom 15 in OSMTILE, 16 in CBMTILE) |
+
 ## Feature focus stops
 
 As in MapML.js (`FeatureIndex`, `geometry.js` `updateInteraction`), the
