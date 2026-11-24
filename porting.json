@@ -1630,7 +1630,34 @@
       }
     },
     "elements/map-extent/handleChange-bug.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Regression test for MapML.js #952 (re-adding a removed <map-layer> made its <map-extent> throw). Upstream started listening for page errors after load and checked them as soon as the layer was re-inserted, before the extent validated itself, so it passed even with #952's fix reverted (verified: the error is thrown, the spec passed). Now errors are collected from the start and checked once the re-added layer is ready, and the layer and its extent must come back as they were (label, checked, disabled, extent); with the fix reverted it fails every time. The persistent slowMo context is gone (D4). Runs in OSMTILE on upstream's fixture and again in CBMTILE on a counterpart, handleChange-bugCBMTILE.html (the CBMTILE extent of map-extent.html) (D3).",
+      "results": {
+        "MapML.js": {
+          "passed": 2,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@9b74dcf",
+          "date": "2026-11-24"
+        },
+        "MapML-OpenLayers": {
+          "passed": 2,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@536ea9b",
+          "date": "2026-11-24"
+        },
+        "MapML-MapLibre": {
+          "passed": 2,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@659044c",
+          "date": "2026-11-24"
+        }
+      }
     },
     "elements/map-extent/map-extent-api.test.js": {
       "status": "not-started"
@@ -2224,7 +2251,8 @@
         "status": "pending"
       },
       "tests/map-extent.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Its 'removing and re-inserting a <map-layer> via outerHTML does not throw' test was deleted: superseded by elements/map-extent/handleChange-bug.test.js (it counted MapLibre style layers; the spec checks the layer and its extent through their API). The rest is still pending."
       },
       "tests/map-feature.spec.ts": {
         "status": "pending",
