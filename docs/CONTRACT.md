@@ -508,6 +508,32 @@ connected (MapML.js `map-tile.js`).
 | MapML-OpenLayers | yes                                                                                                                                                                                                                                                       |
 | MapML-MapLibre   | yes, since its `cross-port: core/missingMetaParameters` commit (no native zooms; a layer's zoom ignored its features; a templated layer's bounds grew with each response's features; a `<map-tile>` without `zoom` was put at zoom 0, so it wasn't drawn) |
 
+## Extent elements: `<map-extent>` methods
+
+As in MapML.js (`map-extent.js`), for an inline `<map-extent>` and for one
+in a `<map-layer src>`'s shadow root alike:
+
+- `zoomTo()` centres the map on the centre of the extent's `extent`, at
+  MapML.js's `Util.getMaxZoom(bounds, map, minZoom, maxZoom)` for the
+  extent's `zoom`: searching from the map's zoom, the deepest whole zoom at
+  which the map (its corners rounded to whole pixels) contains the extent,
+  stopping at `maxZoom` when zooming in and at `minZoom` when zooming out. So
+  an extent that already fits is shown whole even when that is below its
+  `minZoom`.
+- `getMapEl()` returns its viewer (`<mapml-viewer>` or `<map is="web-map">`),
+  and `getLayerEl()` its `<map-layer>`, across the layer's shadow root.
+- `getMeta(name)` returns the first `<map-meta name="{name}">` among the
+  extent's children, else among its layer's (for a `<map-layer src>`, the
+  children of its shadow root, where its `<map-head>`'s content is), else
+  `null`. `name` is case-insensitive and only `extent`, `zoom` and `cs` are
+  looked up; for any other name it returns nothing (MapML.js: `undefined`).
+
+| Implementation   | Conforms?                                                                                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                                                                             |
+| MapML-OpenLayers | yes, since its `cross-port: elements/map-extent/map-extent-api` commit (`getMeta()` returned `undefined` when nothing matched)                                                  |
+| MapML-MapLibre   | yes, since its `cross-port: elements/map-extent/map-extent-api` commit (`zoomTo()` kept the zoom within the extent's zoom range, cutting off an extent that fits only below it) |
+
 ## Debug mode: `.mapml-debug`
 
 `viewer.toggleDebug()` (or the map menu's `toggle-debug` item) turns debug

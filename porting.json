@@ -1660,7 +1660,34 @@
       }
     },
     "elements/map-extent/map-extent-api.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "The <map-extent> methods zoomTo(), getMapEl(), getLayerEl() and getMeta(), now in the contract (\"Extent elements\"). Upstream compared the map's extent to the metre, which only held for implementations that round the map's top left to a whole pixel as Leaflet does (MapML-OpenLayers was 0.3 px off); extents are now compared to within a pixel. MapML-MapLibre's zoomTo() kept the zoom within the extent's zoom range (zoom 2), cutting off ext1, which fits only at zoom 0; it now ports MapML.js's Util.getMaxZoom. MapML-OpenLayers' getMeta() returned undefined instead of null when nothing matched. Each test loads its own page (D4); every test runs in <mapml-viewer> and <map is=\"web-map\"> (upstream tried only getMapEl() in web-map), in CBMTILE on upstream's fixtures and in OSMTILE on counterparts (map-extent-apiOSMTILE.html, map-extent-api-web-mapOSMTILE.html, remote-layerOSMTILE.mapml) (D3). remote-layer.mapml gained a <map-head> zoom meta for the added remote getMeta() test; MapML-MapLibre's tests/map-extent-api.spec.ts (getMeta() with unknown and mixed-case names, and its remote fallback) is moved in and deleted. MapML-MapLibre's <map-layer>.zoomTo() and <map-link>.zoomTo() still clamp the same way; they're for the specs that test them.",
+      "results": {
+        "MapML.js": {
+          "passed": 20,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@a7b8e71",
+          "date": "2026-11-24"
+        },
+        "MapML-OpenLayers": {
+          "passed": 20,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@9d0bdde",
+          "date": "2026-11-24"
+        },
+        "MapML-MapLibre": {
+          "passed": 20,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@772bac4",
+          "date": "2026-11-24"
+        }
+      }
     },
     "elements/map-extent/map-extent-checked-ordering-leaflet.test.js": {
       "status": "not-started"
@@ -2245,7 +2272,9 @@
         "supersededBy": "api/events/map-change-event.test.js"
       },
       "tests/map-extent-api.spec.ts": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "elements/map-extent/map-extent-api.test.js",
+        "notes": "Deleted with its fixtures demo/map-extent-api.html and demo/data/remote-map-extent-api.mapml. Its getMeta() cases (unknown and mixed-case names, a remote extent falling back to its layer's <map-head>) moved into the spec."
       },
       "tests/map-extent-checked-ordering.spec.ts": {
         "status": "pending"
