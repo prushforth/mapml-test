@@ -143,6 +143,35 @@ Alt+Left Arrow, Alt+Right Arrow and Ctrl+R are Back, Forward and Reload
 | MapML-OpenLayers | yes, since its `cross-port: core/fullscreenControl` commit (it wrote `<span>Label</span><kbd>K</kbd>`, as a key-cap chip); the map menu's actions since its `cross-port: core/mapContextMenu` commit (Toggle Controls was disabled while controls were off, Copy Map kept web-map's internals, its own `tabindex` and a round-tripped `lat`, and the copy coordinate systems were read only once) |
 | MapML-MapLibre   | yes, since its `cross-port: core/fullscreenControl` commit (likewise); the map menu's actions since its `cross-port: core/mapContextMenu` commit (Copy Map kept web-map's shadow host div and lacked `role="application"`, Copy Location fell back to `gcrs` outside OSMTILE, and the menu overhung a web-map's bottom edge)                                                                      |
 
+## Touch
+
+As in MapML.js, on a touch screen:
+
+- A tap on the closed layer control opens it, and does nothing else: the
+  tap's emulated click doesn't land on what took the toggle's place (the
+  layer settings button). A touch on the map outside it closes it.
+- A long press is a right-click: on the map it opens the map menu, on a
+  layer in the open layer control the layer menu. A long press anywhere
+  else in the layer control opens no menu, so on the closed control it only
+  opens the control. A touch that moves (a pan) opens nothing.
+- A tap on the map menu's Copy opens the copy submenu (MapML.js only ever
+  shows it there, so the tap's emulated mouseover, which opens it first,
+  can't make the click close it again).
+
+Headless Chromium recognizes no long press, so specs make one as Chrome on
+a touch screen does: a real touchstart, the hold, a `contextmenu` (a
+PointerEvent with `pointerType: 'touch'`) on the element under the finger,
+and a touchend whose tap is swallowed. Chrome starts no long press when
+touchstart is cancelled, so an implementation mustn't cancel it on the map
+or the layer control (or must detect long presses itself, as MapML-MapLibre
+does on its canvas).
+
+| Implementation   | Conforms?                                                                                                                                                                                                                                           |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                                                                                                                                                 |
+| MapML-OpenLayers | yes, since its `cross-port: core/touchDevice` commit (a long press on the closed layer control opened the map menu, which listened on the whole viewport, controls included; a tap on Copy opened the submenu on mouseenter and closed it on click) |
+| MapML-MapLibre   | yes                                                                                                                                                                                                                                                 |
+
 ## Movement announcements: `.mapml-screen-reader-output`
 
 With `M.options.announceMovement` on (`<map-options>{"announceMovement":true}</map-options>`
