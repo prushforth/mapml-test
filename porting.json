@@ -505,14 +505,95 @@
       },
       "notes": "Upstream ran in one headed persistent context (slowMo 350), slept after loading and moving, and judged the tile grid and each layer's bounds rectangle by Leaflet's DOM (three tests were quarantined for it). Now each test loads its own page (D4); upstream's scenario runs in CBMTILE (@CBMTILE, upstream's fixture) and again in OSMTILE (D3) on a new counterpart, debugModeOSMTILE.html, whose inline/large/beyond-range layers are laid out like upstream's. The coordinate panel is read through the contract (CONTRACT.md, new 'Debug mode' section, and toggleDebug added to the public API). What the overlay draws is judged by pixels (D5) in the upper middle of the map, clear of the controls and the panel: debug mode on changes them, unchecking each layer changes them and checking it again restores them exactly, and the layer-control path is tested too. The tests that uncheck layers abort tile requests, because two layers drawing the same semi-transparent tile differ from one, so tile pixels would otherwise change too. Accurate debug coordinates: tile, tilematrix, map and tcrs are upstream's values (OSMTILE's measured on MapML.js); pcrs and gcrs were compared to MapML.js's figures to the centimetre, but Leaflet rounds its pixel origin to a whole pixel, so they are now checked against where the viewer's own extent puts the pointer's pixel (pcrs) and the map centre to within a pixel (gcrs). The OSMTILE fixture's centre is placed less than half a pixel past a whole tcrs pixel, so Leaflet's rounding and OpenLayers' exact centre give the same integer rows. Added: debug mode toggled on and off from the map's context menu (moved in from MapML-OpenLayers test/debug-mode.test.js, now deleted). MapML-MapLibre fixes: it removed the author's inline style width/height when the width/height attributes were absent (every <mapml-viewer style='width:500px;height:500px'> drew at 300x150); its panel rows were in a different order from MapML.js's; its debug boxes didn't update when a layer was checked or unchecked (mapml:layerschanged skips checked; now also a MutationObserver on checked/disabled, as its crosshair does); and a layer's disabled tally skipped hidden extents, which MapML.js counts, so a layer whose only extent is hidden never went disabled. Accurate debug coordinates (OSMTILE) failed on MapML-MapLibre for a while: it drew zoom N at OSMTILE zoom N+1's scale (MapLibre zooms are for 512px tiles), so its tile/tilematrix/tcrs rows were one zoom level off. Passes since MapML-MapLibre draws MapML zoom N at MapML.js's scale (its 3ee0724), as does the CBMTILE run."
     },
-    "core/drag-leaflet.test.js": {
-      "status": "not-started"
+    "core/drag.test.js": {
+      "status": "converted",
+      "notes": "Was quarantined as drag-leaflet.test.js. Upstream counted the layer control's Leaflet fieldsets (.leaflet-control-layers-overlays > fieldset) and read the drawing order from the z-index of Leaflet's layer containers; now the layer control is used by role and name, the DOM order is read from the viewer's layers, and the drawing order is judged from the map's pixels (D5): the base layer is opaque over the middle of the map and the US states translucent over part of it, so with the base layer on top the map matches a capture with only the base layer checked (taken on a page of its own) and below the states it doesn't. The single-step moves check that the base layer still draws below the states; the #955 test that it draws on top after being moved there, unchecked and re-checked, and that the layer control and the DOM keep the new order throughout. Upstream's first test ('Drag and drop of invalid HTML page') dropped nothing, its DataTransfer handle being undefined (setData returns nothing); it now drops the URL of an HTML page and waits for the fetch and for any layer added for it to be removed. Each test loads its own page (D4), on <map is=\"web-map\"> as upstream, in CBMTILE on upstream's fixture and in OSMTILE on a counterpart, dragOSMTILE.html (D3). Fixed MapML-MapLibre: the layer control's layer and extent drag handlers were installed only when viewer.shadowRoot existed, which <map is=\"web-map\"> never has (its shadow root is on an inner div), so nothing in a web-map's layer control could be dragged (observed in a probe page on dragOSMTILE.html against a build without the fix: no drag started; shadowRoot null, renderRoot set); they now use viewer.renderRoot. Fixed MapML-MapLibre: a dropped or pasted URL whose content isn't a MapML layer left a broken layer ('Layer') in the map and the layer control (observed in a probe page: the layer stayed though its whenReady() rejected); it is now removed when its whenReady() rejects, as MapML.js's Util._pasteLayer does.",
+      "results": {
+        "MapML.js": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@621de75",
+          "date": "2026-11-25"
+        },
+        "MapML-OpenLayers": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@b00106c",
+          "date": "2026-11-25"
+        },
+        "MapML-MapLibre": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@8c264eb",
+          "date": "2026-11-25"
+        }
+      }
     },
-    "core/dragDrop-leaflet.test.js": {
-      "status": "not-started"
+    "core/dragDrop.test.js": {
+      "status": "converted",
+      "notes": "Was quarantined as dragDrop-leaflet.test.js. The scenarios, shared with its web-map twin dragDropMap.test.js, are in core/general/dragDrop.js (as upstream's layers/general). Upstream counted the layer control's Leaflet fieldsets after each drop in one page each test added to; now each test loads its own page (D4) and checks the dropped layer is in the viewer's layers, with the content dropped (the remote layer's src, the GeoJSON's map-linestring, the markup's caption), and is listed in the layer control by name. Invalid text is rejected synchronously, so there is nothing to wait for. In CBMTILE on upstream's fixture and in OSMTILE on a counterpart, dragDropOSMTILE.html, dropping an OSMTILE document and <map-layer> markup (D3). The URL is resolved against the page instead of upstream's hard-coded http://localhost:30001, and the Douglas Fir layer's remote WMS is aborted, so the test is hermetic. Added (from MapML-OpenLayers test/drag-drop.test.js and MapML-MapLibre tests/drag-drop.spec.ts): the dropped content checks, and dragover is cancelled (without which a real drop never reaches the map). Their 'URL that isn't MapML' case is in core/drag.test.js, where upstream had it.",
+      "results": {
+        "MapML.js": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@621de75",
+          "date": "2026-11-25"
+        },
+        "MapML-OpenLayers": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@b00106c",
+          "date": "2026-11-25"
+        },
+        "MapML-MapLibre": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@8c264eb",
+          "date": "2026-11-25"
+        }
+      }
     },
-    "core/dragDropMap-leaflet.test.js": {
-      "status": "not-started"
+    "core/dragDropMap.test.js": {
+      "status": "converted",
+      "notes": "Was quarantined as dragDropMap-leaflet.test.js: upstream's duplicate of dragDrop.test.js on <map is=\"web-map\">. Shares core/general/dragDrop.js with dragDrop.test.js (see its notes); OSMTILE counterpart fixture dragDropMapOSMTILE.html.",
+      "results": {
+        "MapML.js": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@621de75",
+          "date": "2026-11-25"
+        },
+        "MapML-OpenLayers": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@b00106c",
+          "date": "2026-11-25"
+        },
+        "MapML-MapLibre": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@8c264eb",
+          "date": "2026-11-25"
+        }
+      }
     },
     "core/featureIndexControl.test.js": {
       "status": "converted",
@@ -1989,7 +2070,9 @@
         "supersededBy": "api/domApi-HTMLLayerElement.test.js"
       },
       "test/drag-drop.test.js": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "core/dragDrop.test.js",
+        "notes": "Its four drops on both hosts and its dragover case are in core/dragDrop.test.js and core/dragDropMap.test.js; its non-MapML URL drop in core/drag.test.js. Fixtures drag-drop.html and drag-drop-web-map.html deleted with it."
       },
       "test/extent-feature-order.test.js": {
         "status": "pending"
@@ -2047,7 +2130,9 @@
         "status": "pending"
       },
       "test/layer-reorder.test.js": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "core/drag.test.js",
+        "notes": "Dragging a layer down and up in the layer control, with the DOM, the control and the drawing order kept in step (the drawing order now by pixels, not OL's layer collection), and the moved layer staying checked, are in core/drag.test.js."
       },
       "test/legend.test.js": {
         "status": "pending"
@@ -2228,7 +2313,9 @@
         "status": "pending"
       },
       "tests/drag-drop.spec.ts": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "core/dragDrop.test.js",
+        "notes": "Its four drops and its dragover case are in core/dragDrop.test.js (and on web-map in core/dragDropMap.test.js), with its dropped-content checks. Fixture demo/drag-drop.html deleted with it."
       },
       "tests/extent-derivation.spec.ts": {
         "status": "pending",
@@ -2262,7 +2349,8 @@
         "notes": "Its 'layer context menu' tests (except one) and its 'layer / extent menu — arrow-key navigation' describe were deleted: superseded by core/layerContextMenu.test.js (which took over its labels, Escape, Z/L, the hidden-layer regression, the extent menu's precedence, the mouse-click Zoom To and the right-click-on-the-map checks) and core/ArrowKeyNavContextMenu.test.js; their mouse-open focus expectation is superseded by the spec's MapML.js behaviour. Left: 'extent menu Z falls back to the owning layer's <map-meta name=\"extent\">' (an extent's bounds when its inputs are unbounded; belongs with the map-extent specs). Its Shift+F10 describe was deleted too: superseded by core/layerContextMenuKeyboard.test.js."
       },
       "tests/layer-reorder.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Its pointer drags of layers (drop outside the control, single-step swap, check-cycling after a move, MapML.js #955) are covered by core/drag.test.js, its extent drags by elements/map-extent/map-extent-checked-ordering.test.js. Still only here: applyLayerReorder/applyExtentReorder (port API) and the 'async-loaded layer respects DOM z-order' tests (a <map-layer>/<map-extent> inserted after load draws in DOM order), which belong with layers/mixedLayer-zindex-rendering or layers/multipleExtents."
       },
       "tests/legend-link.spec.ts": {
         "status": "pending"
