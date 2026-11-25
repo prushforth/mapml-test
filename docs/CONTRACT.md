@@ -456,6 +456,10 @@ maxZoom, minNativeZoom, maxNativeZoom}`: the feature's `min` and `max`, and
   `GeometryCollection`; `properties` from `propertyFunction`, else from a
   `<table>` in `<map-properties>`, else `{prop0: <its text>}`, or `null`
   without `<map-properties>`.
+- `getMapEl()` returns its viewer (`<mapml-viewer>` or `<map is="web-map">`),
+  and `getLayerEl()` its `<map-layer>`, for an inline feature and for one in
+  a `<map-layer src>`'s shadow root, also when the viewer is itself in
+  another element's shadow root.
 
 | Implementation   | Conforms?                                                                                                                                                                                                                                                                                               |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
