@@ -21,7 +21,11 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { implSupports, requires } from '../../helpers/capabilities.js';
 import { createViewer } from '../../helpers/viewer.js';
-import { mapPixels, pixelsOfColour } from '../../helpers/render.js';
+import {
+  mapPixels,
+  pixelsOfColour,
+  settledMapPixels
+} from '../../helpers/render.js';
 
 const viewer = (page) => page.getByTestId('viewer');
 const viewButton = (page) =>
@@ -394,5 +398,146 @@ test.describe('layer requests under a globe camera', { tag: '@view' }, () => {
       (2 * Math.atan(Math.exp(northing / R)) - Math.PI / 2) * (180 / Math.PI);
     expect(Math.abs(lon - centre.lon)).toBeLessThan(1);
     expect(Math.abs(lat - centre.lat)).toBeLessThan(1);
+  });
+});
+
+// A MapML zoom is a whole level in every view (docs/CONTRACT.md, "View
+// modes"): gestures end on one, and on a globe the zoom is the globe's size.
+// Added for MapML-MapLibre's zoom snapping, whose globe zoomed a second time
+// after a drag or an off-centre wheel notch, zoomed out past its minimum, and
+// whose flat map zoomed in on a wheel-out at its minimum.
+test.describe('zoom levels', () => {
+  const VIEWER = '[data-testid="viewer"]';
+
+  // Wait for the map to stop moving and drawing, with the pointer off the map
+  // (the marker shows a tooltip under it).
+  async function settle(page) {
+    await page.mouse.move(2, 300);
+    await settledMapPixels(page, VIEWER, 200, { timeout: 10000 });
+  }
+
+  async function zoomTo(page, lat, lon, zoom) {
+    await viewer(page).evaluate(
+      (v, { lat, lon, zoom }) =>
+        new Promise((resolve) => {
+          v.addEventListener('map-moveend', () => resolve(), { once: true });
+          v.zoomTo(lat, lon, zoom);
+        }),
+      { lat, lon, zoom }
+    );
+    await settle(page);
+  }
+
+  const view = (page) =>
+    viewer(page).evaluate((v) => ({ zoom: v.zoom, lat: +v.lat }));
+
+  test('a wheel-out at the minimum zoom does not zoom in', async ({ page }) => {
+    // At zoom 0 the world is 256px tall, shorter than this map.
+    await openViewer(page, {
+      style: 'width: 500px; height: 600px;',
+      projection: 'OSMTILE',
+      lat: '0',
+      lon: '0',
+      zoom: '0'
+    });
+    await viewer(page).evaluate(async (v) => {
+      const layer = document.createElement('map-layer');
+      layer.setAttribute('label', 'OSMTILE tiles');
+      layer.setAttribute('checked', '');
+      layer.innerHTML = `<map-extent units="OSMTILE" checked hidden>
+        <map-input name="z" type="zoom" min="0" max="3"></map-input>
+        <map-input name="y" type="location" axis="row" units="tilematrix" min="0" max="7"></map-input>
+        <map-input name="x" type="location" axis="column" units="tilematrix" min="0" max="7"></map-input>
+        <map-link rel="tile" tref="/data/osmtile/{z}/{x}/{y}.png"></map-link>
+      </map-extent>`;
+      v.appendChild(layer);
+      await layer.whenReady();
+    });
+    await settle(page);
+    const before = await mapPixels(page, VIEWER, 200);
+
+    const box = await viewer(page).boundingBox();
+    for (let notch = 0; notch < 2; notch++) {
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.wheel(0, 100);
+      await settle(page);
+      expect(await mapPixels(page, VIEWER, 200)).toEqual(before);
+    }
+  });
+
+  test.describe('on a globe', { tag: '@view' }, () => {
+    requires(test, 'view');
+
+    test.beforeEach(async ({ page }) => {
+      await open(page, 'viewAttributeGlobe.html');
+    });
+
+    // The globe's diameter in CSS px: the run of pixels that aren't white
+    // (the globe is drawn on white, centred on the view) across the viewer's
+    // middle row, between its columns of controls.
+    async function globeDiameter(page) {
+      const box = await viewer(page).boundingBox();
+      const width = box.width - 120;
+      const row = await page.screenshot({
+        clip: { x: box.x + 60, y: box.y + box.height / 2, width, height: 1 }
+      });
+      return width - (await pixelsOfColour(page, row, [255, 255, 255], 4)).length;
+    }
+
+    test("the globe's size follows its zoom, not its latitude", async ({
+      page
+    }) => {
+      await zoomTo(page, 0, -100, 1);
+      const equator = await globeDiameter(page);
+      await zoomTo(page, 60, -100, 1);
+      expect(Math.abs((await globeDiameter(page)) - equator)).toBeLessThanOrEqual(2);
+    });
+
+    test('a drag towards a pole keeps the zoom and the globe size', async ({
+      page
+    }) => {
+      await zoomTo(page, 30, -100, 1);
+      const before = await globeDiameter(page);
+      const box = await viewer(page).boundingBox();
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      for (let step = 1; step <= 8; step++) await page.mouse.move(x, y + step * 5);
+      await page.mouse.up();
+      await settle(page);
+      const after = await view(page);
+      expect(after.lat).toBeGreaterThan(40);
+      expect(after.zoom).toBe(1);
+      expect(Math.abs((await globeDiameter(page)) - before)).toBeLessThanOrEqual(2);
+    });
+
+    test('a wheel notch off the centre zooms in one level', async ({ page }) => {
+      await zoomTo(page, 0, -100, 2);
+      const zoom2 = await globeDiameter(page);
+      await zoomTo(page, 30, -100, 1);
+      // Over the globe, north of its centre: the zoom pulls the centre north.
+      const box = await viewer(page).boundingBox();
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 - 40);
+      await page.mouse.wheel(0, -100);
+      await settle(page);
+      const after = await view(page);
+      expect(after.lat).toBeGreaterThan(40);
+      expect(after.zoom).toBe(2);
+      expect(Math.abs((await globeDiameter(page)) - zoom2)).toBeLessThanOrEqual(2);
+    });
+
+    test('a wheel-out at the minimum zoom leaves the globe as it is', async ({
+      page
+    }) => {
+      await zoomTo(page, 30, -100, 0);
+      const before = await globeDiameter(page);
+      const box = await viewer(page).boundingBox();
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.wheel(0, 100);
+      await settle(page);
+      expect((await view(page)).zoom).toBe(0);
+      expect(Math.abs((await globeDiameter(page)) - before)).toBeLessThanOrEqual(2);
+    });
   });
 });

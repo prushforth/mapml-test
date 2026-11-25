@@ -609,6 +609,19 @@ current value. Each switch of camera is a history entry, and `back()`,
 `forward()` and `reload()` restore an entry's camera along with its centre
 and zoom.
 
+In every view, as in MapML.js's flat map, the zoom gestures (wheel,
+buttons, keys, double-click, pinch) end on a whole zoom level, in one move,
+and a wheel-out at the minimum zoom never zooms in (a map taller than the
+world at its minimum stays where it is). On a globe, zoom `z` is the
+globe's size: the zoom-`z` world wrapped on a sphere, its equator at level
+`z`'s resolution. So the globe is the same size at the same zoom whatever
+the latitude of its centre, a pan keeps the zoom, and the scale at the
+centre is `1 / cos(lat)` finer than the flat map's at that zoom. Where the
+implementation draws a globe as a flat map when zoomed in (MapML-MapLibre:
+from MapML zoom 13 in OSMTILE), the zoom there is the flat map's, and the
+two meet across a fade below it, where a pan can leave the zoom between
+levels until it settles on the nearest one. Switching view keeps the zoom.
+
 The `view-control` (opt-in) is one button that switches to the next camera in
 the cycle `map` → `globe` → `perspective` → `map`, skipping `globe` outside
 OSMTILE. It is named with the locale's `btnView`, the current camera and the
@@ -622,11 +635,11 @@ latitudes stay within the Web Mercator limit (±85.0511°), and its
 `units="map"` `i`/`j` are the clicked point's position in the request's
 bounds at its width and height, not the pixel clicked on the screen.
 
-| Implementation   | Conforms?                                                                                                                     |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | no capability (ignores `view`, `pitch`, `bearing` and the tokens)                                                             |
-| MapML-OpenLayers | no capability (likewise)                                                                                                      |
-| MapML-MapLibre   | yes, since its `cross-port: mapml-viewer/viewAttribute` commit (which added the `view-control` and `compass-control` testids) |
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                     |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | no capability (ignores `view`, `pitch`, `bearing` and the tokens)                                                                                                                                                                                                             |
+| MapML-OpenLayers | no capability (likewise)                                                                                                                                                                                                                                                      |
+| MapML-MapLibre   | yes, since its `cross-port: mapml-viewer/viewAttribute` commits (the first added the `view-control` and `compass-control` testids; the second made a globe's zoom its size, which a pan used to change, and kept wheel zooms on whole levels in one move, at the minimum too) |
 
 ## Public API that specs may use
 
