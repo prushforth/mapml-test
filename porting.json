@@ -53,27 +53,27 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@7f95d53",
-          "date": "2026-11-21"
+          "build": "cross-port-tests@02c6dd6",
+          "date": "2026-11-25"
         },
         "MapML-OpenLayers": {
           "passed": 35,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@ed02588",
-          "date": "2026-11-21"
+          "build": "cross-port-tests@b19b639",
+          "date": "2026-11-25"
         },
         "MapML-MapLibre": {
-          "passed": 34,
+          "passed": 35,
           "failed": 0,
           "flaky": 0,
-          "skipped": 1,
-          "build": "cross-port-tests@d5bf2a0",
-          "date": "2026-11-21"
+          "skipped": 0,
+          "build": "cross-port-tests@f9369b8",
+          "date": "2026-11-25"
         }
       },
-      "notes": "Runs in OSMTILE and CBMTILE (@CBMTILE) plus a @custom-projection test; MapML-MapLibre skips the @custom-projection test (no custom projections yet); its CBMTILE run passes since it drew CBMTILE (MapML-MapLibre custom-projections, Phase 5), once the 'no failed requests' check excused tiles outside the view (helper failedInView): its CBMTILE re-gridding prefetches a ring of tiles around the view, which the test data lacks. MapML-MapLibre was changed to create controls once and hide/show them, with MapML.js size budget and default 300x150 object size (CONTRACT.md). Scenarios shared with domApi-web-map.test.js via test/e2e/api/general/domApi.js.",
+      "notes": "Runs in OSMTILE and CBMTILE (@CBMTILE) plus a @custom-projection test, which MapML-MapLibre runs since it has custom projections (layers/CustomProjectionLayers); its CBMTILE run passes since it drew CBMTILE (MapML-MapLibre custom-projections, Phase 5), once the 'no failed requests' check excused tiles outside the view (helper failedInView): its CBMTILE re-gridding prefetches a ring of tiles around the view, which the test data lacks. MapML-MapLibre was changed to create controls once and hide/show them, with MapML.js size budget and default 300x150 object size (CONTRACT.md). Scenarios shared with domApi-web-map.test.js via test/e2e/api/general/domApi.js.",
       "supersedes": {
         "MapML-MapLibre": [
           "tests/controls-list.spec.ts"
@@ -89,24 +89,24 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@7f95d53",
-          "date": "2026-11-21"
+          "build": "cross-port-tests@02c6dd6",
+          "date": "2026-11-25"
         },
         "MapML-OpenLayers": {
           "passed": 35,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@ed02588",
-          "date": "2026-11-21"
+          "build": "cross-port-tests@b19b639",
+          "date": "2026-11-25"
         },
         "MapML-MapLibre": {
-          "passed": 34,
+          "passed": 35,
           "failed": 0,
           "flaky": 0,
-          "skipped": 1,
-          "build": "cross-port-tests@d5bf2a0",
-          "date": "2026-11-21"
+          "skipped": 0,
+          "build": "cross-port-tests@f9369b8",
+          "date": "2026-11-25"
         }
       }
     },
@@ -1939,7 +1939,39 @@
       "status": "not-started"
     },
     "layers/CustomProjectionLayers.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "results": {
+        "MapML.js": {
+          "passed": 5,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@02c6dd6",
+          "date": "2026-11-25"
+        },
+        "MapML-OpenLayers": {
+          "passed": 5,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@b19b639",
+          "date": "2026-11-25"
+        },
+        "MapML-MapLibre": {
+          "passed": 5,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@f9369b8",
+          "date": "2026-11-25"
+        }
+      },
+      "notes": "A map in British National Grid, defined with defineCustomProjection by a script that runs after the viewer is parsed. Upstream checked for Leaflet layers (map-extent._extentLayer, map-feature._featureLayer); the spec judges the extent by its tile requests (BNG's zoom-0 tile c3_r5 for London) and the map's pixels, and the feature by where it draws, from the viewer's and the feature's extents. zoomTo()'s extent is upstream's to within a quarter pixel (precision 3): MapML.js and MapML-MapLibre put the map's corners on whole pixels, MapML-OpenLayers is 0.07 px off. The popup's \"Zoom to here\" link is found by role and name. The fixture's tiles, which upstream fetched from the OS Maps API, are vendored under data/tiles/bng (OS OpenData, attributed with a rel=license link). Each test loads its own page (D4). Tagged @custom-projection. MapML-MapLibre had no custom projections: added defineCustomProjection, whenProjectionDefined, and waiting for an undefined projection at connect, on a projection change and for <map-extent units> (CONTRACT.md, 'Custom projections'). Absorbs MapML-OpenLayers test/custom-projection.test.js (its rejection tests moved in; the rest read OL internals).",
+      "supersedes": {
+        "MapML-OpenLayers": [
+          "test/custom-projection.test.js"
+        ]
+      }
     },
     "layers/featureLayer.test.js": {
       "status": "not-started"
@@ -2144,7 +2176,9 @@
         "status": "pending"
       },
       "test/custom-projection.test.js": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "layers/CustomProjectionLayers.test.js",
+        "notes": "Its incomplete-definition and colon-in-name rejection tests moved into the spec; its other tests read OpenLayers internals (window.M, the view's projection code, _featureLayer) and are covered by the spec's tile, feature and zoomTo() tests. Its fixture test/fixtures/custom-projection.html went with it."
       },
       "test/debug-mode.test.js": {
         "status": "deleted",

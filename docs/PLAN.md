@@ -82,8 +82,9 @@ all three implementations. The current quarantine (`test.fixme` with a
 ### D3. Capabilities, not concessions
 
 Some behaviour depends on what an implementation can do at all, chiefly
-projections: MapML-MapLibre draws MapML's built-in CRSs but not yet custom
-projections (`defineCustomProjection`). This is declared, not hidden:
+projections (each built-in CRS, and custom ones defined with
+`defineCustomProjection`) and MapML-MapLibre's globe and perspective views.
+This is declared, not hidden:
 
 - `implementations.js` lists each implementation's `capabilities`
   (`OSMTILE`, `CBMTILE`, `WGS84`, `APSTILE`, `custom-projection`,

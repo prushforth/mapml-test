@@ -555,11 +555,11 @@ in a `<map-layer src>`'s shadow root alike:
   `null`. `name` is case-insensitive and only `extent`, `zoom` and `cs` are
   looked up; for any other name it returns nothing (MapML.js: `undefined`).
 
-| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                         |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference); a `<map is="web-map">` in a shadow root since its `cross-port: elements/map-extent/map-extent-in-shadow-root` commit (it sized the document's first web-map instead of itself, so a web-map found only in a shadow root threw before drawing anything)                                                                                       |
-| MapML-OpenLayers | yes, since its `cross-port: elements/map-extent/map-extent-api` commit (`getMeta()` returned `undefined` when nothing matched) and its `cross-port: elements/map-extent/map-extent` commit (an extent without `label` was named by its `units`, a change of `label` didn't reach the layer control, and `units` naming no projection threw a `TypeError` instead) |
-| MapML-MapLibre   | yes, since its `cross-port: elements/map-extent/map-extent-api` commit (`zoomTo()` kept the zoom within the extent's zoom range, cutting off an extent that fits only below it) and its `cross-port: elements/map-extent/map-extent` commit (`units` naming no projection was reported by nothing); having no custom projections, it reports at once              |
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                              |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference); a `<map is="web-map">` in a shadow root since its `cross-port: elements/map-extent/map-extent-in-shadow-root` commit (it sized the document's first web-map instead of itself, so a web-map found only in a shadow root threw before drawing anything)                                                                                                            |
+| MapML-OpenLayers | yes, since its `cross-port: elements/map-extent/map-extent-api` commit (`getMeta()` returned `undefined` when nothing matched) and its `cross-port: elements/map-extent/map-extent` commit (an extent without `label` was named by its `units`, a change of `label` didn't reach the layer control, and `units` naming no projection threw a `TypeError` instead)                      |
+| MapML-MapLibre   | yes, since its `cross-port: elements/map-extent/map-extent-api` commit (`zoomTo()` kept the zoom within the extent's zoom range, cutting off an extent that fits only below it) and its `cross-port: elements/map-extent/map-extent` commit (`units` naming no projection was reported by nothing) and its `cross-port: layers/CustomProjectionLayers` commit (it reported it at once) |
 
 ## Debug mode: `.mapml-debug`
 
@@ -576,6 +576,36 @@ the pointer's position as it moves over the map. The panel is removed when
 debug mode is turned off. What else debug mode draws (a tile grid, each
 checked layer's bounds, their union, the projection centre) belongs to the
 renderer, so specs judge it by pixels.
+
+## Custom projections: `defineCustomProjection`
+
+As in MapML.js (`mapml-viewer.js`), a viewer's
+`defineCustomProjection(template)`, connected or not, defines a projection
+(a TCRS) for every viewer on the page and returns its name. `template` is
+JSON with `projection` (the name), `proj4string`, `origin`, `resolutions`,
+`bounds` and, optionally, `tilesize` (256, 512, 1024, 2048 or 4096, else
+256). Without one of the first five it throws `Incomplete TCRS Definition`,
+and a name with a colon throws `":" is not permitted in projection name`. A
+name already defined, in any case, returns that name in upper case and
+leaves the projection as it was.
+
+The name is then a projection like a built-in one, for a viewer's
+`projection`, a layer's `<map-meta name="projection">` and a
+`<map-extent>`'s `units`: tiles are requested in its tile matrix, features
+are placed by its `proj4string`, and `extent`s are given in it.
+
+A viewer whose `projection` names no defined projection waits for one to be
+defined (MapML.js: 5 seconds) before it draws, and its `whenReady()` and
+`whenLayersReady()` wait with it, so a page can define the projection in a
+script that runs after the viewer has been parsed. (If none is, MapML.js and
+MapML-OpenLayers draw nothing and report `Undefined projection: <name>`;
+MapML-MapLibre warns and draws OSMTILE.)
+
+| Implementation   | Conforms?                                                                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| MapML.js         | yes (the reference)                                                                                                                        |
+| MapML-OpenLayers | yes                                                                                                                                        |
+| MapML-MapLibre   | yes, since its `cross-port: layers/CustomProjectionLayers` commit (it had no custom projections, and drew an undefined projection at once) |
 
 ## Projection change
 

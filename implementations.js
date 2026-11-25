@@ -84,11 +84,11 @@ export const IMPLEMENTATIONS = [
       build: ['npm', 'run', 'experiments'],
       copy: ['node', 'scripts/copy-to-experiments.mjs']
     },
-    // MapML's built-in CRSs, registered with MapLibre's addProjection
-    // (MapML-MapLibre src/renderer/maplibreProjection.ts). Custom TCRSs
-    // (defineCustomProjection) are not ported yet. `view`: MapLibre's globe
-    // and pitched camera.
-    capabilities: ['OSMTILE', 'CBMTILE', 'WGS84', 'APSTILE', 'view'],
+    // MapML's built-in CRSs and custom TCRSs (defineCustomProjection),
+    // registered with MapLibre's addProjection (MapML-MapLibre
+    // src/renderer/maplibreProjection.ts). `view`: MapLibre's globe and
+    // pitched camera.
+    capabilities: [...ALL_PROJECTIONS, 'view'],
     portTests: { dir: 'tests', match: /\.spec\.ts$/ }
   }
 ];
