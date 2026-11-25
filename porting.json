@@ -1831,7 +1831,34 @@
       }
     },
     "elements/map-extent/map-extent.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "<map-extent>'s hidden, label and checked, the layer control's list of a layer's extents, an extent whose units name no projection, and layer extents as extents come and go; now in the contract (\"Extent elements\", \"Layer extents\"). Upstream read the Leaflet layer control's private elements and _extentLayer._container (its checked test was quarantined as Leaflet-only) and the projection's bounds from M[projection].options; the layer control is now used by role and name, whether an extent draws is judged from the map's pixels (D5), and the projection's bounds are given. Upstream expected 'Undefined projection:foo' to be the only page error, which held in MapML.js only because it looked at 5.5 s (a TypeError follows at 10 s, when the extent's whenReady() times out); the error is now required to be reported and the extent to draw nothing. Fixed MapML-OpenLayers: an extent without label was named by its units instead of the locale's dfExtent (\"Sub-layer\"), a label change didn't reach the layer control, and units naming no projection threw a TypeError instead of reporting it. Fixed MapML-MapLibre: units naming no projection were reported by nothing, and an extent's own <map-meta name=\"extent\"> was ignored when its location inputs gave a box (MapML.js widens the meta's box by the inputs': tilematrix 16-18 where MapML-MapLibre gave 17-18). Each test loads its own page (D4), in CBMTILE on upstream's fixture and in OSMTILE on a counterpart, map-extentOSMTILE.html (D3). MapML-MapLibre's tests/map-extent.spec.ts cases (hidden extents draw, checked, label fallback, an extent stops drawing when removed and draws when added) are moved in and removed there; MapML-OpenLayers' test/hidden-toggle.test.js extent case is removed (covered).",
+      "results": {
+        "MapML.js": {
+          "passed": 14,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@9c7b32d",
+          "date": "2026-11-25"
+        },
+        "MapML-OpenLayers": {
+          "passed": 14,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@b404de4",
+          "date": "2026-11-25"
+        },
+        "MapML-MapLibre": {
+          "passed": 14,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@1fc9bad",
+          "date": "2026-11-25"
+        }
+      }
     },
     "elements/map-feature/feature-in-shadow-root.test.js": {
       "status": "not-started"
@@ -2164,7 +2191,8 @@
         "notes": "Its toggleFullScreen() API tests (stubbed requestFullscreen/exitFullscreen) and its light-DOM button test were deleted: superseded by core/fullscreenControl.test.js, which exercises both through the button and the menu with real fullscreen. The two shadow-root tests remain; they belong to elements/mapml-viewer/mapml-viewer-in-shadow-root.test.js."
       },
       "test/hidden-toggle.test.js": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Its <map-extent> case was deleted: superseded by elements/map-extent/map-extent.test.js. Left: toggling a <map-layer>'s hidden adds and removes it from the layer control."
       },
       "test/history.test.js": {
         "status": "deleted",
@@ -2461,7 +2489,7 @@
       },
       "tests/map-extent.spec.ts": {
         "status": "pending",
-        "notes": "Its 'removing and re-inserting a <map-layer> via outerHTML does not throw' test was deleted: superseded by elements/map-extent/handleChange-bug.test.js (it counted MapLibre style layers; the spec checks the layer and its extent through their API). The rest is still pending."
+        "notes": "Its 'removing and re-inserting a <map-layer> via outerHTML does not throw' test was deleted: superseded by elements/map-extent/handleChange-bug.test.js (it counted MapLibre style layers; the spec checks the layer and its extent through their API). Its hidden, checked, label and remove/append tests were deleted: superseded by elements/map-extent/map-extent.test.js. Left: a <map-link rel=\"tile\"> outside a <map-extent> warns and registers nothing, for the map-link specs."
       },
       "tests/map-feature.spec.ts": {
         "status": "pending",
