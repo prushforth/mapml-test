@@ -523,18 +523,19 @@ in a `<map-layer src>`'s shadow root alike:
   an extent that already fits is shown whole even when that is below its
   `minZoom`.
 - `getMapEl()` returns its viewer (`<mapml-viewer>` or `<map is="web-map">`),
-  and `getLayerEl()` its `<map-layer>`, across the layer's shadow root.
+  and `getLayerEl()` its `<map-layer>`, across the layer's shadow root, and
+  also when the viewer is itself in another element's shadow root.
 - `getMeta(name)` returns the first `<map-meta name="{name}">` among the
   extent's children, else among its layer's (for a `<map-layer src>`, the
   children of its shadow root, where its `<map-head>`'s content is), else
   `null`. `name` is case-insensitive and only `extent`, `zoom` and `cs` are
   looked up; for any other name it returns nothing (MapML.js: `undefined`).
 
-| Implementation   | Conforms?                                                                                                                                                                       |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference)                                                                                                                                                             |
-| MapML-OpenLayers | yes, since its `cross-port: elements/map-extent/map-extent-api` commit (`getMeta()` returned `undefined` when nothing matched)                                                  |
-| MapML-MapLibre   | yes, since its `cross-port: elements/map-extent/map-extent-api` commit (`zoomTo()` kept the zoom within the extent's zoom range, cutting off an extent that fits only below it) |
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                   |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference); a `<map is="web-map">` in a shadow root since its `cross-port: elements/map-extent/map-extent-in-shadow-root` commit (it sized the document's first web-map instead of itself, so a web-map found only in a shadow root threw before drawing anything) |
+| MapML-OpenLayers | yes, since its `cross-port: elements/map-extent/map-extent-api` commit (`getMeta()` returned `undefined` when nothing matched)                                                                                                                                              |
+| MapML-MapLibre   | yes, since its `cross-port: elements/map-extent/map-extent-api` commit (`zoomTo()` kept the zoom within the extent's zoom range, cutting off an extent that fits only below it)                                                                                             |
 
 ## Debug mode: `.mapml-debug`
 

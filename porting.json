@@ -1801,7 +1801,34 @@
       }
     },
     "elements/map-extent/map-extent-in-shadow-root.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "getMapEl() and getLayerEl() of a <map-extent> whose viewer is in another element's (declarative) shadow root. MapML.js's <map is=\"web-map\"> sized document.querySelector('[is=\"web-map\"]') instead of itself, so a web-map found only in a shadow root threw in _changeWidth and drew nothing; upstream's map-in-shadow-root.html hid it behind a light-DOM web-map, which got resized instead. Fixed in MapML.js. Upstream's tests built on each other's page, compared data-testids and tried only a remote extent in a <mapml-viewer>; each test now loads its own page (D4), compares the elements themselves, and runs in <mapml-viewer> and <map is=\"web-map\">, in CBMTILE on upstream's fixture and in OSMTILE on counterparts (map-extent-in-shadow-rootOSMTILE.html, map-extent-in-shadow-root-web-map.html, map-extent-in-shadow-root-web-mapOSMTILE.html) (D3). The fixtures gained an inline layer, whose extent is also tested: the <map-extent> case of MapML-MapLibre's tests/in-shadow-root.spec.ts, which is removed from that spec.",
+      "results": {
+        "MapML.js": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@cb5b10c",
+          "date": "2026-11-25"
+        },
+        "MapML-OpenLayers": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@b00106c",
+          "date": "2026-11-25"
+        },
+        "MapML-MapLibre": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@33df1db",
+          "date": "2026-11-25"
+        }
+      }
     },
     "elements/map-extent/map-extent.test.js": {
       "status": "not-started"
@@ -2374,7 +2401,8 @@
         "status": "pending"
       },
       "tests/in-shadow-root.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Its <map-extent> tests were removed: superseded by elements/map-extent/map-extent-in-shadow-root.test.js. The <map-feature>, <map-input> and <map-link> ones remain, for those elements' -in-shadow-root specs."
       },
       "tests/inline-alternate.spec.ts": {
         "status": "pending"
