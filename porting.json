@@ -1689,8 +1689,35 @@
         }
       }
     },
-    "elements/map-extent/map-extent-checked-ordering-leaflet.test.js": {
-      "status": "not-started"
+    "elements/map-extent/map-extent-checked-ordering.test.js": {
+      "status": "converted",
+      "notes": "Was quarantined as map-extent-checked-ordering-leaflet.test.js: regression test for MapML.js #935 (unchecking and re-checking a <map-extent> in the layer control drew it on top of the extents after it). Upstream read each extent's Leaflet container z-index (_extentLayer._container.style.zIndex); now the drawing order is judged from the map's pixels (D5): Extent One draws an opaque image over the middle of the map, Extent Two translucent state fills, so with Extent One on top the map matches a capture with Extent Two unchecked, and with Extent Two on top it matches neither single-extent capture. The references are captured on pages of their own so that making them can't disturb the order under test. The layer control is used by role and name; the layer control's order of the extents is checked too (from MapML-MapLibre's version), and the drag test checks that the drag reordered the control before judging the map. Upstream's one test in a persistent slowMo context is now two that load their own pages (D4): the re-check alone, and the drag down, drag back and re-check; in OSMTILE on upstream's fixture, in CBMTILE on a counterpart (map-extent-checkedCBMTILE.html/.mapml, the same images over the same lon/lat boxes) (D3), and with the same extents inline (map-extent-checked-inline.html), as upstream's layer is remote. Fixed MapML-MapLibre: dropping a dragged extent of a remote <map-layer src> appended the extents to the layer's light DOM instead of its shadow root, so both disappeared from the layer control (reproduced in a probe page against a build without the fix; MapML.js keeps them in the shadow root, reordered). Without the fix the remote drag tests fail; the inline ones pass. Upstream's TO DO (re-ordering the extents in the DOM, MapML.js #956) is left to layers/multipleExtents, which MapML-OpenLayers' test/extent-reorder.test.js was ported from.",
+      "results": {
+        "MapML.js": {
+          "passed": 6,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@a268e27",
+          "date": "2026-11-25"
+        },
+        "MapML-OpenLayers": {
+          "passed": 6,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@9d0bdde",
+          "date": "2026-11-25"
+        },
+        "MapML-MapLibre": {
+          "passed": 6,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@4ba9096",
+          "date": "2026-11-25"
+        }
+      }
     },
     "elements/map-extent/map-extent-in-shadow-root.test.js": {
       "status": "not-started"
@@ -2277,7 +2304,9 @@
         "notes": "Deleted with its fixtures demo/map-extent-api.html and demo/data/remote-map-extent-api.mapml. Its getMeta() cases (unknown and mixed-case names, a remote extent falling back to its layer's <map-head>) moved into the spec."
       },
       "tests/map-extent-checked-ordering.spec.ts": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "elements/map-extent/map-extent-checked-ordering.test.js",
+        "notes": "Its check that cycling an extent's checkbox keeps the extents' order in the layer control moved into the spec, as did its inline layer (map-extent-checked-inline.html). Its fixture demo/layer-reorder.html stays: tests/layer-reorder.spec.ts uses it."
       },
       "tests/map-extent.spec.ts": {
         "status": "pending",
