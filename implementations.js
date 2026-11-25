@@ -18,8 +18,9 @@ const ALL_PROJECTIONS = [
   'custom-projection'
 ];
 // `layer-`: MapML.js's legacy name for `<map-layer>`, which the ports don't
-// define.
-export const CAPABILITIES = [...ALL_PROJECTIONS, 'layer-'];
+// define. `view`: the viewer's `view="globe"` and `view="perspective"`
+// camera modes (docs/CONTRACT.md, "View modes").
+export const CAPABILITIES = [...ALL_PROJECTIONS, 'layer-', 'view'];
 
 export const IMPLEMENTATIONS = [
   {
@@ -85,8 +86,9 @@ export const IMPLEMENTATIONS = [
     },
     // MapML's built-in CRSs, registered with MapLibre's addProjection
     // (MapML-MapLibre src/renderer/maplibreProjection.ts). Custom TCRSs
-    // (defineCustomProjection) are not ported yet.
-    capabilities: ['OSMTILE', 'CBMTILE', 'WGS84', 'APSTILE'],
+    // (defineCustomProjection) are not ported yet. `view`: MapLibre's globe
+    // and pitched camera.
+    capabilities: ['OSMTILE', 'CBMTILE', 'WGS84', 'APSTILE', 'view'],
     portTests: { dir: 'tests', match: /\.spec\.ts$/ }
   }
 ];

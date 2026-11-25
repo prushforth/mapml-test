@@ -31,6 +31,8 @@ implementation hides a control is its own business.
 | `static-control`        | static toggle (opt-in: `controlslist="static"`)                      |
 | `attribution-control`   | attribution                                                          |
 | `feature-index-control` | feature index overlay toggle (opt-in: `controlslist="featureindex"`) |
+| `view-control`          | view toggle (opt-in: `controlslist="view"`; see "View modes")        |
+| `compass-control`       | reset to north (opt-in: `controlslist="compass"`; see "View modes")  |
 
 ### Default object size
 
@@ -578,6 +580,53 @@ and then zooms to the new layer, or to the link's location.
 | MapML.js         | yes (the reference), since its `cross-port: contract — projection change keeps the scale` commit (it kept the zoom number) and its `cross-port: core/projectionChange` commit (after a `_self` link to a layer in another projection, the switch sometimes restored the old view after the zoom to the new layer)                                                                                                                    |
 | MapML-OpenLayers | yes, since its `cross-port: contract — projection change keeps the scale` commit (it compared WGS84's degrees per pixel with metres, so OSMTILE zoom 3 went to WGS84 zoom 0, and back to OSMTILE zoom 18) and its `cross-port: core/projectionChange` commit (after a `_self` link to a layer in another projection, the switch always restored the old view after the zoom to the new layer)                                        |
 | MapML-MapLibre   | yes, since its `cross-port: contract — projection change keeps the scale` commit (it kept the zoom number) and its `cross-port: core/projectionChange` commit (a map's only layer in another projection was disabled instead of switching the map); but it can't zoom out further than the level at which the world fills the map's height (in a 500 px high OSMTILE map, zoom 1), so a layer that would be zoomed to below it isn't |
+
+## View modes: `view`, `pitch`, `bearing`
+
+Capability `view` ([PLAN.md](PLAN.md), D3): only implementations that
+declare it provide what follows. The others ignore the attributes and the
+`view` and `compass` tokens of `controlslist`, and draw the same markup as a
+flat map.
+
+A viewer's `view` attribute selects its camera: `map` (the default; flat and
+north-up), `globe` (the Web Mercator map wrapped on a sphere) or
+`perspective` (the flat map seen from a tilted camera). The `view` property
+returns the camera in use. The attribute is live: setting it, or assigning
+the property, switches the camera. An unknown value warns and gives `map`.
+`globe` is OSMTILE only: in another projection it warns
+(`view="globe" needs projection="OSMTILE"`) and the map stays flat, with
+`view` returning `map`.
+
+`pitch` (tilt) and `bearing` (rotation), in degrees, set the initial camera
+of `globe` and `perspective` views, and their properties return the camera's
+current values. Switching into `perspective` without a pitch tilts the
+camera 60°. In `map` view the camera is flat and north-up: `pitch` and
+`bearing` are 0, and the attributes are removed.
+
+`setView({ view, lat, lon, zoom, pitch, bearing })` moves the camera in one
+move (one `map-moveend`); every option is optional and defaults to the
+current value. Each switch of camera is a history entry, and `back()`,
+`forward()` and `reload()` restore an entry's camera along with its centre
+and zoom.
+
+The `view-control` (opt-in) is one button that switches to the next camera in
+the cycle `map` → `globe` → `perspective` → `map`, skipping `globe` outside
+OSMTILE. It is named with the locale's `btnView`, the current camera and the
+next one: `View: Perspective (Map)` in English. The `compass-control`
+(opt-in) is one button, named with the locale's `btnCompass` ("Reset bearing
+to north"), which turns the map north-up (`bearing` 0) and keeps its tilt.
+
+Under a `globe` or `perspective` camera, a `rel="image"` or `rel="query"`
+request still describes a flat Web Mercator image of the view: its GCRS
+latitudes stay within the Web Mercator limit (±85.0511°), and its
+`units="map"` `i`/`j` are the clicked point's position in the request's
+bounds at its width and height, not the pixel clicked on the screen.
+
+| Implementation   | Conforms?                                                                                                                     |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | no capability (ignores `view`, `pitch`, `bearing` and the tokens)                                                             |
+| MapML-OpenLayers | no capability (likewise)                                                                                                      |
+| MapML-MapLibre   | yes, since its `cross-port: mapml-viewer/viewAttribute` commit (which added the `view-control` and `compass-control` testids) |
 
 ## Public API that specs may use
 

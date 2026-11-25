@@ -1998,6 +1998,41 @@
     "mapml-viewer/staticControl.test.js": {
       "status": "not-started"
     },
+    "mapml-viewer/viewAttribute.test.js": {
+      "status": "converted",
+      "results": {
+        "MapML-MapLibre": {
+          "passed": 15,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 1,
+          "build": "cross-port-tests@66357de",
+          "date": "2026-11-25"
+        },
+        "MapML.js": {
+          "passed": 2,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 14,
+          "build": "cross-port-tests@621de75",
+          "date": "2026-11-25"
+        },
+        "MapML-OpenLayers": {
+          "passed": 2,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 14,
+          "build": "cross-port-tests@b00106c",
+          "date": "2026-11-25"
+        }
+      },
+      "notes": "New: MapML.js has no such spec. Written from MapML-MapLibre's own tests of its view attribute (tests/view-modes.spec.ts, the view=\"globe\" is OSMTILE only tests of tests/projection-viewer.spec.ts, and the globe tests of tests/wms-image.spec.ts and tests/wms-query.spec.ts), plus new compass-control tests. view, pitch and bearing are MapML-MapLibre's, so those tests need the new `view` capability (D3, docs/CONTRACT.md \"View modes\") and are skipped on MapML.js and MapML-OpenLayers. Two tests run everywhere: the map is centred where the author said (a magenta marker around the centre, judged by pixels, D5, in place of the original's unproject of the centre pixel), and, where the capability is missing, view=\"globe\" and the view/compass tokens are ignored (a flat map, no view or compass control). The originals read MapLibre's map (projection type, loaded/idle, moveend, unproject) and the viewer's historyLength/historyIndex: here moves wait for map-moveend, history is walked with back()/forward(), and the controls are found by new testids view-control and compass-control (added to MapML-MapLibre). The GetFeatureInfo check clicks the centre, at the viewer's lat/lon, instead of a projected point. Not moved: the deprecated projection=\"GLOBE\" alias, which stays in MapML-MapLibre tests/projection-viewer.spec.ts. Open MapML-MapLibre bugs found while converting, recorded in its TODO.md (\"view attribute\", Open bugs) and not tested: on the globe the zoom drifts off whole levels when the centre's latitude changes (a pan, or an off-centre wheel zoom, which the zoomend settle then finishes with a visible second zoom); the globe zooms out past its minimum zoom; in a flat map taller than 512px, a zoom-out wheel at the minimum zooms in a level.",
+      "supersedes": {
+        "MapML-MapLibre": [
+          "tests/view-modes.spec.ts"
+        ]
+      }
+    },
     "mapml-viewer/viewerContextMenu.test.js": {
       "status": "not-started"
     },
@@ -2502,7 +2537,9 @@
         "status": "pending"
       },
       "tests/view-modes.spec.ts": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "mapml-viewer/viewAttribute.test.js",
+        "notes": "Its projection=\"GLOBE\" alias test moved into tests/projection-viewer.spec.ts (now against demo/projection-viewer.html?projection=GLOBE). demo/view-modes.html stays as a demo."
       },
       "tests/viewer-scale-values.spec.ts": {
         "status": "pending"
@@ -2511,11 +2548,12 @@
         "status": "pending"
       },
       "tests/wms-image.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Its 'globe view clamps image-source latitudes to the Web Mercator limit' test was deleted, superseded by mapml-viewer/viewAttribute.test.js."
       },
       "tests/wms-query.spec.ts": {
         "status": "pending",
-        "notes": "Its 'Focus Controls button after query closes the popup and focuses the zoom-in control' test (a parity port of upstream's) was deleted, superseded by core/focusControls.test.js."
+        "notes": "Its 'Focus Controls button after query closes the popup and focuses the zoom-in control' test (a parity port of upstream's) was deleted, superseded by core/focusControls.test.js. Its 'globe view: WMS I/J stays consistent with the Mercator BBOX' test was deleted, superseded by mapml-viewer/viewAttribute.test.js (which clicks the map centre rather than a projected point)."
       },
       "tests/wms-tile-mapml.spec.ts": {
         "status": "pending"
@@ -2547,7 +2585,8 @@
         "status": "pending"
       },
       "tests/projection-viewer.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Its view=\"globe\" is OSMTILE only describe was deleted, superseded by mapml-viewer/viewAttribute.test.js. It took in view-modes.spec.ts's projection=\"GLOBE\" alias test."
       }
     }
   }

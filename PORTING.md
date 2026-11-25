@@ -6,7 +6,7 @@
 How to use this: [docs/PLAN.md](docs/PLAN.md). Upstream baseline:
 MapML.js `c50003d3` (Update playwright (#1068)).
 
-Specs: 59 converted, 0 in progress, 74 not started, of 133.
+Specs: 60 converted, 0 in progress, 74 not started, of 134.
 
 Results are from the latest unfiltered run of each file: ✓ passed,
 ✗ failed, ~ flaky, ⊘ skipped (unsupported capability or quarantined).
@@ -139,6 +139,7 @@ Results are from the latest unfiltered run of each file: ✓ passed,
 | mapml-viewer/mapml-viewerScale.test.js | not-started |  |  |  | KNOWN DIVERGENCE, reconcile when converting: the scale bar is measured at a different place. Leaflet (MapML.js, `L.Control.Scale._update`) takes the great-circle distance from the LEFT edge, container points (0, h/2) to (maxWidth, h/2); MapLibre's `ScaleControl` (MapML-MapLibre) measures maxWidth centred on the map. Same answer in OSMTILE (scale depends on latitude only), different in a conic CRS where it varies across the view: on this fixture (CBMTILE, zoom 0) MapML.js shows 2000 km, MapML-MapLibre 3000 km; zooms 1-3 agree. Upstream expects the zoom-0 value (2.6 centimeters to 2000 kilometers). Not yet checked: MapML-OpenLayers (`ol/control/ScaleLine` measures at the view centre). |
 | mapml-viewer/staticAttribute-leaflet.test.js | not-started |  |  |  |  |
 | mapml-viewer/staticControl.test.js | not-started |  |  |  |  |
+| mapml-viewer/viewAttribute.test.js | converted | 2✓ 14⊘ | 2✓ 14⊘ | 15✓ 1⊘ | New: MapML.js has no such spec. Written from MapML-MapLibre's own tests of its view attribute (tests/view-modes.spec.ts, the view="globe" is OSMTILE only tests of tests/projection-viewer.spec.ts, and the globe tests of tests/wms-image.spec.ts and tests/wms-query.spec.ts), plus new compass-control tests. view, pitch and bearing are MapML-MapLibre's, so those tests need the new `view` capability (D3, docs/CONTRACT.md "View modes") and are skipped on MapML.js and MapML-OpenLayers. Two tests run everywhere: the map is centred where the author said (a magenta marker around the centre, judged by pixels, D5, in place of the original's unproject of the centre pixel), and, where the capability is missing, view="globe" and the view/compass tokens are ignored (a flat map, no view or compass control). The originals read MapLibre's map (projection type, loaded/idle, moveend, unproject) and the viewer's historyLength/historyIndex: here moves wait for map-moveend, history is walked with back()/forward(), and the controls are found by new testids view-control and compass-control (added to MapML-MapLibre). The GetFeatureInfo check clicks the centre, at the viewer's lat/lon, instead of a projected point. Not moved: the deprecated projection="GLOBE" alias, which stays in MapML-MapLibre tests/projection-viewer.spec.ts. Open MapML-MapLibre bugs found while converting, recorded in its TODO.md ("view attribute", Open bugs) and not tested: on the globe the zoom drifts off whole levels when the centre's latitude changes (a pan, or an off-centre wheel zoom, which the zoomend settle then finishes with a visible second zoom); the globe zooms out past its minimum zoom; in a flat map taller than 512px, a zoom-out wheel at the minimum zooms in a level. |
 | mapml-viewer/viewerContextMenu.test.js | not-started |  |  |  |  |
 | web-map/map.test.js | not-started |  |  |  |  |
 | web-map/mapCaption.test.js | not-started |  |  |  |  |
@@ -230,7 +231,7 @@ Results are from the latest unfiltered run of each file: ✓ passed,
 
 ## MapML-MapLibre port-specific tests
 
-59 pending, 15 deleted, 1 kept, of 75.
+58 pending, 16 deleted, 1 kept, of 75.
 
 | Test | Status | Superseded by / reason |
 |---|---|---|
@@ -287,7 +288,7 @@ Results are from the latest unfiltered run of each file: ✓ passed,
 | tests/projection-degraded-extent.spec.ts | pending | **file missing, mark it deleted** |
 | tests/projection-layers.spec.ts | pending |  |
 | tests/projection-sibling-extent.spec.ts | pending |  |
-| tests/projection-viewer.spec.ts | pending |  |
+| tests/projection-viewer.spec.ts | pending | Its view="globe" is OSMTILE only describe was deleted, superseded by mapml-viewer/viewAttribute.test.js. It took in view-modes.spec.ts's projection="GLOBE" alias test. |
 | tests/raster-tiles.spec.ts | pending | Its two tms tests (OSMTILE row inversion, and the zoom 1 upstream-parity request set) were removed, superseded by core/tms.test.js; the rest is still pending. |
 | tests/remote-alternate.spec.ts | pending |  |
 | tests/remote-layer.spec.ts | pending |  |
@@ -300,11 +301,11 @@ Results are from the latest unfiltered run of each file: ✓ passed,
 | tests/static-control.spec.ts | pending |  |
 | tests/touch-layer-control.spec.ts | deleted | core/touchDevice.test.js The same three tap-expand/tap-dismiss cycles as upstream's ghost-click test, which the spec keeps. |
 | tests/view-attrs-reflect.spec.ts | pending |  |
-| tests/view-modes.spec.ts | pending |  |
+| tests/view-modes.spec.ts | deleted | mapml-viewer/viewAttribute.test.js Its projection="GLOBE" alias test moved into tests/projection-viewer.spec.ts (now against demo/projection-viewer.html?projection=GLOBE). demo/view-modes.html stays as a demo. |
 | tests/viewer-scale-values.spec.ts | pending |  |
 | tests/web-map.spec.ts | pending |  |
-| tests/wms-image.spec.ts | pending |  |
-| tests/wms-query.spec.ts | pending | Its 'Focus Controls button after query closes the popup and focuses the zoom-in control' test (a parity port of upstream's) was deleted, superseded by core/focusControls.test.js. |
+| tests/wms-image.spec.ts | pending | Its 'globe view clamps image-source latitudes to the Web Mercator limit' test was deleted, superseded by mapml-viewer/viewAttribute.test.js. |
+| tests/wms-query.spec.ts | pending | Its 'Focus Controls button after query closes the popup and focuses the zoom-in control' test (a parity port of upstream's) was deleted, superseded by core/focusControls.test.js. Its 'globe view: WMS I/J stays consistent with the Mercator BBOX' test was deleted, superseded by mapml-viewer/viewAttribute.test.js (which clicks the map centre rather than a projected point). |
 | tests/wms-tile-mapml.spec.ts | pending |  |
 | tests/wms-tile-query.spec.ts | pending |  |
 | tests/wms-tile.spec.ts | pending |  |
