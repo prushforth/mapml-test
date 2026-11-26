@@ -210,6 +210,11 @@ export default function staticAttribute(viewerKind, fixtures) {
       });
 
       test('Removing static lets the map move again', async ({ page }) => {
+        // Six moves, each waited out and undone: on a busy machine
+        // MapML-MapLibre's CBMTILE map takes about 50s, past the default
+        // timeout (which then expires inside a poll, reporting the poll's
+        // message, e.g. "a double click left the map still").
+        test.slow();
         await viewer(page).evaluate((v) => {
           v.static = true;
           v.static = false;
