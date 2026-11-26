@@ -6,7 +6,7 @@
 How to use this: [docs/PLAN.md](docs/PLAN.md). Upstream baseline:
 MapML.js `c50003d3` (Update playwright (#1068)).
 
-Specs: 68 converted, 0 in progress, 66 not started, of 134.
+Specs: 68 converted, 0 in progress, 65 not started, of 133.
 
 Results are from the latest unfiltered run of each file: ✓ passed,
 ✗ failed, ~ flaky, ⊘ skipped (unsupported capability or quarantined).
@@ -148,7 +148,6 @@ Results are from the latest unfiltered run of each file: ✓ passed,
 | web-map/mapHeightAndWidthAttributes.test.js | not-started |  |  |  |  |
 | web-map/mapScale.test.js | not-started |  |  |  |  |
 | web-map/mapStatic.test.js | converted | 10✓ | 10✓ | 10✓ | Was quarantined as mapStatic-leaflet.test.js: upstream's duplicate of mapml-viewer/staticAttribute.test.js on <map is="web-map">. The scenarios are in mapml-viewer/general/staticAttribute.js, shared by staticAttribute.test.js (<mapml-viewer>) and web-map/mapStatic.test.js (<map is="web-map">). Upstream set and removed static in one page and read Leaflet handler flags (_map.dragging._enabled, touchZoom, doubleClickZoom, scrollWheelZoom, boxZoom, keyboard) and _zoomControl._disabled. Now each test loads its own page (D4), in CBMTILE on upstream's fixtures and in OSMTILE on new counterparts (staticAttributeOSMTILE.html, mapStaticOSMTILE.html; layer zooms 1-3, starting at lon 10 because neither MapML.js nor the ports can write lon=0: their lat/lon setters skip a falsy value) (D3). The handlers are judged by what a user meets: the arrow and plus keys, a drag, a wheel notch, a double click and a Shift-drag box either move the map or not, judged by viewer.extent (not lat/lon/zoom: a wheel notch leaves MapML-OpenLayers between zoom levels, one third of a level per 100px notch, which the integer zoom attribute hides), and the zoom buttons (contract testids) are disabled or not. Touch is left out (no pinch in headless Chromium). The map is focused with Tab after static is set: MapML.js (Leaflet) binds its keys when the map gains focus, so a map focused while static stays deaf to keys until refocused. Moves are waited for until the extent is at rest, and zoomTo() back to the start is repeated after its map-moveend until it takes: Leaflet drops a setView, and then a double-click zoom, made while a zoom animation is finishing. Added: a static map stays static when a script moves it (zoomTo) or adds a layer, and at the minimum zoom, removing static leaves zoom out disabled. Fixed MapML-MapLibre: the arrow and +/- keys moved a static map (its own keydown handler ignored static), MapLibre's NavigationControl re-enabled the zoom buttons on every move (now wrapped to keep them disabled while static), and removing static enabled both buttons even at a zoom limit. Fixed MapML-OpenLayers: its zoom buttons were never disabled at the minimum or maximum zoom (Leaflet's zoom control disables them), so un-static at the minimum left zoom out enabled. |
-| zz-probe/probe.test.js | not-started |  |  |  | **file missing** |
 
 ## MapML-OpenLayers port-specific tests
 
