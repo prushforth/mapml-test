@@ -441,10 +441,12 @@ As in MapML.js (`map-feature.js`, and `Util.mapml2geojson` for one feature):
 - `extent` is MapML.js's object: `topLeft` and `bottomRight`, each with
   `tcrs` and `tilematrix` (one `{horizontal, vertical}` per zoom of the
   projection), `gcrs` and `pcrs`; `projection`; and `zoom`, `{minZoom,
-maxZoom, minNativeZoom, maxNativeZoom}`: the feature's `min` and `max`, and
-  its native zoom twice. The native zoom is the `zoom` attribute, or else the
-  map's zoom when the feature connected. A lone `<map-point>`'s extent is a
-  tile centred on it at that zoom.
+maxZoom, minNativeZoom, maxNativeZoom}`: the feature's `min` and `max`
+  (each, when the attribute is absent, its layer's `<map-meta name="zoom">`'s,
+  else the projection's `0` or maximum zoom), and its native zoom twice. The
+  native zoom is the `zoom` attribute, or else the map's zoom when the
+  feature connected. A lone `<map-point>`'s extent is a tile centred on it at
+  that zoom.
 - `zoomTo()` centres the map on the centre of the feature's `extent`, at
   MapML.js's `getZoomToZoom()`: the `zoom` attribute if there is one, else
   the greatest zoom at which the extent fits in the map, kept within the
