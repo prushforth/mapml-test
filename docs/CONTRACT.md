@@ -567,6 +567,21 @@ in a `<map-layer src>`'s shadow root alike:
 | MapML-OpenLayers | yes, since its `cross-port: elements/map-extent/map-extent-api` commit (`getMeta()` returned `undefined` when nothing matched) and its `cross-port: elements/map-extent/map-extent` commit (an extent without `label` was named by its `units`, a change of `label` didn't reach the layer control, and `units` naming no projection threw a `TypeError` instead)                      |
 | MapML-MapLibre   | yes, since its `cross-port: elements/map-extent/map-extent-api` commit (`zoomTo()` kept the zoom within the extent's zoom range, cutting off an extent that fits only below it) and its `cross-port: elements/map-extent/map-extent` commit (`units` naming no projection was reported by nothing) and its `cross-port: layers/CustomProjectionLayers` commit (it reported it at once) |
 
+## Input elements: `<map-input>`
+
+As in MapML.js (`map-input.js`), for an inline `<map-input>` and for one in a
+`<map-layer src>`'s shadow root alike:
+
+- `getMapEl()` returns its viewer (`<mapml-viewer>` or `<map is="web-map">`),
+  and `getLayerEl()` its `<map-layer>`, also when the viewer is itself in
+  another element's shadow root.
+
+| Implementation   | Conforms?           |
+| ---------------- | ------------------- |
+| MapML.js         | yes (the reference) |
+| MapML-OpenLayers | yes                 |
+| MapML-MapLibre   | yes                 |
+
 ## Debug mode: `.mapml-debug`
 
 `viewer.toggleDebug()` (or the map menu's `toggle-debug` item) turns debug

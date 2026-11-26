@@ -1951,7 +1951,34 @@
       }
     },
     "elements/map-input/map-input-in-shadow-root.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "getMapEl() and getLayerEl() of a <map-input> whose viewer is in another element's (declarative) shadow root; now in the contract (\"Input elements\"). All three implementations already conformed, and upstream's spec passed on all three unconverted. Upstream's tests built on each other's page, compared data-testids and tried one remote input in a <mapml-viewer>; each test now loads its own page (D4), compares the elements themselves for every input (zoom and location) of each layer, and runs in <mapml-viewer> and <map is=\"web-map\">, in CBMTILE on upstream's fixture and in OSMTILE on counterparts (map-input-in-shadow-rootOSMTILE.html, map-input-in-shadow-root-web-map.html, map-input-in-shadow-root-web-mapOSMTILE.html, with data/osmtile.mapml as the OSMTILE remote layer) (D3). The fixtures gained an inline layer, whose inputs are also tested: the <map-input> case of MapML-MapLibre's tests/in-shadow-root.spec.ts, which is removed from that spec.",
+      "results": {
+        "MapML.js": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@c6383ee",
+          "date": "2026-11-26"
+        },
+        "MapML-OpenLayers": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@658041b",
+          "date": "2026-11-26"
+        },
+        "MapML-MapLibre": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@208a58f",
+          "date": "2026-11-26"
+        }
+      }
     },
     "elements/map-layer/layer-extent-leaflet.test.js": {
       "status": "not-started"
@@ -2597,7 +2624,7 @@
       },
       "tests/in-shadow-root.spec.ts": {
         "status": "pending",
-        "notes": "Its <map-extent> and <map-feature> tests were removed: superseded by elements/map-extent/map-extent-in-shadow-root.test.js and elements/map-feature/feature-in-shadow-root.test.js. The <map-input> and <map-link> ones remain, for those elements' -in-shadow-root specs."
+        "notes": "Its <map-extent>, <map-feature> and <map-input> tests were removed: superseded by elements/map-extent/map-extent-in-shadow-root.test.js, elements/map-feature/feature-in-shadow-root.test.js and elements/map-input/map-input-in-shadow-root.test.js. The <map-link> ones remain, for elements/map-link/map-link-in-shadow-root.test.js."
       },
       "tests/inline-alternate.spec.ts": {
         "status": "pending"
