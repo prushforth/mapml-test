@@ -6,7 +6,7 @@
 How to use this: [docs/PLAN.md](docs/PLAN.md). Upstream baseline:
 MapML.js `c50003d3` (Update playwright (#1068)).
 
-Specs: 71 converted, 0 in progress, 62 not started, of 133.
+Specs: 72 converted, 0 in progress, 61 not started, of 133.
 
 Results are from the latest unfiltered run of each file: ✓ passed,
 ✗ failed, ~ flaky, ⊘ skipped (unsupported capability or quarantined).
@@ -82,7 +82,7 @@ Results are from the latest unfiltered run of each file: ✓ passed,
 | elements/map-input/map-input-in-shadow-root.test.js | converted | 8✓ | 8✓ | 8✓ | getMapEl() and getLayerEl() of a <map-input> whose viewer is in another element's (declarative) shadow root; now in the contract ("Input elements"). All three implementations already conformed, and upstream's spec passed on all three unconverted. Upstream's tests built on each other's page, compared data-testids and tried one remote input in a <mapml-viewer>; each test now loads its own page (D4), compares the elements themselves for every input (zoom and location) of each layer, and runs in <mapml-viewer> and <map is="web-map">, in CBMTILE on upstream's fixture and in OSMTILE on counterparts (map-input-in-shadow-rootOSMTILE.html, map-input-in-shadow-root-web-map.html, map-input-in-shadow-root-web-mapOSMTILE.html, with data/osmtile.mapml as the OSMTILE remote layer) (D3). The fixtures gained an inline layer, whose inputs are also tested: the <map-input> case of MapML-MapLibre's tests/in-shadow-root.spec.ts, which is removed from that spec. |
 | elements/map-layer/layer-extent.test.js | converted | 5✓ | 5✓ | 5✓ | Quarantined as layer-extent-leaflet.test.js because upstream compared bounds with Leaflet L.bounds imported from the test server; renamed back to upstream's name and the comparisons rewritten as plain numbers. Each test loads its own page and waits for whenLayersReady() (D4); the spec stays in CBMTILE (@CBMTILE), upstream's fixture. Fix: MapML.js. A <map-meta name=zoom> added to a <map-layer> after load left its <map-extent>s' cached bounds stale: the layer's MutationObserver recalculated only the layer's own bounds. A layer's zoom meta is the fallback for its extents' links (map-extent.getMeta, map-link._getZoomBounds), so the same document gave display zooms 5-21 when loaded with the meta and 3-21 when it was added later (extent 3-17, link 5-21). Upstream's test 4 asserted the stale 3. The observer now recalculates the layer's direct-child extents (:scope > for inline layers, :host > for remote ones) before the layer. A probe gave 5-21 both ways, for an inline and a remote layer. Test 4 now expects 5, here, in the <layer-> twin elements/layer-/layer-dash-extent, and in MapML.js's own copies of both; MapML.js's own suite passed (706 passed, 6 skipped). MapML-OpenLayers and MapML-MapLibre already recomputed live. No port-specific test is superseded: MapML-OpenLayers test/meta.test.js and MapML-MapLibre tests/extent-derivation.spec.ts cover metas present at load, in OSMTILE. |
 | elements/map-layer/layer-src.test.js | converted | 2✓ | 2✓ | 2✓ | Each test loads its own page (D4): upstream's second test built on the inline layer the first left behind, so it now makes the layer inline itself. Fixed waits replaced by whenLayersReady()/whenReady() and polling; the missing await on the disabled assertion added. CBMTILE, upstream's fixture. Going inline is two steps, as upstream (remove src and let the layer settle, then append the <map-extent>): done in one step, MapML.js left the map at the inline extent's min zoom without moving to it. Fixed MapML-OpenLayers and MapML-MapLibre: setting src on an inline layer left its light-DOM content in place (upstream's own spec failed on both); MapML.js empties it (layer.js _onRemove: if (this.src) this.innerHTML = ''). No port-specific tests covered inline/remote transitions (MapML-MapLibre tests/remote-layer.spec.ts Rm.9 changes one remote src to another, among much else). |
-| elements/map-layer/map-layer-media.test.js | not-started |  |  |  |  |
+| elements/map-layer/map-layer-media.test.js | converted | 24✓ | 24✓ | 24✓ | Upstream judged a layer's listing from the layer control's private Leaflet list (_layerControl._layers); now it is the control's group named after the layer (CONTRACT.md, new 'Layer media' section; includeHidden, since the control hides when it has nothing to list). Its tests built on each other's state (zoom 4, media left set, one persistent context); each now loads its own page (D4), in CBMTILE on upstream's fixture and in OSMTILE (D3) on a new counterpart, map-layer-mediaOSMTILE.html (remote layer: data/osmtile/osmtile-z18.mapml). The empty-query test now starts from a disabled layer, so the empty query is seen to enable it. Moved in from the port tests (now deleted): the map's zoom flipping a layer's query (MapML-MapLibre), a remote layer gated from the start loading without page errors (MapML-OpenLayers), and a gated layer drawing its content again, in its own place among the layers, when its query matches again: an inline <map-extent>'s tiles under a feature layer's blue square, each toggled in turn, judged by pixels (D5) (MapML-OpenLayers' z-order and extent-content regressions). Added: inline <map-tile>s, and a layer whose query doesn't match when it is added (then matches 6s later). Fixed MapML.js: an inline layer's <map-feature>s and <map-tile>s render themselves once, when they connect, so after a media mismatch replaced the Leaflet layer they were never drawn again (seen on upstream's own fixture: the point marker gone after zooming to 4 and back), nor at all when the query didn't match for the 5s their whenReady() waits; _onAdd now asks them to render, and rendering is idempotent per parent layer. Also fixed MapML.js: MapLayer._calculateBounds threw for a layer of only inline <map-tile>s (its inline-tiles branch extended a zoomBounds it never seeded), so viewer.extent and every matchMedia threw, and such a layer kept drawing whatever its query. Fixed MapML-MapLibre: an inline <map-extent>'s tiles kept painting while the query didn't match (detaching the layer's group from renderer.root hides nothing; its rendered axis is now switched off, cascading setVisible to every leaf). MapML-OpenLayers needed no change. |
 | elements/map-link/map-link-api.test.js | not-started |  |  |  |  |
 | elements/map-link/map-link-disabled.test.js | not-started |  |  |  |  |
 | elements/map-link/map-link-in-shadow-root.test.js | not-started |  |  |  |  |
@@ -151,7 +151,7 @@ Results are from the latest unfiltered run of each file: ✓ passed,
 
 ## MapML-OpenLayers port-specific tests
 
-55 pending, 16 deleted, 1 kept, of 72.
+54 pending, 17 deleted, 1 kept, of 72.
 
 | Test | Status | Superseded by / reason |
 |---|---|---|
@@ -191,7 +191,7 @@ Results are from the latest unfiltered run of each file: ✓ passed,
 | test/map-a.test.js | pending | Its pan link (#z,lon,lat) test and the window-opening and no-popup checks of its text/html _blank test were deleted: superseded by core/linkTypes.test.js. Its hover preview test was deleted: superseded by elements/map-a/map-a-inline-or-remote-templated.test.js. Its visited check remains as its own test, with the element and javascript: URL tests. |
 | test/map-area.test.js | pending |  |
 | test/map-caption.test.js | pending |  |
-| test/map-layer-media.test.js | pending |  |
+| test/map-layer-media.test.js | deleted | elements/map-layer/map-layer-media.test.js Deleted with its fixtures test/fixtures/map-layer-media.html and remote-osmtile.mapml. Its remote-layer, z-order and extent-content regressions moved into the spec. |
 | test/map-link-disabled.test.js | pending |  |
 | test/map-link-media.test.js | pending |  |
 | test/map-link-style.test.js | pending |  |
@@ -230,7 +230,7 @@ Results are from the latest unfiltered run of each file: ✓ passed,
 
 ## MapML-MapLibre port-specific tests
 
-57 pending, 17 deleted, 1 kept, of 75.
+56 pending, 18 deleted, 1 kept, of 75.
 
 | Test | Status | Superseded by / reason |
 |---|---|---|
@@ -266,7 +266,7 @@ Results are from the latest unfiltered run of each file: ✓ passed,
 | tests/map-extent-checked-ordering.spec.ts | deleted | elements/map-extent/map-extent-checked-ordering.test.js Its check that cycling an extent's checkbox keeps the extents' order in the layer control moved into the spec, as did its inline layer (map-extent-checked-inline.html). Its fixture demo/layer-reorder.html stays: tests/layer-reorder.spec.ts uses it. |
 | tests/map-extent.spec.ts | pending | Its 'removing and re-inserting a <map-layer> via outerHTML does not throw' test was deleted: superseded by elements/map-extent/handleChange-bug.test.js (it counted MapLibre style layers; the spec checks the layer and its extent through their API). Its hidden, checked, label and remove/append tests were deleted: superseded by elements/map-extent/map-extent.test.js. Left: a <map-link rel="tile"> outside a <map-extent> warns and registers nothing, for the map-link specs. |
 | tests/map-feature.spec.ts | pending | Its test of the popup's Focus controls button (closes the popup and focuses the first control button) moved to core/focusControls.test.js (the inline feature popup case) and was deleted. Its '|< button closes the popup and focuses the map canvas' test and the first four tests of its '<map-feature> popup keyboard' describe (keyboard open focuses the content; Escape, Shift+Tab from the content and Tab off the close button return to the feature) were deleted: superseded by core/popupTabNavigation.test.js. Kept for now: the nav bar's layout (MapLibre CSS), and 'mouse-opened popup: Escape returns focus to the map canvas', which differs from MapML.js (which returns focus to the feature). Its ‘<map-feature>.extent exposes the multi-CRS envelope for its geometry’ and ‘<map-layer>.extent unions in child feature bounds’ tests were deleted: superseded by elements/map-feature/map-feature-extent.test.js (lone point tile box, default zoom range, layer union). Its 'removing a <map-feature> shrinks the aggregated FeatureCollection' and 'removing all <map-feature>s tears down the composite layer' tests were deleted: superseded by elements/map-feature/map-feature-rendering.test.js. |
-| tests/map-layer-media.spec.ts | pending |  |
+| tests/map-layer-media.spec.ts | deleted | elements/map-layer/map-layer-media.test.js Deleted with its fixture demo/map-layer-media.html. Its zoom-flip test moved into the spec. |
 | tests/map-link-disabled.spec.ts | pending |  |
 | tests/map-link-media.spec.ts | pending |  |
 | tests/map-link-ordering.spec.ts | pending |  |

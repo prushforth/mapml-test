@@ -522,6 +522,29 @@ connected (MapML.js `map-tile.js`).
 | MapML-OpenLayers | yes                                                                                                                                                                                                                                                                                                                                                                                                                |
 | MapML-MapLibre   | yes, since its `cross-port: core/missingMetaParameters` commit (no native zooms; a layer's zoom ignored its features; a templated layer's bounds grew with each response's features; a `<map-tile>` without `zoom` was put at zoom 0, so it wasn't drawn) and its `cross-port: elements/map-extent/map-extent` commit (an extent's own `<map-meta name="extent">` was ignored when its location inputs gave a box) |
 
+## Layer media: `<map-layer media>`
+
+The layer control lists each layer as a group named with the layer's
+`label`. As in MapML.js (`layer.js` `_registerMediaQuery`), a
+`<map-layer>`'s `media` is a query for its viewer's `matchMedia`:
+
+- While it doesn't match, the layer is `disabled`, draws nothing and is not
+  in the layer control. It is evaluated when the layer connects, whenever
+  `media` changes, and whenever the query's result changes (e.g. the map's
+  zoom, for `map-zoom`).
+- When it matches again, or `media` is removed, the layer is back in the
+  layer control and draws all its content (inline or remote: features,
+  tiles, extents) in its own place among the layers, also when it didn't
+  match when the layer connected.
+- An empty or whitespace-only `media` is the same as none; one that doesn't
+  parse never matches.
+
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes, since its `cross-port: elements/map-layer/map-layer-media` commit (an inline layer's `<map-feature>`s and `<map-tile>`s weren't drawn again when its query matched again, nor at all when it didn't match for the first 5s after they connected; and with a layer of only `<map-tile>`s on the map, `viewer.extent`, and so every `matchMedia`, threw, leaving such a layer drawn whatever its query) |
+| MapML-OpenLayers | yes                                                                                                                                                                                                                                                                                                                                                                                                        |
+| MapML-MapLibre   | yes, since its `cross-port: elements/map-layer/map-layer-media` commit (an inline `<map-extent>`'s tiles kept painting while the query didn't match)                                                                                                                                                                                                                                                       |
+
 ## Extent elements: `<map-extent>`
 
 As in MapML.js (`map-extent.js`), for an inline `<map-extent>` and for one

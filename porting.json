@@ -2041,7 +2041,34 @@
       }
     },
     "elements/map-layer/map-layer-media.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream judged a layer's listing from the layer control's private Leaflet list (_layerControl._layers); now it is the control's group named after the layer (CONTRACT.md, new 'Layer media' section; includeHidden, since the control hides when it has nothing to list). Its tests built on each other's state (zoom 4, media left set, one persistent context); each now loads its own page (D4), in CBMTILE on upstream's fixture and in OSMTILE (D3) on a new counterpart, map-layer-mediaOSMTILE.html (remote layer: data/osmtile/osmtile-z18.mapml). The empty-query test now starts from a disabled layer, so the empty query is seen to enable it. Moved in from the port tests (now deleted): the map's zoom flipping a layer's query (MapML-MapLibre), a remote layer gated from the start loading without page errors (MapML-OpenLayers), and a gated layer drawing its content again, in its own place among the layers, when its query matches again: an inline <map-extent>'s tiles under a feature layer's blue square, each toggled in turn, judged by pixels (D5) (MapML-OpenLayers' z-order and extent-content regressions). Added: inline <map-tile>s, and a layer whose query doesn't match when it is added (then matches 6s later). Fixed MapML.js: an inline layer's <map-feature>s and <map-tile>s render themselves once, when they connect, so after a media mismatch replaced the Leaflet layer they were never drawn again (seen on upstream's own fixture: the point marker gone after zooming to 4 and back), nor at all when the query didn't match for the 5s their whenReady() waits; _onAdd now asks them to render, and rendering is idempotent per parent layer. Also fixed MapML.js: MapLayer._calculateBounds threw for a layer of only inline <map-tile>s (its inline-tiles branch extended a zoomBounds it never seeded), so viewer.extent and every matchMedia threw, and such a layer kept drawing whatever its query. Fixed MapML-MapLibre: an inline <map-extent>'s tiles kept painting while the query didn't match (detaching the layer's group from renderer.root hides nothing; its rendered axis is now switched off, cascading setVisible to every leaf). MapML-OpenLayers needed no change.",
+      "results": {
+        "MapML.js": {
+          "passed": 24,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@1c5fa93",
+          "date": "2026-11-26"
+        },
+        "MapML-OpenLayers": {
+          "passed": 24,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@9371a3d",
+          "date": "2026-11-26"
+        },
+        "MapML-MapLibre": {
+          "passed": 24,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@7f4e5eb",
+          "date": "2026-11-26"
+        }
+      }
     },
     "elements/map-link/map-link-api.test.js": {
       "status": "not-started"
@@ -2498,7 +2525,9 @@
         "status": "pending"
       },
       "test/map-layer-media.test.js": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "elements/map-layer/map-layer-media.test.js",
+        "notes": "Deleted with its fixtures test/fixtures/map-layer-media.html and remote-osmtile.mapml. Its remote-layer, z-order and extent-content regressions moved into the spec."
       },
       "test/map-link-disabled.test.js": {
         "status": "pending"
@@ -2744,7 +2773,9 @@
         "notes": "Its test of the popup's Focus controls button (closes the popup and focuses the first control button) moved to core/focusControls.test.js (the inline feature popup case) and was deleted. Its '|< button closes the popup and focuses the map canvas' test and the first four tests of its '<map-feature> popup keyboard' describe (keyboard open focuses the content; Escape, Shift+Tab from the content and Tab off the close button return to the feature) were deleted: superseded by core/popupTabNavigation.test.js. Kept for now: the nav bar's layout (MapLibre CSS), and 'mouse-opened popup: Escape returns focus to the map canvas', which differs from MapML.js (which returns focus to the feature). Its ‘<map-feature>.extent exposes the multi-CRS envelope for its geometry’ and ‘<map-layer>.extent unions in child feature bounds’ tests were deleted: superseded by elements/map-feature/map-feature-extent.test.js (lone point tile box, default zoom range, layer union). Its 'removing a <map-feature> shrinks the aggregated FeatureCollection' and 'removing all <map-feature>s tears down the composite layer' tests were deleted: superseded by elements/map-feature/map-feature-rendering.test.js."
       },
       "tests/map-layer-media.spec.ts": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "elements/map-layer/map-layer-media.test.js",
+        "notes": "Deleted with its fixture demo/map-layer-media.html. Its zoom-flip test moved into the spec."
       },
       "tests/map-link-disabled.spec.ts": {
         "status": "pending"
