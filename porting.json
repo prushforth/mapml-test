@@ -1628,27 +1628,27 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@6a8ea65",
-          "date": "2026-11-24"
+          "build": "cross-port-tests@043e34c",
+          "date": "2026-11-26"
         },
         "MapML-OpenLayers": {
           "passed": 0,
           "failed": 0,
           "flaky": 0,
           "skipped": 5,
-          "build": "cross-port-tests@cf6753a",
-          "date": "2026-11-24"
+          "build": "cross-port-tests@658041b",
+          "date": "2026-11-26"
         },
         "MapML-MapLibre": {
           "passed": 0,
           "failed": 0,
           "flaky": 0,
           "skipped": 5,
-          "build": "cross-port-tests@dfbaaf2",
-          "date": "2026-11-24"
+          "build": "cross-port-tests@208a58f",
+          "date": "2026-11-26"
         }
       },
-      "notes": "Quarantined as layer-dash-extent-leaflet.test.js because upstream compared bounds with Leaflet L.bounds imported from the test server; renamed back to upstream's name and the comparisons rewritten as plain numbers. Each test loads its own page (D4), waiting on each <layer->'s whenReady() (viewer.whenLayersReady() covers <map-layer> only). <layer-> is MapML.js's legacy name for <map-layer>, which the ports don't define: new capability `layer-` (MapML.js only), so MapML-OpenLayers and MapML-MapLibre report the spec skipped; its <map-layer> twin, elements/map-layer/layer-extent-leaflet.test.js (same five tests), is where they will be checked once converted. No port-specific tests covered it."
+      "notes": "Quarantined as layer-dash-extent-leaflet.test.js because upstream compared bounds with Leaflet L.bounds imported from the test server; renamed back to upstream's name and the comparisons rewritten as plain numbers. Each test loads its own page (D4), waiting on each <layer->'s whenReady() (viewer.whenLayersReady() covers <map-layer> only). <layer-> is MapML.js's legacy name for <map-layer>, which the ports don't define: new capability `layer-` (MapML.js only), so MapML-OpenLayers and MapML-MapLibre report the spec skipped; its <map-layer> twin, elements/map-layer/layer-extent.test.js (same five tests), is where they are checked. Test 4 expects display min zoom 5, not upstream's 3, since the MapML.js fix recorded there. No port-specific tests covered it."
     },
     "elements/layer-/layer-dash-src.test.js": {
       "status": "converted",
@@ -1980,8 +1980,35 @@
         }
       }
     },
-    "elements/map-layer/layer-extent-leaflet.test.js": {
-      "status": "not-started"
+    "elements/map-layer/layer-extent.test.js": {
+      "status": "converted",
+      "notes": "Quarantined as layer-extent-leaflet.test.js because upstream compared bounds with Leaflet L.bounds imported from the test server; renamed back to upstream's name and the comparisons rewritten as plain numbers. Each test loads its own page and waits for whenLayersReady() (D4); the spec stays in CBMTILE (@CBMTILE), upstream's fixture. Fix: MapML.js. A <map-meta name=zoom> added to a <map-layer> after load left its <map-extent>s' cached bounds stale: the layer's MutationObserver recalculated only the layer's own bounds. A layer's zoom meta is the fallback for its extents' links (map-extent.getMeta, map-link._getZoomBounds), so the same document gave display zooms 5-21 when loaded with the meta and 3-21 when it was added later (extent 3-17, link 5-21). Upstream's test 4 asserted the stale 3. The observer now recalculates the layer's direct-child extents (:scope > for inline layers, :host > for remote ones) before the layer. A probe gave 5-21 both ways, for an inline and a remote layer. Test 4 now expects 5, here, in the <layer-> twin elements/layer-/layer-dash-extent, and in MapML.js's own copies of both; MapML.js's own suite passed (706 passed, 6 skipped). MapML-OpenLayers and MapML-MapLibre already recomputed live. No port-specific test is superseded: MapML-OpenLayers test/meta.test.js and MapML-MapLibre tests/extent-derivation.spec.ts cover metas present at load, in OSMTILE.",
+      "results": {
+        "MapML.js": {
+          "passed": 5,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@043e34c",
+          "date": "2026-11-26"
+        },
+        "MapML-OpenLayers": {
+          "passed": 5,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@658041b",
+          "date": "2026-11-26"
+        },
+        "MapML-MapLibre": {
+          "passed": 5,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@208a58f",
+          "date": "2026-11-26"
+        }
+      }
     },
     "elements/map-layer/layer-src.test.js": {
       "status": "not-started"

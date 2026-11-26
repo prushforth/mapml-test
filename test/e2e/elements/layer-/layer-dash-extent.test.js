@@ -151,9 +151,10 @@ test.describe(
       expect(bounds.ymin).toEqual(-5601788);
       expect(bounds.xmax).toEqual(5915489);
       expect(bounds.ymax).toEqual(5643026);
-      // The display min zoom is not lowered by the layer's zoom <map-meta>
-      // (min=5); its max (21) raises the display max.
-      expect(bounds.zmin).toEqual(3);
+      // The layer's zoom <map-meta> is the fallback for links with none of
+      // their own, so it sets the display zooms (5-21) of the extent's
+      // link, as when the page loads with it in place.
+      expect(bounds.zmin).toEqual(5);
       expect(bounds.zmax).toEqual(21);
       // Native zooms are the <map-input>'s min/max.
       expect(bounds.zmaxNative).toEqual(17);
