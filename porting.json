@@ -1921,7 +1921,34 @@
       }
     },
     "elements/map-feature/map-feature-rendering.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream compared its zinger test's viewer with a Leaflet screenshot baseline (the ports failed it on their controls alone; none draws a zinger), and quarantined its two removal tests, which read Leaflet's private _featureLayer._container and _groupEl, and opened a persistent context it never used. Now everything is judged by what the viewers paint (D5), and each test loads its own page (D4). Zingers: render-bug.html gained two viewers with the same view, #reference (the polygon filled with no stroke, plus a line along the rest of its ring) and #closed (stroked all the way round); the upstream viewer must paint exactly like #reference, and #reference unlike #closed. OSMTILE only, as upstream (core/mapSpan covers hidden spans in WGS84). Removal: in CBMTILE on upstream's static-features.html and in OSMTILE (D3) on a new counterpart, static-featuresOSMTILE.html (the same five tilematrix squares, in the same place in the viewer); removing upstream's first feature changes only its square, where nothing is left drawn (against a capture with the layer unchecked), and removing them all leaves the map as with the layer unchecked. All three implementations already conformed. MapML-MapLibre tests/map-feature.spec.ts's 'removing a <map-feature> shrinks the aggregated FeatureCollection' and 'removing all <map-feature>s tears down the composite layer' (its renderer's versions of upstream's two removal tests) were deleted.",
+      "results": {
+        "MapML.js": {
+          "passed": 5,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@6ae93c9",
+          "date": "2026-11-26"
+        },
+        "MapML-OpenLayers": {
+          "passed": 5,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@77887da",
+          "date": "2026-11-26"
+        },
+        "MapML-MapLibre": {
+          "passed": 5,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@c38f29d",
+          "date": "2026-11-26"
+        }
+      }
     },
     "elements/map-input/map-input-in-shadow-root.test.js": {
       "status": "not-started"
@@ -2637,7 +2664,7 @@
       },
       "tests/map-feature.spec.ts": {
         "status": "pending",
-        "notes": "Its test of the popup's Focus controls button (closes the popup and focuses the first control button) moved to core/focusControls.test.js (the inline feature popup case) and was deleted. Its '|< button closes the popup and focuses the map canvas' test and the first four tests of its '<map-feature> popup keyboard' describe (keyboard open focuses the content; Escape, Shift+Tab from the content and Tab off the close button return to the feature) were deleted: superseded by core/popupTabNavigation.test.js. Kept for now: the nav bar's layout (MapLibre CSS), and 'mouse-opened popup: Escape returns focus to the map canvas', which differs from MapML.js (which returns focus to the feature). Its ‘<map-feature>.extent exposes the multi-CRS envelope for its geometry’ and ‘<map-layer>.extent unions in child feature bounds’ tests were deleted: superseded by elements/map-feature/map-feature-extent.test.js (lone point tile box, default zoom range, layer union)."
+        "notes": "Its test of the popup's Focus controls button (closes the popup and focuses the first control button) moved to core/focusControls.test.js (the inline feature popup case) and was deleted. Its '|< button closes the popup and focuses the map canvas' test and the first four tests of its '<map-feature> popup keyboard' describe (keyboard open focuses the content; Escape, Shift+Tab from the content and Tab off the close button return to the feature) were deleted: superseded by core/popupTabNavigation.test.js. Kept for now: the nav bar's layout (MapLibre CSS), and 'mouse-opened popup: Escape returns focus to the map canvas', which differs from MapML.js (which returns focus to the feature). Its ‘<map-feature>.extent exposes the multi-CRS envelope for its geometry’ and ‘<map-layer>.extent unions in child feature bounds’ tests were deleted: superseded by elements/map-feature/map-feature-extent.test.js (lone point tile box, default zoom range, layer union). Its 'removing a <map-feature> shrinks the aggregated FeatureCollection' and 'removing all <map-feature>s tears down the composite layer' tests were deleted: superseded by elements/map-feature/map-feature-rendering.test.js."
       },
       "tests/map-layer-media.spec.ts": {
         "status": "pending"
