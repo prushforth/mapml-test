@@ -192,6 +192,35 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
           .toContain(config.linkedLayer);
       });
 
+      test('click() on a linked feature with <map-properties> opens no popup', async () => {
+        // As MapML.js binds a popup only to a geometry without a link, a
+        // linked feature's click() just follows the link (here, a zoom in at
+        // the same place), even when the feature has properties.
+        const zoom = await viewer.evaluate(async (map) => {
+          const layer = document.createElement('map-layer');
+          layer.setAttribute('label', 'Linked, with properties');
+          layer.setAttribute('checked', '');
+          layer.innerHTML = `<map-meta name="projection" content="${map.projection}"></map-meta>
+            <map-meta name="cs" content="gcrs"></map-meta>
+            <map-feature class="linked">
+              <map-featurecaption>Linked, with properties</map-featurecaption>
+              <map-properties><p>Properties</p></map-properties>
+              <map-geometry>
+                <map-a href="#${+map.zoom + 1},${map.lon},${map.lat}">
+                  <map-point><map-coordinates>${map.lon} ${map.lat}</map-coordinates></map-point>
+                </map-a>
+              </map-geometry>
+            </map-feature>`;
+          map.appendChild(layer);
+          await layer.whenReady();
+          return +map.zoom;
+        });
+        await viewer.evaluate((map) => map.querySelector('.linked').click());
+        await expect.poll(() => viewer.evaluate((map) => +map.zoom)).toBe(zoom + 1);
+        await frames(viewer);
+        await expect(popups(viewer)).toHaveCount(0);
+      });
+
       test('Custom click method test', async () => {
         const isClicked = await viewer.evaluate((map) => {
           let mapFeature = map.querySelector('map-feature');
