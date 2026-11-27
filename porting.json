@@ -2251,7 +2251,34 @@
       "notes": "Upstream compared Leaflet screenshot baselines (deleted); the restaurants are now checked for red.css's red stroke, which the default style doesn't use, and a restyled map is compared with the one the stylesheet drew first (D5). Upstream's tests built on each other's page (the media left set by the first, removed by the second); each now loads its own page (D4), in OSMTILE on upstream's fixture and in CBMTILE on a new counterpart (map-link-stylesheet-mediaCBMTILE.html) (D3). The contract now says outright what upstream's last test relies on: media and disabled write the same state, so the last write wins. Moved in from MapML-OpenLayers test/map-link-stylesheet-media.test.js and MapML-MapLibre tests/map-link-stylesheet-media.spec.ts: a non-matching media sets the link's disabled attribute. Added: the styles follow the query as the map zooms. No implementation changes were needed."
     },
     "elements/map-link/map-link.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream read the projection's bounds and zoom range from Leaflet's _map.options.crs and parsed <map-meta> content with M.Util._metaContentToObject; the projection's values are now given (projection bounds compared to the centimetre) and the spec parses <map-meta> itself. Moves of the map wait for map-moveend and repeat zoomTo() until it takes. Upstream's tests built on each other's page; each now loads its own page (D4), in OSMTILE on upstream's fixture and in CBMTILE on new counterparts (map-linkCBMTILE.html and its remote documents) (D3). Moved in from MapML-MapLibre tests/extent-derivation.spec.ts: a link's bounds and zoom fall back to its layer's <map-meta> (link4, in new layers inline-layer-meta and remote-layer-meta.mapml), and with no <map-meta> in scope its zoom range is its zoom <map-input>'s (link5). CONTRACT.md 'Link elements' now states the in-view rule the last test relies on (an extent with no link in view is disabled, and so is a layer with all its content disabled). No implementation changes were needed.",
+      "results": {
+        "MapML.js": {
+          "passed": 32,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@eafff90",
+          "date": "2026-11-27"
+        },
+        "MapML-OpenLayers": {
+          "passed": 32,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@2b21dbf",
+          "date": "2026-11-27"
+        },
+        "MapML-MapLibre": {
+          "passed": 32,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@a17cfb1",
+          "date": "2026-11-27"
+        }
+      }
     },
     "elements/map-link/pmtiles/map-link-pmtiles-styles-leaflet.test.js": {
       "status": "not-started"
@@ -2856,7 +2883,7 @@
       },
       "tests/extent-derivation.spec.ts": {
         "status": "pending",
-        "notes": "Its OSMTILE port of core/axisInferring.test.js (the '<map-layer>.extent — <map-meta name=\"extent\"> CS inference + feature bbox union' describe) was removed, superseded by core/axisInferring.test.js; the rest is still pending. Its '<map-link>.zoomTo()' describe was removed, superseded by elements/map-link/map-link-api.test.js."
+        "notes": "Its OSMTILE port of core/axisInferring.test.js (the '<map-layer>.extent — <map-meta name=\"extent\"> CS inference + feature bbox union' describe) was removed, superseded by core/axisInferring.test.js. Its '<map-link>.zoomTo()' describe was removed, superseded by elements/map-link/map-link-api.test.js. Its '<map-link>.extent' tests 'returns null for tref-less links' (superseded by elements/map-link/map-link-api.test.js), 'cascades bounds through parent extent meta' and 'zoom fallback' (superseded by elements/map-link/map-link.test.js) were removed. The rest is still pending; its 'returns null when the link isn't inside a <map-extent>' expects null where MapML.js throws."
       },
       "tests/feature-index-control.spec.ts": {
         "status": "pending",

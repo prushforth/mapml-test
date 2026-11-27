@@ -646,6 +646,13 @@ As in MapML.js (`map-link.js`):
   until the next one: removing `disabled` enables a link whose `media`
   doesn't match. As for any disabled links, a `<map-layer>` whose links are
   all disabled is `disabled` too.
+- A `tile`, `image`, `features` or `query` link is in view while it isn't
+  `disabled`, the map's extent overlaps its `extent` and the map's zoom is
+  within its `zoom`, `minZoom` to `maxZoom` (MapML.js `isVisible`). Each
+  time the map moves, a `<map-extent>` none of whose links is in view is
+  made `disabled`, and one with a link in view isn't; a `<map-layer>` all
+  of whose content (`<map-extent>`s, `<map-feature>`s, `<map-tile>`s) is
+  disabled or out of view is `disabled` too (MapML.js `_validateDisabled`).
 - `getMapEl()` returns its viewer (`<mapml-viewer>` or `<map is="web-map">`),
   and `getLayerEl()` its `<map-layer>`, for an inline link and for one in a
   `<map-layer src>`'s shadow root, in a `<map-extent>` or not, also when the
