@@ -81,20 +81,32 @@ const focused = (page) =>
     };
   });
 
-// Press Enter and wait for the layer it adds to be ready; returns its label.
+// Press Enter and wait for the link to have been followed; returns the label
+// of the layer it adds. Once the new layer is ready, MapML.js zooms to it
+// (unless the link is inplace) and then returns focus to the map (the
+// contract's "Feature index overlay"), so focus back on the map, inside the
+// viewer and not on a stop, says the zoom is done. The layer's whenReady()
+// can't say it: MapML.js's polls, and may resolve here before it does for
+// the link, which then zooms up to 200ms later.
 async function followLink(page) {
   await page.keyboard.press('Enter');
-  return viewer(page).evaluate(async (map) => {
-    while (map.layers.length < 2) {
+  await viewer(page).evaluate(async (map) => {
+    const mapFocused = () => {
+      let el = document.activeElement;
+      while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+      const role =
+        el?.getAttribute('role') ?? (el?.tagName === 'BUTTON' ? 'button' : null);
+      return (
+        map.matches(':focus-within') && role !== 'link' && role !== 'button'
+      );
+    };
+    while (map.layers.length < 2 || !mapFocused()) {
       await new Promise((resolve) => requestAnimationFrame(resolve));
     }
+  });
+  return viewer(page).evaluate(async (map) => {
     const layer = map.layers[map.layers.length - 1];
     await layer.whenReady();
-    // MapML.js zooms to the layer (unless the link is inplace) as soon as
-    // it is ready; give any implementation's equivalent the frames to do it
-    for (let i = 0; i < 2; i++) {
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-    }
     return layer.label;
   });
 }

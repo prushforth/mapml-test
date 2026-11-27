@@ -687,31 +687,31 @@
     },
     "core/featureLinks.test.js": {
       "status": "converted",
-      "notes": "Upstream ran in one persistent context where each test started from the map the previous one left (the second and third removed the first test’s layer through Leaflet’s layer control DOM, so they were quarantined), slept after every key press, and counted the map’s child elements (Leaflet’s DOM) to see a layer added. Now each test loads its own page (D4), in CBMTILE on upstream’s fixture and again in OSMTILE on a counterpart, featureLinksOSMTILE.html (the same features shifted to lie around the map centre as they do upstream, linking to the new data/tiles/osmtile/osmtile-nw.mapml and to osmtile.mapml) (D3). Each test reaches its stop from the initial view, so the second and third tests press ArrowDown 6 and 5 times (upstream’s 9 and 8 counted from where the first test left the map); a layer being added is read through viewer.layers and the new layer’s label; remote tiles are not requested. Added: before Enter on the Inplace feature, the focused stop is a link named Inplace. The zoomed-to extent is checked in pcrs to within a pixel of MapML.js’s (upstream compared gcrs exactly, but Leaflet rounds its pixel origin to a whole pixel). CONTRACT.md gains a ‘Feature focus stops’ section (MapML.js’s FeatureIndex order, role=link on linked stops). Fixed MapML-OpenLayers: a <map-a>-wrapped <map-geometrycollection> member was dropped (not drawn, not a focus stop, its link unreachable); a collection’s focus stop was placed at its extent centre rather than at the centre of its members’ centres (geometry.js getPCRSCenter), which put features 4 and 5 out of view; <map-layer>/<map-extent> zoomTo used an unconstrained view.fit, leaving the map at zoom 1.98 while its zoom attribute said 1 (now MapML.js’s centre + Util.getMaxZoom, ported). Fixed MapML-MapLibre: no linked sub-part focus stops and the collection centre (its index cycled Feature, Accessible Square, Inplace), linked stops were not role=link, Enter on a sub-part followed the feature’s link, and following a link never zoomed to the new layer (handleFeatureLink is now a port of _handleLink incl. postTraversalSetup and the hash rules); in OSMTILE the camera kept the whole viewport inside the world and viewer.extent clamped to it, so MapML.js’s zoom-1 view of the north-west quarter (past the pole) was unreachable: now only the centre is held in the world, as in Leaflet, and a flat view’s extent is the unclamped viewport. Not asserted: MapML-OpenLayers wraps extent gcrs longitudes into ±180 (94.22 where MapML.js reports -265.78). The port tests on <map-a> (MapML-OpenLayers test/map-a.test.js, test/map-a-subring.test.js; MapML-MapLibre tests/map-a.spec.ts) stay pending: they mostly cover link targets (core/linkTypes.test.js), pointer hover/click and the element API.",
+      "notes": "Upstream ran in one persistent context where each test started from the map the previous one left (the second and third removed the first test’s layer through Leaflet’s layer control DOM, so they were quarantined), slept after every key press, and counted the map’s child elements (Leaflet’s DOM) to see a layer added. Now each test loads its own page (D4), in CBMTILE on upstream’s fixture and again in OSMTILE on a counterpart, featureLinksOSMTILE.html (the same features shifted to lie around the map centre as they do upstream, linking to the new data/tiles/osmtile/osmtile-nw.mapml and to osmtile.mapml) (D3). Each test reaches its stop from the initial view, so the second and third tests press ArrowDown 6 and 5 times (upstream’s 9 and 8 counted from where the first test left the map); a layer being added is read through viewer.layers and the new layer’s label; remote tiles are not requested. Added: before Enter on the Inplace feature, the focused stop is a link named Inplace. The zoomed-to extent is checked in pcrs to within a pixel of MapML.js’s (upstream compared gcrs exactly, but Leaflet rounds its pixel origin to a whole pixel). A link counts as followed once focus is back on the map (CONTRACT.md: implementations return focus to the map after following a link), which comes after the zoom: waiting for the new layer’s whenReady() and two frames failed on a faster machine, because MapML.js’s and MapML-MapLibre’s whenReady() poll every 200ms, so the test’s call can resolve before the link handler’s, which then zooms up to 200ms later. CONTRACT.md gains a ‘Feature focus stops’ section (MapML.js’s FeatureIndex order, role=link on linked stops). Fixed MapML-OpenLayers: a <map-a>-wrapped <map-geometrycollection> member was dropped (not drawn, not a focus stop, its link unreachable); a collection’s focus stop was placed at its extent centre rather than at the centre of its members’ centres (geometry.js getPCRSCenter), which put features 4 and 5 out of view; <map-layer>/<map-extent> zoomTo used an unconstrained view.fit, leaving the map at zoom 1.98 while its zoom attribute said 1 (now MapML.js’s centre + Util.getMaxZoom, ported). Fixed MapML-MapLibre: no linked sub-part focus stops and the collection centre (its index cycled Feature, Accessible Square, Inplace), linked stops were not role=link, Enter on a sub-part followed the feature’s link, and following a link never zoomed to the new layer (handleFeatureLink is now a port of _handleLink incl. postTraversalSetup and the hash rules); in OSMTILE the camera kept the whole viewport inside the world and viewer.extent clamped to it, so MapML.js’s zoom-1 view of the north-west quarter (past the pole) was unreachable: now only the centre is held in the world, as in Leaflet, and a flat view’s extent is the unclamped viewport. Not asserted: MapML-OpenLayers wraps extent gcrs longitudes into ±180 (94.22 where MapML.js reports -265.78). The port tests on <map-a> (MapML-OpenLayers test/map-a.test.js, test/map-a-subring.test.js; MapML-MapLibre tests/map-a.spec.ts) stay pending: they mostly cover link targets (core/linkTypes.test.js), pointer hover/click and the element API.",
       "results": {
         "MapML.js": {
           "passed": 6,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@043e34c",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@dcf3617",
+          "date": "2026-11-27"
         },
         "MapML-OpenLayers": {
           "passed": 6,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@658041b",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@3671ae2",
+          "date": "2026-11-27"
         },
         "MapML-MapLibre": {
           "passed": 6,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@208a58f",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@306f79e",
+          "date": "2026-11-27"
         }
       }
     },
