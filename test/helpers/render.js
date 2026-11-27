@@ -126,12 +126,25 @@ export function pixelsOfColour(page, capture, colour, tolerance = 0) {
   return pixelPositions(page, [capture], { colour, tolerance });
 }
 
+/**
+ * How many pixels differingPixels / pixelsOfColour would return. Much faster
+ * when that's most of a large capture: it's the positions that are slow to
+ * hand back from the page (seconds for a 400x400 capture).
+ */
+export function countDifferingPixels(page, a, b, tolerance = 0) {
+  return pixelPositions(page, [a, b], { tolerance, count: true });
+}
+
+export function countPixelsOfColour(page, capture, colour, tolerance = 0) {
+  return pixelPositions(page, [capture], { colour, tolerance, count: true });
+}
+
 // The positions of the pixels of captures[0] that differ from captures[1] by
 // more than `tolerance` in some channel, or, given a colour, that are within
-// `tolerance` of it in every channel.
-function pixelPositions(page, captures, { colour, tolerance }) {
+// `tolerance` of it in every channel; or, with `count`, how many there are.
+function pixelPositions(page, captures, { colour, tolerance, count = false }) {
   return page.evaluate(
-    async ({ captures, colour, tolerance }) => {
+    async ({ captures, colour, tolerance, count }) => {
       const decode = async (b64) => {
         const blob = await (await fetch(`data:image/png;base64,${b64}`)).blob();
         const image = await createImageBitmap(blob);
@@ -152,6 +165,11 @@ function pixelPositions(page, captures, { colour, tolerance }) {
                 Math.abs(first.data[i + channel] - second.data[i + channel]) >
                 tolerance
             );
+      if (count) {
+        let n = 0;
+        for (let i = 0; i < first.data.length; i += 4) if (selected(i)) n++;
+        return n;
+      }
       const out = [];
       for (let i = 0; i < first.data.length; i += 4) {
         if (selected(i)) {
@@ -167,7 +185,8 @@ function pixelPositions(page, captures, { colour, tolerance }) {
     {
       captures: captures.map((c) => c.toString('base64')),
       colour,
-      tolerance
+      tolerance,
+      count
     }
   );
 }

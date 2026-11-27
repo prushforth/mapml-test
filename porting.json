@@ -2101,7 +2101,34 @@
       }
     },
     "elements/map-link/map-link-disabled.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "A <map-link>'s disabled attribute, now in the contract (\"Link elements\"). Upstream compared Leaflet screenshots with baselines (deleted); the map is now compared with captures from the same run (D5): blank (white throughout), what the link drew before it was disabled, and the stylesheet's green (restaurants.css .indian stroke, .italian/.mexican fill; MapML-OpenLayers draws points as circles whose fill is translucent, so the stroke colour is the one all three show). Upstream read a query's result from the <map-feature>s in the query link's shadow root and its clearing from that shadow root being emptied; they are now the query's popup (\"Feature popups\"), the request for it, and the link's extent (null once a query link is disabled, as in MapML.js). Upstream moved the map with the layers' zoomTo(), on which the implementations differ (MapML-OpenLayers fits the image a zoom further out); it is now the link's own zoomTo() (\"Link elements\"). Upstream's tests built on each other's page; each test now loads its own page (D4), in OSMTILE on upstream's fixture and in CBMTILE on counterparts, map-link-disabledCBMTILE.html and map-link-disabledCBMTILE.mapml (CBMT tiles z0-3, the CBMTILE toporama box, the restaurants' CBMTILE extent) (D3). Upstream's skipped pmtiles stylesheet test is dropped: as its comment said, disabling such a stylesheet isn't meant to work as it does for CSS. Moved in from MapML-MapLibre tests/map-link-disabled.spec.ts: a tile link disabled when it connects, and the setter reflecting to the attribute; that file keeps only its tref-less inline rel=features test (a MapML-MapLibre extension). MapML-OpenLayers test/map-link-disabled.test.js (same scenarios against OL internals) is superseded and deleted with its fixtures. Added to test/helpers/render.js: countDifferingPixels and countPixelsOfColour, since handing back the positions of a 400x400 capture's pixels took ~10 s (0.2 s to count them). Fixed MapML-MapLibre: a disabled link's extent wasn't null (the author-disabled features link at load, and a disabled query link). And a stylesheet colour MapLibre can't parse made it reject the whole paint expression: restaurants.css has .thai { stroke: burgundy }, which isn't a CSS colour; MapLibre logged 'Could not parse color from value burgundy' and drew every restaurant in the default blue, with or without the link disabled at load (probe). paintExpressions' parseCssColor now drops a value MapLibre's Color.parse rejects, as CSS drops an invalid declaration (@maplibre/maplibre-gl-style-spec is now a direct dependency; ~17 KB on the bundle). Before the fixes the spec failed 8 of 14 on MapML-MapLibre; its elements/map-link, map-extent, map-style, core/styleParsing and core/debugMode specs fail no differently (24 failures in unconverted specs, before and after). Not fixed (separate): MapML-MapLibre ignores fill on point features (circles keep the default fill; only stroke follows the stylesheet).",
+      "results": {
+        "MapML.js": {
+          "passed": 14,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@f7928bb",
+          "date": "2026-11-27"
+        },
+        "MapML-OpenLayers": {
+          "passed": 14,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@c37d018",
+          "date": "2026-11-27"
+        },
+        "MapML-MapLibre": {
+          "passed": 14,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@168daa2",
+          "date": "2026-11-27"
+        }
+      }
     },
     "elements/map-link/map-link-in-shadow-root.test.js": {
       "status": "not-started"
@@ -2557,7 +2584,9 @@
         "notes": "Deleted with its fixtures test/fixtures/map-layer-media.html and remote-osmtile.mapml. Its remote-layer, z-order and extent-content regressions moved into the spec."
       },
       "test/map-link-disabled.test.js": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "elements/map-link/map-link-disabled.test.js",
+        "notes": "Deleted with its fixtures test/fixtures/map-link-disabled.html, map-link-disabled.mapml, map-link-disabled-query.mapml and restaurants/. Its scenarios (features, stylesheet, tile, image and query links toggled; the author-disabled features link at load without an extent) are all in the spec."
       },
       "test/map-link-media.test.js": {
         "status": "pending"
@@ -2806,7 +2835,8 @@
         "notes": "Deleted with its fixture demo/map-layer-media.html. Its zoom-flip test moved into the spec."
       },
       "tests/map-link-disabled.spec.ts": {
-        "status": "pending"
+        "status": "kept",
+        "notes": "Only its tref-less inline rel=\"features\" test remains: inline <map-feature> children of a rel=features link are a MapML-MapLibre extension MapML.js doesn't have, so there is no reference to test it against. Its other tests (tile, image, remote features and query links toggled, a tile link disabled when it connects, the disabled setter reflecting to the attribute) were deleted: superseded by elements/map-link/map-link-disabled.test.js (moved in where they weren't covered)."
       },
       "tests/map-link-media.spec.ts": {
         "status": "pending"
