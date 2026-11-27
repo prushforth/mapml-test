@@ -6,7 +6,7 @@
 How to use this: [docs/PLAN.md](docs/PLAN.md). Upstream baseline:
 MapML.js `c50003d3` (Update playwright (#1068)).
 
-Specs: 77 converted, 0 in progress, 56 not started, of 133.
+Specs: 78 converted, 0 in progress, 55 not started, of 133.
 
 Results are from the latest unfiltered run of each file: ✓ passed,
 ✗ failed, ~ flaky, ⊘ skipped (unsupported capability or quarantined).
@@ -88,7 +88,7 @@ Results are from the latest unfiltered run of each file: ✓ passed,
 | elements/map-link/map-link-in-shadow-root.test.js | converted | 8✓ | 8✓ | 8✓ | getMapEl() and getLayerEl() of a <map-link> whose viewer is in another element's (declarative) shadow root; now in the contract ("Link elements"). All three implementations already conformed, and upstream's spec passed on all three unconverted. Upstream's tests built on each other's page, compared data-testids and tried one remote tile link in a <mapml-viewer>; each test now loads its own page (D4), compares the elements themselves for every link of each layer (the remote document's <map-head> license (and zoomin) links as well as its tile link), and runs in <mapml-viewer> and <map is="web-map">, in CBMTILE on upstream's fixture and in OSMTILE on counterparts (map-link-in-shadow-rootOSMTILE.html, map-link-in-shadow-root-web-map.html, map-link-in-shadow-root-web-mapOSMTILE.html, with data/osmtile.mapml as the OSMTILE remote layer) (D3). The fixtures gained an inline layer, whose links (a license link child of the layer and a tile link in its <map-extent>) are also tested: the <map-link> case of MapML-MapLibre's tests/in-shadow-root.spec.ts, which is deleted with its fixture demo/in-shadow-root.html. |
 | elements/map-link/map-link-media.test.js | converted | 12✓ | 12✓ | 12✓ | A <map-link>'s media attribute, now in the contract ("Link elements"): a query for its viewer's matchMedia, the link disabled while it doesn't match. Upstream compared the map with a Leaflet screenshot baseline (deleted) once a non-matching media was removed; it is now compared with what the link drew before (D5), and every non-matching case also checks the map is blank (white throughout the middle 360px, clear of the controls' shadows). Upstream's tests built on each other's page (the map left at zoom 15 or 16, the media left removed); each test now loads its own page (D4), in OSMTILE on upstream's fixture and in CBMTILE on a counterpart, map-link-mediaCBMTILE.html (the restaurants' CBMTILE extent; same zooms) (D3). Moved in from MapML-OpenLayers test/map-link-media.test.js: a media query that doesn't parse never matches; and from MapML-MapLibre tests/map-link-media.spec.ts: nothing is fetched while the query doesn't match (here the features link's documents, judged by requests while the map pans). Both port tests gated a tile link rather than a features link; what a disabled tile link draws is covered by elements/map-link/map-link-disabled.test.js. No implementation needed a change: upstream's spec already passed on all three bar the screenshot. |
 | elements/map-link/map-link-security.test.js | converted | 13✓ | 13✓ | 13✓ | Licenses and legends, now in the contract ("Licenses and legends"), and the scheme checks on followed <map-a> links ("Feature focus stops") and pasted URLs ("Context menus"). Upstream read Leaflet's attribution control and the layer's _legendUrl, and called M.Util._pasteLayer and M.Util._handleLink; the attribution-control's links are now clicked, the layer control's names read (by role), the clipboard pasted with the map menu, and <map-a> links followed with Enter on their focus stop (the fixture gained a "JS links" layer with javascript: _top and _blank links). Upstream's pan-only link (#zoom,lon,lat) test is core/linkTypes.test.js's. Upstream's three describes shared a page each and ended with a final sentinel test; each test now loads its own page and checks the sentinel itself (D4). OSMTILE only: nothing here depends on the projection. The fixture's license layers now draw the baseline tiles: the ports show a license only for a layer drawn by a tile, image or features link, MapML.js for any checked layer (left for an attribution spec). Moved in from MapML-MapLibre tests/xss-security.spec.ts: a javascript: license href shows its title as text. From MapML-OpenLayers test/legend.test.js and MapML-MapLibre tests/legend-link.spec.ts: a legend link, inline or in a <map-layer src> document (new map-link-security.mapml), makes the layer's name a link, and a layer without one has a plain name. MapML-OpenLayers rendered a javascript: license href as a live javascript: link (fixed, reproduced with a license beside a tile link); both ports' license links lacked title (and OL's noreferrer). |
-| elements/map-link/map-link-stylesheet-media.test.js | not-started |  |  |  |  |
+| elements/map-link/map-link-stylesheet-media.test.js | converted | 10✓ | 10✓ | 10✓ | Upstream compared Leaflet screenshot baselines (deleted); the restaurants are now checked for red.css's red stroke, which the default style doesn't use, and a restyled map is compared with the one the stylesheet drew first (D5). Upstream's tests built on each other's page (the media left set by the first, removed by the second); each now loads its own page (D4), in OSMTILE on upstream's fixture and in CBMTILE on a new counterpart (map-link-stylesheet-mediaCBMTILE.html) (D3). The contract now says outright what upstream's last test relies on: media and disabled write the same state, so the last write wins. Moved in from MapML-OpenLayers test/map-link-stylesheet-media.test.js and MapML-MapLibre tests/map-link-stylesheet-media.spec.ts: a non-matching media sets the link's disabled attribute. Added: the styles follow the query as the map zooms. No implementation changes were needed. |
 | elements/map-link/map-link.test.js | not-started |  |  |  |  |
 | elements/map-link/pmtiles/map-link-pmtiles-styles-leaflet.test.js | not-started |  |  |  |  |
 | elements/map-style/map-style-media.test.js | not-started |  |  |  |  |
@@ -151,7 +151,7 @@ Results are from the latest unfiltered run of each file: ✓ passed,
 
 ## MapML-OpenLayers port-specific tests
 
-52 pending, 19 deleted, 1 kept, of 72.
+51 pending, 20 deleted, 1 kept, of 72.
 
 | Test | Status | Superseded by / reason |
 |---|---|---|
@@ -195,7 +195,7 @@ Results are from the latest unfiltered run of each file: ✓ passed,
 | test/map-link-disabled.test.js | deleted | elements/map-link/map-link-disabled.test.js Deleted with its fixtures test/fixtures/map-link-disabled.html, map-link-disabled.mapml, map-link-disabled-query.mapml and restaurants/. Its scenarios (features, stylesheet, tile, image and query links toggled; the author-disabled features link at load without an extent) are all in the spec. |
 | test/map-link-media.test.js | deleted | elements/map-link/map-link-media.test.js Deleted with its fixture test/fixtures/map-link-media.html. Its scenarios (a media-gated tile link disabled and re-enabled by zoom, media set, changed and removed, an invalid query never matching) are in the spec, on a features link. |
 | test/map-link-style.test.js | pending |  |
-| test/map-link-stylesheet-media.test.js | pending |  |
+| test/map-link-stylesheet-media.test.js | deleted | elements/map-link/map-link-stylesheet-media.test.js Deleted with its fixtures test/fixtures/map-link-stylesheet-media.html and red.css. Its scenarios (media disables and removing it restores the stylesheet, disabled toggled, disabled removed while a non-matching media is present, the disabled attribute set by media) are in the spec, judged by pixels rather than the resolved ol/Style. |
 | test/map-link-stylesheet.test.js | pending |  |
 | test/map-span-subring.test.js | pending |  |
 | test/map-style-media.test.js | pending |  |
@@ -230,7 +230,7 @@ Results are from the latest unfiltered run of each file: ✓ passed,
 
 ## MapML-MapLibre port-specific tests
 
-51 pending, 22 deleted, 2 kept, of 75.
+50 pending, 23 deleted, 2 kept, of 75.
 
 | Test | Status | Superseded by / reason |
 |---|---|---|
@@ -271,7 +271,7 @@ Results are from the latest unfiltered run of each file: ✓ passed,
 | tests/map-link-media.spec.ts | deleted | elements/map-link/map-link-media.test.js Deleted with its fixture demo/map-link-media.html. Its scenarios (a media-gated tile link disabled and re-enabled by zoom, media set, changed and removed, no tile requests while it doesn't match) are in the spec, on a features link. |
 | tests/map-link-ordering.spec.ts | pending |  |
 | tests/map-link-style.spec.ts | pending |  |
-| tests/map-link-stylesheet-media.spec.ts | pending |  |
+| tests/map-link-stylesheet-media.spec.ts | deleted | elements/map-link/map-link-stylesheet-media.test.js Deleted with its fixture demo/map-link-stylesheet-media.html. Its scenarios (media disables and removing it restores the stylesheet, disabled toggled, disabled removed while a non-matching media is present, the disabled attribute set by media) are in the spec, judged by pixels rather than MapLibre's compiled fill-color. |
 | tests/map-link-stylesheet.spec.ts | pending |  |
 | tests/map-select.spec.ts | pending |  |
 | tests/map-style-media.spec.ts | pending |  |

@@ -2221,7 +2221,34 @@
       "notes": "Licenses and legends, now in the contract (\"Licenses and legends\"), and the scheme checks on followed <map-a> links (\"Feature focus stops\") and pasted URLs (\"Context menus\"). Upstream read Leaflet's attribution control and the layer's _legendUrl, and called M.Util._pasteLayer and M.Util._handleLink; the attribution-control's links are now clicked, the layer control's names read (by role), the clipboard pasted with the map menu, and <map-a> links followed with Enter on their focus stop (the fixture gained a \"JS links\" layer with javascript: _top and _blank links). Upstream's pan-only link (#zoom,lon,lat) test is core/linkTypes.test.js's. Upstream's three describes shared a page each and ended with a final sentinel test; each test now loads its own page and checks the sentinel itself (D4). OSMTILE only: nothing here depends on the projection. The fixture's license layers now draw the baseline tiles: the ports show a license only for a layer drawn by a tile, image or features link, MapML.js for any checked layer (left for an attribution spec). Moved in from MapML-MapLibre tests/xss-security.spec.ts: a javascript: license href shows its title as text. From MapML-OpenLayers test/legend.test.js and MapML-MapLibre tests/legend-link.spec.ts: a legend link, inline or in a <map-layer src> document (new map-link-security.mapml), makes the layer's name a link, and a layer without one has a plain name. MapML-OpenLayers rendered a javascript: license href as a live javascript: link (fixed, reproduced with a license beside a tile link); both ports' license links lacked title (and OL's noreferrer)."
     },
     "elements/map-link/map-link-stylesheet-media.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "results": {
+        "MapML.js": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@eafff90",
+          "date": "2026-11-27"
+        },
+        "MapML-OpenLayers": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@2b21dbf",
+          "date": "2026-11-27"
+        },
+        "MapML-MapLibre": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@a17cfb1",
+          "date": "2026-11-27"
+        }
+      },
+      "notes": "Upstream compared Leaflet screenshot baselines (deleted); the restaurants are now checked for red.css's red stroke, which the default style doesn't use, and a restyled map is compared with the one the stylesheet drew first (D5). Upstream's tests built on each other's page (the media left set by the first, removed by the second); each now loads its own page (D4), in OSMTILE on upstream's fixture and in CBMTILE on a new counterpart (map-link-stylesheet-mediaCBMTILE.html) (D3). The contract now says outright what upstream's last test relies on: media and disabled write the same state, so the last write wins. Moved in from MapML-OpenLayers test/map-link-stylesheet-media.test.js and MapML-MapLibre tests/map-link-stylesheet-media.spec.ts: a non-matching media sets the link's disabled attribute. Added: the styles follow the query as the map zooms. No implementation changes were needed."
     },
     "elements/map-link/map-link.test.js": {
       "status": "not-started"
@@ -2679,7 +2706,9 @@
         "status": "pending"
       },
       "test/map-link-stylesheet-media.test.js": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "elements/map-link/map-link-stylesheet-media.test.js",
+        "notes": "Deleted with its fixtures test/fixtures/map-link-stylesheet-media.html and red.css. Its scenarios (media disables and removing it restores the stylesheet, disabled toggled, disabled removed while a non-matching media is present, the disabled attribute set by media) are in the spec, judged by pixels rather than the resolved ol/Style."
       },
       "test/map-link-stylesheet.test.js": {
         "status": "pending"
@@ -2937,7 +2966,9 @@
         "status": "pending"
       },
       "tests/map-link-stylesheet-media.spec.ts": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "elements/map-link/map-link-stylesheet-media.test.js",
+        "notes": "Deleted with its fixture demo/map-link-stylesheet-media.html. Its scenarios (media disables and removing it restores the stylesheet, disabled toggled, disabled removed while a non-matching media is present, the disabled attribute set by media) are in the spec, judged by pixels rather than MapLibre's compiled fill-color."
       },
       "tests/map-link-stylesheet.spec.ts": {
         "status": "pending"
