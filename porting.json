@@ -2191,7 +2191,34 @@
       }
     },
     "elements/map-link/map-link-security.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "results": {
+        "MapML.js": {
+          "passed": 13,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@4655072",
+          "date": "2026-11-27"
+        },
+        "MapML-OpenLayers": {
+          "passed": 13,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@896ad3d",
+          "date": "2026-11-27"
+        },
+        "MapML-MapLibre": {
+          "passed": 13,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@3d50cd7",
+          "date": "2026-11-27"
+        }
+      },
+      "notes": "Licenses and legends, now in the contract (\"Licenses and legends\"), and the scheme checks on followed <map-a> links (\"Feature focus stops\") and pasted URLs (\"Context menus\"). Upstream read Leaflet's attribution control and the layer's _legendUrl, and called M.Util._pasteLayer and M.Util._handleLink; the attribution-control's links are now clicked, the layer control's names read (by role), the clipboard pasted with the map menu, and <map-a> links followed with Enter on their focus stop (the fixture gained a \"JS links\" layer with javascript: _top and _blank links). Upstream's pan-only link (#zoom,lon,lat) test is core/linkTypes.test.js's. Upstream's three describes shared a page each and ended with a final sentinel test; each test now loads its own page and checks the sentinel itself (D4). OSMTILE only: nothing here depends on the projection. The fixture's license layers now draw the baseline tiles: the ports show a license only for a layer drawn by a tile, image or features link, MapML.js for any checked layer (left for an attribution spec). Moved in from MapML-MapLibre tests/xss-security.spec.ts: a javascript: license href shows its title as text. From MapML-OpenLayers test/legend.test.js and MapML-MapLibre tests/legend-link.spec.ts: a legend link, inline or in a <map-layer src> document (new map-link-security.mapml), makes the layer's name a link, and a layer without one has a plain name. MapML-OpenLayers rendered a javascript: license href as a live javascript: link (fixed, reproduced with a license beside a tile link); both ports' license links lacked title (and OL's noreferrer)."
     },
     "elements/map-link/map-link-stylesheet-media.test.js": {
       "status": "not-started"
@@ -2607,7 +2634,8 @@
         "notes": "Dragging a layer down and up in the layer control, with the DOM, the control and the drawing order kept in step (the drawing order now by pixels, not OL's layer collection), and the moved layer staying checked, are in core/drag.test.js."
       },
       "test/legend.test.js": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Its layer-control tests (inline and remote legend links, a plain name, a javascript: legend dropped) were deleted, with fixture test/fixtures/legend.mapml: superseded by elements/map-link/map-link-security.test.js. Left: the <map-layer>'s legendLinks, which isn't in the contract."
       },
       "test/localization.test.js": {
         "status": "pending"
@@ -2624,7 +2652,7 @@
       },
       "test/map-a.test.js": {
         "status": "pending",
-        "notes": "Its pan link (#z,lon,lat) test and the window-opening and no-popup checks of its text/html _blank test were deleted: superseded by core/linkTypes.test.js. Its hover preview test was deleted: superseded by elements/map-a/map-a-inline-or-remote-templated.test.js. Its visited check remains as its own test, with the element and javascript: URL tests."
+        "notes": "Its pan link (#z,lon,lat) test and the window-opening and no-popup checks of its text/html _blank test were deleted: superseded by core/linkTypes.test.js. Its hover preview test was deleted: superseded by elements/map-a/map-a-inline-or-remote-templated.test.js. Its visited check remains as its own test, with the element test. Its 'Util._handleLink ignores an unsafe javascript: URL' test was deleted: superseded by elements/map-link/map-link-security.test.js, which follows such links."
       },
       "test/map-area.test.js": {
         "status": "pending"
@@ -2835,7 +2863,9 @@
         "notes": "Its pointer drags of layers (drop outside the control, single-step swap, check-cycling after a move, MapML.js #955) are covered by core/drag.test.js, its extent drags by elements/map-extent/map-extent-checked-ordering.test.js. Still only here: applyLayerReorder/applyExtentReorder (port API) and the 'async-loaded layer respects DOM z-order' tests (a <map-layer>/<map-extent> inserted after load draws in DOM order), which belong with layers/mixedLayer-zindex-rendering or layers/multipleExtents."
       },
       "tests/legend-link.spec.ts": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "elements/map-link/map-link-security.test.js",
+        "notes": "Deleted with its fixtures demo/legend-link.html and demo/data/legend-link.mapml."
       },
       "tests/link-features-tiles.spec.ts": {
         "status": "pending"
@@ -3019,7 +3049,9 @@
         "status": "pending"
       },
       "tests/xss-security.spec.ts": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "elements/map-link/map-link-security.test.js",
+        "notes": "Deleted with its fixture demo/xss-security.html; its javascript: license test moved into the spec."
       },
       "tests/map-element.spec.ts": {
         "status": "deleted",

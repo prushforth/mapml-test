@@ -128,7 +128,11 @@ What the map menu's items do is MapML.js's (`ContextMenu.js`,
 - **Paste** appends what is on the clipboard: a `<map-layer>` as it is, a
   `<map-feature>` in a "Pasted Layer" in the map's projection, GeoJSON
   through `geojson2mapml`, and a URL as GeoJSON (by its content type or
-  extension) or else as a `<map-layer src>`. Anything else is ignored.
+  extension) or else as a `<map-layer src>`. Anything else is ignored, and
+  so is a URL that isn't http(s) (e.g. `javascript:`). What is pasted is
+  never run: a URL becomes the layer's `src` as it is, and GeoJSON's text
+  (e.g. a Feature's `id`, which becomes its `<map-featurecaption>`) stays
+  text.
 - **View Map Source** opens, in a new window, the viewer's markup as it was
   when it connected, as text.
 
@@ -399,7 +403,9 @@ stop has an `aria-label` that is its `<map-featurecaption>`, or the locale's
 `dfFeatureCaption` ("Feature") when it has none; it is a link
 (`role="link"`) when the feature is linked, else a button (`role="button"`,
 or a `<button>`). Enter on a stop follows its link (a sub-part's own link,
-not its feature's), or opens the feature's popup.
+not its feature's), or opens the feature's popup. A link whose `href`
+doesn't resolve, against the page, to an http(s) URL (e.g. `javascript:`) is
+not followed (MapML.js `Util._handleLink`).
 
 As in MapML.js, an arrow key takes the stop it leaves out of the tab order,
 so once the arrows have moved off the nearest stop, Shift+Tab goes back to
@@ -647,6 +653,30 @@ As in MapML.js (`map-link.js`):
 | MapML.js         | yes (the reference)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | MapML-OpenLayers | yes, since its `cross-port: elements/map-link/map-link-api` commit (no `zoomTo()`)                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | MapML-MapLibre   | yes, since its `cross-port: elements/map-link/map-link-api` commit (a zoom input its `tref` didn't name was ignored, so an image was drawn below its `min`; `extent.zoom` lacked the native zooms; `zoomTo()` fitted with MapLibre, kept within the link's zoom range, and could zoom in past where the link fits whole) and its `cross-port: elements/map-link/map-link-disabled` commit (a disabled link had an `extent`; a stylesheet colour MapLibre can't parse, e.g. `burgundy`, cost every rule of the stylesheet its colours) |
+
+## Licenses and legends: `<map-link rel="license">`, `rel="legend"`
+
+As in MapML.js (`MapLayer.parseLicenseAndLegend`,
+`createLayerControlForLayer`), a layer's license and legend links, inline or
+in its `<map-layer src>` document, are author content that may come from
+anyone, so their `href` and `title` never run as script or become markup:
+
+- A `rel="license"` link is shown in the `attribution-control`, for a
+  checked layer drawn by a `tile`, `image` or `features` link (MapML.js
+  shows it for any checked layer). When its `href` resolves, against the
+  page, to an http(s) URL it is an `<a>` to that URL with the link's `title`
+  as its text and `title`, `target="_blank"` and `rel="noopener
+noreferrer"`; otherwise its `title` is shown as text.
+- A `rel="legend"` link whose `href` resolves to an http(s) URL makes the
+  layer's name in the layer control an `<a>` to it, with `target="_blank"`
+  and `rel="noopener noreferrer"`. A layer without one, or whose legend
+  `href` isn't http(s), has a plain name.
+
+| Implementation   | Conforms?                                                                                                                                                                          |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                                                                                |
+| MapML-OpenLayers | yes, since its `cross-port: elements/map-link/map-link-security` commit (a `javascript:` license `href` became a `javascript:` link; the link had no `title` and `rel="noopener"`) |
+| MapML-MapLibre   | yes, since its `cross-port: elements/map-link/map-link-security` commit (the license link had no `title`)                                                                          |
 
 ## Debug mode: `.mapml-debug`
 
