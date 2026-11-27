@@ -2280,8 +2280,35 @@
         }
       }
     },
-    "elements/map-link/pmtiles/map-link-pmtiles-styles-leaflet.test.js": {
-      "status": "not-started"
+    "elements/map-link/pmtiles/map-link-pmtiles-styles.test.js": {
+      "status": "converted",
+      "notes": "Was quarantined as map-link-pmtiles-styles-leaflet.test.js: upstream compared Leaflet screenshots of protomaps' light and dark themes with baselines (deleted), and MapML.js reads vector tile stylesheets as application/pmtiles+stylesheet modules while MapML-OpenLayers and MapML-MapLibre read MapLibre style JSON (application/vnd.maplibre-style+json), choosing the stylesheet the same way. The format is now a capability (pmtiles-stylesheet, maplibre-style-json; docs/CONTRACT.md, 'Vector tile stylesheets'), and the tests run once per format (D3) on fixtures that differ only in their stylesheet links: upstream's map-link-pmtiles-styles.html, dark.mapml, light.mapml, lightTheme.js and darkTheme.js, and map-link-pmtiles-styles-json.html, dark-json.mapml, light-json.mapml, light.json and dark.json. lightTheme.js and darkTheme.js now give protomaps-leaflet rules instead of a theme (their rules keyed by import.meta.url, not http://localhost:30001): each stylesheet, in both formats, draws the archive's earth and roads in colours of its own, so the map's pixels say which stylesheet styled a tile link (D5): its earth fills the map, its roads are drawn and nothing has the other stylesheet's colours. Swapping the operative and inoperative stylesheets in the fixtures fails exactly the tests that depend on them, in all three. Added: the local layer's dark extent using its own first stylesheet (upstream only checked the local light one), and the same stylesheet drawing the same pixels from remote and from local content. Each test loads its own page (D4) and polls for the drawing instead of sleeping. Not moved in: MapML-MapLibre tests/pmtiles.spec.ts toggling a stylesheet's disabled or href at run time (MapML.js doesn't re-pick; upstream's map-link-disabled says a pmtiles stylesheet isn't meant to be disabled as CSS is); it and MapML-OpenLayers test/pmtiles.test.js are about the pmtiles pipeline, for layers/templatedPMTilesMVTLayer-leaflet.test.js.",
+      "results": {
+        "MapML.js": {
+          "passed": 5,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 5,
+          "build": "cross-port-tests@02ae971",
+          "date": "2026-11-27"
+        },
+        "MapML-OpenLayers": {
+          "passed": 5,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 5,
+          "build": "cross-port-tests@2b21dbf",
+          "date": "2026-11-27"
+        },
+        "MapML-MapLibre": {
+          "passed": 5,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 5,
+          "build": "cross-port-tests@e041e58",
+          "date": "2026-11-27"
+        }
+      }
     },
     "elements/map-style/map-style-media.test.js": {
       "status": "not-started"

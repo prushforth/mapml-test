@@ -664,6 +664,33 @@ As in MapML.js (`map-link.js`):
 | MapML-OpenLayers | yes, since its `cross-port: elements/map-link/map-link-api` commit (no `zoomTo()`)                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | MapML-MapLibre   | yes, since its `cross-port: elements/map-link/map-link-api` commit (a zoom input its `tref` didn't name was ignored, so an image was drawn below its `min`; `extent.zoom` lacked the native zooms; `zoomTo()` fitted with MapLibre, kept within the link's zoom range, and could zoom in past where the link fits whole) and its `cross-port: elements/map-link/map-link-disabled` commit (a disabled link had an `extent`; a stylesheet colour MapLibre can't parse, e.g. `burgundy`, cost every rule of the stylesheet its colours) |
 
+## Vector tile stylesheets
+
+A `<map-link rel="tile">` of `type="application/pmtiles"` or
+`type="application/vnd.mapbox-vector-tile"` is drawn (in OSMTILE only) with
+a `<map-link rel="stylesheet">` whose `type` is the implementation's vector
+tile stylesheet format. That format is a capability ([PLAN.md](PLAN.md),
+D3), and a spec using one runs once per format:
+
+- `pmtiles-stylesheet`: `type="application/pmtiles+stylesheet"`, a
+  JavaScript module exporting `pmtilesRules` (a `Map` from a tile link's
+  resolved `tref` to protomaps-leaflet `rules` or a `theme`) and
+  `pmtilesRulesReady`, a promise of it.
+- `maplibre-style-json`: `type="application/vnd.maplibre-style+json"`, a
+  MapLibre style document of which `layers` is used (each layer's
+  `source-layer` names a layer of the tiles; its `source` is supplied).
+
+The stylesheet used is the first enabled one of that type, in document
+order, in the tile link's `<map-extent>`, else in its `<map-layer>`: the
+layer's children, or for a `<map-layer src>` the fetched document's (its
+`<map-head>`'s) (MapML.js `_createTemplatedLink`).
+
+| Implementation   | Format                | Conforms?           |
+| ---------------- | --------------------- | ------------------- |
+| MapML.js         | `pmtiles-stylesheet`  | yes (the reference) |
+| MapML-OpenLayers | `maplibre-style-json` | yes                 |
+| MapML-MapLibre   | `maplibre-style-json` | yes                 |
+
 ## Licenses and legends: `<map-link rel="license">`, `rel="legend"`
 
 As in MapML.js (`MapLayer.parseLicenseAndLegend`,

@@ -19,8 +19,16 @@ const ALL_PROJECTIONS = [
 ];
 // `layer-`: MapML.js's legacy name for `<map-layer>`, which the ports don't
 // define. `view`: the viewer's `view="globe"` and `view="perspective"`
-// camera modes (docs/CONTRACT.md, "View modes").
-export const CAPABILITIES = [...ALL_PROJECTIONS, 'layer-', 'view'];
+// camera modes (docs/CONTRACT.md, "View modes"). `pmtiles-stylesheet` and
+// `maplibre-style-json`: the format an implementation reads vector tile
+// stylesheets in (docs/CONTRACT.md, "Vector tile stylesheets").
+export const CAPABILITIES = [
+  ...ALL_PROJECTIONS,
+  'layer-',
+  'view',
+  'pmtiles-stylesheet',
+  'maplibre-style-json'
+];
 
 export const IMPLEMENTATIONS = [
   {
@@ -49,7 +57,7 @@ export const IMPLEMENTATIONS = [
     },
     // The reference implementation: *-leaflet.test.js specs only run here.
     leaflet: true,
-    capabilities: [...ALL_PROJECTIONS, 'layer-'],
+    capabilities: [...ALL_PROJECTIONS, 'layer-', 'pmtiles-stylesheet'],
     // Its own e2e suite is the upstream of test/e2e; see docs/PLAN.md.
     portTests: null
   },
@@ -65,7 +73,7 @@ export const IMPLEMENTATIONS = [
       build: ['npm', 'run', 'experiments'],
       copy: ['node', 'scripts/copy-to-experiments.js']
     },
-    capabilities: ALL_PROJECTIONS,
+    capabilities: [...ALL_PROJECTIONS, 'maplibre-style-json'],
     // Port-specific tests, to be superseded by test/e2e (docs/PLAN.md).
     // test/unit holds vitest unit tests of OL internals: port-specific by nature.
     portTests: { dir: 'test', match: /\.test\.js$/, exclude: /^test\/unit\// }
@@ -88,7 +96,7 @@ export const IMPLEMENTATIONS = [
     // registered with MapLibre's addProjection (MapML-MapLibre
     // src/renderer/maplibreProjection.ts). `view`: MapLibre's globe and
     // pitched camera.
-    capabilities: [...ALL_PROJECTIONS, 'view'],
+    capabilities: [...ALL_PROJECTIONS, 'view', 'maplibre-style-json'],
     portTests: { dir: 'tests', match: /\.spec\.ts$/ }
   }
 ];

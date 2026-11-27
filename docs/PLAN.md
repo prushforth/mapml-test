@@ -89,7 +89,12 @@ This is declared, not hidden:
 - `implementations.js` lists each implementation's `capabilities`
   (`OSMTILE`, `CBMTILE`, `WGS84`, `APSTILE`, `custom-projection`,
   `layer-`, MapML.js's legacy name for `<map-layer>`, which the ports don't
-  define, and `view`, MapML-MapLibre's globe and perspective camera modes).
+  define, `view`, MapML-MapLibre's globe and perspective camera modes, and
+  `pmtiles-stylesheet` or `maplibre-style-json`, the format it reads vector
+  tile stylesheets in).
+- Where implementations do one thing in different formats (vector tile
+  stylesheets), a spec runs once per format, on fixtures that differ only in
+  that format, each run requiring its format's capability.
 - A test that needs one is tagged with it and calls `requires()` from
   [test/helpers/capabilities.js](../test/helpers/capabilities.js). An
   implementation without it reports the test as **skipped, with the reason**,
