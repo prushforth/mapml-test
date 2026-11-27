@@ -630,6 +630,13 @@ As in MapML.js (`map-link.js`):
   is enabled, and so has a disabled `query` link (MapML.js keeps the
   `extent` of a `tile`, `image` or `features` link disabled after it
   connected).
+- `media` is a query for its viewer's `matchMedia` (MapML.js
+  `_registerMediaQuery`): the link is `disabled` while it doesn't match, and
+  isn't when it does. It is evaluated when the link connects, whenever
+  `media` changes, and whenever the query's result changes (e.g. the map's
+  zoom, for `map-zoom`). Removing `media`, or setting it to `''`, leaves the
+  link enabled; one that doesn't parse never matches. As for any disabled
+  links, a `<map-layer>` whose links are all disabled is `disabled` too.
 - `getMapEl()` returns its viewer (`<mapml-viewer>` or `<map is="web-map">`),
   and `getLayerEl()` its `<map-layer>`, for an inline link and for one in a
   `<map-layer src>`'s shadow root, in a `<map-extent>` or not, also when the
