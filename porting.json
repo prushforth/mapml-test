@@ -2071,7 +2071,34 @@
       }
     },
     "elements/map-link/map-link-api.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "The <map-link> extent and zoomTo(), now in the contract (\"Link elements\"). Upstream imported Leaflet from the test server to unproject the link's centre (M.OSMTILE.unproject(L.point(...))) and compared it with the viewer's lat/lon; the centres are now compared in pcrs, the map's from its own extent, to within a pixel. Upstream compared the two links' extents with each other; the values they share (tilematrix corners 3,3 to 5,5 at zoom 3, zooms 0 to 3) and the native zooms they don't (0 to 3 and 0 to 17, from the zoom <map-input>) are now asserted, and extent is awaited rather than read as soon as its <map-extent> is appended. zoomTo() now also asserts its zoom, MapML.js's Util.getMaxZoom as for <map-extent>.zoomTo() (5, where the link's box is 1,222,993 m tall and a 500 px map at zoom 6 spans 1,222,992.45 m); a new test with inline-link2 (added to the fixture: the same box, zoom input min 8) checks the link is shown whole below its zoom range. MapML-MapLibre's tests/extent-derivation.spec.ts '<map-link>.zoomTo()' describe is moved in (a link without an extent, rel=license, leaves the map where it is) and deleted; its other test asserted the clamp to the zoom range MapML.js doesn't do. MapML-OpenLayers' test/static-tiles.test.js 'map-link.extent returns the template bounds + zoom' (finite zooms, projection) is superseded by the first test and deleted. Each test loads its own page (D4), in OSMTILE on upstream's fixture and in CBMTILE on a counterpart, map-link-apiCBMTILE.html (D3). Upstream's two test.skip 'future work' placeholders are kept, once. Fixed MapML-OpenLayers: <map-link> had no zoomTo(); ported from MapML.js through Util.zoomToBounds, as its <map-extent>.zoomTo(). Fixed MapML-MapLibre: a link's zoom range came only from a zoom input its tref names, while MapML.js's _initTemplateVars links the extent's first zoom input to every template. Probe (image link whose zoom input has min=8 and isn't in its tref, a second layer widening the map's range, viewed at zoom 5): MapML.js and MapML-OpenLayers disable the layer and draw nothing; MapLibre drew the image over the whole map. Now both the link's extent and its source's zoom range (#extentSpec) fall back to the extent's first zoom input, and extent.zoom carries the native zooms; its tests/extent-derivation.spec.ts link zoom expectations gained them. MapLibre's zoomTo() fitted the box with MapLibre within the link's zoom range (zoom 6 above, where the box doesn't fit); it now uses renderer.getMaxZoom, as its <map-extent>.zoomTo(). Not fixed (separate): MapML-MapLibre's image source still fetches the image once when added out of its zoom range (it doesn't draw it), with or without {z} in the tref. MapML-MapLibre tests/smoke.spec.ts 'MapML.js projections ... accepted without warning' fails before and after this change (expects WGS84, gets OSMTILE).",
+      "results": {
+        "MapML.js": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 2,
+          "build": "cross-port-tests@821dd0a",
+          "date": "2026-11-27"
+        },
+        "MapML-OpenLayers": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 2,
+          "build": "cross-port-tests@042191a",
+          "date": "2026-11-27"
+        },
+        "MapML-MapLibre": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 2,
+          "build": "cross-port-tests@d4d1ae0",
+          "date": "2026-11-27"
+        }
+      }
     },
     "elements/map-link/map-link-disabled.test.js": {
       "status": "not-started"
@@ -2609,7 +2636,8 @@
         "status": "pending"
       },
       "test/static-tiles.test.js": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Its 'map-link.extent returns the template bounds + zoom for a rel=tile link' test was deleted: superseded by elements/map-link/map-link-api.test.js. The rest is still pending."
       },
       "test/static.test.js": {
         "status": "pending",
@@ -2686,7 +2714,7 @@
       },
       "tests/extent-derivation.spec.ts": {
         "status": "pending",
-        "notes": "Its OSMTILE port of core/axisInferring.test.js (the '<map-layer>.extent — <map-meta name=\"extent\"> CS inference + feature bbox union' describe) was removed, superseded by core/axisInferring.test.js; the rest is still pending."
+        "notes": "Its OSMTILE port of core/axisInferring.test.js (the '<map-layer>.extent — <map-meta name=\"extent\"> CS inference + feature bbox union' describe) was removed, superseded by core/axisInferring.test.js; the rest is still pending. Its '<map-link>.zoomTo()' describe was removed, superseded by elements/map-link/map-link-api.test.js."
       },
       "tests/feature-index-control.spec.ts": {
         "status": "pending",

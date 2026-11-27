@@ -605,6 +605,30 @@ As in MapML.js (`map-input.js`), for an inline `<map-input>` and for one in a
 | MapML-OpenLayers | yes                 |
 | MapML-MapLibre   | yes                 |
 
+## Link elements: `<map-link>`
+
+As in MapML.js (`map-link.js`):
+
+- `extent` is `null` for a link that isn't a template (a `rel` other than
+  `tile`, `image`, `features` or `query`, e.g. `license`). For a template
+  link it is MapML.js's extent object (as for `<map-feature>`) in its
+  `<map-extent>`'s `units`: the box its location `<map-input>`s' `min`/`max`
+  give, else the fallback, as in "Layer extents". Its `zoom` comes as an
+  extent's does, from the zoom input its `tref` names, else from its
+  extent's first `<map-input type="zoom">` (MapML.js `_initTemplateVars`
+  links that one to every template). A link draws only within that zoom
+  range.
+- `zoomTo()` centres the map on the centre of the link's `extent`, at the
+  same zoom as `<map-extent>.zoomTo()` (`Util.getMaxZoom` for the link's
+  `zoom`), so a link that fits only below its `minZoom` is shown whole. A
+  link without an extent leaves the map where it is.
+
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| MapML.js         | yes (the reference)                                                                                                                                                                                                                                                                                                      |
+| MapML-OpenLayers | yes, since its `cross-port: elements/map-link/map-link-api` commit (no `zoomTo()`)                                                                                                                                                                                                                                       |
+| MapML-MapLibre   | yes, since its `cross-port: elements/map-link/map-link-api` commit (a zoom input its `tref` didn't name was ignored, so an image was drawn below its `min`; `extent.zoom` lacked the native zooms; `zoomTo()` fitted with MapLibre, kept within the link's zoom range, and could zoom in past where the link fits whole) |
+
 ## Debug mode: `.mapml-debug`
 
 `viewer.toggleDebug()` (or the map menu's `toggle-debug` item) turns debug
