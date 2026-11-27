@@ -630,6 +630,10 @@ As in MapML.js (`map-link.js`):
   is enabled, and so has a disabled `query` link (MapML.js keeps the
   `extent` of a `tile`, `image` or `features` link disabled after it
   connected).
+- `getMapEl()` returns its viewer (`<mapml-viewer>` or `<map is="web-map">`),
+  and `getLayerEl()` its `<map-layer>`, for an inline link and for one in a
+  `<map-layer src>`'s shadow root, in a `<map-extent>` or not, also when the
+  viewer is itself in another element's shadow root.
 
 | Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
