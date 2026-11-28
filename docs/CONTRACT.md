@@ -82,6 +82,23 @@ is the only control left: its toggle, named with the locale's
 | MapML-OpenLayers | yes, since its `cross-port: core/popupTabNavigation` commit (a disabled reload was natively `disabled`, so Tab skipped it) |
 | MapML-MapLibre   | yes, since its `cross-port: core/popupTabNavigation` commit (likewise)                                                     |
 
+### Fullscreen
+
+As in MapML.js (`FullscreenButton.js`, `ContextMenu.js`), the
+`fullscreen-control`'s button and the map menu's `fullscreen` item make the
+viewer element itself (`<mapml-viewer>` or `<map is="web-map">`) the
+fullscreen element, and take it out of fullscreen again. A viewer inside
+another element's shadow root works the same way: it is the element that
+matches `:fullscreen` (`document.fullscreenElement` is then the outermost
+shadow host), and the button's title (the locale's `btnFullScreen`, or
+`btnExitFullScreen` while fullscreen) and the item's label follow its state.
+
+| Implementation   | Conforms?           |
+| ---------------- | ------------------- |
+| MapML.js         | yes (the reference) |
+| MapML-OpenLayers | yes                 |
+| MapML-MapLibre   | yes                 |
+
 ## Context menus: `data-id`
 
 Each menu item is a `<button>` with a `data-id`. The menus keep MapML.js's
