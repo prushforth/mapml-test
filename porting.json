@@ -2401,7 +2401,34 @@
       "notes": "Upstream read the attributes back after fixed sleeps, in one persistent context, on a 1x1 data: URL tile. Now each test loads its own page (D4), in OSMTILE on upstream's fixture and in CBMTILE on a new counterpart, test-immutableCBMTILE.html (D3); the tile is the real data/tiles red-tile.png (D8). What is drawn is judged by pixels (D5): writing row/col/zoom, as attributes or properties, leaves the attributes, the properties and the painted map unchanged, and changing src repaints the tile green. CONTRACT.md gains 'Tile elements: <map-tile>'. Fixed MapML-OpenLayers: <map-tile> observed src but had no attributeChangedCallback, so a changed src was never drawn (probe screenshot: MapML.js green, MapML-OpenLayers still red 3s after setAttribute('src')); ported MapML.js's (remove the tile from its tile layer and add it back, which refreshes the source). No port-specific test is superseded: MapML-OpenLayers test/static-tiles.test.js and test/templated-tiles.test.js check initial src resolution through OL internals. elements/map-tile/map-tile.test.js's 'changing src attribute updates tile image' (upstream fixme, Leaflet internals) is the same behaviour; it can rely on this spec when converted."
     },
     "elements/map-tile/map-tile.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream compared whole-page Leaflet screenshots (golden images, now deleted with both snapshot folders) and read MapML.js internals (_tileDiv, _tileLayer._container, the shadow root's <img>s), after fixed sleeps, in one persistent context; three of its seven tests were quarantined as Leaflet-only. Now each test loads its own page (D4), in CBMTILE on upstream's fixture and in OSMTILE on a new counterpart, map-tile-testOSMTILE.html (D3), and what is drawn is judged by pixels (D5): the tile images are the real data/tiles red/green/blue-tile.png (D8), each mostly a colour nothing else on the map has, so a capture says which tiles are drawn. The tile under the map centre is found from the viewer's extent. Removing that tile empties its place while the others stay drawn (upstream's removal test and its 'bidirectional links are cleaned up'); removing every tile leaves nothing drawn (upstream's 'removes the MapTileLayer container'); a tile added at the map's zoom is drawn; of two tiles added at one position the last is drawn; and tiles replaced while the layer is unchecked draw nothing until it is checked, then only the new ones. Upstream's 'changing src attribute updates tile image' is elements/map-tile/map-tile-row-col-zoom-immutable's src test, not repeated. Fixed MapML-OpenLayers: its MapTileLayer gave a run of <map-tile>s a one-level tile grid at the FIRST tile's zoom, so a run of several zooms (this fixture: z0, z1, z2) drew only the first zoom's tiles, scaled (probe screenshot at z2: MapML.js draws the z2 tiles and leaves a blank strip where three are removed; MapML-OpenLayers drew the z0 tile magnified and the removal changed nothing). The grid now has one level per zoom the run's tiles have, rebuilt when that set changes. This doesn't settle the divergence noted for layers/staticTileLayer (at a zoom the run has no tiles for, MapML-OpenLayers still scales the nearest zoom's tiles, where MapML.js draws none). MapML-OpenLayers test/static-tiles-toggle.test.js is superseded and deleted; test/static-tiles.test.js now asks the URL function for grid level 0 (the run's only zoom) instead of zoom 3.",
+      "results": {
+        "MapML.js": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@f25b90b",
+          "date": "2026-11-28"
+        },
+        "MapML-OpenLayers": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@9c956a8",
+          "date": "2026-11-28"
+        },
+        "MapML-MapLibre": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@230d88c",
+          "date": "2026-11-28"
+        }
+      }
     },
     "elements/map/map-in-shadow-root.test.js": {
       "status": "not-started"
@@ -2913,7 +2940,9 @@
         "status": "pending"
       },
       "test/static-tiles-toggle.test.js": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "elements/map-tile/map-tile.test.js",
+        "notes": "Deleted with its fixture test/fixtures/static-tiles-toggle.html: the spec's 'tile content replaced while a layer is unchecked' test is the same scenario, judged by pixels."
       },
       "test/static-tiles.test.js": {
         "status": "pending",
