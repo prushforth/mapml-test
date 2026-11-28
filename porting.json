@@ -2491,7 +2491,34 @@
       }
     },
     "elements/mapml-viewer/mapml-viewer-unknown-projection.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream set the projection property to 'unknown', slept 6s in one persistent context and checked the page error. Now each test loads its own page (D4), in CBMTILE on upstream's fixture and in OSMTILE on a new counterpart, mapml-viewer-unknown-projectionOSMTILE.html (D3), waits for the page error 'Undefined projection: unknown' itself, and checks that the viewer is as it was: its projection attribute and property, and what the map draws (D5, a settled capture before and after). CONTRACT.md 'Custom projections' gains the projection property's behaviour (MapML.js's setter: wait for the projection to be defined, then set the attribute; else throw). Fixed MapML-MapLibre: its setter set the attribute at once, and the unknown name was only warned about on the console (probe: MapML.js and MapML-OpenLayers report the page error, MapLibre a console warning; all three end with projection CBMTILE and the map unchanged); MapML.js's setter is ported. MapML-MapLibre tests/smoke.spec.ts 'Setting projection to an unknown value warns to the console' is superseded and deleted.",
+      "results": {
+        "MapML.js": {
+          "passed": 2,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@e9bd572",
+          "date": "2026-11-28"
+        },
+        "MapML-OpenLayers": {
+          "passed": 2,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@454441f",
+          "date": "2026-11-28"
+        },
+        "MapML-MapLibre": {
+          "passed": 2,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@817f410",
+          "date": "2026-11-28"
+        }
+      }
     },
     "features/mapFeature.test.js": {
       "status": "not-started"
@@ -3257,7 +3284,7 @@
       },
       "tests/smoke.spec.ts": {
         "status": "pending",
-        "notes": "Its 'history + reload' tests of the reload button (enabled after a move, click rewinds) and of back()/forward() were deleted: superseded by core/history.test.js, which took over the reload checks. 'moveend that does not change the view is not recorded' remains: it guards against a MapLibre no-op moveend, and MapML.js's _addToHistory has no such check. Its two core/layerAttributes ports (the layer control hidden while every layer is hidden; an author-set map-layer disabled is reset) were deleted: superseded by core/layerAttributes.test.js."
+        "notes": "Its 'history + reload' tests of the reload button (enabled after a move, click rewinds) and of back()/forward() were deleted: superseded by core/history.test.js, which took over the reload checks. 'moveend that does not change the view is not recorded' remains: it guards against a MapLibre no-op moveend, and MapML.js's _addToHistory has no such check. Its two core/layerAttributes ports (the layer control hidden while every layer is hidden; an author-set map-layer disabled is reset) were deleted: superseded by core/layerAttributes.test.js. Its 'Setting projection to an unknown value warns to the console' was deleted: superseded by elements/mapml-viewer/mapml-viewer-unknown-projection.test.js (the property now reports a page error, as MapML.js)."
       },
       "tests/spearfish-wms-mapml-tile.spec.ts": {
         "status": "pending"

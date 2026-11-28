@@ -811,11 +811,16 @@ script that runs after the viewer has been parsed. (If none is, MapML.js and
 MapML-OpenLayers draw nothing and report `Undefined projection: <name>`;
 MapML-MapLibre warns and draws OSMTILE.)
 
-| Implementation   | Conforms?                                                                                                                                  |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| MapML.js         | yes (the reference)                                                                                                                        |
-| MapML-OpenLayers | yes                                                                                                                                        |
-| MapML-MapLibre   | yes, since its `cross-port: layers/CustomProjectionLayers` commit (it had no custom projections, and drew an undefined projection at once) |
+Setting the `projection` property likewise waits for the projection to be
+defined, and only then sets the attribute (see "Projection change"). If none
+is, it reports the uncaught error `Undefined projection: <name>` (a page
+error) and leaves the viewer as it was: its `projection` and what it draws.
+
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                  |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                                                                                                                                                                                                        |
+| MapML-OpenLayers | yes                                                                                                                                                                                                                                                                                                        |
+| MapML-MapLibre   | yes, since its `cross-port: layers/CustomProjectionLayers` commit (it had no custom projections, and drew an undefined projection at once) and its `cross-port: elements/mapml-viewer/mapml-viewer-unknown-projection` commit (the property set the attribute at once, and the name was only warned about) |
 
 ## Projection change
 
