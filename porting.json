@@ -2581,7 +2581,34 @@
       }
     },
     "geojson/mapml2geojson.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream compared each of the fixture's conversions (made on window load) with its expected GeoJSON, in one persistent context. Now each test loads its own page (D4). OSMTILE only, as upstream: the expected coordinates are OSMTILE's, and mapml2geojson() from CBMTILE is tested in core/mapFeature. Upstream's expected GeoJSON for 'map-geometrycollection wrapped in map-a' (exp10 in mapml2geojsonJSON.js) recorded a MapML.js bug: <map-coordinates> were split on spaces only, so the number before each line break was dropped and later pairs shifted ([-75.7249832, -75.7792282], a longitude with a longitude). MapML-MapLibre gave the pairs as written and failed; MapML-OpenLayers, a port of MapML.js's Util, had the same bug and passed. Fixed MapML.js (cross-port-tests branch, with its own copy of the expected data) and MapML-OpenLayers: _geometry2geojson splits on any whitespace, and points go through _breakArray so the empty strings around line breaks aren't read as 0; the expected coordinates are now the pairs as written. CONTRACT.md 'Feature elements' says coordinates are paired as written, whatever whitespace separates them. MapML-OpenLayers test/mapml2geojson.test.js (a port of the same upstream spec) is superseded and deleted. MapML-MapLibre tests/mapml2geojson.spec.ts is kept for now: it has more (a round trip, transform from pcrs, an author table, the extent bbox).",
+      "results": {
+        "MapML.js": {
+          "passed": 12,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@af01ee0",
+          "date": "2026-11-28"
+        },
+        "MapML-OpenLayers": {
+          "passed": 12,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@b803cfa",
+          "date": "2026-11-28"
+        },
+        "MapML-MapLibre": {
+          "passed": 12,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@dec1e8f",
+          "date": "2026-11-28"
+        }
+      }
     },
     "layers/clientTemplatedTileLayer.test.js": {
       "status": "not-started"
@@ -3025,8 +3052,9 @@
         "notes": "Trimmed to the shape of MapFeatureLayer's style probe (a port internal, D1): a g[data-fid] > path selector styles a feature, and a point is selectable as a path, because the probe mirrors the SVG MapML.js renders. Its other scenarios (a classed feature's colour, an unclassed one keeping the default, a class on <map-polygon> and in a <map-multipolygon>, editing the textContent) moved to elements/map-style/map-style.test.js; the defined-element and styleElement checks were dropped. Fixture test/fixtures/map-style.html trimmed to the two probe features."
       },
       "test/mapml2geojson.test.js": {
-        "status": "pending",
-        "missing": true
+        "status": "deleted",
+        "supersededBy": "geojson/mapml2geojson.test.js",
+        "notes": "Deleted with its fixture test/fixtures/mapml2geojson.html: a port of the same upstream spec. Its feature.mapml2geojson() test is covered by core/mapFeature.test.js, and its <map-span> unwrapping by the spec's 'map-geometrycollection wrapped in map-a'."
       },
       "test/match-media.test.js": {
         "status": "deleted",

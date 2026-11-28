@@ -478,22 +478,23 @@ maxZoom, minNativeZoom, maxNativeZoom}`: the feature's `min` and `max`
   the greatest zoom at which the extent fits in the map, kept within the
   feature's `min` and `max`; either way kept within its layer's zoom range.
 - `mapml2geojson(options)` returns MapML.js's GeoJSON `Feature`: coordinates
-  transformed from the feature's `cs` (at its native zoom, for `tcrs` and
-  `tilematrix`) to `gcrs` unless `transform` is false; `<map-a>` and
-  `<map-span>` wrappers dropped, so a wrapped `<map-geometrycollection>` is a
-  `GeometryCollection`; `properties` from `propertyFunction`, else from a
-  `<table>` in `<map-properties>`, else `{prop0: <its text>}`, or `null`
-  without `<map-properties>`.
+  paired as written in `<map-coordinates>`, whatever whitespace (spaces or
+  line breaks) separates them, and transformed from the feature's `cs` (at its
+  native zoom, for `tcrs` and `tilematrix`) to `gcrs` unless `transform` is
+  false; `<map-a>` and `<map-span>` wrappers dropped, so a wrapped
+  `<map-geometrycollection>` is a `GeometryCollection`; `properties` from
+  `propertyFunction`, else from a `<table>` in `<map-properties>`, else
+  `{prop0: <its text>}`, or `null` without `<map-properties>`.
 - `getMapEl()` returns its viewer (`<mapml-viewer>` or `<map is="web-map">`),
   and `getLayerEl()` its `<map-layer>`, for an inline feature and for one in
   a `<map-layer src>`'s shadow root, also when the viewer is itself in
   another element's shadow root.
 
-| Implementation   | Conforms?                                                                                                                                                                                                                                                                                               |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference), except that `mapml2geojson()` unprojects every coordinate from the map's CRS as if it were `pcrs`, whatever the `cs` (`Util.mapml2geojson`; `test.fixme` in core/mapFeature)                                                                                                       |
-| MapML-OpenLayers | yes, since its `cross-port: core/mapFeature` commit (no `focus`/`blur` events, `stopPropagation()` on `originalEvent` was ignored, `focus()` did nothing out of view, an edited feature kept its old extent, and `zoomTo()` fitted the raw geometry), except `mapml2geojson()`'s `cs`, as MapML.js      |
-| MapML-MapLibre   | yes, since its `cross-port: core/mapFeature` commit (no `focus()`, `blur()` or `click()` beyond the native ones, no `focus`/`blur` events, no `click` on a pointer click, `zoomTo()` ignored `zoom`, `extent.zoom` lacked the native zooms, and `mapml2geojson()` ignored `cs` and wrapped collections) |
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference), except that `mapml2geojson()` unprojects every coordinate from the map's CRS as if it were `pcrs`, whatever the `cs` (`Util.mapml2geojson`; `test.fixme` in core/mapFeature); it pairs `<map-coordinates>` that wrap across lines as written since its `cross-port: geojson/mapml2geojson` commit (it dropped the number before each line break)                                                              |
+| MapML-OpenLayers | yes, since its `cross-port: core/mapFeature` commit (no `focus`/`blur` events, `stopPropagation()` on `originalEvent` was ignored, `focus()` did nothing out of view, an edited feature kept its old extent, and `zoomTo()` fitted the raw geometry), except `mapml2geojson()`'s `cs`, as MapML.js; it pairs `<map-coordinates>` that wrap across lines as written since its `cross-port: geojson/mapml2geojson` commit (likewise) |
+| MapML-MapLibre   | yes, since its `cross-port: core/mapFeature` commit (no `focus()`, `blur()` or `click()` beyond the native ones, no `focus`/`blur` events, no `click` on a pointer click, `zoomTo()` ignored `zoom`, `extent.zoom` lacked the native zooms, and `mapml2geojson()` ignored `cs` and wrapped collections)                                                                                                                            |
 
 ## Link preview: `.mapml-link-preview`
 
