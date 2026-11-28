@@ -2461,7 +2461,34 @@
       }
     },
     "elements/mapml-viewer/mapml-viewer-in-shadow-root.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream read which viewer was fullscreen with M.Util.getClosest(m._map.getContainer(), ':fullscreen'), Leaflet internals that quarantined three of its four tests, in one headed persistent context with slowMo. What it meant is which viewer matches :fullscreen (document.fullscreenElement is the shadow host for the two viewers in <host-element>'s shadow root), which the spec now reads (CONTRACT.md 'Fullscreen'); the light-DOM viewer is also checked as document.fullscreenElement, as upstream did. Each test loads its own page and waits for the three viewers' layers (D4), in CBMTILE on upstream's fixture and in OSMTILE on a new counterpart, mapml-viewer-in-shadow-rootOSMTILE.html (zoom 1, data/osmtile.mapml) (D3); the button is found through the contract's fullscreen-control. Moved in from MapML-OpenLayers test/fullscreen.test.js (deleted): in the shadow root the button's title follows the state (the regression it caught: exiting was impossible when the port compared document.fullscreenElement with the viewer); added: so does the map menu item's label. MapML-MapLibre tests/mapml-viewer-in-shadow-root.spec.ts (the same four scenarios against a mocked Fullscreen API) is superseded and deleted. No implementation changes.",
+      "results": {
+        "MapML.js": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@91fb051",
+          "date": "2026-11-28"
+        },
+        "MapML-OpenLayers": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@454441f",
+          "date": "2026-11-28"
+        },
+        "MapML-MapLibre": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@5f24aad",
+          "date": "2026-11-28"
+        }
+      }
     },
     "elements/mapml-viewer/mapml-viewer-unknown-projection.test.js": {
       "status": "not-started"
@@ -2812,9 +2839,9 @@
         "notes": "Its tests ‘layer.extent unions feature bounds’, ‘a lone point feature is a tile wide’ and ‘feature zoom bounds honour min/max attributes’ were deleted: superseded by elements/map-feature/map-feature-extent.test.js. The rest test OL internals (ol/Feature parsing, the _mapmlvectors layer, rendering pruning) or belong with the isVisible specs."
       },
       "test/fullscreen.test.js": {
-        "status": "pending",
-        "notes": "Its toggleFullScreen() API tests (stubbed requestFullscreen/exitFullscreen) and its light-DOM button test were deleted: superseded by core/fullscreenControl.test.js, which exercises both through the button and the menu with real fullscreen. The two shadow-root tests remain; they belong to elements/mapml-viewer/mapml-viewer-in-shadow-root.test.js.",
-        "missing": true
+        "status": "deleted",
+        "supersededBy": "elements/mapml-viewer/mapml-viewer-in-shadow-root.test.js",
+        "notes": "Deleted with its fixture test/fixtures/viewer-in-shadow-root.html. Its toggleFullScreen() API tests and light-DOM button test had already gone (superseded by core/fullscreenControl.test.js); its two shadow-root tests (button and map menu enter and exit fullscreen, the button's title follows) are the spec's."
       },
       "test/hidden-toggle.test.js": {
         "status": "pending",
@@ -3181,8 +3208,9 @@
         "notes": "Trimmed to MapML-MapLibre internals: features bake classNames into their GeoJSON properties (what the paint case-expressions key off), the author CSS is mirrored as a <style> in the viewer's shadow root, and non-class selectors (which MapLibre paint can't express) log a warning. Its paint-expression scenarios (classes on polygons, lines and points, a class on <map-polygon>, editing, removing and adding a <map-style>) moved to elements/map-style/map-style.test.js, judged by pixels."
       },
       "tests/mapml-viewer-in-shadow-root.spec.ts": {
-        "status": "pending",
-        "missing": true
+        "status": "deleted",
+        "supersededBy": "elements/mapml-viewer/mapml-viewer-in-shadow-root.test.js",
+        "notes": "Deleted with its fixture demo/mapml-viewer-in-shadow-root.html. Its four scenarios are the spec's, run with real fullscreen instead of a mocked Fullscreen API; its 'sibling steals fullscreen' step asserted what only the mock allowed (with real fullscreen the other viewers are covered, as upstream asserts)."
       },
       "tests/mapml2geojson.spec.ts": {
         "status": "pending"
