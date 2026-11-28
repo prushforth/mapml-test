@@ -2521,7 +2521,34 @@
       }
     },
     "features/mapFeature.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream clicked MapML.js SVG paths and only created (never awaited) the locator of the popup heading, in one persistent context. Now the test loads its own page (D4), in OSMTILE on upstream's fixture and in CBMTILE on a new counterpart, mapFeatureCBMTILE.html (D3), whose link (#18) and points layer (min=17) go deeper: at CBMTILE 15 MapML.js's point markers overlap and the click on Point 1 hit Point 3. The pointer clicks a feature at its focus stop (CONTRACT.md \"Feature focus stops\"; force, as on the canvas renderers the map takes the click, as in elements/map-a). The popup is checked to open with Point 1's heading and to close. After \"Zoom to here\" the centre is compared with Point 1's coordinates to 5 decimals: upstream's exact values are MapML.js's rounding of the same place (3e-6 degrees off). CONTRACT.md \"Feature popups\": the popup holds its content only (no caption heading), and a click in a popup or on a control is not the first click of a map double-click. Fixed MapML-OpenLayers: OL 10 hears pointer events from popups and controls, so a map click within 250 ms of the \"Zoom to here\" click was a dblclick that zoomed 14 to 15 and opened no popup (probe at 0/50/150 ms; fine at 300 ms); the viewer now stops pointerdown leaving .ol-overlaycontainer-stopevent, as Leaflet does on controls and popups. Fixed MapML-MapLibre (decided: remove, for parity): every feature and query popup began with an <h3> of the caption (two \"Point 1\" headings here); removed with its CSS. Also fixed MapML-MapLibre: \"Zoom to here\" jumped to a zoom baked into the GeoJSON (the native zoom, 10, where MapML.js goes to 14); it now calls the feature's zoomTo(). Deleted as superseded: MapML-OpenLayers test/feature-interaction.test.js's popup-opens, close-button and zoom-to-here tests; MapML-MapLibre tests/map-feature.spec.ts's caption-fallback heading test and \"Zoom to here\" pan test. Every converted spec was rerun on both ports with these changes (OL 1058, MapLibre 1075 passed).",
+      "results": {
+        "MapML.js": {
+          "passed": 2,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@747183a",
+          "date": "2026-11-28"
+        },
+        "MapML-OpenLayers": {
+          "passed": 2,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@789a0d0",
+          "date": "2026-11-28"
+        },
+        "MapML-MapLibre": {
+          "passed": 2,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@2cf323d",
+          "date": "2026-11-28"
+        }
+      }
     },
     "geojson/geojson2mapml.test.js": {
       "status": "not-started"
@@ -2859,7 +2886,8 @@
         "notes": "Its megaphone-control tests (token, label/aria-pressed, user preference) moved to core/featureIndexControl.test.js and were deleted, with fixture test/fixtures/feature-index-preference.html. Its results list, 9/8 paging, number key 1 popup and 'No features found' tests were deleted, superseded by core/featureIndexOverlayResults.test.js. What remains: the control tab order, OpenLayers' pointerdown refocus, 'Escape from a popup returns focus to the map while the overlay is on' (core/featureIndexOverlayFocus port fixes) and a property-less feature dismissing a popup."
       },
       "test/feature-interaction.test.js": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Its popup-opens-with-properties, close-button and zoom-to-here tests were deleted: superseded by features/mapFeature.test.js (and core/mapFeature.test.js for zoomTo() with a zoom attribute). The rest is still pending."
       },
       "test/feature.test.js": {
         "status": "pending",
@@ -3192,7 +3220,7 @@
       },
       "tests/map-feature.spec.ts": {
         "status": "pending",
-        "notes": "Its test of the popup's Focus controls button (closes the popup and focuses the first control button) moved to core/focusControls.test.js (the inline feature popup case) and was deleted. Its '|< button closes the popup and focuses the map canvas' test and the first four tests of its '<map-feature> popup keyboard' describe (keyboard open focuses the content; Escape, Shift+Tab from the content and Tab off the close button return to the feature) were deleted: superseded by core/popupTabNavigation.test.js. Kept for now: the nav bar's layout (MapLibre CSS), and 'mouse-opened popup: Escape returns focus to the map canvas', which differs from MapML.js (which returns focus to the feature). Its ‘<map-feature>.extent exposes the multi-CRS envelope for its geometry’ and ‘<map-layer>.extent unions in child feature bounds’ tests were deleted: superseded by elements/map-feature/map-feature-extent.test.js (lone point tile box, default zoom range, layer union). Its 'removing a <map-feature> shrinks the aggregated FeatureCollection' and 'removing all <map-feature>s tears down the composite layer' tests were deleted: superseded by elements/map-feature/map-feature-rendering.test.js."
+        "notes": "Its test of the popup's Focus controls button (closes the popup and focuses the first control button) moved to core/focusControls.test.js (the inline feature popup case) and was deleted. Its '|< button closes the popup and focuses the map canvas' test and the first four tests of its '<map-feature> popup keyboard' describe (keyboard open focuses the content; Escape, Shift+Tab from the content and Tab off the close button return to the feature) were deleted: superseded by core/popupTabNavigation.test.js. Kept for now: the nav bar's layout (MapLibre CSS), and 'mouse-opened popup: Escape returns focus to the map canvas', which differs from MapML.js (which returns focus to the feature). Its ‘<map-feature>.extent exposes the multi-CRS envelope for its geometry’ and ‘<map-layer>.extent unions in child feature bounds’ tests were deleted: superseded by elements/map-feature/map-feature-extent.test.js (lone point tile box, default zoom range, layer union). Its 'removing a <map-feature> shrinks the aggregated FeatureCollection' and 'removing all <map-feature>s tears down the composite layer' tests were deleted: superseded by elements/map-feature/map-feature-rendering.test.js. Its caption-fallback heading test (the popup no longer has a caption heading) and its \"Zoom to here\" pan test were deleted: superseded by features/mapFeature.test.js."
       },
       "tests/map-layer-media.spec.ts": {
         "status": "deleted",
