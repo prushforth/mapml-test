@@ -6,7 +6,7 @@
 How to use this: [docs/PLAN.md](docs/PLAN.md). Upstream baseline:
 MapML.js `c50003d3` (Update playwright (#1068)).
 
-Specs: 81 converted, 0 in progress, 52 not started, of 133.
+Specs: 82 converted, 0 in progress, 51 not started, of 133.
 
 Results are from the latest unfiltered run of each file: ✓ passed,
 ✗ failed, ~ flaky, ⊘ skipped (unsupported capability or quarantined).
@@ -92,7 +92,7 @@ Results are from the latest unfiltered run of each file: ✓ passed,
 | elements/map-link/map-link.test.js | converted | 32✓ | 32✓ | 32✓ | Upstream read the projection's bounds and zoom range from Leaflet's _map.options.crs and parsed <map-meta> content with M.Util._metaContentToObject; the projection's values are now given (projection bounds compared to the centimetre) and the spec parses <map-meta> itself. Moves of the map wait for map-moveend and repeat zoomTo() until it takes. Upstream's tests built on each other's page; each now loads its own page (D4), in OSMTILE on upstream's fixture and in CBMTILE on new counterparts (map-linkCBMTILE.html and its remote documents) (D3). Moved in from MapML-MapLibre tests/extent-derivation.spec.ts: a link's bounds and zoom fall back to its layer's <map-meta> (link4, in new layers inline-layer-meta and remote-layer-meta.mapml), and with no <map-meta> in scope its zoom range is its zoom <map-input>'s (link5). CONTRACT.md 'Link elements' now states the in-view rule the last test relies on (an extent with no link in view is disabled, and so is a layer with all its content disabled). No implementation changes were needed. |
 | elements/map-link/pmtiles/map-link-pmtiles-styles.test.js | converted | 5✓ 5⊘ | 5✓ 5⊘ | 5✓ 5⊘ | Was quarantined as map-link-pmtiles-styles-leaflet.test.js: upstream compared Leaflet screenshots of protomaps' light and dark themes with baselines (deleted), and MapML.js reads vector tile stylesheets as application/pmtiles+stylesheet modules while MapML-OpenLayers and MapML-MapLibre read MapLibre style JSON (application/vnd.maplibre-style+json), choosing the stylesheet the same way. The format is now a capability (pmtiles-stylesheet, maplibre-style-json; docs/CONTRACT.md, 'Vector tile stylesheets'), and the tests run once per format (D3) on fixtures that differ only in their stylesheet links: upstream's map-link-pmtiles-styles.html, dark.mapml, light.mapml, lightTheme.js and darkTheme.js, and map-link-pmtiles-styles-json.html, dark-json.mapml, light-json.mapml, light.json and dark.json. lightTheme.js and darkTheme.js now give protomaps-leaflet rules instead of a theme (their rules keyed by import.meta.url, not http://localhost:30001): each stylesheet, in both formats, draws the archive's earth and roads in colours of its own, so the map's pixels say which stylesheet styled a tile link (D5): its earth fills the map, its roads are drawn and nothing has the other stylesheet's colours. Swapping the operative and inoperative stylesheets in the fixtures fails exactly the tests that depend on them, in all three. Added: the local layer's dark extent using its own first stylesheet (upstream only checked the local light one), and the same stylesheet drawing the same pixels from remote and from local content. Each test loads its own page (D4) and polls for the drawing instead of sleeping. Not moved in: MapML-MapLibre tests/pmtiles.spec.ts toggling a stylesheet's disabled or href at run time (MapML.js doesn't re-pick; upstream's map-link-disabled says a pmtiles stylesheet isn't meant to be disabled as CSS is); it and MapML-OpenLayers test/pmtiles.test.js are about the pmtiles pipeline, for layers/templatedPMTilesMVTLayer-leaflet.test.js. |
 | elements/map-style/map-style-media.test.js | converted | 20✓ | 20✓ | 20✓ | Upstream compared Leaflet screenshot baselines (deleted) and, in one test, read MapML.js's internal styleElement; each <map-style> now strokes the restaurants in a colour nothing else on the map has (red, orange, purple, pink, and aqua/lime for the styles tests add), and the map is checked for exactly which of those colours it shows (D5). Upstream's tests built on each other's page (the zoom left by the second, the media removed by the third, ...); each now loads its own page and sets up the state it starts from (D4), in OSMTILE on upstream's fixture and in CBMTILE on a new counterpart (map-style-mediaCBMTILE.html) (D3). Upstream's 'loads with a non-matching media query' test now connects a <map-style> with a non-matching query after the map is ready, and checks it applies once its query matches. CONTRACT.md gains 'Style elements: <map-style media>'; all three already conform. Moved in from MapML-OpenLayers test/map-style-media.test.js and MapML-MapLibre tests/map-style-media.spec.ts (deleted there): the styles follow their queries as the map zooms, a style enabled later still applies in document order, and (OL) a <map-style> in a <map-layer> gates the styling of the layer's inline features. No implementation changes were needed. |
-| elements/map-style/map-style.test.js | not-started |  |  |  |  |
+| elements/map-style/map-style.test.js | converted | 14✓ | 14✓ | 14✓ | Upstream's one test, in a persistent context, read MapML.js's internal styleElement to check that editing a <map-style>'s textContent restyles; it is now judged by pixels (D5): the fixture's .poly edge is drawn black, then red after the edit, and nothing else. Each test loads its own page (D4), in OSMTILE on upstream's fixture and in CBMTILE on a new counterpart, map-styleCBMTILE.html (D3). Moved in from MapML-OpenLayers test/map-style.test.js and MapML-MapLibre tests/map-style.spec.ts: a style styles only the features it selects (a classed square is lime, the unclassed one beside it isn't), lines and points as well as polygons, a class on a <map-polygon> styles it (alone, and each polygon of a <map-multipolygon>, as MapML.js copies each geometry's class onto its own path), and a <map-style> added or removed after the map is ready restyles (removed, the square is still drawn). Each test strokes its features in a colour nothing else on the map has and checks exactly which of those colours the map shows. No implementation changes were needed; no contract addition. |
 | elements/map-tile/map-tile-row-col-zoom-immutable.test.js | not-started |  |  |  |  |
 | elements/map-tile/map-tile.test.js | not-started |  |  |  |  |
 | elements/map/map-in-shadow-root.test.js | not-started |  |  |  |  |
@@ -151,7 +151,7 @@ Results are from the latest unfiltered run of each file: ✓ passed,
 
 ## MapML-OpenLayers port-specific tests
 
-50 pending, 21 deleted, 1 kept, of 72.
+49 pending, 21 deleted, 2 kept, of 72.
 
 | Test | Status | Superseded by / reason |
 |---|---|---|
@@ -199,7 +199,7 @@ Results are from the latest unfiltered run of each file: ✓ passed,
 | test/map-link-stylesheet.test.js | pending |  |
 | test/map-span-subring.test.js | pending |  |
 | test/map-style-media.test.js | deleted | elements/map-style/map-style-media.test.js Deleted with its fixture test/fixtures/map-style-media.html. Its scenarios (matching, non-matching and invalid media, the matching set following the zoom, media removed or set to a non-matching query) are in the spec, judged by pixels rather than the <map-style>'s styleElement and the resolved ol/Style; its <map-layer>-hosted style over an inline feature is the spec's last test. |
-| test/map-style.test.js | pending |  |
+| test/map-style.test.js | kept | Trimmed to the shape of MapFeatureLayer's style probe (a port internal, D1): a g[data-fid] > path selector styles a feature, and a point is selectable as a path, because the probe mirrors the SVG MapML.js renders. Its other scenarios (a classed feature's colour, an unclassed one keeping the default, a class on <map-polygon> and in a <map-multipolygon>, editing the textContent) moved to elements/map-style/map-style.test.js; the defined-element and styleElement checks were dropped. Fixture test/fixtures/map-style.html trimmed to the two probe features. |
 | test/mapml2geojson.test.js | pending |  |
 | test/match-media.test.js | deleted | api/matchMedia/prefers-lang.test.js Split across the api/matchMedia specs: its compound-query, bounding-box, projection-switch, map-zoom, prefers-color-scheme and prefers-lang tests moved to combined-matchMedia.test.js, map-bounding-box.test.js, map-projection.test.js, map-zoom.test.js, prefers-color-scheme.test.js and prefers-lang.test.js; the last of them emptied the file, so it was deleted with its fixture test/fixtures/match-media.html. |
 | test/meta.test.js | pending |  |
@@ -230,7 +230,7 @@ Results are from the latest unfiltered run of each file: ✓ passed,
 
 ## MapML-MapLibre port-specific tests
 
-49 pending, 24 deleted, 2 kept, of 75.
+48 pending, 24 deleted, 3 kept, of 75.
 
 | Test | Status | Superseded by / reason |
 |---|---|---|
@@ -275,7 +275,7 @@ Results are from the latest unfiltered run of each file: ✓ passed,
 | tests/map-link-stylesheet.spec.ts | pending |  |
 | tests/map-select.spec.ts | pending |  |
 | tests/map-style-media.spec.ts | deleted | elements/map-style/map-style-media.test.js Deleted with its fixture demo/map-style-media.html. Its scenarios (matching, non-matching and invalid media, the zoom swapping the matching style, media removed, set non-matching and set matching, a style enabled later applying in document order) are in the spec, judged by pixels rather than MapLibre's compiled fill-color and the mirrored <style>s. |
-| tests/map-style.spec.ts | pending |  |
+| tests/map-style.spec.ts | kept | Trimmed to MapML-MapLibre internals: features bake classNames into their GeoJSON properties (what the paint case-expressions key off), the author CSS is mirrored as a <style> in the viewer's shadow root, and non-class selectors (which MapLibre paint can't express) log a warning. Its paint-expression scenarios (classes on polygons, lines and points, a class on <map-polygon>, editing, removing and adding a <map-style>) moved to elements/map-style/map-style.test.js, judged by pixels. |
 | tests/maplibre-projection.spec.ts | pending |  |
 | tests/mapml-viewer-in-shadow-root.spec.ts | pending |  |
 | tests/mapml2geojson.spec.ts | pending |  |

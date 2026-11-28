@@ -2341,7 +2341,34 @@
       }
     },
     "elements/map-style/map-style.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream's one test, in a persistent context, read MapML.js's internal styleElement to check that editing a <map-style>'s textContent restyles; it is now judged by pixels (D5): the fixture's .poly edge is drawn black, then red after the edit, and nothing else. Each test loads its own page (D4), in OSMTILE on upstream's fixture and in CBMTILE on a new counterpart, map-styleCBMTILE.html (D3). Moved in from MapML-OpenLayers test/map-style.test.js and MapML-MapLibre tests/map-style.spec.ts: a style styles only the features it selects (a classed square is lime, the unclassed one beside it isn't), lines and points as well as polygons, a class on a <map-polygon> styles it (alone, and each polygon of a <map-multipolygon>, as MapML.js copies each geometry's class onto its own path), and a <map-style> added or removed after the map is ready restyles (removed, the square is still drawn). Each test strokes its features in a colour nothing else on the map has and checks exactly which of those colours the map shows. No implementation changes were needed; no contract addition.",
+      "results": {
+        "MapML.js": {
+          "passed": 14,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@f6c5dca",
+          "date": "2026-11-28"
+        },
+        "MapML-OpenLayers": {
+          "passed": 14,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@41148f6",
+          "date": "2026-11-28"
+        },
+        "MapML-MapLibre": {
+          "passed": 14,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@230d88c",
+          "date": "2026-11-28"
+        }
+      }
     },
     "elements/map-tile/map-tile-row-col-zoom-immutable.test.js": {
       "status": "not-started"
@@ -2803,7 +2830,8 @@
         "notes": "Deleted with its fixture test/fixtures/map-style-media.html. Its scenarios (matching, non-matching and invalid media, the matching set following the zoom, media removed or set to a non-matching query) are in the spec, judged by pixels rather than the <map-style>'s styleElement and the resolved ol/Style; its <map-layer>-hosted style over an inline feature is the spec's last test."
       },
       "test/map-style.test.js": {
-        "status": "pending"
+        "status": "kept",
+        "notes": "Trimmed to the shape of MapFeatureLayer's style probe (a port internal, D1): a g[data-fid] > path selector styles a feature, and a point is selectable as a path, because the probe mirrors the SVG MapML.js renders. Its other scenarios (a classed feature's colour, an unclassed one keeping the default, a class on <map-polygon> and in a <map-multipolygon>, editing the textContent) moved to elements/map-style/map-style.test.js; the defined-element and styleElement checks were dropped. Fixture test/fixtures/map-style.html trimmed to the two probe features."
       },
       "test/mapml2geojson.test.js": {
         "status": "pending"
@@ -3065,7 +3093,8 @@
         "notes": "Deleted with its fixture demo/map-style-media.html. Its scenarios (matching, non-matching and invalid media, the zoom swapping the matching style, media removed, set non-matching and set matching, a style enabled later applying in document order) are in the spec, judged by pixels rather than MapLibre's compiled fill-color and the mirrored <style>s."
       },
       "tests/map-style.spec.ts": {
-        "status": "pending"
+        "status": "kept",
+        "notes": "Trimmed to MapML-MapLibre internals: features bake classNames into their GeoJSON properties (what the paint case-expressions key off), the author CSS is mirrored as a <style> in the viewer's shadow root, and non-class selectors (which MapLibre paint can't express) log a warning. Its paint-expression scenarios (classes on polygons, lines and points, a class on <map-polygon>, editing, removing and adding a <map-style>) moved to elements/map-style/map-style.test.js, judged by pixels."
       },
       "tests/mapml-viewer-in-shadow-root.spec.ts": {
         "status": "pending"
