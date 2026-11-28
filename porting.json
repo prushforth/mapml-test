@@ -2551,7 +2551,34 @@
       }
     },
     "geojson/geojson2mapml.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream compared each converted layer's markup with the fixture's <template>, in one persistent context after a 1s sleep. Now each test loads its own page (D4) and polls until the markup matches: the comparison includes what the layer then carries, its disabled, which implementations set asynchronously. OSMTILE only, as upstream: the conversion writes GeoJSON's longitudes and latitudes as they are and only names the projection, so another projection would vet nothing more. Fixed MapML-MapLibre: a <map-layer> whose content was inline <map-feature>s or <map-tile>s, all out of view, was never disabled (probe: MapML.js disables the 'Milk River' layer, its one feature at 112W, from load; MapLibre didn't, also after a move or for a copy appended later). Its validateDisabled counted only <map-extent>s; it now also counts each run of adjacent inline features or tiles, as MapML.js counts its MapFeatureLayers and MapTileLayers: in view when the map's zoom is within the run's range and its bounds overlap the map's (CONTRACT.md 'Link elements' already said so). It reads the view's PCRS box through a new viewer.viewPcrsBounds(), because the viewer's extent getter also reads every layer's extent, which throws while a layer's content is still being parsed (elements/map-extent/handleChange-bug caught that). Every converted spec was rerun on MapLibre. No port test is superseded: MapML-MapLibre tests/context-menu.spec.ts and tests/mapml2geojson.spec.ts exercise geojson2mapml through paste and a round trip.",
+      "results": {
+        "MapML.js": {
+          "passed": 12,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@af01ee0",
+          "date": "2026-11-28"
+        },
+        "MapML-OpenLayers": {
+          "passed": 12,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@b803cfa",
+          "date": "2026-11-28"
+        },
+        "MapML-MapLibre": {
+          "passed": 12,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@dec1e8f",
+          "date": "2026-11-28"
+        }
+      }
     },
     "geojson/mapml2geojson.test.js": {
       "status": "not-started"
@@ -2998,7 +3025,8 @@
         "notes": "Trimmed to the shape of MapFeatureLayer's style probe (a port internal, D1): a g[data-fid] > path selector styles a feature, and a point is selectable as a path, because the probe mirrors the SVG MapML.js renders. Its other scenarios (a classed feature's colour, an unclassed one keeping the default, a class on <map-polygon> and in a <map-multipolygon>, editing the textContent) moved to elements/map-style/map-style.test.js; the defined-element and styleElement checks were dropped. Fixture test/fixtures/map-style.html trimmed to the two probe features."
       },
       "test/mapml2geojson.test.js": {
-        "status": "pending"
+        "status": "pending",
+        "missing": true
       },
       "test/match-media.test.js": {
         "status": "deleted",
