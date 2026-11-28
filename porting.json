@@ -2371,7 +2371,34 @@
       }
     },
     "elements/map-tile/map-tile-row-col-zoom-immutable.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "results": {
+        "MapML.js": {
+          "passed": 4,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@69b9c97",
+          "date": "2026-11-28"
+        },
+        "MapML-OpenLayers": {
+          "passed": 4,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@a12bbd7",
+          "date": "2026-11-28"
+        },
+        "MapML-MapLibre": {
+          "passed": 4,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@230d88c",
+          "date": "2026-11-28"
+        }
+      },
+      "notes": "Upstream read the attributes back after fixed sleeps, in one persistent context, on a 1x1 data: URL tile. Now each test loads its own page (D4), in OSMTILE on upstream's fixture and in CBMTILE on a new counterpart, test-immutableCBMTILE.html (D3); the tile is the real data/tiles red-tile.png (D8). What is drawn is judged by pixels (D5): writing row/col/zoom, as attributes or properties, leaves the attributes, the properties and the painted map unchanged, and changing src repaints the tile green. CONTRACT.md gains 'Tile elements: <map-tile>'. Fixed MapML-OpenLayers: <map-tile> observed src but had no attributeChangedCallback, so a changed src was never drawn (probe screenshot: MapML.js green, MapML-OpenLayers still red 3s after setAttribute('src')); ported MapML.js's (remove the tile from its tile layer and add it back, which refreshes the source). No port-specific test is superseded: MapML-OpenLayers test/static-tiles.test.js and test/templated-tiles.test.js check initial src resolution through OL internals. elements/map-tile/map-tile.test.js's 'changing src attribute updates tile image' (upstream fixme, Leaflet internals) is the same behaviour; it can rely on this spec when converted."
     },
     "elements/map-tile/map-tile.test.js": {
       "status": "not-started"

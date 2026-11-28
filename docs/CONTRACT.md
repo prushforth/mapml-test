@@ -687,6 +687,22 @@ features) and in a `<map-extent>` (styling its templated features).
 | MapML-OpenLayers | yes                 |
 | MapML-MapLibre   | yes                 |
 
+## Tile elements: `<map-tile>`
+
+As in MapML.js (`map-tile.js`), a `<map-tile>`'s `row`, `col` and `zoom`
+say which tile it is, and are fixed once it has connected:
+
+- Writing them afterwards, as attributes (`setAttribute`) or properties,
+  does nothing: `getAttribute` and the properties keep returning the values
+  it connected with, and the tile stays drawn where it was.
+- `src` can still change; the tile is then drawn from the new image.
+
+| Implementation   | Conforms?                                                                                                            |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                  |
+| MapML-OpenLayers | yes, since its `cross-port: elements/map-tile/map-tile-row-col-zoom-immutable` commit (a changed `src` wasn't drawn) |
+| MapML-MapLibre   | yes                                                                                                                  |
+
 ## Vector tile stylesheets
 
 A `<map-link rel="tile">` of `type="application/pmtiles"` or
