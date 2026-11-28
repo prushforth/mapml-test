@@ -664,6 +664,29 @@ As in MapML.js (`map-link.js`):
 | MapML-OpenLayers | yes, since its `cross-port: elements/map-link/map-link-api` commit (no `zoomTo()`)                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | MapML-MapLibre   | yes, since its `cross-port: elements/map-link/map-link-api` commit (a zoom input its `tref` didn't name was ignored, so an image was drawn below its `min`; `extent.zoom` lacked the native zooms; `zoomTo()` fitted with MapLibre, kept within the link's zoom range, and could zoom in past where the link fits whole) and its `cross-port: elements/map-link/map-link-disabled` commit (a disabled link had an `extent`; a stylesheet colour MapLibre can't parse, e.g. `burgundy`, cost every rule of the stylesheet its colours) |
 
+## Style elements: `<map-style media>`
+
+As in MapML.js (`map-style.js` `_registerMediaQuery`), a `<map-style>`'s
+`media` is a query for its viewer's `matchMedia`:
+
+- While it doesn't match, the style's CSS styles nothing. It is evaluated
+  when the style connects, whenever `media` changes, and whenever the
+  query's result changes (e.g. the map's zoom, for `map-zoom`).
+- When it matches again, or `media` is removed, the style applies again, in
+  its place in document order among the styles that apply (a later one wins
+  at equal specificity), whenever it was enabled.
+- An empty `media` is the same as none; one that doesn't parse never
+  matches. `media` reflects the attribute.
+
+This holds for a `<map-style>` in a `<map-layer>` (styling its inline
+features) and in a `<map-extent>` (styling its templated features).
+
+| Implementation   | Conforms?           |
+| ---------------- | ------------------- |
+| MapML.js         | yes (the reference) |
+| MapML-OpenLayers | yes                 |
+| MapML-MapLibre   | yes                 |
+
 ## Vector tile stylesheets
 
 A `<map-link rel="tile">` of `type="application/pmtiles"` or
