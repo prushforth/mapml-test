@@ -12,7 +12,7 @@
 // contract (CONTRACT.md, "Feature popups" and "Feature focus stops").
 // Remote tiles are not requested.
 import { test, expect } from '@playwright/test';
-import { requires } from '../../helpers/capabilities.js';
+import { impl, requires } from '../../helpers/capabilities.js';
 
 const PROJECTIONS = {
   CBMTILE: {
@@ -159,6 +159,50 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
             await page.keyboard.press('Tab');
             await expect(button(page, name)).toBeFocused();
           }
+        });
+
+        // Added: as in MapML.js, the popup's content is the feature's
+        // properties alone; "Zoom to here" and the navigation bar follow it,
+        // the link centred on its own line (mapml.css .mapml-zoom-link).
+        test('The popup content holds the properties only, and Zoom to here is centred below it', async ({
+          page
+        }) => {
+          await tabToFeature(page);
+          await openPopup(page);
+          const link = dialogs(page).getByRole('link', { name: 'Zoom to here' });
+          await expect(link).toBeVisible();
+          await expect(
+            popups(page).getByRole('link', { name: 'Zoom to here' })
+          ).toHaveCount(0);
+          await expect(popups(page).getByRole('button')).toHaveCount(0);
+          await expect(popups(page)).not.toContainText('1/1');
+          // Below the content, on a line of its own, with its text in the
+          // middle of the popup: within 8px, as a vertical scrollbar takes up
+          // to 10px of the width it is centred in (left-aligned, it would be
+          // some 70px off). Measured in one frame, until the popup settles.
+          const layout = () =>
+            link.evaluate((a) => {
+              const popup = a.closest('[role="dialog"]');
+              const dialog = popup.getBoundingClientRect();
+              const content = popup
+                .querySelector('.mapml-popup-content')
+                .getBoundingClientRect();
+              const box = a.getBoundingClientRect();
+              const range = document.createRange();
+              range.selectNodeContents(a);
+              const text = range.getBoundingClientRect();
+              return {
+                below: box.top >= content.bottom - 1,
+                ownLine: box.width > dialog.width * 0.75,
+                centred:
+                  Math.abs(
+                    text.x + text.width / 2 - (dialog.x + dialog.width / 2)
+                  ) <= 8
+              };
+            });
+          await expect
+            .poll(layout)
+            .toEqual({ below: true, ownLine: true, centred: true });
         });
 
         test('Tab to next feature after tabbing out of popup', async ({
@@ -362,6 +406,17 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
               'zoom',
               String(config.featureZoom)
             );
+            // Added: as MapML.js, the popup closes and focus goes to the map
+            // (the viewer, not a feature).
+            await expect(popups(page)).toHaveCount(0);
+            await expect
+              .poll(() =>
+                viewer(page).evaluate((v) => document.activeElement === v)
+              )
+              .toBe(true);
+            expect([SQUARE, TRAPEZOID, POLYGON]).not.toContain(
+              await focusedName(page)
+            );
           });
 
           // Added: this feature would fit whole one zoom further in, so it
@@ -386,6 +441,94 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
             );
           });
         });
+      });
+    }
+  );
+}
+
+// Added: "Zoom to here" in a popup opened on a templated feature still goes
+// to the feature after the map has moved under the popup. A templated layer
+// re-fetches its features on every move, replacing the one the popup shows,
+// and opening a popup near the map's edge pans the map to show it. The
+// restaurant fixtures are core/featureNavigation's.
+const RESTAURANTS = {
+  CBMTILE: 'templatedFeaturesFilter.html',
+  OSMTILE: 'templatedFeaturesFilterOSMTILE.html'
+};
+const SUSHI = 'Sushi 88'; // the restaurant nearest the map centre
+
+for (const [projection, file] of Object.entries(RESTAURANTS)) {
+  test.describe(
+    `Zoom to here after a move re-fetched the feature (${projection})`,
+    { tag: `@${projection}` },
+    () => {
+      requires(test, projection);
+      test.fixme(
+        impl.name === 'MapML.js',
+        'MapML.js closes the popup: Leaflet closes the popup of a layer it removes, as the re-fetch does'
+      );
+
+      const map = (page) => page.locator('mapml-viewer');
+      const view = (page) =>
+        map(page).evaluate((v) => [
+          +(+v.lat).toFixed(5),
+          +(+v.lon).toFixed(5),
+          +v.zoom
+        ]);
+      // the view, once two reads a beat apart agree
+      async function settledView(page) {
+        let previous = null;
+        await expect
+          .poll(async () => {
+            const current = JSON.stringify(await view(page));
+            const settled = current === previous;
+            previous = current;
+            return settled;
+          })
+          .toBe(true);
+        return JSON.parse(previous);
+      }
+      const stop = (page) =>
+        map(page).getByRole('button', { name: SUSHI, exact: true });
+
+      test('Zoom to here goes where the feature zooms to', async ({ page }) => {
+        await page.route(/^https:\/\//, (route) => route.abort());
+        await page.goto(file, { waitUntil: 'networkidle' });
+        await page.waitForLoadState('load');
+        await map(page).evaluate((v) => v.whenLayersReady());
+        await expect(stop(page)).toBeAttached();
+        const start = await view(page);
+
+        // where the feature's zoomTo() goes, from the start view
+        await map(page).evaluate((v, name) => {
+          const link = v.querySelector('map-link[rel="features"]');
+          [...link.shadowRoot.querySelectorAll('map-feature')]
+            .find((f) => f.querySelector('map-featurecaption')?.textContent.trim() === name)
+            .zoomTo();
+        }, SUSHI);
+        const expected = await settledView(page);
+        await map(page).evaluate((v, [lat, lon, zoom]) => v.zoomTo(lat, lon, zoom), start);
+        await expect.poll(() => view(page)).toEqual(start);
+        await expect(stop(page)).toBeAttached();
+
+        await stop(page).focus();
+        await page.keyboard.press('Enter');
+        const dialog = map(page).getByRole('dialog').filter({ visible: true });
+        await expect(dialog).toHaveCount(1);
+
+        // move the map a little, as a popup's pan into view does
+        const refetched = page.waitForResponse(/restaurants\.mapml/);
+        await map(page).evaluate(
+          (v, [lat, lon, zoom]) => v.zoomTo(lat + 0.0005, lon, zoom),
+          start
+        );
+        await refetched;
+        await expect(stop(page)).toBeAttached();
+        await expect(dialog).toHaveCount(1);
+
+        await dialog.getByRole('link', { name: 'Zoom to here' }).click();
+        await expect(dialog).toHaveCount(0);
+        expect(await settledView(page)).toEqual(expected);
       });
     }
   );

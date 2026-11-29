@@ -201,6 +201,39 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
         );
       });
 
+      // Added: OSMTILE is Leaflet's spherical Mercator, which projects a
+      // longitude past -180 as it is, so a feature drawn across the
+      // antimeridian (us_pop_density's Alaska reaches -188.9) keeps its
+      // extent on its side of it. Wrapped to +170, it went half the world
+      // wide, and zoomTo() went 180 degrees off.
+      if (projection === 'OSMTILE') {
+        test(`a map-feature past the antimeridian keeps its extent on its side of it`, async ({
+          page
+        }) => {
+          await layer.evaluate((l) => {
+            l.insertAdjacentHTML(
+              'beforeend',
+              `<map-feature data-testid="am1" zoom="4"><map-geometry cs="gcrs">
+                 <map-polygon><map-coordinates>-190 50 -170 50 -170 60 -190 60 -190 50</map-coordinates></map-polygon>
+               </map-geometry></map-feature>`
+            );
+          });
+          const extent = await page
+            .getByTestId('am1')
+            .evaluate((f) => ({
+              west: f.extent.topLeft.gcrs.horizontal,
+              east: f.extent.bottomRight.gcrs.horizontal,
+              xmin: f.extent.topLeft.pcrs.horizontal,
+              xmax: f.extent.bottomRight.pcrs.horizontal
+            }));
+          const metresPerDegree = 20037508.342789244 / 180;
+          expect(extent.west).toBeCloseTo(-190, 6);
+          expect(extent.east).toBeCloseTo(-170, 6);
+          expect(extent.xmin).toBeCloseTo(-190 * metresPerDegree, 3);
+          expect(extent.xmax).toBeCloseTo(-170 * metresPerDegree, 3);
+        });
+      }
+
       test(`a map-feature without min and max takes its layer's zoom map-meta's, else the projection's zoom range`, async ({
         page
       }) => {

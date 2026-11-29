@@ -1232,31 +1232,31 @@
     },
     "core/popupTabNavigation.test.js": {
       "status": "converted",
-      "notes": "Upstream ran in one persistent context where each test continued from the popup and focus the previous one left; it found the popup by .leaflet-popup, the focused feature by the d of Leaflet's SVG path, and its tooltip by counting the children of Leaflet's tooltip pane (so the first seven were quarantined); its Focus Controls test began with a click, eight Tabs and Enter that only served to expand the attribution, and its two zoom-link tests depended on each other's zoom. Now each test loads its own page (D4) with upstream's first test's unchecking of the remote layers, in CBMTILE on upstream's fixture and again in OSMTILE (D3) on a new counterpart, popupTabNavigationOSMTILE.html (built like featureNavigationOSMTILE.html). Features are identified by accessible name: popupTabNavigation.html's three features gained a <map-featurecaption>, and the pcrs polygon lost its zoom attribute: upstream's 'zoom attribute does not present' test followed its link, but the fixture gave it zoom=2, so the test exercised the zoom attribute again (without it the polygon fits at zoom 2, 3 in OSMTILE, which the test still expects). The popup, its count, its buttons and the tooltip are read through the contract (CONTRACT.md, 'Feature popups', 'Feature focus stops', and the new 'Tab order' under 'Controls'); popup-closing key presses are held for a beat, as upstream did, because MapML.js reopens the tooltip on the keyup. The zoom-link tests start one zoom out, so each link has to move the map. Changed: Focus Controls with the controls off focuses the attribution's toggle, the controls' first focus stop, where Tab from the features goes (upstream expected the first link in the expanded attribution, MapML.js's first visible <a>; agreed with the maintainer). Added: the same with the attribution collapsed (MapML.js lost focus to the page); Tab from the close button returns to the feature; the zoom link of a feature that would fit further in follows its zoom attribute; and, moved in from MapML-OpenLayers test/feature-a11y.test.js and MapML-MapLibre tests/map-feature.spec.ts, the popup's 1/1 count and the Focus Map button. MapML.js fix: Focus Controls focuses the controls' first focus stop (a visible <a>, summary, button, ...) instead of the first visible <a>. MapML-OpenLayers fixes: the popup's close button came first in Tab order and only Escape left the popup (now MapML.js's focusFeature/focusMap keys); Focus Controls, with the controls off, skipped the attribution's toggle; a disabled reload was natively disabled, so not a Tab stop. MapML-MapLibre fixes: Previous and Next Feature did nothing in a feature's popup (they only paged query results); Focus Controls, with the controls off, left focus on the map; reload, as OpenLayers. Not covered (unchanged, MapML-MapLibre tests/map-feature.spec.ts keeps it): Escape in a mouse-opened popup returns focus to the canvas in MapML-MapLibre, but to the feature in MapML.js and MapML-OpenLayers. MapML.js's CI skips this spec (--grep-invert) as flaky; its own copy now passes locally.",
+      "notes": "Upstream ran in one persistent context where each test continued from the popup and focus the previous one left; it found the popup by .leaflet-popup, the focused feature by the d of Leaflet's SVG path, and its tooltip by counting the children of Leaflet's tooltip pane (so the first seven were quarantined); its Focus Controls test began with a click, eight Tabs and Enter that only served to expand the attribution, and its two zoom-link tests depended on each other's zoom. Now each test loads its own page (D4) with upstream's first test's unchecking of the remote layers, in CBMTILE on upstream's fixture and again in OSMTILE (D3) on a new counterpart, popupTabNavigationOSMTILE.html (built like featureNavigationOSMTILE.html). Features are identified by accessible name: popupTabNavigation.html's three features gained a <map-featurecaption>, and the pcrs polygon lost its zoom attribute: upstream's 'zoom attribute does not present' test followed its link, but the fixture gave it zoom=2, so the test exercised the zoom attribute again (without it the polygon fits at zoom 2, 3 in OSMTILE, which the test still expects). The popup, its count, its buttons and the tooltip are read through the contract (CONTRACT.md, 'Feature popups', 'Feature focus stops', and the new 'Tab order' under 'Controls'); popup-closing key presses are held for a beat, as upstream did, because MapML.js reopens the tooltip on the keyup. The zoom-link tests start one zoom out, so each link has to move the map. Changed: Focus Controls with the controls off focuses the attribution's toggle, the controls' first focus stop, where Tab from the features goes (upstream expected the first link in the expanded attribution, MapML.js's first visible <a>; agreed with the maintainer). Added: the same with the attribution collapsed (MapML.js lost focus to the page); Tab from the close button returns to the feature; the zoom link of a feature that would fit further in follows its zoom attribute; and, moved in from MapML-OpenLayers test/feature-a11y.test.js and MapML-MapLibre tests/map-feature.spec.ts, the popup's 1/1 count and the Focus Map button. MapML.js fix: Focus Controls focuses the controls' first focus stop (a visible <a>, summary, button, ...) instead of the first visible <a>. MapML-OpenLayers fixes: the popup's close button came first in Tab order and only Escape left the popup (now MapML.js's focusFeature/focusMap keys); Focus Controls, with the controls off, skipped the attribution's toggle; a disabled reload was natively disabled, so not a Tab stop. MapML-MapLibre fixes: Previous and Next Feature did nothing in a feature's popup (they only paged query results); Focus Controls, with the controls off, left focus on the map; reload, as OpenLayers. Not covered (unchanged, MapML-MapLibre tests/map-feature.spec.ts keeps it): Escape in a mouse-opened popup returns focus to the canvas in MapML-MapLibre, but to the feature in MapML.js and MapML-OpenLayers. MapML.js's CI skips this spec (--grep-invert) as flaky; its own copy now passes locally. Added (cross-port: contract — Zoom to here): the popup's .mapml-popup-content holds the properties only, with \"Zoom to here\" centred below it; \"Zoom to here\" focuses the map; and, on the templated restaurant fixtures (core/featureNavigation's), \"Zoom to here\" goes where the feature's zoomTo() goes after a move has fetched the features again, replacing the popup's (test.fixme on MapML.js, which closes the popup then). Fixed MapML-MapLibre (the link and navigation bar were inside .mapml-popup-content, the link left-aligned) and both ports (the link did nothing once the feature had been replaced; MapML-OpenLayers also left focus on the page).",
       "results": {
         "MapML.js": {
-          "passed": 28,
+          "passed": 30,
           "failed": 0,
           "flaky": 0,
-          "skipped": 0,
-          "build": "cross-port-tests@043e34c",
-          "date": "2026-11-26"
+          "skipped": 2,
+          "build": "cross-port-tests@14cba67",
+          "date": "2026-11-29"
         },
         "MapML-OpenLayers": {
-          "passed": 28,
+          "passed": 32,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@658041b",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@36cb320",
+          "date": "2026-11-29"
         },
         "MapML-MapLibre": {
-          "passed": 28,
+          "passed": 32,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@208a58f",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@65838d2",
+          "date": "2026-11-29"
         }
       }
     },
@@ -1892,31 +1892,31 @@
     },
     "elements/map-feature/map-feature-extent.test.js": {
       "status": "converted",
-      "notes": "Was quarantined as map-feature-extent-leaflet.test.js. Upstream compared bounds with Leaflet’s L.bounds, imported from the test server, read the <map-meta>s through MapML.js’s private M.Util._metaContentToObject, and its tests built on each other’s page in a persistent slowMo context. Now bounds are plain numbers, the <map-meta>s’ content is parsed by the spec, and each test loads its own page and waits for whenLayersReady() (D4), in OSMTILE on upstream’s fixture and in CBMTILE on a new counterpart, map-feature-extentCBMTILE.html (the same feature, with an extent <map-meta> to its north-west in CBMTILE pcrs) (D3), as upstream’s own comment asked. Upstream’s zoom test checked inclusion; it now also checks the exact zoom the contract gives. Added: a lone <map-point>’s extent is a 256px tile centred on it at its zoom, in its projection, and the layer’s extent takes it in (from MapML-OpenLayers’ test/feature.test.js and MapML-MapLibre’s tests/map-feature.spec.ts); and a feature without min and max takes its zoom range from its layer’s zoom <map-meta>, else the projection’s (from MapML-MapLibre’s envelope test), now stated in CONTRACT.md \"Feature elements\". All three implementations already conformed.",
+      "notes": "Was quarantined as map-feature-extent-leaflet.test.js. Upstream compared bounds with Leaflet’s L.bounds, imported from the test server, read the <map-meta>s through MapML.js’s private M.Util._metaContentToObject, and its tests built on each other’s page in a persistent slowMo context. Now bounds are plain numbers, the <map-meta>s’ content is parsed by the spec, and each test loads its own page and waits for whenLayersReady() (D4), in OSMTILE on upstream’s fixture and in CBMTILE on a new counterpart, map-feature-extentCBMTILE.html (the same feature, with an extent <map-meta> to its north-west in CBMTILE pcrs) (D3), as upstream’s own comment asked. Upstream’s zoom test checked inclusion; it now also checks the exact zoom the contract gives. Added: a lone <map-point>’s extent is a 256px tile centred on it at its zoom, in its projection, and the layer’s extent takes it in (from MapML-OpenLayers’ test/feature.test.js and MapML-MapLibre’s tests/map-feature.spec.ts); and a feature without min and max takes its zoom range from its layer’s zoom <map-meta>, else the projection’s (from MapML-MapLibre’s envelope test), now stated in CONTRACT.md \"Feature elements\". All three implementations already conformed. Added (cross-port: contract — Zoom to here), OSMTILE: a feature past the antimeridian keeps its extent on its side of it. Fixed MapML-OpenLayers, whose proj4 projection wrapped -190 to +170 (us_pop_density's Alaska was zoomed to 180 degrees off).",
       "results": {
         "MapML.js": {
-          "passed": 10,
+          "passed": 11,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@043e34c",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@14cba67",
+          "date": "2026-11-29"
         },
         "MapML-OpenLayers": {
-          "passed": 10,
+          "passed": 11,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@658041b",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@36cb320",
+          "date": "2026-11-29"
         },
         "MapML-MapLibre": {
-          "passed": 10,
+          "passed": 11,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@208a58f",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@65838d2",
+          "date": "2026-11-29"
         }
       }
     },
