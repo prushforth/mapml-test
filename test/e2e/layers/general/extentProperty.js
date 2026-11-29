@@ -1,28 +1,22 @@
-import { test, expect, chromium } from '@playwright/test';
+// The `<map-layer>.extent` checks upstream's layers/ specs share (MapML.js
+// test/e2e/layers/general/extentProperty.js). Upstream opened the fixture
+// once, in a persistent context, and slept before reading; each test now
+// loads it itself and waits for the layers (docs/PLAN.md, D4).
+import { test, expect } from '@playwright/test';
+import { open, viewer } from './open.js';
 
 const runTests = (path, expectedPCRS, expectedGCRS) => {
   test.describe(`<Layer>.extent Property Tests for ${
     path.split('.')[0]
   }`, () => {
-    let page;
-    let context;
-    test.beforeAll(async () => {
-      context = await chromium.launchPersistentContext('');
-      page =
-        context.pages().find((page) => page.url() === 'about:blank') ||
-        (await context.newPage());
-      await page.goto(path);
-    });
-    test.beforeEach(async () => {
-      await page.waitForTimeout(250);
+    const layer = (page, n) => viewer(page).locator(':scope > map-layer').nth(n);
+
+    test.beforeEach(async ({ page }) => {
+      await open(page, path);
     });
 
-    test('<map-layer>.extent test', async () => {
-      await page.waitForTimeout(200);
-      const extent = await page.$eval(
-        'body > map > map-layer:nth-child(1)',
-        (layer) => layer.extent
-      );
+    test('<map-layer>.extent test', async ({ page }) => {
+      const extent = await layer(page, 0).evaluate((layer) => layer.extent);
       expect(extent.hasOwnProperty('zoom')).toBeTruthy();
       expect(extent.hasOwnProperty('topLeft')).toBeTruthy();
       expect(extent.hasOwnProperty('bottomRight')).toBeTruthy();
@@ -48,11 +42,8 @@ const runTests = (path, expectedPCRS, expectedGCRS) => {
         6
       );
     });
-    test('2nd <map-layer>.extent test', async () => {
-      const extent = await page.$eval(
-        'body > map > map-layer:nth-child(2)',
-        (layer) => layer.extent
-      );
+    test('2nd <map-layer>.extent test', async ({ page }) => {
+      const extent = await layer(page, 1).evaluate((layer) => layer.extent);
       expect(extent.hasOwnProperty('zoom')).toBeTruthy();
       expect(extent.hasOwnProperty('topLeft')).toBeTruthy();
       expect(extent.hasOwnProperty('bottomRight')).toBeTruthy();

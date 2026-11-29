@@ -99,6 +99,22 @@ shadow host), and the button's title (the locale's `btnFullScreen`, or
 | MapML-OpenLayers | yes                 |
 | MapML-MapLibre   | yes                 |
 
+### Zoom limits
+
+As in MapML.js (`setMapMinAndMaxZoom`), the map's zoom range is its layers'
+(the `minZoom` to `maxZoom` of the viewer's `extent.zoom`), and follows
+layers as they are added and removed. The `zoom-in-button` is disabled
+(natively, or `aria-disabled="true"`) while the map is at the top of that
+range, and the `zoom-out-button` at the bottom, also when the range changed
+without the map moving (Leaflet's zoom control updates on
+`zoomlevelschange`).
+
+| Implementation   | Conforms?                                                                                                                                                        |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                                                              |
+| MapML-OpenLayers | yes                                                                                                                                                              |
+| MapML-MapLibre   | yes, since its `cross-port: layers/featureLayer` commit (a button at a limit the layers had just set stayed enabled, though it did nothing, until the map moved) |
+
 ## Context menus: `data-id`
 
 Each menu item is a `<button>` with a `data-id`. The menus keep MapML.js's
@@ -460,6 +476,12 @@ As in MapML.js (`map-feature.js`, and `Util.mapml2geojson` for one feature):
   (MapML.js's `click()` follows the link of every linked part of the
   feature, so a linked feature whose collection holds a linked point follows
   both; specs only rely on the feature's own link.)
+- Only a feature with `<map-properties>` or a link is interactive to the
+  pointer, and a linked sub-part on its own (MapML.js `geometry.js`,
+  `path.js`: `leaflet-interactive`). The pointer goes through any other
+  feature to what is beneath it, another feature or the map: hovering it
+  shows no tooltip of its own, and clicking it dispatches no `click` on its
+  `<map-feature>` and opens the popup of an interactive feature beneath.
 - A change to the feature's content (`<map-coordinates>`,
   `<map-properties>`, ...) or to its `zoom`, `min` or `max` re-renders it,
   and its `extent` follows once the change has been observed (MapML.js
@@ -490,11 +512,11 @@ maxZoom, minNativeZoom, maxNativeZoom}`: the feature's `min` and `max`
   a `<map-layer src>`'s shadow root, also when the viewer is itself in
   another element's shadow root.
 
-| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference), except that `mapml2geojson()` unprojects every coordinate from the map's CRS as if it were `pcrs`, whatever the `cs` (`Util.mapml2geojson`; `test.fixme` in core/mapFeature); it pairs `<map-coordinates>` that wrap across lines as written since its `cross-port: geojson/mapml2geojson` commit (it dropped the number before each line break)                                                              |
-| MapML-OpenLayers | yes, since its `cross-port: core/mapFeature` commit (no `focus`/`blur` events, `stopPropagation()` on `originalEvent` was ignored, `focus()` did nothing out of view, an edited feature kept its old extent, and `zoomTo()` fitted the raw geometry), except `mapml2geojson()`'s `cs`, as MapML.js; it pairs `<map-coordinates>` that wrap across lines as written since its `cross-port: geojson/mapml2geojson` commit (likewise) |
-| MapML-MapLibre   | yes, since its `cross-port: core/mapFeature` commit (no `focus()`, `blur()` or `click()` beyond the native ones, no `focus`/`blur` events, no `click` on a pointer click, `zoomTo()` ignored `zoom`, `extent.zoom` lacked the native zooms, and `mapml2geojson()` ignored `cs` and wrapped collections)                                                                                                                            |
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference), except that `mapml2geojson()` unprojects every coordinate from the map's CRS as if it were `pcrs`, whatever the `cs` (`Util.mapml2geojson`; `test.fixme` in core/mapFeature); it pairs `<map-coordinates>` that wrap across lines as written since its `cross-port: geojson/mapml2geojson` commit (it dropped the number before each line break)                                                                                                                                                                                                                                                                                                                     |
+| MapML-OpenLayers | yes, since its `cross-port: core/mapFeature` commit (no `focus`/`blur` events, `stopPropagation()` on `originalEvent` was ignored, `focus()` did nothing out of view, an edited feature kept its old extent, and `zoomTo()` fitted the raw geometry), except `mapml2geojson()`'s `cs`, as MapML.js; it pairs `<map-coordinates>` that wrap across lines as written since its `cross-port: geojson/mapml2geojson` commit (likewise); it lets the pointer through a feature without `<map-properties>` or a link since its `cross-port: layers/featureLayer` commit (such a feature took it: its caption showed as a tooltip, it got the `click`, and a feature beneath it opened no popup) |
+| MapML-MapLibre   | yes, since its `cross-port: core/mapFeature` commit (no `focus()`, `blur()` or `click()` beyond the native ones, no `focus`/`blur` events, no `click` on a pointer click, `zoomTo()` ignored `zoom`, `extent.zoom` lacked the native zooms, and `mapml2geojson()` ignored `cs` and wrapped collections); it lets the pointer through a feature without `<map-properties>` or a link since its `cross-port: layers/featureLayer` commit (such a feature got the `click`)                                                                                                                                                                                                                   |
 
 ## Link preview: `.mapml-link-preview`
 
@@ -674,6 +696,9 @@ As in MapML.js (`map-link.js`):
   made `disabled`, and one with a link in view isn't; a `<map-layer>` all
   of whose content (`<map-extent>`s, `<map-feature>`s, `<map-tile>`s) is
   disabled or out of view is `disabled` too (MapML.js `_validateDisabled`).
+  The layer control shows it: a disabled layer's or extent's checkbox is
+  disabled and its name is in italics (MapML.js
+  `toggleLayerControlDisabled`).
 - `getMapEl()` returns its viewer (`<mapml-viewer>` or `<map is="web-map">`),
   and `getLayerEl()` its `<map-layer>`, for an inline link and for one in a
   `<map-layer src>`'s shadow root, in a `<map-extent>` or not, also when the
