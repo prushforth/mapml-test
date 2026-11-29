@@ -115,6 +115,28 @@ without the map moving (Leaflet's zoom control updates on
 | MapML-OpenLayers | yes                                                                                                                                                              |
 | MapML-MapLibre   | yes, since its `cross-port: layers/featureLayer` commit (a button at a limit the layers had just set stayed enabled, though it did nothing, until the map moved) |
 
+### Layer control
+
+As in MapML.js (`LayerControl.js`, `createLayerControlForLayer.js`):
+
+- The `layer-control` lists each `<map-layer>` that isn't `hidden`, in a
+  group named with its `label`, holding a checkbox of the same name, then
+  the layer's remove button and its settings button (`aria-expanded`). The
+  settings hold the layer's opacity, then its extents (see "Extent
+  elements"). A layer that becomes `hidden` leaves the list, and returns
+  when it is no longer hidden.
+- Enter on the control's toggle opens it and moves focus to the first
+  layer's checkbox (MapML.js does so a task later).
+- Checking or unchecking a layer's or an extent's checkbox, with the
+  keyboard too, sets the element's `checked`, and leaves focus on the
+  checkbox and the layer's settings open.
+
+| Implementation   | Conforms?           |
+| ---------------- | ------------------- |
+| MapML.js         | yes (the reference) |
+| MapML-OpenLayers | yes                 |
+| MapML-MapLibre   | yes                 |
+
 ## Context menus: `data-id`
 
 Each menu item is a `<button>` with a `data-id`. The menus keep MapML.js's

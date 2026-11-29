@@ -2706,7 +2706,34 @@
       "notes": "Upstream ran the shared isVisible and zoomLimit suites (commented out here until the zoom buttons had data-testids) and extentProperty, and read Leaflet's SVG, in persistent contexts. Now every test loads its own page (D4), in the shared layers/general suites too (isVisible, zoomLimit and extentProperty rewritten, with a new general/open.js; staticTileLayer, templatedFeatures, templatedImageLayer and templatedTileLayer still call them, their isVisible/zoomLimit calls commented out until their own conversion). isVisible and zoomLimit replay upstream's clicks of the zoom buttons (data-testid), each test the clicks that lead to its state, waiting for each zoom. isVisible checks the layer is disabled and the layer control shows it with a disabled checkbox and an italic name (now said in CONTRACT.md 'Link elements'); zoomLimit judges the zoom buttons disabled natively or by aria-disabled (new CONTRACT.md 'Zoom limits'). extentProperty reads the fixture's first viewer, as upstream's selectors did. Upstream's 52 SVG paths of the remote layer: its 52 <map-feature>s are in its shadow root, and the map changes when it is unchecked. The `d` of the tilematrix, pcrs, tcrs and inline features' paths: each feature is styled in a colour nothing else has, with the other layers unchecked and the controls off, and where that colour is painted must be within 3px of upstream's path (all three paint within 1px). The inline feature's missing leaflet-interactive class: the pointer goes through it to a feature with a popup added beneath it, whose tooltip and popup it gets, and it gets no click (new in CONTRACT.md 'Feature elements'). Fixture: the four features carry a class naming their coordinate system, or inline, for the colours. Stays in CBMTILE (@CBMTILE): its coordinates and extents are CBMTILE's. Fixed MapML-OpenLayers: a feature without <map-properties> or a link took the pointer (its caption showed as the tooltip, it got the click, and the feature beneath opened no popup). Fixed MapML-MapLibre: such a feature got the click; and when a layer change narrowed the map's zoom range around the current zoom, the zoom button at the new limit stayed enabled, doing nothing, until the map moved. Checked: without the fixes the inline test fails on both, and the two zoom-out zoomLimit tests on MapML-MapLibre. Left to staticTileLayer: its extentProperty test fails on MapML-OpenLayers with the old suite as with the new (pcrs differing in the last digits). Superseded MapML-MapLibre tests/map-feature.spec.ts 'clicking a feature without <map-properties> does not open a content popup' (removed)."
     },
     "layers/layerControl.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "The layer control while its only layer is hidden, and keyboard toggling of a layer's and an extent's checkbox, which must leave focus on the checkbox. Upstream ran each describe in one persistent context (the second with slowMo 250) where each test went on from the state the previous one left, judged the control hidden by a Leaflet container's hidden attribute (quarantined as Leaflet-only), and pressed a fixed run of Tabs and Enters without checking where focus went. Now each test loads its own page (D4), in OSMTILE on upstream's fixture and again in CBMTILE (D3) on a new counterpart, layerControlCBMTILE.html; the fixture's tiles were tile.openstreetmap.org at z14, now the local OSMTILE tiles at z2 (D8). The control is judged by visibility; the keyboard walk is upstream's keys from the layer control's toggle (reached by Tab, not a fixed count of controls), with focus checked at each step. The slowMo hid that MapML.js focuses the first layer's checkbox a task after Enter (LayerControl _focusFirstLayer's setTimeout); the ports do it at once, and the check waits. New in CONTRACT.md: 'Layer control' (layers listed unless hidden, the order of a layer's buttons and settings, Enter focuses the first checkbox, toggling keeps focus and the settings open); all three conform. Moved in: MapML-OpenLayers test/hidden-toggle.test.js's remaining case (a hidden layer is listed only once unhidden, and unlisted when hidden again; deleted with its fixture), MapML-OpenLayers test/layer-control.test.js 'unchecking a layer hides its group' and MapML-MapLibre tests/smoke.spec.ts 'Clicking the layer checkbox hides and re-shows the raster layer' (now judged by pixels, D5), and MapML-MapLibre tests/smoke.spec.ts 'Toggling the extent checkbox does not collapse the open settings panel'; all deleted. No implementation changes.",
+      "results": {
+        "MapML.js": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@d25d95b",
+          "date": "2026-11-29"
+        },
+        "MapML-OpenLayers": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@ac8ebaf",
+          "date": "2026-11-29"
+        },
+        "MapML-MapLibre": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@61a0bd3",
+          "date": "2026-11-29"
+        }
+      }
     },
     "layers/layerLabel.test.js": {
       "status": "not-started"
@@ -3007,8 +3034,9 @@
         "notes": "Deleted with its fixture test/fixtures/viewer-in-shadow-root.html. Its toggleFullScreen() API tests and light-DOM button test had already gone (superseded by core/fullscreenControl.test.js); its two shadow-root tests (button and map menu enter and exit fullscreen, the button's title follows) are the spec's."
       },
       "test/hidden-toggle.test.js": {
-        "status": "pending",
-        "notes": "Its <map-extent> case was deleted: superseded by elements/map-extent/map-extent.test.js. Left: toggling a <map-layer>'s hidden adds and removes it from the layer control."
+        "status": "deleted",
+        "supersededBy": "layers/layerControl.test.js",
+        "notes": "Deleted with its fixture test/fixtures/hidden-toggle.html. Its <map-extent> case had gone to elements/map-extent/map-extent.test.js; its <map-layer> case (a hidden layer is listed only once unhidden, and unlisted when hidden again) is the spec's."
       },
       "test/history.test.js": {
         "status": "deleted",
@@ -3027,7 +3055,8 @@
         "notes": "Its menu labels and Escape checks moved into the spec; its mouse-open 'ArrowDown moves focus from Zoom to Copy' is superseded by the spec's MapML.js behaviour (no focus until the first ArrowDown). Its fixture test/fixtures/layer-control.html stays: other OpenLayers tests use it."
       },
       "test/layer-control.test.js": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Its 'unchecking a layer hides its group' was deleted: superseded by layers/layerControl.test.js (the layer's checkbox stops and restarts its drawing, by pixels). Left: OL class names and control order."
       },
       "test/layer-loadedmetadata.test.js": {
         "status": "pending"
@@ -3422,7 +3451,7 @@
       },
       "tests/smoke.spec.ts": {
         "status": "pending",
-        "notes": "Its 'history + reload' tests of the reload button (enabled after a move, click rewinds) and of back()/forward() were deleted: superseded by core/history.test.js, which took over the reload checks. 'moveend that does not change the view is not recorded' remains: it guards against a MapLibre no-op moveend, and MapML.js's _addToHistory has no such check. Its two core/layerAttributes ports (the layer control hidden while every layer is hidden; an author-set map-layer disabled is reset) were deleted: superseded by core/layerAttributes.test.js. Its 'Setting projection to an unknown value warns to the console' was deleted: superseded by elements/mapml-viewer/mapml-viewer-unknown-projection.test.js (the property now reports a page error, as MapML.js)."
+        "notes": "Its 'history + reload' tests of the reload button (enabled after a move, click rewinds) and of back()/forward() were deleted: superseded by core/history.test.js, which took over the reload checks. 'moveend that does not change the view is not recorded' remains: it guards against a MapLibre no-op moveend, and MapML.js's _addToHistory has no such check. Its two core/layerAttributes ports (the layer control hidden while every layer is hidden; an author-set map-layer disabled is reset) were deleted: superseded by core/layerAttributes.test.js. Its 'Setting projection to an unknown value warns to the console' was deleted: superseded by elements/mapml-viewer/mapml-viewer-unknown-projection.test.js (the property now reports a page error, as MapML.js). Its 'Clicking the layer checkbox hides and re-shows the raster layer' and 'Toggling the extent checkbox does not collapse the open settings panel' were deleted: superseded by layers/layerControl.test.js."
       },
       "tests/spearfish-wms-mapml-tile.spec.ts": {
         "status": "pending"
