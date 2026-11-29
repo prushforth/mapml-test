@@ -125,17 +125,21 @@ As in MapML.js (`LayerControl.js`, `createLayerControlForLayer.js`):
   settings hold the layer's opacity, then its extents (see "Extent
   elements"). A layer that becomes `hidden` leaves the list, and returns
   when it is no longer hidden.
+- A layer named by neither a `<map-title>` nor a `label` attribute has as
+  its `label` its viewer's locale's `dfLayer` ("Layer"; "Couche" in a
+  `lang="fr"` viewer), from the time it is ready (MapML.js `layer.js`
+  `_setLocalizedDefaultLabel`).
 - Enter on the control's toggle opens it and moves focus to the first
   layer's checkbox (MapML.js does so a task later).
 - Checking or unchecking a layer's or an extent's checkbox, with the
   keyboard too, sets the element's `checked`, and leaves focus on the
   checkbox and the layer's settings open.
 
-| Implementation   | Conforms?           |
-| ---------------- | ------------------- |
-| MapML.js         | yes (the reference) |
-| MapML-OpenLayers | yes                 |
-| MapML-MapLibre   | yes                 |
+| Implementation   | Conforms?                                                                                                                         |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                               |
+| MapML-OpenLayers | yes, since its `cross-port: layers/layerLabel` commit (an unnamed layer's `label` was `''`, and the layer control showed no name) |
+| MapML-MapLibre   | yes                                                                                                                               |
 
 ## Context menus: `data-id`
 
