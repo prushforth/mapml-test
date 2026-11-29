@@ -2611,7 +2611,34 @@
       }
     },
     "layers/clientTemplatedTileLayer.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream read the custom tiles' <p>s from Leaflet's .mapml-tile-group, in Leaflet's tile order. The fixture's tileloadstart listener now records each tile and its element (and gives the <p> margin:0;height:100%, so it fills its tile: the UA's p margin applies in the shadow root), and the spec checks the tiles announced (unordered, each once, with upstream's text), that each element covers its tile where the map's extent puts it, that a pan announces only new tiles, that past the link's native zoom its tiles are drawn scaled, and that unchecking the layer removes them and checking it announces them again. Runs in WGS84 (upstream's fixture) and OSMTILE (clientTemplatedTileLayerOSMTILE.html, same layer). New contract section 'Custom tiles: tileloadstart'; MapML-OpenLayers (CustomTileLayer, an ol/layer/Layer with a DOM render) and MapML-MapLibre (MapLibreCustomTileHandle, a DOM overlay laid out per frame) implemented it. Not tested: below the link's zoom range. With upstream's <map-meta name=zoom content=min=0>, MapML.js and MapML-OpenLayers take minZoom from the zoom input (their _getZoomBounds does metaMin || input min, and 0 is falsy) while MapML-MapLibre takes 0, as CONTRACT.md 'Layer extents' says; a pre-existing divergence, not this spec's.",
+      "results": {
+        "MapML.js": {
+          "passed": 6,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@24fc5a1",
+          "date": "2026-11-29"
+        },
+        "MapML-OpenLayers": {
+          "passed": 6,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@a4a7c21",
+          "date": "2026-11-29"
+        },
+        "MapML-MapLibre": {
+          "passed": 6,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@6a83285",
+          "date": "2026-11-29"
+        }
+      }
     },
     "layers/CustomProjectionLayers.test.js": {
       "status": "converted",

@@ -720,6 +720,38 @@ As in MapML.js (`map-link.js`):
 | MapML-OpenLayers | yes, since its `cross-port: elements/map-link/map-link-api` commit (no `zoomTo()`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | MapML-MapLibre   | yes, since its `cross-port: elements/map-link/map-link-api` commit (a zoom input its `tref` didn't name was ignored, so an image was drawn below its `min`; `extent.zoom` lacked the native zooms; `zoomTo()` fitted with MapLibre, kept within the link's zoom range, and could zoom in past where the link fits whole) and its `cross-port: elements/map-link/map-link-disabled` commit (a disabled link had an `extent`; a stylesheet colour MapLibre can't parse, e.g. `burgundy`, cost every rule of the stylesheet its colours) and its `cross-port: geojson/geojson2mapml` commit (a `<map-layer>` whose content was inline `<map-feature>`s or `<map-tile>`s, all out of view, wasn't `disabled`: only `<map-extent>`s counted) |
 
+## Custom tiles: `tileloadstart`
+
+As in MapML.js (`TemplatedTileLayer.createTile`; web-map-doc's map-link
+"Custom Rendering API"), a `<map-link rel="tile">` without a `tref`
+attribute is drawn by the author:
+
+- Its template references every input of its `<map-extent>` (MapML.js's
+  placeholder template), so its `extent`, zoom range and being in view are
+  those inputs' (see "Link elements"). It fetches nothing.
+- While it's in view, the link dispatches a `tileloadstart` `CustomEvent`
+  for each tile of the tile matrix covering the map, including tiles beyond
+  the link's `extent`: when the tile comes onto the map, not again while it
+  stays. `detail` has the tile's `x` (column), `y` (row), `zoom`, and
+  `appendTile(element)`, which puts `element` on the map in a box covering
+  that tile (the box is the containing block for a `height: 100%`).
+- The tiles are at the map's zoom, rounded, clamped to the link's native
+  zooms (its zoom input's `min`/`max`): beyond them the nearest native
+  zoom's tiles are drawn, scaled.
+- When the link is no longer drawn (its layer or extent unchecked, out of
+  view), its tiles leave the map; when it's drawn again they're announced
+  again. Only OSMTILE's columns wrap.
+
+The custom tiles are drawn above the map's other content in
+MapML-MapLibre, which can't put a DOM element between its WebGL layers,
+and not at all in its `globe` and `perspective` views.
+
+| Implementation   | Conforms?                                                                                                |
+| ---------------- | -------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                      |
+| MapML-OpenLayers | yes, since its `cross-port: layers/clientTemplatedTileLayer` commit (a link without `tref` drew nothing) |
+| MapML-MapLibre   | yes, since its `cross-port: layers/clientTemplatedTileLayer` commit (likewise)                           |
+
 ## Style elements: `<map-style media>`
 
 As in MapML.js (`map-style.js` `_registerMediaQuery`), a `<map-style>`'s
