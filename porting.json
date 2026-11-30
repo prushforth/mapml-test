@@ -2945,8 +2945,35 @@
       },
       "notes": "A layer with a tile extent and three query extents answered with the same six features: two identical (col3row3) and a third beside them (col4row3). Upstream opened one page in a persistent context (slowMo 250) where each test went on from the previous one, and read Leaflet DOM: the SVG path of the result drawn and the popup pane's children (three tests were quarantined as Leaflet-only). Now each test loads its own page (D4), in CBMTILE on upstream's fixture at upstream's places, and in OSMTILE (D3) on a new counterpart, multipleQueryExtentsOSMTILE.html, at places chosen the same way; results are read in order from the popup iframe; which links were queried is told by the requests, each query link's tref in both fixtures now carrying an extent=... marker (the server ignores it), and nothing queried also by no popup opening. Upstream's outside-all-extents test is split by side. Its 'above' click in CBMTILE, at (250, 50) after zoomTo(30, 98, 0), is off the Earth (CBMTILE's cone leaves a wedge above the pole unmapped: MapML.js takes the pixel to (-14.1, 80.7), MapML-MapLibre to a place inside col3row3), so the spec clicks the centre there, a place above the extents; CONTRACT.md Queries says specs don't click off the Earth. How a result's geometry is drawn (and the point drawn at the click for 'No Geometry') is left to layers/queryLink-leaflet. Fixed MapML-MapLibre: a click fetched the query links in view rather than those whose extent contains it (every test failed against a build without the fix: 1/18 and three requests at the overlap, requests outside every extent). That fix exposed layers/multipleHeterogeneousQueryExtents re-querying the centre after a popup had panned the map (MapML-MapLibre's popup opens below the click and pans the centre 18 degrees south, out of the extents); its query() now goes back to the fixture's view first. Not tested, a divergence: for a gcrs location input with min > max (col3row3's longitude, 115 to -44), MapML.js projects the corners as written while MapML-MapLibre sorts min and max first, so their col3row3 extents differ (and MapML-MapLibre's overlaps col4row3); no click here lands where they disagree."
     },
-    "layers/queryableMapExtent-leaflet.test.js": {
-      "status": "not-started"
+    "layers/queryableMapExtent.test.js": {
+      "status": "converted",
+      "notes": "Was quarantined as queryableMapExtent-leaflet.test.js. A remote <map-layer src> whose fetched document holds its only <map-extent>, with a <map-link rel=\"query\">: a click opens the query popup, with its 'Zoom to here' link, without page errors. Upstream counted the children of Leaflet's popup pane and found the zoom link by MapML.js's .mapml-zoom-link class, in a persistent context. Now the test loads its own page (D4), counts the visible .mapml-popup-content, finds the link by its role and name (CONTRACT.md \"Feature popups\") and, to know the popup holds the remote document's query response, also reads 1/6 and the first result ('Alabama') and checks one request to /data/query/us_map_query. It runs in OSMTILE on upstream's fixture and in CBMTILE (D3) on a new counterpart, queryableMapExtentCBMTILE.html + .mapml (differing only in projection; test/server.js serves the document as text/mapml, as for the original). No port-specific test covered a query link in a remote document. All three implementations already conformed.",
+      "results": {
+        "MapML.js": {
+          "passed": 2,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@168308d",
+          "date": "2026-11-30"
+        },
+        "MapML-OpenLayers": {
+          "passed": 2,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@d0e8b2b",
+          "date": "2026-11-30"
+        },
+        "MapML-MapLibre": {
+          "passed": 2,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@cc435f0",
+          "date": "2026-11-30"
+        }
+      }
     },
     "layers/queryFeatureCSFallback.test.js": {
       "status": "not-started"

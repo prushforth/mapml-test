@@ -71,6 +71,10 @@ const EXACT = {
     'layers/queryableMapExtent.mapml',
     'text/mapml'
   ],
+  '/layers/queryableMapExtentCBMTILE.mapml': [
+    'layers/queryableMapExtentCBMTILE.mapml',
+    'text/mapml'
+  ],
   '/data/query/html_query_response': [
     'data/tiles/cbmt/html_query_response.html',
     'text/html'
