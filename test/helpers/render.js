@@ -139,6 +139,52 @@ export function countPixelsOfColour(page, capture, colour, tolerance = 0) {
   return pixelPositions(page, [capture], { colour, tolerance, count: true });
 }
 
+/**
+ * How many pixels of `blended` aren't `over` drawn at `alpha` on `under`
+ * (alpha * over + (1 - alpha) * under), to within `tolerance` in every
+ * channel: 0 when a layer drawn at opacity `alpha` blends as CSS opacity
+ * does. All three are same-sized captures from the same run.
+ */
+export function countUnblendedPixels(
+  page,
+  blended,
+  over,
+  under,
+  alpha,
+  tolerance = 0
+) {
+  return page.evaluate(
+    async ({ captures, alpha, tolerance }) => {
+      const decode = async (b64) => {
+        const blob = await (await fetch(`data:image/png;base64,${b64}`)).blob();
+        const image = await createImageBitmap(blob);
+        const canvas = new OffscreenCanvas(image.width, image.height);
+        const context = canvas.getContext('2d');
+        context.drawImage(image, 0, 0);
+        return context.getImageData(0, 0, image.width, image.height).data;
+      };
+      const [b, o, u] = await Promise.all(captures.map(decode));
+      let n = 0;
+      for (let i = 0; i < b.length; i += 4) {
+        for (let channel = 0; channel < 3; channel++) {
+          const expected =
+            alpha * o[i + channel] + (1 - alpha) * u[i + channel];
+          if (Math.abs(b[i + channel] - expected) > tolerance) {
+            n++;
+            break;
+          }
+        }
+      }
+      return n;
+    },
+    {
+      captures: [blended, over, under].map((c) => c.toString('base64')),
+      alpha,
+      tolerance
+    }
+  );
+}
+
 // The positions of the pixels of captures[0] that differ from captures[1] by
 // more than `tolerance` in some channel, or, given a colour, that are within
 // `tolerance` of it in every channel; or, with `count`, how many there are.

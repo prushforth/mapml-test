@@ -134,12 +134,19 @@ As in MapML.js (`LayerControl.js`, `createLayerControlForLayer.js`):
 - Checking or unchecking a layer's or an extent's checkbox, with the
   keyboard too, sets the element's `checked`, and leaves focus on the
   checkbox and the layer's settings open.
+- A layer's opacity slider shows its `opacity` (1 without an `opacity`
+  attribute). Moving the slider sets `opacity` (MapML.js leaves the
+  attribute as it is); setting the attribute or the property moves the
+  slider in place, leaving the layer's settings open (MapML.js `MapLayer.js`
+  `changeOpacity`). The property ignores values outside 0 to 1. The layer
+  is drawn blended at that opacity over what is under it, as CSS `opacity`
+  blends.
 
-| Implementation   | Conforms?                                                                                                                         |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference)                                                                                                               |
-| MapML-OpenLayers | yes, since its `cross-port: layers/layerLabel` commit (an unnamed layer's `label` was `''`, and the layer control showed no name) |
-| MapML-MapLibre   | yes                                                                                                                               |
+| Implementation   | Conforms?                                                                                                                                                                                                       |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                                                                                                             |
+| MapML-OpenLayers | yes, since its `cross-port: layers/layerLabel` commit (an unnamed layer's `label` was `''`, and the layer control showed no name)                                                                               |
+| MapML-MapLibre   | yes, since its `cross-port: layers/layerOpacityAttribute` commit (setting `opacity` rebuilt the layer control to update the slider, which closed the layer's settings, and the slider with them, under the user) |
 
 ## Context menus: `data-id`
 

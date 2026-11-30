@@ -2766,7 +2766,34 @@
       }
     },
     "layers/layerOpacityAttribute.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "A <map-layer>'s opacity attribute sets its opacity, its layer-control opacity slider and how opaque it is drawn. Upstream opened one persistent context and read the slider through Leaflet's control DOM (that test was quarantined as Leaflet-only). Now each test loads its own page (D4), in CBMTILE on upstream's fixture and again in OSMTILE (D3) on a new counterpart, layerOpacityAttributeOSMTILE.html (500x500, whole-world local tiles at z1); the slider is found by role in the layer's settings. Added: the drawing is judged by pixels against captures of the same map in the same run: opacity 0 draws as the unchecked layer, 1 draws something, and the initial 0.8 is, pixel for pixel, 0.8 of the opaque drawing over 0.2 of the unchecked one (to within 3 per channel; new helper countUnblendedPixels in test/helpers/render.js). Moved in: MapML-OpenLayers test/layer-opacity.test.js (no attribute means opacity 1; changing the attribute, or the property, later; the slider moving the layer's opacity, here by ArrowLeft on the focused slider) and the two <map-layer> tests of MapML-MapLibre tests/opacity-attribute.spec.ts (the attribute reflected on the element and in its slider). Added: the property sets the attribute and ignores values outside 0 to 1 (MapML.js's setter). Not asserted: the attribute after the slider moves (MapML.js leaves it; the ports may differ). CONTRACT.md 'Layer control' gains the opacity slider and drawing. Fixed MapML-MapLibre: setting opacity (attribute or property) rebuilt the whole layer control to refresh the slider, which closed the layer's open settings, and the slider with them; it now sets the slider's value in place, as MapML.js's changeOpacity does. Its <map-extent> slider has the same rebuild, left for layers/multipleExtentsOpacity.",
+      "results": {
+        "MapML.js": {
+          "passed": 16,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@6f56628",
+          "date": "2026-11-30"
+        },
+        "MapML-OpenLayers": {
+          "passed": 16,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@ea4bebb",
+          "date": "2026-11-30"
+        },
+        "MapML-MapLibre": {
+          "passed": 16,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@5a851a9",
+          "date": "2026-11-30"
+        }
+      }
     },
     "layers/mixedLayer-zindex-rendering.test.js": {
       "status": "not-started"
@@ -3089,7 +3116,9 @@
         "status": "pending"
       },
       "test/layer-opacity.test.js": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "layers/layerOpacityAttribute.test.js",
+        "notes": "The initial attribute on the property, a layer without it at 1, later attribute and property changes, and the slider matching and moving the layer's opacity are in layers/layerOpacityAttribute.test.js, judged by the property, the slider found by role and the drawing by pixels instead of OL's group opacity. Fixture layer-opacity.html deleted with it."
       },
       "test/layer-reorder.test.js": {
         "status": "deleted",
@@ -3445,7 +3474,8 @@
         "status": "pending"
       },
       "tests/opacity-attribute.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Its two <map-layer> tests (the attribute reflected on the element and in its slider) moved to layers/layerOpacityAttribute.test.js and were deleted; its <map-extent> tests are for layers/multipleExtentsOpacity.test.js."
       },
       "tests/pmtiles.spec.ts": {
         "status": "pending"
