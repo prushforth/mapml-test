@@ -2886,7 +2886,34 @@
       }
     },
     "layers/multipleHeterogeneousQueryExtents.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "results": {
+        "MapML.js": {
+          "passed": 12,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@dec16b7",
+          "date": "2026-11-30"
+        },
+        "MapML-OpenLayers": {
+          "passed": 12,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@d0e8b2b",
+          "date": "2026-11-30"
+        },
+        "MapML-MapLibre": {
+          "passed": 12,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@0129ac9",
+          "date": "2026-11-30"
+        }
+      },
+      "notes": "A layer with a tile extent and two query extents, answered with text/html and text/mapml (six features). Upstream opened one page in a persistent context (slowMo 250) where each test went on from the previous one, checked only the first result (and, after the drag, the last), and read Leaflet DOM: the layer control fieldsets by position and the overlay and popup panes (the last two tests were quarantined as Leaflet-only). Now each test loads its own page (D4), in CBMTILE on upstream fixture and in OSMTILE (D3) on a new counterpart, multipleHeterogeneousQueryExtentsOSMTILE.html, whose MapML response is a new data/tiles/osmtile/us_map_query_osmtile.mapml (upstream us_map_query.mapml in OSMTILE, its pcrs/tcrs/tilematrix shapes redrawn over the US). Every result is read in order from the popup iframe, paging with Next Feature; the layer control is used by role and name (extents dragged by their names, as core/drag); that nothing was queried is judged by the requests made and no popup opening. Upstream third test is split in three: an unchecked layer, an unchecked extent and a removed extent (its Remove Sub-layer button) are not queried. Added: an extent checked again is queried again (moved in from MapML-MapLibre tests/wms-query.spec.ts), and only the top queryable layer is queried, the one below once it is unchecked. CONTRACT.md: new Queries section (the top queryable layer, which links, results in link DOM order, .mapml-feature-count); Extent elements: the extent remove button. Fixed MapML-MapLibre: a click queried the query links of every checked layer instead of only the top queryable layer (observed in a probe page with a second queryable layer on top: MapML.js and MapML-OpenLayers 1/6 and one request, MapML-MapLibre 1/13 and three requests; the new test failed against a build without the fix with 1/8). Fixed MapML-MapLibre: paging a query popup with Next Feature left its close button named \"×\" instead of \"Close popup\" (MapLibre GL labels the button only when the popup is first shown, and setDOMContent rebuilds it; observed in the failure snapshot of the moved-in re-check test, at 6/6); CONTRACT.md Feature popups records it. Not fixed, by its source: MapML-MapLibre fetches the query links in view rather than those whose extent contains the click; layers/multipleQueryExtents covers that case."
     },
     "layers/multipleQueryExtents.test.js": {
       "status": "not-started"
@@ -3635,7 +3662,7 @@
       },
       "tests/wms-query.spec.ts": {
         "status": "pending",
-        "notes": "Its 'Focus Controls button after query closes the popup and focuses the zoom-in control' test (a parity port of upstream's) was deleted, superseded by core/focusControls.test.js. Its 'globe view: WMS I/J stays consistent with the Mercator BBOX' test was deleted, superseded by mapml-viewer/viewAttribute.test.js (which clicks the map centre rather than a projected point)."
+        "notes": "Its 'Focus Controls button after query closes the popup and focuses the zoom-in control' test (a parity port of upstream's) was deleted, superseded by core/focusControls.test.js. Its 'globe view: WMS I/J stays consistent with the Mercator BBOX' test was deleted, superseded by mapml-viewer/viewAttribute.test.js (which clicks the map centre rather than a projected point). Its tests two overlapping rel=\"query\" links fire independent requests on one click, two overlapping queryable links → popup aggregates features from BOTH into a single 1/N counter, unchecked <map-extent> → its query links do NOT fire on click, and unchecked parent <map-layer> → its query links do NOT fire were deleted, superseded by layers/multipleHeterogeneousQueryExtents.test.js (the re-check of the extent moved in). Its fixture, demo/wms-query.html, now has one layer (lyr-query) holding the two query extents (ext-mapij, ext-gcrs): only the top queryable layer is queried, as in MapML.js, so its aggregation tests need the links in one layer."
       },
       "tests/wms-tile-mapml.spec.ts": {
         "status": "pending"

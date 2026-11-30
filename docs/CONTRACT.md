@@ -313,6 +313,31 @@ MapML-OpenLayers and MapML.js took from it. It works the same on
   MapML.js draws its disabled buttons (mapml.css): in `#bbb` on a `#f4f4f4`
   background, with a `not-allowed` cursor.
 
+## Queries: `<map-link rel="query">`
+
+As in MapML.js (`QueryHandler`, `MapLayer.getQueryTemplates`), a click on
+the map (or Space or Enter, see "Query crosshair") queries the top queryable
+layer: the last `<map-layer>` in DOM order that is `queryable()` (checked,
+not `hidden`, with a checked `<map-extent>` holding a `<map-link
+rel="query">` that isn't disabled), whether or not the click is where its
+links are. The layers below it are not queried.
+
+- Each query link in a checked `<map-extent>` of that layer whose `extent`
+  contains the clicked location, at a zoom within its `zoom`, is fetched;
+  the links of an unchecked or removed extent are not.
+- The results are shown in one popup (see "Feature popups"), in the links'
+  DOM order, whatever order the responses arrive in: a `text/mapml`
+  response gives one result per `<map-feature>`, a `text/html` response one
+  result, the document. The popup shows one result at a time, its
+  `.mapml-feature-count` reading `{n}/{total}`, and Next Feature pages
+  through them.
+
+| Implementation   | Conforms?                                                                                                                                                                                                                                                       |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                                                                                                                                                             |
+| MapML-OpenLayers | yes                                                                                                                                                                                                                                                             |
+| MapML-MapLibre   | yes, since its `cross-port: layers/multipleHeterogeneousQueryExtents` commit (it queried the query links of every checked layer); except that, by its source, it fetches the links in view rather than those whose `extent` contains the click (not yet tested) |
+
 ## Query crosshair: `.mapml-crosshair`
 
 As in MapML.js (`Crosshair.js`), each viewer has, in its shadow root, a
@@ -389,11 +414,11 @@ that order. As in MapML.js (`MapLayer._attachSkipButtons`):
   "Tab order" under "Controls"): zoom in, or with the controls off, the
   attribution's toggle, whether it is expanded or not.
 
-| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference), since its `cross-port: core/popupTabNavigation` commit (Focus Controls focused the first visible `<a>` among the controls: with the controls off, a link in the expanded attribution, or, collapsed, nothing, losing focus to the page); except that it closes a popup whose `<map-link rel="features">` is fetched again (Leaflet closes the popup of a layer it removes; `test.fixme` in core/popupTabNavigation)                                                                                                                                                                   |
-| MapML-OpenLayers | yes, since its `cross-port: core/popupTabNavigation` commit (its close button came first in the popup, only Escape left it, and Focus Controls, with the controls off, skipped the attribution's toggle) and its `cross-port: features/mapFeature` commit (a click on the map within 250 ms of a click in a popup or on a control was a double-click, which zoomed in) and its `cross-port: contract — Zoom to here` commit ("Zoom to here" left focus on the page, and did nothing once a move had fetched its feature again)                                                                             |
-| MapML-MapLibre   | yes, since its `cross-port: core/popupTabNavigation` commit (Previous and Next Feature did nothing in a feature's popup, and Focus Controls, with the controls off, left focus on the map) and its `cross-port: features/mapFeature` commit (the popup began with an `<h3>` of the feature's caption, and "Zoom to here" went to the feature's native zoom instead of calling its `zoomTo()`) and its `cross-port: contract — Zoom to here` commit (`.mapml-popup-content` also held the link and navigation bar, the link was left-aligned, and it did nothing once a move had fetched its feature again) |
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference), since its `cross-port: core/popupTabNavigation` commit (Focus Controls focused the first visible `<a>` among the controls: with the controls off, a link in the expanded attribution, or, collapsed, nothing, losing focus to the page); except that it closes a popup whose `<map-link rel="features">` is fetched again (Leaflet closes the popup of a layer it removes; `test.fixme` in core/popupTabNavigation)                                                                                                                                                                                                                                                                                                |
+| MapML-OpenLayers | yes, since its `cross-port: core/popupTabNavigation` commit (its close button came first in the popup, only Escape left it, and Focus Controls, with the controls off, skipped the attribution's toggle) and its `cross-port: features/mapFeature` commit (a click on the map within 250 ms of a click in a popup or on a control was a double-click, which zoomed in) and its `cross-port: contract — Zoom to here` commit ("Zoom to here" left focus on the page, and did nothing once a move had fetched its feature again)                                                                                                                                                                                                          |
+| MapML-MapLibre   | yes, since its `cross-port: core/popupTabNavigation` commit (Previous and Next Feature did nothing in a feature's popup, and Focus Controls, with the controls off, left focus on the map) and its `cross-port: features/mapFeature` commit (the popup began with an `<h3>` of the feature's caption, and "Zoom to here" went to the feature's native zoom instead of calling its `zoomTo()`) and its `cross-port: contract — Zoom to here` commit (`.mapml-popup-content` also held the link and navigation bar, the link was left-aligned, and it did nothing once a move had fetched its feature again) and its `cross-port: layers/multipleHeterogeneousQueryExtents` commit (paging a query popup left its close button named "×") |
 
 ## Keyboard shortcuts dialog: `dialog.shortcuts-dialog`
 
@@ -646,8 +671,10 @@ in a `<map-layer src>`'s shadow root alike:
 
 - The layer control lists a layer's extents in the layer's settings, each
   as a group named with the extent's `label`, holding a checkbox of the same
-  name. It lists those that aren't `hidden`, in their DOM order, whatever
-  the order they were unhidden in.
+  name and a remove button (the locale's `lmRemoveExtent`, "Remove
+  Sub-layer") that removes the `<map-extent>` from its layer. It lists those
+  that aren't `hidden`, in their DOM order, whatever the order they were
+  unhidden in.
 - `label` returns the `label` attribute, else the locale's `dfExtent`
   ("Sub-layer"). The layer control follows changes to it.
 - `hidden` only takes the extent out of the layer control: a hidden extent
