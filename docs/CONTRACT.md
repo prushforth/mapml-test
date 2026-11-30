@@ -324,19 +324,28 @@ links are. The layers below it are not queried.
 
 - Each query link in a checked `<map-extent>` of that layer whose `extent`
   contains the clicked location, at a zoom within its `zoom`, is fetched;
-  the links of an unchecked or removed extent are not.
+  the links of an unchecked or removed extent are not. Where the links are
+  in view doesn't matter: a click outside every link's `extent` fetches
+  nothing and opens no popup. A click where the projection maps no place
+  (e.g. above CBMTILE's pole, in the wedge its cone leaves unmapped) has no
+  location; where each implementation takes it to be differs, so specs
+  don't click there.
 - The results are shown in one popup (see "Feature popups"), in the links'
   DOM order, whatever order the responses arrive in: a `text/mapml`
   response gives one result per `<map-feature>`, a `text/html` response one
   result, the document. The popup shows one result at a time, its
   `.mapml-feature-count` reading `{n}/{total}`, and Next Feature pages
   through them.
+- Whether, and how far, opening the popup pans the map to show it is the
+  implementation's (MapML.js often doesn't, MapML-OpenLayers and
+  MapML-MapLibre pan differently), so a spec that queries a place again
+  after a popup has opened goes back there first.
 
-| Implementation   | Conforms?                                                                                                                                                                                                                                                       |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference)                                                                                                                                                                                                                                             |
-| MapML-OpenLayers | yes                                                                                                                                                                                                                                                             |
-| MapML-MapLibre   | yes, since its `cross-port: layers/multipleHeterogeneousQueryExtents` commit (it queried the query links of every checked layer); except that, by its source, it fetches the links in view rather than those whose `extent` contains the click (not yet tested) |
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                    |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                                                                                                                                                                          |
+| MapML-OpenLayers | yes                                                                                                                                                                                                                                                                          |
+| MapML-MapLibre   | yes, since its `cross-port: layers/multipleHeterogeneousQueryExtents` commit (it queried the query links of every checked layer) and its `cross-port: layers/multipleQueryExtents` commit (it fetched the links in view rather than those whose `extent` contains the click) |
 
 ## Query crosshair: `.mapml-crosshair`
 

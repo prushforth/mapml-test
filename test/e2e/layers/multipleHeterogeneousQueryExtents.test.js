@@ -29,9 +29,17 @@ import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
 import { trackRequests } from '../../helpers/render.js';
 
+// Each fixture, and its view, where both query extents are in the middle.
+const CENTRE = { lat: 40.59994213516742, lon: -102.62078167264747 };
 const PROJECTIONS = {
-  CBMTILE: 'multipleHeterogeneousQueryExtents.html',
-  OSMTILE: 'multipleHeterogeneousQueryExtentsOSMTILE.html'
+  CBMTILE: {
+    file: 'multipleHeterogeneousQueryExtents.html',
+    view: { ...CENTRE, zoom: 2 }
+  },
+  OSMTILE: {
+    file: 'multipleHeterogeneousQueryExtentsOSMTILE.html',
+    view: { ...CENTRE, zoom: 3 }
+  }
 };
 
 const LAYER = 'Multiple Heterogeneous Query Extents';
@@ -62,8 +70,21 @@ async function open(page, file) {
   await viewer(page).evaluate((v) => v.whenLayersReady());
 }
 
-// Click the middle of the map, where both query extents are, as upstream.
-async function query(page) {
+// Click the middle of the fixture's view, where both query extents are, as
+// upstream. Opening a popup may have panned the map to show it (each
+// implementation pans its own way), so go back there first.
+async function query(page, { lat, lon, zoom }) {
+  await viewer(page).evaluate(
+    (v, { lat, lon, zoom }) => {
+      const near = (a, b) => Math.abs(+a - b) < 1e-4;
+      if (near(v.lat, lat) && near(v.lon, lon) && +v.zoom === zoom) return;
+      return new Promise((resolve) => {
+        v.addEventListener('map-moveend', () => resolve(), { once: true });
+        v.zoomTo(lat, lon, zoom);
+      });
+    },
+    { lat, lon, zoom }
+  );
   await viewer(page).click();
 }
 
@@ -140,7 +161,7 @@ async function dragDown(page, name) {
   await page.mouse.up();
 }
 
-for (const [projection, file] of Object.entries(PROJECTIONS)) {
+for (const [projection, { file, view }] of Object.entries(PROJECTIONS)) {
   test.describe(
     `Multiple Extent Queries with heterogeneous response content types (${projection})`,
     { tag: `@${projection}` },
@@ -154,7 +175,7 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
       test('Query multiple overlapping extents which return heterogeneous document types (text/mapml, text/html)', async ({
         page
       }) => {
-        await query(page);
+        await query(page, view);
         await expectResults(page, [...HTML_RESULTS, ...MAPML_RESULTS]);
       });
 
@@ -166,7 +187,7 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
         await expect.poll(() => listed(page)).toEqual([TILES, MAPML, HTML]);
         expect(await domOrder(page)).toEqual([TILES, MAPML, HTML]);
 
-        await query(page);
+        await query(page, view);
         await expectResults(page, [...MAPML_RESULTS, ...HTML_RESULTS]);
       });
 
@@ -180,7 +201,7 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
         await expect(layerBox).not.toBeChecked();
         await expect(layerEl(page)).not.toHaveAttribute('checked');
 
-        await query(page);
+        await query(page, view);
         // a query would have been fetched by now
         await page.waitForTimeout(1000);
         expect(requests.urls).toEqual([]);
@@ -189,7 +210,7 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
         await openSettings(page);
         await layerBox.click();
         await expect(layerBox).toBeChecked();
-        await query(page);
+        await query(page, view);
         await expectResults(page, [...HTML_RESULTS, ...MAPML_RESULTS]);
       });
 
@@ -202,7 +223,7 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
         await extentBox.click();
         await expect(extentBox).not.toBeChecked();
 
-        await query(page);
+        await query(page, view);
         await expectResults(page, MAPML_RESULTS);
         expect(requests.count(/html_query_response/)).toBe(0);
 
@@ -211,7 +232,7 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
         await openSettings(page);
         await extentBox.click();
         await expect(extentBox).toBeChecked();
-        await query(page);
+        await query(page, view);
         await expectResults(page, [...HTML_RESULTS, ...MAPML_RESULTS]);
       });
 
@@ -224,7 +245,7 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
         await expect(extentGroup(page, HTML)).toHaveCount(0);
         expect(await domOrder(page)).toEqual([TILES, MAPML]);
 
-        await query(page);
+        await query(page, view);
         await expectResults(page, MAPML_RESULTS);
         expect(requests.count(/html_query_response/)).toBe(0);
       });
@@ -232,19 +253,16 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
       test('Only the top queryable layer is queried', async ({ page }) => {
         const requests = trackRequests(page, QUERIES);
         // a copy of the layer, with only its HTML query extent, on top
-        await viewer(page).evaluate(
-          async (v, html) => {
-            const top = v.querySelector('map-layer').cloneNode(true);
-            top.setAttribute('label', 'Top');
-            for (const e of top.querySelectorAll('map-extent')) {
-              if (e.getAttribute('label') !== html) e.remove();
-            }
-            v.appendChild(top);
-            await top.whenReady();
-          },
-          HTML
-        );
-        await query(page);
+        await viewer(page).evaluate(async (v, html) => {
+          const top = v.querySelector('map-layer').cloneNode(true);
+          top.setAttribute('label', 'Top');
+          for (const e of top.querySelectorAll('map-extent')) {
+            if (e.getAttribute('label') !== html) e.remove();
+          }
+          v.appendChild(top);
+          await top.whenReady();
+        }, HTML);
+        await query(page, view);
         await expectResults(page, HTML_RESULTS);
         expect(requests.count(/us_map_query/)).toBe(0);
 
@@ -255,7 +273,7 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
           .locator('map-layer[label="Top"]')
           .evaluate((l) => (l.checked = false));
         requests.clear();
-        await query(page);
+        await query(page, view);
         await expectResults(page, [...HTML_RESULTS, ...MAPML_RESULTS]);
         expect(requests.count(/html_query_response/)).toBe(1);
       });
