@@ -130,7 +130,9 @@ As in MapML.js (`LayerControl.js`, `createLayerControlForLayer.js`):
   `lang="fr"` viewer), from the time it is ready (MapML.js `layer.js`
   `_setLocalizedDefaultLabel`).
 - Enter on the control's toggle opens it and moves focus to the first
-  layer's checkbox (MapML.js does so a task later).
+  layer's checkbox (MapML.js does so a task later). Hovering the control
+  opens it and leaves focus where it is, so the map, if it had focus,
+  still pans with the arrow keys.
 - Checking or unchecking a layer's or an extent's checkbox, with the
   keyboard too, sets the element's `checked`, and leaves focus on the
   checkbox and the layer's settings open.
@@ -142,11 +144,11 @@ As in MapML.js (`LayerControl.js`, `createLayerControlForLayer.js`):
   is drawn blended at that opacity over what is under it, as CSS `opacity`
   blends.
 
-| Implementation   | Conforms?                                                                                                                                                                                                       |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference)                                                                                                                                                                                             |
-| MapML-OpenLayers | yes, since its `cross-port: layers/layerLabel` commit (an unnamed layer's `label` was `''`, and the layer control showed no name)                                                                               |
-| MapML-MapLibre   | yes, since its `cross-port: layers/layerOpacityAttribute` commit (setting `opacity` rebuilt the layer control to update the slider, which closed the layer's settings, and the slider with them, under the user) |
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                             |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                                                                                                                                                                                                                                   |
+| MapML-OpenLayers | yes, since its `cross-port: layers/layerLabel` commit (an unnamed layer's `label` was `''`, and the layer control showed no name) and its `cross-port: layers/multipleExtents` commit (hovering the control moved focus to the first layer's checkbox)                                                                                |
+| MapML-MapLibre   | yes, since its `cross-port: layers/layerOpacityAttribute` commit (setting `opacity` rebuilt the layer control to update the slider, which closed the layer's settings, and the slider with them, under the user) and its `cross-port: layers/multipleExtents` commit (hovering the control moved focus to the first layer's checkbox) |
 
 ## Context menus: `data-id`
 
@@ -654,6 +656,15 @@ in a `<map-layer src>`'s shadow root alike:
   checkbox reflects it, including a change made while the extent was hidden,
   and checking the checkbox sets it. An extent removed from its layer stops
   drawing, and one added draws.
+- The extent's opacity slider in the layer control (in its settings) draws
+  what the extent's links draw at that opacity, composed with its layer's,
+  blended over what is under it as CSS `opacity` blends (MapML.js
+  `createLayerControlForExtent.js`: it doesn't set `opacity`). Unchecking
+  and checking the extent or its layer again draws it as before, at the
+  same opacity.
+- Dragging an extent by its name in the layer control moves the
+  `<map-extent>` among its layer's extents (in the DOM), and it draws in its
+  new place (see "Drawing order").
 - An extent whose `units` name no defined projection waits for one to be
   defined (`defineCustomProjection`; MapML.js waits 5 seconds), then
   reports the uncaught error `Undefined projection:<units>` (a page error),
@@ -676,11 +687,11 @@ in a `<map-layer src>`'s shadow root alike:
   `null`. `name` is case-insensitive and only `extent`, `zoom` and `cs` are
   looked up; for any other name it returns nothing (MapML.js: `undefined`).
 
-| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                              |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference); a `<map is="web-map">` in a shadow root since its `cross-port: elements/map-extent/map-extent-in-shadow-root` commit (it sized the document's first web-map instead of itself, so a web-map found only in a shadow root threw before drawing anything)                                                                                                            |
-| MapML-OpenLayers | yes, since its `cross-port: elements/map-extent/map-extent-api` commit (`getMeta()` returned `undefined` when nothing matched) and its `cross-port: elements/map-extent/map-extent` commit (an extent without `label` was named by its `units`, a change of `label` didn't reach the layer control, and `units` naming no projection threw a `TypeError` instead)                      |
-| MapML-MapLibre   | yes, since its `cross-port: elements/map-extent/map-extent-api` commit (`zoomTo()` kept the zoom within the extent's zoom range, cutting off an extent that fits only below it) and its `cross-port: elements/map-extent/map-extent` commit (`units` naming no projection was reported by nothing) and its `cross-port: layers/CustomProjectionLayers` commit (it reported it at once) |
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference); a `<map is="web-map">` in a shadow root since its `cross-port: elements/map-extent/map-extent-in-shadow-root` commit (it sized the document's first web-map instead of itself, so a web-map found only in a shadow root threw before drawing anything)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| MapML-OpenLayers | yes, since its `cross-port: elements/map-extent/map-extent-api` commit (`getMeta()` returned `undefined` when nothing matched) and its `cross-port: elements/map-extent/map-extent` commit (an extent without `label` was named by its `units`, a change of `label` didn't reach the layer control, and `units` naming no projection threw a `TypeError` instead)                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| MapML-MapLibre   | yes, since its `cross-port: elements/map-extent/map-extent-api` commit (`zoomTo()` kept the zoom within the extent's zoom range, cutting off an extent that fits only below it) and its `cross-port: elements/map-extent/map-extent` commit (`units` naming no projection was reported by nothing) and its `cross-port: layers/CustomProjectionLayers` commit (it reported it at once) and its `cross-port: layers/multipleExtents` commit (an extent's opacity didn't reach its templated features, which also lost their layer's opacity when it was checked again, and an extent dragged in the layer control kept drawing in its old place); but it fades a feature's fill and outline separately (MapLibre has no group opacity), so where an outline overlaps its fill the fill shows through |
 
 ## Input elements: `<map-input>`
 
@@ -740,8 +751,9 @@ As in MapML.js (`map-link.js`):
   of whose content (`<map-extent>`s, `<map-feature>`s, `<map-tile>`s) is
   disabled or out of view is `disabled` too (MapML.js `_validateDisabled`).
   The layer control shows it: a disabled layer's or extent's checkbox is
-  disabled and its name is in italics (MapML.js
-  `toggleLayerControlDisabled`).
+  disabled and its name is in italics, as are its opacity slider (disabled)
+  and its `Opacity` heading (in italics); its buttons (remove, settings)
+  stay enabled (MapML.js `toggleLayerControlDisabled`).
 - `getMapEl()` returns its viewer (`<mapml-viewer>` or `<map is="web-map">`),
   and `getLayerEl()` its `<map-layer>`, for an inline link and for one in a
   `<map-layer src>`'s shadow root, in a `<map-extent>` or not, also when the
@@ -909,9 +921,32 @@ in MapML.js's order: tile (`i`, `j`), tilematrix (`column`, `row`), map
 (`i`, `j`), tcrs (`x`, `y`), pcrs (`easting`, `northing`, two decimals) and
 gcrs (`lon`, `lat`, six decimals), each `<th>` plus `<td>`s, filled in for
 the pointer's position as it moves over the map. The panel is removed when
-debug mode is turned off. What else debug mode draws (a tile grid, each
-checked layer's bounds, their union, the projection centre) belongs to the
-renderer, so specs judge it by pixels.
+debug mode is turned off. What else debug mode draws (a tile grid, bounds
+rectangles, the projection centre) belongs to the renderer, so specs judge
+it by pixels.
+
+The bounds rectangles are those of what each checked `<map-layer>` draws,
+as MapML.js (`DebugOverlay.js`) draws one for each map layer with bounds:
+
+- one for each `tile`, `image` and `features` link that isn't `disabled`
+  in each of the layer's `<map-extent>`s that is `checked` and not
+  `disabled` (MapML.js `map-extent._handleChange`), hidden ones included,
+  on the link's `extent` (MapML.js also draws one for each run of features
+  a link has fetched, on the same bounds);
+- one for each run of the layer's own `<map-feature>`s or `<map-tile>`s
+  (as in "Drawing order"), on the run's bounds.
+
+They are drawn when debug mode is turned on and when a layer is checked or
+unchecked. MapML.js doesn't redraw them when an extent is checked or
+unchecked, so specs turn debug mode off and on again to see the change.
+(MapML.js also draws the union of the layers' bounds while movement
+announcements are on; MapML-OpenLayers and MapML-MapLibre always do.)
+
+| Implementation   | Conforms?                                                                                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| MapML.js         | yes (the reference)                                                                                                                                          |
+| MapML-OpenLayers | yes, since its `cross-port: layers/multipleExtents` commit (it drew one rectangle on each checked layer's `extent`, so unchecking an extent changed nothing) |
+| MapML-MapLibre   | yes, since its `cross-port: layers/multipleExtents` commit (it drew one rectangle on each checked layer's `extent`, so unchecking an extent changed nothing) |
 
 ## Custom projections: `defineCustomProjection`
 

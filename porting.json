@@ -2826,7 +2826,34 @@
       }
     },
     "layers/multipleExtents.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "results": {
+        "MapML.js": {
+          "passed": 30,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@3949a4b",
+          "date": "2026-11-30"
+        },
+        "MapML-OpenLayers": {
+          "passed": 30,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@2008a72",
+          "date": "2026-11-30"
+        },
+        "MapML-MapLibre": {
+          "passed": 28,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 2,
+          "build": "cross-port-tests@3a1b740",
+          "date": "2026-11-30"
+        }
+      },
+      "notes": "A layer with a tile extent and a features extent, beside a layer with a hidden image extent. Upstream ran each describe in one persistent context (slowMo 500) where each test went on from the previous one's state, and read Leaflet's DOM: layer-control fieldsets by position, layer containers' count, z-index and opacity, and the debug overlay's SVG paths (most tests quarantined as Leaflet-only). Now each test loads its own page (D4), in CBMTILE on upstream's fixture and in OSMTILE (D3) on a new counterpart, multipleExtentsOSMTILE.html (features in data/tiles/osmtile/multipleExtents_features.mapml), placed so the same moves (7 and 8 ArrowDowns, zoomTo) lead to the same states. The layer control is used by role and name, and closed (pointer off the map) before the map is captured; the map is judged by pixels in a region the tiles cover and a feature overlaps: each extent draws, an extent at opacity 0.5 (its slider clicked, as upstream) blends as CSS opacity, unchecking and checking an extent or the layer draws as before, the opaque tiles dragged above the features look like tiles alone. Debug mode is judged in a strip along the features link's left edge, with tiles, images and features not fetched: a line runs down it, and goes and comes back with the extent (debug turned off and on, as upstream). Added: moving back into bounds enables everything again, and an extent out of its zoom range is disabled in bounds (from MapML-OpenLayers test/disabled-cascade.test.js); a strict blend test for the features extent, fixme for MapML-MapLibre, which fades fills and outlines separately. CONTRACT.md: 'Debug mode' now says which bounds are drawn (one per enabled extent's link and per run of a layer's own content, as MapML.js; MapML-OpenLayers and MapML-MapLibre drew one per layer, so unchecking an extent changed nothing: fixed in both); 'Layer control': hovering leaves focus where it is (both ports moved it to the first checkbox, so the map stopped panning with the arrow keys: fixed); 'Link elements': a disabled layer's or extent's slider is disabled and its Opacity heading italic, buttons stay enabled; 'Extent elements': extent opacity and drag. Fixed MapML-MapLibre: an extent's opacity didn't reach its templated features, they lost their layer's opacity when it was checked again, and an extent dragged in the layer control kept drawing in its old place."
     },
     "layers/multipleExtentsOpacity.test.js": {
       "status": "not-started"
@@ -3072,8 +3099,9 @@
         "supersededBy": "core/debugMode.test.js"
       },
       "test/disabled-cascade.test.js": {
-        "status": "pending",
-        "notes": "Its \"an author-set disabled attribute is reset by validation on move\" test was deleted: superseded by core/layerAttributes.test.js. The rest (the layer/extent/link cascade) remains."
+        "status": "deleted",
+        "supersededBy": "layers/multipleExtents.test.js",
+        "notes": "Deleted with its fixture test/fixtures/disabled-cascade.html. Its author-set disabled test had already gone to core/layerAttributes.test.js and its queryable-out-of-bounds case is in elements/map-link/map-link.test.js; moving back into bounds and an extent out of its zoom range moved into the spec, which covers one extent out of bounds and all of them."
       },
       "test/domApi-HTMLLayerElement.test.js": {
         "status": "deleted",
@@ -3093,8 +3121,9 @@
         "status": "pending"
       },
       "test/extent-reorder.test.js": {
-        "status": "pending",
-        "notes": "Its 'reordering the <map-extent> elements in the DOM re-renders in order' test was deleted: superseded by layers/mixedLayer-zindex-rendering.test.js ('DOM order change affects z-index rendering'). Left: the layer-control drags of extents, for layers/multipleExtents."
+        "status": "deleted",
+        "supersededBy": "layers/multipleExtents.test.js",
+        "notes": "Deleted with its fixture test/fixtures/extent-reorder.html. Its drags of an extent down and back up in the layer control are in the spec, which judges the drawing order by pixels."
       },
       "test/feature-a11y.test.js": {
         "status": "pending",
@@ -3391,7 +3420,7 @@
       },
       "tests/layer-reorder.spec.ts": {
         "status": "pending",
-        "notes": "Its pointer drags of layers (drop outside the control, single-step swap, check-cycling after a move, MapML.js #955) are covered by core/drag.test.js, its extent drags by elements/map-extent/map-extent-checked-ordering.test.js. Its 'async-loaded layer respects DOM z-order' tests (a <map-layer>/<map-extent> inserted after load draws in DOM order) were deleted: superseded by layers/mixedLayer-zindex-rendering.test.js. Still only here: applyLayerReorder/applyExtentReorder (port API)."
+        "notes": "Its 'applyExtentReorder swaps sibling <map-extent> DOM order' test was deleted: superseded by layers/multipleExtents.test.js (dragging extents in the layer control, judged by the drawing too). Left: the <map-layer> reorder tests."
       },
       "tests/legend-link.spec.ts": {
         "status": "deleted",
