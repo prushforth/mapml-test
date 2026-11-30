@@ -2796,7 +2796,34 @@
       }
     },
     "layers/mixedLayer-zindex-rendering.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "A <map-layer>'s content draws in its DOM order: a run of inline <map-feature>s, a run of inline <map-tile>s, a red tile <map-extent>, a blue image <map-extent> (unchecked) and a last feature (Colorado). Upstream compared whole-viewer screenshots with Leaflet baselines in one persistent context (baselines deleted). Now each test loads its own page (D4), in CBMTILE on upstream's fixture and in OSMTILE (D3) on a new counterpart, mixedLayerOSMTILE.html (the same content, its tilematrix cells moved to the OSMTILE view at z2), and the order is judged from the map (D5): which tile colour fills the middle of the map, once it has looked the same for a second (a move briefly takes the moved content off the map), and whether Colorado shows (the map changes when it goes or moves, and looks as before when it comes back). Changed: upstream's 'DOM order change' test moved the red extent below the inline tiles and expected the map not to change; that was MapML.js keeping the tiles' stale z-index (CONTRACT.md 'Drawing order' says the extent draws in its new place, and so the tiles over it). Upstream's last two tests only counted the fixture's elements and compared with the first test's baseline; folded into the first. Added: a moved feature, an extent added before the content and a layer added before the others draw in their place (moved in: MapML-OpenLayers test/extent-feature-order.test.js, the run-order test of test/static-tiles.test.js and the DOM-move test of test/extent-reorder.test.js; MapML-MapLibre tests/layer-reorder.spec.ts 'async-loaded layer respects DOM z-order'). New in CONTRACT.md: 'Drawing order'. Fixed MapML.js: content added or moved among what was drawn left its siblings' z-index and runs as they were (new calculatePosition.js repositionContent, run after a map-tile/map-feature/map-extent connects or disconnects, and after an extent drag in the layer control, which had set extents' z-index from 0, under any inline content); and MapFeatureLayer._removeFromFeaturesList removed the first feature of each zoom instead of the one asked for (its loop variable shadowed the argument), which left a moved feature's old geometry to be drawn again. Fixed MapML-OpenLayers: every inline <map-feature> was in one MapFeatureLayer placed by the first, so Colorado drew under the extents; now one per run, and calculatePosition.js reposition regroups runs after a move. Fixed MapML-MapLibre: every <map-extent> drew under the layer's inline tiles and features, and its tiles under its features; now one tile source per run of <map-tile>s, one feature composite per run of <map-feature>s (and per extent with templated features), stacked in DOM order by reassertExtentOrder, regrouped when an extent, tile or inline feature connects or disconnects.",
+      "results": {
+        "MapML.js": {
+          "passed": 14,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@6316044",
+          "date": "2026-11-30"
+        },
+        "MapML-OpenLayers": {
+          "passed": 14,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@9a9464f",
+          "date": "2026-11-30"
+        },
+        "MapML-MapLibre": {
+          "passed": 14,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@bd6dfcd",
+          "date": "2026-11-30"
+        }
+      }
     },
     "layers/multipleExtents.test.js": {
       "status": "not-started"
@@ -3058,13 +3085,16 @@
         "notes": "Its four drops on both hosts and its dragover case are in core/dragDrop.test.js and core/dragDropMap.test.js; its non-MapML URL drop in core/drag.test.js. Fixtures drag-drop.html and drag-drop-web-map.html deleted with it."
       },
       "test/extent-feature-order.test.js": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "layers/mixedLayer-zindex-rendering.test.js",
+        "notes": "A <map-feature> after a <map-extent> drawing over it is in layers/mixedLayer-zindex-rendering.test.js (Colorado after the red extent), judged by pixels instead of OL's layer collection. Fixture test/fixtures/extent-feature-order.html deleted with it."
       },
       "test/extent-opacity.test.js": {
         "status": "pending"
       },
       "test/extent-reorder.test.js": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Its 'reordering the <map-extent> elements in the DOM re-renders in order' test was deleted: superseded by layers/mixedLayer-zindex-rendering.test.js ('DOM order change affects z-index rendering'). Left: the layer-control drags of extents, for layers/multipleExtents."
       },
       "test/feature-a11y.test.js": {
         "status": "pending",
@@ -3251,7 +3281,7 @@
       },
       "test/static-tiles.test.js": {
         "status": "pending",
-        "notes": "Its 'map-link.extent returns the template bounds + zoom for a rel=tile link' test was deleted: superseded by elements/map-link/map-link-api.test.js. The rest is still pending."
+        "notes": "Its 'map-link.extent returns the template bounds + zoom for a rel=tile link' test was deleted: superseded by elements/map-link/map-link-api.test.js. Its 'each run becomes one sub-layer, z-ordered by document position' test was deleted: superseded by layers/mixedLayer-zindex-rendering.test.js. The rest is still pending (its registry test now expects the <map-feature> run registered too)."
       },
       "test/static.test.js": {
         "status": "pending",
@@ -3361,7 +3391,7 @@
       },
       "tests/layer-reorder.spec.ts": {
         "status": "pending",
-        "notes": "Its pointer drags of layers (drop outside the control, single-step swap, check-cycling after a move, MapML.js #955) are covered by core/drag.test.js, its extent drags by elements/map-extent/map-extent-checked-ordering.test.js. Still only here: applyLayerReorder/applyExtentReorder (port API) and the 'async-loaded layer respects DOM z-order' tests (a <map-layer>/<map-extent> inserted after load draws in DOM order), which belong with layers/mixedLayer-zindex-rendering or layers/multipleExtents."
+        "notes": "Its pointer drags of layers (drop outside the control, single-step swap, check-cycling after a move, MapML.js #955) are covered by core/drag.test.js, its extent drags by elements/map-extent/map-extent-checked-ordering.test.js. Its 'async-loaded layer respects DOM z-order' tests (a <map-layer>/<map-extent> inserted after load draws in DOM order) were deleted: superseded by layers/mixedLayer-zindex-rendering.test.js. Still only here: applyLayerReorder/applyExtentReorder (port API)."
       },
       "tests/legend-link.spec.ts": {
         "status": "deleted",

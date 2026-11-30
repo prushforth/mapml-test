@@ -808,6 +808,28 @@ features) and in a `<map-extent>` (styling its templated features).
 | MapML-OpenLayers | yes                 |
 | MapML-MapLibre   | yes                 |
 
+## Drawing order
+
+As in MapML.js (`calculatePosition.js`), a `<map-layer>`'s content draws in
+its DOM order, later on top, inline or in a `<map-layer src>`'s shadow root:
+
+- Each `<map-extent>` draws in its place (with what its links draw), and so
+  does each run of adjacent `<map-tile>`s, and each run of adjacent
+  `<map-feature>`s. Other elements between them (`<map-meta>`,
+  `<map-style>`, ...) don't end a run.
+- Content added, moved or removed after the layer has drawn draws in its
+  new place, and the rest in theirs: a `<map-extent>` moved into a run
+  splits it, and a `<map-tile>` or `<map-feature>` moved next to others of
+  its kind joins their run.
+- `<map-layer>`s draw in their DOM order, also one added or moved after
+  the others have drawn.
+
+| Implementation   | Conforms?                                                                                                                                                                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| MapML.js         | yes (the reference), since its `cross-port: layers/mixedLayer-zindex-rendering` commit (content added or moved among what was drawn left the rest at its old place, so a `<map-extent>` moved below a `<map-tile>` run still drew over it) |
+| MapML-OpenLayers | yes, since its `cross-port: layers/mixedLayer-zindex-rendering` commit (every inline `<map-feature>` drew in one layer, placed by the first, so a feature after a `<map-extent>` drew under it)                                            |
+| MapML-MapLibre   | yes, since its `cross-port: layers/mixedLayer-zindex-rendering` commit (every `<map-extent>` drew under the layer's inline `<map-tile>`s and `<map-feature>`s, and its tiles under its features, whatever their order)                     |
+
 ## Tile elements: `<map-tile>`
 
 As in MapML.js (`map-tile.js`), a `<map-tile>`'s `row`, `col` and `zoom`
