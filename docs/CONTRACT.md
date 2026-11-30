@@ -329,23 +329,31 @@ links are. The layers below it are not queried.
   nothing and opens no popup. A click where the projection maps no place
   (e.g. above CBMTILE's pole, in the wedge its cone leaves unmapped) has no
   location; where each implementation takes it to be differs, so specs
-  don't click there.
+  don't click there. A `tref` that names no variables is fetched as
+  written.
 - The results are shown in one popup (see "Feature popups"), in the links'
   DOM order, whatever order the responses arrive in: a `text/mapml`
   response gives one result per `<map-feature>`, a `text/html` response one
   result, the document. The popup shows one result at a time, its
   `.mapml-feature-count` reading `{n}/{total}`, and Next Feature pages
   through them.
+- As in MapML.js (`<map-feature>._getFallbackCS`), a result's geometry is
+  read in the `cs` of its `<map-geometry>`, else of its response's
+  `<map-meta>`, else of its link's `<map-extent>` or `<map-layer>`'s
+  `<map-meta>`, else in `gcrs`. Its "Zoom to here" goes where its
+  `<map-feature>`'s `zoomTo()` would (see "`<map-feature>`"), taking its
+  `min` and `max` from its attributes, else from its response's zoom
+  `<map-meta>`, else from its link's zoom range.
 - Whether, and how far, opening the popup pans the map to show it is the
   implementation's (MapML.js often doesn't, MapML-OpenLayers and
   MapML-MapLibre pan differently), so a spec that queries a place again
   after a popup has opened goes back there first.
 
-| Implementation   | Conforms?                                                                                                                                                                                                                                                                    |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference)                                                                                                                                                                                                                                                          |
-| MapML-OpenLayers | yes                                                                                                                                                                                                                                                                          |
-| MapML-MapLibre   | yes, since its `cross-port: layers/multipleHeterogeneousQueryExtents` commit (it queried the query links of every checked layer) and its `cross-port: layers/multipleQueryExtents` commit (it fetched the links in view rather than those whose `extent` contains the click) |
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| MapML.js         | yes (the reference)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| MapML-OpenLayers | yes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| MapML-MapLibre   | yes, since its `cross-port: layers/multipleHeterogeneousQueryExtents` commit (it queried the query links of every checked layer) and its `cross-port: layers/multipleQueryExtents` commit (it fetched the links in view rather than those whose `extent` contains the click) and its `cross-port: layers/queryFeatureCSFallback` commit (a `tref` naming no variables wasn't fetched, a result whose response has no `cs` was read in `gcrs` rather than its layer's, and a result's "Zoom to here" kept the map's zoom) |
 
 ## Query crosshair: `.mapml-crosshair`
 
