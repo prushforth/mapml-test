@@ -849,9 +849,9 @@ attribute is drawn by the author:
   stays. `detail` has the tile's `x` (column), `y` (row), `zoom`, and
   `appendTile(element)`, which puts `element` on the map in a box covering
   that tile (the box is the containing block for a `height: 100%`).
-- The tiles are at the map's zoom, rounded, clamped to the link's native
-  zooms (its zoom input's `min`/`max`): beyond them the nearest native
-  zoom's tiles are drawn, scaled.
+- The tiles are at the link's tile zoom for the map's zoom (see "Tile
+  zooms"): beyond its native zooms, or within a `step`, another zoom's
+  tiles are drawn, scaled.
 - When the link is no longer drawn (its layer or extent unchecked, out of
   view), its tiles leave the map; when it's drawn again they're announced
   again. Only OSMTILE's columns wrap.
@@ -865,6 +865,32 @@ and not at all in its `globe` and `perspective` views.
 | MapML.js         | yes (the reference)                                                                                      |
 | MapML-OpenLayers | yes, since its `cross-port: layers/clientTemplatedTileLayer` commit (a link without `tref` drew nothing) |
 | MapML-MapLibre   | yes, since its `cross-port: layers/clientTemplatedTileLayer` commit (likewise)                           |
+
+## Tile zooms: `<map-input type="zoom" step>`
+
+As in MapML.js (`TemplatedTileLayer._clampZoom`; web-map-doc's map-input
+`step`), a `<map-link rel="tile">` with a `tref` to images (and one without
+a `tref`, see "Custom tiles") draws, at each map zoom, the tiles of one tile
+zoom:
+
+- The map's zoom, rounded, clamped to the link's native zooms (its zoom
+  input's `min`/`max`): beyond them, the nearest.
+- Within them, when the zoom input (its `<map-extent>`'s first) has a
+  `step`, the multiple of `step` at or below the map's zoom. A `step`
+  larger than the native `max` counts as `max`; a missing, zero or
+  non-numeric one is no step.
+- Tiles of a tile zoom other than the map's are drawn scaled. They are
+  fetched once: zooming between two map zooms with the same tile zoom
+  fetches nothing.
+
+So with `min="0" max="4" step="3"`, zooms 0 to 2 draw the zoom 0 tiles,
+zooms 3 and 4 the zoom 3 tiles, and every zoom past 4 the zoom 4 tiles.
+
+| Implementation   | Conforms?                                                                                                                                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                                                                                                                             |
+| MapML-OpenLayers | yes, since its `cross-port: layers/step/tileStep` commit (`step` was ignored, and image tiles were fetched at the map's zoom beyond the native zooms); a zoom input without `max` has the link's maximum zoom as its native max |
+| MapML-MapLibre   | yes, since its `cross-port: layers/step/tileStep` commit (`step` was ignored, and image tiles were fetched at the map's zoom beyond the native zooms); a zoom input without `max` has the link's maximum zoom as its native max |
 
 ## Style elements: `<map-style media>`
 

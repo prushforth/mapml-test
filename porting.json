@@ -3102,7 +3102,34 @@
       "status": "not-started"
     },
     "layers/step/tileStep.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream (via request.js) zoomed in a step at a time with the keyboard, in one persistent context, and counted Leaflet tile requests to maps4html.org (how many, and which came last). What it meant is the zoom the tiles are fetched at (CONTRACT.md \"Tile zooms\": the map zoom clamped to the zoom input min/max, else floored to a multiple of step) and that a zoom within a step fetches nothing. Each test now loads the page (D4), moves with zoomTo(), and checks that every tile fetched is at the expected zoom and that, with those fetched before, they take in the view; at a zoom within a step or past the native max, that nothing is fetched and the layer is still drawn (D5). The 21 TiledArt-Rousseau tiles the views need are vendored in data/tiles/tms (D8). OSMTILE counterpart templatedTileLayerStepOSMTILE.html (D3, step=2 on the vendored OSM tiles, where zoom 4 past max=3 draws zoom 3, not the stepped 4). Both ports ignored step and fetched image tiles at the map zoom past the native max: fixed in both (11 of 13 tests fail on their previous builds). request.js stays for imageStep and featureStep. KNOWN DIVERGENCE: MapML.js takes a zoom input without max to have a native max of 0 and draws its zoom 0 tiles at every zoom; MapML-OpenLayers and MapML-MapLibre use the link max zoom (documented in the contract row). text/mapml tile links are not stepped in the ports yet: their grafted <map-tile>s draw only at their own zoom.",
+      "results": {
+        "MapML.js": {
+          "passed": 13,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@33dcaf6",
+          "date": "2026-12-01"
+        },
+        "MapML-OpenLayers": {
+          "passed": 13,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@9547502",
+          "date": "2026-12-01"
+        },
+        "MapML-MapLibre": {
+          "passed": 13,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@2aee6f0",
+          "date": "2026-12-01"
+        }
+      }
     },
     "layers/templatedFeatures.test.js": {
       "status": "not-started"
