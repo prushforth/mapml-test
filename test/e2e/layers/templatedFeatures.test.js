@@ -1,4 +1,44 @@
-import { test, expect, chromium } from '@playwright/test';
+// Converted for all implementations (mapml-test docs/PLAN.md). Upstream:
+// MapML.js test/e2e/layers/templatedFeatures.test.js.
+//
+// templatedFeatures.html has two CBMTILE <map is="web-map">s, 500px square.
+// map1, at zoom 3, has "Alabama", a <map-link rel="features"> fetching
+// data/alabama_feature.mapml (a feature in each of pcrs, tcrs, tilematrix
+// and gcrs), and "Static MapML with tiles". map2, at zoom 17 in Ottawa, has
+// "Restaurants", a features link fetching restaurants/restaurants.mapml (8
+// features), whose <map-meta name="extent"> bounds it. It stays in CBMTILE
+// (D3): its coordinates and the extents expected of them are CBMTILE's.
+//
+// Upstream ran the shared isVisible and zoomLimit suites (quarantined here
+// until the zoom buttons had data-testids) and extentProperty, and, in one
+// persistent context where each test went on from the state the previous
+// one left, slept before reading: the link's shadow root and its features,
+// the map's extent before and after the layer's zoomTo() and then a
+// feature's, the `d` of the tilematrix, pcrs and tcrs features' SVG paths,
+// and a private `_layerControlCheckbox`. Each test now loads the page itself
+// (D4) and waits for what it reads. The map's extent is compared to within a
+// pixel at its zoom (MapML.js and MapML-MapLibre round the map's top left to
+// a whole pixel, MapML-OpenLayers doesn't; as in elements/map-extent). What
+// a feature draws is judged by pixels (D5), as in layers/featureLayer: it is
+// styled in a colour nothing else on the map has, and where that colour is
+// painted must match upstream's `d`, which is in the map's pixels at load.
+// The layer control is read by its roles (docs/CONTRACT.md, "Link
+// elements").
+//
+// Added, from MapML-OpenLayers test/templated-features.test.js: the fetched
+// features are drawn; out of bounds the link fetches nothing; back in bounds
+// the layer is enabled again and its features fetched again.
+//
+// Fixture: alabama_feature.mapml's three features carry a class naming their
+// coordinate system (tilematrix, pcrs, tcrs), for the colours.
+import { test, expect } from '@playwright/test';
+import { requires } from '../../helpers/capabilities.js';
+import {
+  mapPixels,
+  pixelsOfColour,
+  settledMapPixels,
+  trackRequests
+} from '../../helpers/render.js';
 
 import isVisible from './general/isVisible.js';
 import zoomLimit from './general/zoomLimit.js';
@@ -25,153 +65,302 @@ let expectedPCRS = {
     }
   };
 
-test.describe('Playwright templatedFeatures Layer Tests', () => {
-  // TODO(cross-port): Leaflet-only — these shared suites drive the map by clicking
-  // [data-testid="zoom-in-button"]/out, which the OpenLayers port does not render, so every
-  // test in them hangs. Re-enable once they zoom via OpenLayers state.
-  // isVisible.test('templatedFeatures.html', 3, 2);
-  // zoomLimit.test('templatedFeatures.html', 2, 1);
-  extentProperty.test('templatedFeatures.html', expectedPCRS, expectedGCRS);
+const MAP1 = '[data-testid="map1"]';
+const MAP2 = '[data-testid="map2"]';
+// The maps are 500px square; captures take all of map1, so their pixels are
+// the map's.
+const SIZE = 500;
+// CBMTILE's metres per pixel at the zooms the views are compared at.
+const PIXEL = {
+  16: 7.9375158750317505,
+  17: 4.6302175937685215,
+  22: 0.31750063500127002
+};
+// How far (CSS px) a painted edge may be from upstream's path: half the
+// stroke, and antialiasing.
+const NEAR = 3;
+// A pixel is a feature's colour when each channel is within this of it.
+const TOLERANCE = 8;
 
-  let page;
-  let context;
-  test.beforeAll(async () => {
-    context = await chromium.launchPersistentContext('');
-    page =
-      context.pages().find((page) => page.url() === 'about:blank') ||
-      (await context.newPage());
-    await page.goto('templatedFeatures.html', { waitUntil: 'networkidle' });
+// Each feature's colour, and the box of upstream's path `d` clipped to the
+// map: [[left, right], [top, bottom]].
+const FEATURES = {
+  // M382 -28L809 -28L809 399L382 399z
+  tilematrix: { colour: [255, 0, 255], box: [[382, 500], [0, 399]] },
+  // M88 681L21 78L-436 201L-346 561z: its right edge leaves the map at
+  // x 68 (from 88,681 to 21,78, at y 500)
+  pcrs: { colour: [255, 255, 0], box: [[0, 68], [78, 500]] },
+  // M307 456L599 467L612 629L381 599z
+  tcrs: { colour: [0, 255, 255], box: [[307, 500], [456, 500]] }
+};
+
+// map2's views: at load, after the layer's zoomTo(), after the first
+// restaurant's zoomTo().
+const VIEWS = {
+  load: {
+    zoom: 17,
+    xmin: 1509616.5079163536,
+    ymax: -170323.5596054569,
+    xmax: 1511931.6167132407,
+    ymin: -172638.668402344
+  },
+  layer: {
+    zoom: 16,
+    xmin: 1508601.8288036585,
+    ymax: -169068.77063754946,
+    xmax: 1512570.5867411792,
+    ymin: -173037.52857506275
+  },
+  // 2024-01-23 updated map-feature.zoom getter to respect map-meta max before
+  // max zoom of parent extent (removed parent extent from consideration, use
+  // map zoom when feature connects to dom as zoom instead
+  feature: {
+    zoom: 22,
+    xmin: 1509600.685801372,
+    ymax: -171597.66319532692,
+    xmax: 1509759.436118871,
+    ymin: -171756.41351282597
+  }
+};
+
+const restaurants = (page) => page.getByTestId('restaurants');
+const restaurantsLink = (page) =>
+  restaurants(page).locator('map-extent > map-link');
+const featureCount = (page) =>
+  restaurantsLink(page).evaluate(
+    (l) => l.shadowRoot?.querySelectorAll('map-feature').length ?? 0
+  );
+
+async function open(page) {
+  await page.goto('templatedFeatures.html', { waitUntil: 'networkidle' });
+  await page.waitForLoadState('load');
+  await page
+    .locator('map[is="web-map"]')
+    .evaluateAll((maps) => Promise.all(maps.map((m) => m.whenLayersReady())));
+}
+
+async function expectView(page, expected) {
+  await expect
+    .poll(() => page.locator(MAP2).evaluate((map) => +map.zoom))
+    .toBe(expected.zoom);
+  const pixel = PIXEL[expected.zoom];
+  // A view the same to within a pixel; the extent may settle a frame after
+  // the zoom.
+  await expect
+    .poll(async () => {
+      const view = await page.locator(MAP2).evaluate((map) => ({
+        xmin: map.extent.topLeft.pcrs.horizontal,
+        ymin: map.extent.bottomRight.pcrs.vertical,
+        xmax: map.extent.bottomRight.pcrs.horizontal,
+        ymax: map.extent.topLeft.pcrs.vertical
+      }));
+      return Object.fromEntries(
+        Object.keys(view).map((edge) => [
+          edge,
+          Math.abs(view[edge] - expected[edge]) <= pixel * (1 + 1e-6)
+            ? 'within a pixel'
+            : view[edge]
+        ])
+      );
+    })
+    .toEqual({
+      xmin: 'within a pixel',
+      ymin: 'within a pixel',
+      xmax: 'within a pixel',
+      ymax: 'within a pixel'
+    });
+}
+
+// The layer is (or isn't) disabled, and the layer control shows it.
+async function expectDisabled(page, disabled) {
+  const layer = restaurants(page);
+  if (disabled) await expect(layer).toHaveAttribute('disabled');
+  else await expect(layer).not.toHaveAttribute('disabled');
+  const layerControl = page.locator(MAP2).getByTestId('layer-control');
+  await layerControl.hover();
+  const group = layerControl.getByRole('group', {
+    name: 'Restaurants',
+    exact: true
   });
-
-  test.afterAll(async function () {
-    await context.close();
+  const checkbox = group.getByRole('checkbox', {
+    name: 'Restaurants',
+    exact: true
   });
+  if (disabled) await expect(checkbox).toBeDisabled();
+  else await expect(checkbox).toBeEnabled();
+  await expect(group.getByText('Restaurants', { exact: true })).toHaveCSS(
+    'font-style',
+    disabled ? 'italic' : 'normal'
+  );
+  await page.mouse.move(0, 0);
+}
 
-  test.describe('Templated Features in shadowRoot', () => {
-    test("Templated features attaches to MapExtent's shadow root", async () => {
-      await page.waitForTimeout(500);
-      const shadow = await page.evaluate(
-        `document.querySelector('#map2 > map-layer > map-extent > map-link').shadowRoot`
-      );
-      const features = await page.evaluate(
-        `document.querySelector('#map2 > map-layer > map-extent > map-link').shadowRoot.querySelectorAll('map-feature').length`
-      );
-      expect(shadow).toBeTruthy();
-      expect(features).toBe(8);
-    });
-  });
+// Paint the named feature of map1 fully in its colour, with a <map-style> in
+// its layer, and hide map1's controls and its other layer, which would
+// otherwise cover or blend with it. The class is doubled to outdo the
+// response's own `.all` rule (fill-opacity 0.7, stroke-dasharray).
+async function paint(page, name) {
+  await page.locator(MAP1).evaluate(
+    (map, [name, colour]) => {
+      map.controls = false;
+      map.querySelector(
+        ':scope > map-layer[label="Static MapML with tiles"]'
+      ).checked = false;
+      const hex =
+        '#' + colour.map((n) => n.toString(16).padStart(2, '0')).join('');
+      const style = document.createElement('map-style');
+      style.textContent = `.${name}.${name} { fill: ${hex}; fill-opacity: 1;
+        stroke: ${hex}; stroke-opacity: 1; stroke-dasharray: none; }`;
+      map.querySelector(':scope > map-layer[label="Alabama"]').appendChild(style);
+    },
+    [name, FEATURES[name].colour]
+  );
+}
 
-  test.describe('Templated Features Zoom To Extent Tests', () => {
-    test('Zoom to layer applies meta extent', async () => {
-      await page.waitForTimeout(500);
-      const startTopLeft = await page.evaluate(
-        `document.querySelector('#map2').extent.topLeft.pcrs`
+// The box the named feature's colour is painted in, once it is painted.
+async function paintedBox(page, name) {
+  let box;
+  await expect
+    .poll(async () => {
+      const capture = await mapPixels(page, MAP1, SIZE);
+      const pixels = await pixelsOfColour(
+        page,
+        capture,
+        FEATURES[name].colour,
+        TOLERANCE
       );
-      const startBottomRight = await page.evaluate(
-        `document.querySelector('#map2').extent.bottomRight.pcrs`
-      );
-      expect(startTopLeft.horizontal).toBe(1509616.5079163536);
-      expect(startTopLeft.vertical).toBe(-170323.5596054569);
-      expect(startBottomRight.horizontal).toBe(1511931.6167132407);
-      expect(startBottomRight.vertical).toBe(-172638.668402344);
-      await page.evaluate(
-        `document.querySelector('#map2 > map-layer').zoomTo()`
-      );
-      const endTopLeft = await page.evaluate(
-        `document.querySelector('#map2').extent.topLeft.pcrs`
-      );
-      const endBottomRight = await page.evaluate(
-        `document.querySelector('#map2').extent.bottomRight.pcrs`
-      );
-      expect(endTopLeft.horizontal).toBe(1508601.8288036585);
-      expect(endTopLeft.vertical).toBe(-169068.77063754946);
-      expect(endBottomRight.horizontal).toBe(1512570.5867411792);
-      expect(endBottomRight.vertical).toBe(-173037.52857506275);
-    });
+      if (pixels.length === 0) return null;
+      const xs = pixels.map(([x]) => x);
+      const ys = pixels.map(([, y]) => y);
+      box = [
+        [Math.min(...xs), Math.max(...xs)],
+        [Math.min(...ys), Math.max(...ys)]
+      ];
+      return box;
+    }, `${name} feature painted`)
+    .not.toBeNull();
+  return box;
+}
 
-    test('Templated features zoomTo method test', async () => {
-      const startTopLeft = await page.evaluate(
-        `document.querySelector('#map2').extent.topLeft.pcrs`
-      );
-      const startBottomRight = await page.evaluate(
-        `document.querySelector('#map2').extent.bottomRight.pcrs`
-      );
-      const startZoomLevel = await page.evaluate(
-        `document.querySelector('#map2').zoom`
-      );
-      expect(startTopLeft.horizontal).toBe(1508601.8288036585);
-      expect(startTopLeft.vertical).toBe(-169068.77063754946);
-      expect(startBottomRight.horizontal).toBe(1512570.5867411792);
-      expect(startBottomRight.vertical).toBe(-173037.52857506275);
-      expect(startZoomLevel).toBe(16);
-      await page.evaluate(
-        `document.querySelector('#map2 > map-layer > map-extent > map-link').shadowRoot.querySelector('map-feature').zoomTo()`
-      );
-      await page.waitForTimeout(1000);
-      const endTopLeft = await page.evaluate(
-        `document.querySelector('#map2').extent.topLeft.pcrs`
-      );
-      const endBottomRight = await page.evaluate(
-        `document.querySelector('#map2').extent.bottomRight.pcrs`
-      );
-      const endZoomLevel = await page.evaluate(
-        `document.querySelector('#map2').zoom`
-      );
-      expect(endTopLeft.horizontal).toBe(1509600.685801372);
-      expect(endTopLeft.vertical).toBe(-171597.66319532692);
-      expect(endBottomRight.horizontal).toBe(1509759.436118871);
-      expect(endBottomRight.vertical).toBe(-171756.41351282597);
-      // 2024-01-23 updated map-feature.zoom getter to respect map-meta max before
-      // max zoom of parent extent (removed parent extent from consideration, use
-      // map zoom when feature connects to dom as zoom instead
-      expect(endZoomLevel).toBe(22);
-    });
-  });
+async function expectPaintedAsUpstream(page, name) {
+  await paint(page, name);
+  const painted = await paintedBox(page, name);
+  const expected = FEATURES[name].box;
+  for (const axis of [0, 1]) {
+    for (const end of [0, 1]) {
+      expect(
+        Math.abs(painted[axis][end] - expected[axis][end]),
+        `${name}: painted ${JSON.stringify(painted)}, upstream ${JSON.stringify(expected)}`
+      ).toBeLessThanOrEqual(NEAR);
+    }
+  }
+}
 
-  test.describe('Retreived Features Loading Tests', () => {
-    test('Loading in tilematrix cs feature', async () => {
-      await page.waitForTimeout(500);
-      const feature = await page.getByTestId('tilematrixgeometry');
-      const pathCoordinates = await feature.evaluate((f) =>
-        f._groupEl.querySelector('path').getAttribute('d')
-      );
-      expect(pathCoordinates).toEqual('M382 -28L809 -28L809 399L382 399z');
+test.describe(
+  'Playwright templatedFeatures Layer Tests',
+  { tag: '@CBMTILE' },
+  () => {
+    requires(test, 'CBMTILE');
+
+    isVisible.test('templatedFeatures.html', 3, 2);
+    zoomLimit.test('templatedFeatures.html', 2, 1);
+    extentProperty.test('templatedFeatures.html', expectedPCRS, expectedGCRS);
+
+    test.beforeEach(async ({ page }) => {
+      await open(page);
     });
 
-    test('Loading in pcrs feature', async () => {
-      const feature = await page.getByTestId('pcrsgeometry');
-      const pathCoordinates = await feature.evaluate((f) =>
-        f._groupEl.querySelector('path').getAttribute('d')
-      );
-      expect(pathCoordinates).toEqual('M88 681L21 78L-436 201L-346 561z');
-    });
-
-    test('Loading in tcrs feature', async () => {
-      const feature = await page.getByTestId('tcrsgeometry');
-      const pathCoordinates = await feature.evaluate((f) =>
-        f._groupEl.querySelector('path').getAttribute('d')
-      );
-      expect(pathCoordinates).toEqual('M307 456L599 467L612 629L381 599z');
-    });
-
-    test('templated features disabled when panned out of bounds', async () => {
-      await page.reload({ waitUntil: 'networkidle' });
-      await page.getByTestId('map2').evaluate((map) => {
-        map.zoomTo(45.428, -75.346, 14);
+    test.describe('Templated Features in shadowRoot', () => {
+      test("Templated features attaches to MapExtent's shadow root", async ({
+        page
+      }) => {
+        // the response's features, in the link's shadow root
+        // (docs/CONTRACT.md, "Public API that specs may use")
+        await expect.poll(() => featureCount(page)).toBe(8);
       });
 
-      await page.waitForTimeout(500);
-
-      let layerAndLayerCheckboxDisabled = await page
-        .getByTestId('restaurants')
-        .evaluate((layer) => {
-          return (
-            layer.disabled === true &&
-            layer._layerControlCheckbox.disabled === true
-          );
-        });
-
-      expect(layerAndLayerCheckboxDisabled).toBe(true);
+      test('Templated features are drawn', async ({ page }) => {
+        await expect.poll(() => featureCount(page)).toBe(8);
+        await page.locator(MAP2).evaluate((map) => (map.controls = false));
+        // the map changes when the layer is hidden
+        const drawn = await settledMapPixels(page, MAP2, SIZE);
+        await restaurants(page).evaluate((l) => (l.checked = false));
+        await expect
+          .poll(async () => (await mapPixels(page, MAP2, SIZE)).equals(drawn))
+          .toBe(false);
+      });
     });
-  });
-});
+
+    test.describe('Templated Features Zoom To Extent Tests', () => {
+      test('Zoom to layer applies meta extent', async ({ page }) => {
+        await expectView(page, VIEWS.load);
+        await restaurants(page).evaluate((layer) => layer.zoomTo());
+        await expectView(page, VIEWS.layer);
+      });
+
+      test('Templated features zoomTo method test', async ({ page }) => {
+        // where the previous test leaves the map
+        await restaurants(page).evaluate((layer) => layer.zoomTo());
+        await expectView(page, VIEWS.layer);
+        // The move fetched the features again (docs/CONTRACT.md, "Link
+        // elements"): zoom to the first, once there is one.
+        await expect
+          .poll(() =>
+            restaurantsLink(page).evaluate((link) => {
+              const feature = link.shadowRoot?.querySelector('map-feature');
+              feature?.zoomTo();
+              return Boolean(feature);
+            })
+          )
+          .toBe(true);
+        await expectView(page, VIEWS.feature);
+      });
+    });
+
+    test.describe('Retreived Features Loading Tests', () => {
+      test('Loading in tilematrix cs feature', async ({ page }) => {
+        await expectPaintedAsUpstream(page, 'tilematrix');
+      });
+
+      test('Loading in pcrs feature', async ({ page }) => {
+        await expectPaintedAsUpstream(page, 'pcrs');
+      });
+
+      test('Loading in tcrs feature', async ({ page }) => {
+        await expectPaintedAsUpstream(page, 'tcrs');
+      });
+
+      test('templated features disabled when panned out of bounds', async ({
+        page
+      }) => {
+        await expect.poll(() => featureCount(page)).toBe(8);
+        await expectDisabled(page, false);
+        await page.locator(MAP2).evaluate((map) => {
+          map.zoomTo(45.428, -75.346, 14);
+        });
+        await expectDisabled(page, true);
+      });
+
+      test('templated features enabled and fetched again when panned back in bounds', async ({
+        page
+      }) => {
+        await expect.poll(() => featureCount(page)).toBe(8);
+        const requests = trackRequests(page, /restaurants\/restaurants\.mapml/);
+        await page.locator(MAP2).evaluate((map) => {
+          map.zoomTo(45.428, -75.346, 14);
+        });
+        await expectDisabled(page, true);
+        // out of view, the link fetches nothing (docs/CONTRACT.md, "Link
+        // elements")
+        expect(requests.urls).toEqual([]);
+
+        await page.locator(MAP2).evaluate((map) => {
+          map.zoomTo(45.4069740362364, -75.70155300710053, 17);
+        });
+        await expectDisabled(page, false);
+        await expect.poll(() => requests.count(/./)).toBeGreaterThan(0);
+        await expect.poll(() => featureCount(page)).toBe(8);
+      });
+    });
+  }
+);

@@ -3186,7 +3186,34 @@
       }
     },
     "layers/templatedFeatures.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream ran the shared isVisible and zoomLimit suites (commented out here until the zoom buttons had data-testids) and extentProperty, and in one persistent context, where each test went on from the previous one's state, slept before reading the map's extent to the metre, Leaflet's SVG path `d`s and a private `_layerControlCheckbox`. Each test now loads its own page (D4) and waits for what it reads; isVisible and zoomLimit re-enabled. Stays in CBMTILE (@CBMTILE): its coordinates, extents and restaurants data are CBMTILE's. The map's extent (at load, after the layer's zoomTo(), after a restaurant's) is compared to within a pixel at its zoom, as in elements/map-extent (MapML-OpenLayers doesn't round the view to whole pixels; MapML-MapLibre rounds differently by up to one). The tilematrix, pcrs and tcrs features' paths: each is styled in a colour nothing else has, with the other layer unchecked and the controls off, and where it is painted must be within 3px of upstream's `d` clipped to the map (all three paint within 1px); the fixture data alabama_feature.mapml's three features gained a class naming their cs for the colours. The out-of-bounds test reads the layer control by roles. Added, from MapML-OpenLayers test/templated-features.test.js: the fetched features are drawn (the map changes when the layer is hidden), nothing is fetched out of view, and back in view the layer is enabled and fetches again (new in CONTRACT.md 'Link elements'; MapML.js also empties the link's shadow root out of view, MapML-MapLibre keeps the stale features, and specs don't rely on it). Fixed MapML-OpenLayers: a fetched feature's native zoom ignored its response's <map-meta name=\"zoom\"> (value, else max), so a restaurant's zoomTo() went to 17, not 22 (CONTRACT.md 'Feature elements'). Fixed MapML-MapLibre: of two rules matching a feature, the earliest won, whatever the specificity, so the response's `.all { fill-opacity: 0.7 }` beat the layer's later, more specific rule (reproduced on inline markup: `.a` then `.b` painted an `a b` feature with `.a`'s fill); new CONTRACT.md 'Feature styles: the cascade'. Checked: without the fixes the feature zoomTo test fails on MapML-OpenLayers and the tilematrix test on MapML-MapLibre.",
+      "results": {
+        "MapML.js": {
+          "passed": 18,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@22dcf9f",
+          "date": "2026-12-01"
+        },
+        "MapML-OpenLayers": {
+          "passed": 18,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@8ad2438",
+          "date": "2026-12-01"
+        },
+        "MapML-MapLibre": {
+          "passed": 18,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@f437991",
+          "date": "2026-12-01"
+        }
+      }
     },
     "layers/templatedFeaturesCleanup-leaflet.test.js": {
       "status": "not-started"
@@ -3620,7 +3647,9 @@
         "notes": "Its two static attribute tests are covered by mapml-viewer/staticAttribute.test.js and were replaced by one test of how the frozen zoom buttons look (this port's styling). The rest covers the static control, for mapml-viewer/staticControl.test.js."
       },
       "test/templated-features.test.js": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "layers/templatedFeatures.test.js",
+        "notes": "Deleted with its fixtures test/fixtures/templated-features.html and .mapml. Its shadow-root graft, out-of-bounds disabled and isVisible tests are the spec's; its 'render into the extent feature layer' and 'hit-testable' tests read OpenLayers internals, now judged by pixels (the features are drawn); its 'panning outside clears; returning re-fetches' moved into the spec as 'enabled and fetched again when panned back in bounds'."
       },
       "test/templated-image-select.test.js": {
         "status": "pending"
@@ -3734,7 +3763,8 @@
         "status": "pending"
       },
       "tests/link-features.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Its 'a bounded features layer becomes disabled when panned out of its declared bounds' test was removed (with its <template> in demo/link-features.html), superseded by layers/templatedFeatures.test.js; the rest is still pending."
       },
       "tests/link-tile-mapml.spec.ts": {
         "status": "pending",
