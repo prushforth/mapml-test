@@ -84,9 +84,15 @@ const popups = (page) =>
 const dialog = (page) => viewer(page).getByRole('dialog');
 
 // Answer the requests matching `glob` with their response, edited.
+// route.fetch() requests from Node, not the browser, and Node resolves
+// `localhost` for both IPv4 and IPv6: where `localhost` has no IPv6 entry in
+// /etc/hosts (WSL's generated one), the AAAA lookup goes to DNS and takes ~10s,
+// longer than the expect that waits on the popup. 127.0.0.1 skips the lookup.
 async function edit(page, glob, change) {
   await page.route(glob, async (route) => {
-    const response = await route.fetch();
+    const response = await route.fetch({
+      url: route.request().url().replace('//localhost:', '//127.0.0.1:')
+    });
     const body = await response.text();
     const edited = change(body);
     if (edited === body) throw new Error(`${glob}: nothing was edited`);
