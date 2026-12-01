@@ -892,6 +892,43 @@ zooms 3 and 4 the zoom 3 tiles, and every zoom past 4 the zoom 4 tiles.
 | MapML-OpenLayers | yes, since its `cross-port: layers/step/tileStep` commit (`step` was ignored, and image tiles were fetched at the map's zoom beyond the native zooms); a zoom input without `max` has the link's maximum zoom as its native max |
 | MapML-MapLibre   | yes, since its `cross-port: layers/step/tileStep` commit (`step` was ignored, and image tiles were fetched at the map's zoom beyond the native zooms); a zoom input without `max` has the link's maximum zoom as its native max |
 
+## Feature and image zooms: `<map-input type="zoom" step>`
+
+As in MapML.js (`TemplatedFeaturesOrTilesLayer._onMoveEnd`,
+`TemplatedImageLayer`), when its `<map-extent>`'s (first) zoom input has a
+`step`, a `<map-link rel="features">` or `rel="image"` with a `tref`
+fetches for the stepped zoom: the multiple of `step` at or below the map's
+zoom (a missing, zero or non-numeric `step` is no step; unlike tiles, the
+zoom input's `min`/`max` play no part):
+
+- Its zoom input is the stepped zoom; its width and height inputs are the
+  map's size in CSS pixels; its location inputs are the box of that size
+  around the map's centre at the stepped zoom's scale, which at a zoom
+  between two multiples takes in more than the view. (MapML.js rounds
+  the box's corner to a whole pixel at that scale, so it is the same to
+  within a pixel.)
+- A features link fetches when it is added, after every move that keeps
+  the zoom (a pan), and after every move to another stepped zoom. A move
+  that changes the zoom within one step, to a zoom that isn't a multiple
+  of it, fetches nothing, and the features already fetched stay, drawn at
+  the map's zoom. (Whether a move to the multiple itself from within its
+  step fetches again is the implementation's: MapML.js does.)
+- An image link's image is drawn scaled, over its box. A move that
+  changes the zoom within one step needs no other image: it fetches none
+  it hadn't fetched (it may fetch the same one again), and draws the one
+  it has at the new scale. A move to another stepped zoom, or that leaves
+  part of the view outside the image, fetches the image for the new view;
+  while it loads, the map never draws the old image unscaled.
+
+So with `step="3"`, zooms 0 to 2 fetch with zoom 0 and its scale, zooms 3
+to 5 with zoom 3 and its scale.
+
+| Implementation   | Conforms?                                                                                                                  |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                        |
+| MapML-OpenLayers | yes, since its `cross-port: layers/step/featureStep, imageStep` commit (`step` was ignored: it fetched for the map's zoom) |
+| MapML-MapLibre   | yes, since its `cross-port: layers/step/featureStep, imageStep` commit (`step` was ignored: it fetched for the map's zoom) |
+
 ## Style elements: `<map-style media>`
 
 As in MapML.js (`map-style.js` `_registerMediaQuery`), a `<map-style>`'s

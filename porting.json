@@ -3096,14 +3096,68 @@
       }
     },
     "layers/step/featureStep.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream (via request.js) zoomed in a level at a time with the keyboard, in one persistent context, counted requests to the features document and matched the last URL against literal bounds. What it meant (CONTRACT.md \"Feature and image zooms\"): a rel=features link fetches with the stepped zoom (the multiple of step at or below the map zoom) and the map size around its centre at that zoom's scale, and a zoom within a step fetches nothing and keeps its features. Each test now loads the page (D4), moves with zoomTo(), and checks the z and bbox of every request against the view (to within a pixel at the stepped scale); within a step, no request and the link's shadow root still holds its features. Adds zooming out (5 to 4 fetches nothing, 3 to 2 fetches for 0). The fixture's location inputs are now pcrs without min/max (upstream's were gcrs, which MapML.js and MapML-OpenLayers fill with PCRS values and MapML-MapLibre with GCRS ones, by their source: a divergence this spec stays clear of), and the tref names its variables (bbox=...&z=...). OSMTILE counterpart templatedFeaturesLayerStepOSMTILE.html on a <mapml-viewer> (D3; upstream's CBMTILE fixture is a <map is=\"web-map\">). Both ports ignored step and fetched for the map zoom (all but the 2 tests landing on a multiple fail on their previous builds). request.js was deleted: no spec uses it now; the helpers featureStep and imageStep share are in step/step.js.",
+      "results": {
+        "MapML.js": {
+          "passed": 16,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@b919c83",
+          "date": "2026-12-01"
+        },
+        "MapML-OpenLayers": {
+          "passed": 16,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@8c06a21",
+          "date": "2026-12-01"
+        },
+        "MapML-MapLibre": {
+          "passed": 16,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@25e6955",
+          "date": "2026-12-01"
+        }
+      }
     },
     "layers/step/imageStep.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream counted image requests via request.js and matched the last URL against literal bounds, and read the CSS transform Leaflet gives the <img>: its scale on add and after a shift-zoom within a step, and that a shift pan at a scaled zoom doesn't reset the old image's transform (a moment of the map looking zoomed out, MapML.js 8df7c99). What it meant (CONTRACT.md \"Feature and image zooms\"): a rel=image link fetches the image of the map size around its centre at the stepped zoom's scale, drawn scaled; a zoom within a step fetches no other image. Each test now loads the page (D4), moves with zoomTo(), and checks the WIDTH/HEIGHT/BBOX of every image fetched against the view; within a step, that no URL is fetched that hadn't been (an implementation may fetch the same one again, and the browser serves it from its cache). The scale is checked by pixels (D5): one picture is served for every BBOX, so at a zoom between steps the map must look like the map at the step's own zoom (the image drawn unscaled) magnified by the ratio of their resolutions, compared on 10px block averages (2-3 apart when scaled, 21-26 when not). The keyboard pan test samples frames for 1.5s and fails on one that looks like the image drawn unscaled; screenshots can miss a single-frame flash. The pan test pans far enough that the view leaves the image it had: MapML-OpenLayers rightly reuses an image that still covers the view. Fixture sized 500x500 (upstream's was the 300x150 default). OSMTILE counterpart templatedImageLayerStepOSMTILE.html (D3) a step higher (zooms 3-8), so its boxes stay inside the Web Mercator world and MapML-MapLibre, which can't zoom a 500px map out to 0, reaches every zoom. Both ports ignored step (all but the 2 tests landing on a multiple fail on their previous builds).",
+      "results": {
+        "MapML.js": {
+          "passed": 18,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@b919c83",
+          "date": "2026-12-01"
+        },
+        "MapML-OpenLayers": {
+          "passed": 18,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@8c06a21",
+          "date": "2026-12-01"
+        },
+        "MapML-MapLibre": {
+          "passed": 18,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@25e6955",
+          "date": "2026-12-01"
+        }
+      }
     },
     "layers/step/tileStep.test.js": {
       "status": "converted",
-      "notes": "Upstream (via request.js) zoomed in a step at a time with the keyboard, in one persistent context, and counted Leaflet tile requests to maps4html.org (how many, and which came last). What it meant is the zoom the tiles are fetched at (CONTRACT.md \"Tile zooms\": the map zoom clamped to the zoom input min/max, else floored to a multiple of step) and that a zoom within a step fetches nothing. Each test now loads the page (D4), moves with zoomTo(), and checks that every tile fetched is at the expected zoom and that, with those fetched before, they take in the view; at a zoom within a step or past the native max, that nothing is fetched and the layer is still drawn (D5). The 21 TiledArt-Rousseau tiles the views need are vendored in data/tiles/tms (D8). OSMTILE counterpart templatedTileLayerStepOSMTILE.html (D3, step=2 on the vendored OSM tiles, where zoom 4 past max=3 draws zoom 3, not the stepped 4). Both ports ignored step and fetched image tiles at the map zoom past the native max: fixed in both (11 of 13 tests fail on their previous builds). request.js stays for imageStep and featureStep. KNOWN DIVERGENCE: MapML.js takes a zoom input without max to have a native max of 0 and draws its zoom 0 tiles at every zoom; MapML-OpenLayers and MapML-MapLibre use the link max zoom (documented in the contract row). text/mapml tile links are not stepped in the ports yet: their grafted <map-tile>s draw only at their own zoom.",
+      "notes": "Upstream (via request.js) zoomed in a step at a time with the keyboard, in one persistent context, and counted Leaflet tile requests to maps4html.org (how many, and which came last). What it meant is the zoom the tiles are fetched at (CONTRACT.md \"Tile zooms\": the map zoom clamped to the zoom input min/max, else floored to a multiple of step) and that a zoom within a step fetches nothing. Each test now loads the page (D4), moves with zoomTo(), and checks that every tile fetched is at the expected zoom and that, with those fetched before, they take in the view; at a zoom within a step or past the native max, that nothing is fetched and the layer is still drawn (D5). The 21 TiledArt-Rousseau tiles the views need are vendored in data/tiles/tms (D8). OSMTILE counterpart templatedTileLayerStepOSMTILE.html (D3, step=2 on the vendored OSM tiles, where zoom 4 past max=3 draws zoom 3, not the stepped 4). Both ports ignored step and fetched image tiles at the map zoom past the native max: fixed in both (11 of 13 tests fail on their previous builds). request.js went with the featureStep and imageStep conversions. KNOWN DIVERGENCE: MapML.js takes a zoom input without max to have a native max of 0 and draws its zoom 0 tiles at every zoom; MapML-OpenLayers and MapML-MapLibre use the link max zoom (documented in the contract row). text/mapml tile links are not stepped in the ports yet: their grafted <map-tile>s draw only at their own zoom.",
       "results": {
         "MapML.js": {
           "passed": 13,
