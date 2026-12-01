@@ -793,6 +793,31 @@ As in MapML.js (`map-input.js`), for an inline `<map-input>` and for one in a
 | MapML-OpenLayers | yes                 |
 | MapML-MapLibre   | yes                 |
 
+## Select elements: `<map-select>`
+
+As in MapML.js (`map-select.js`, `createLayerControlForExtent.js`), for a
+`<map-select>` in a `<map-extent>`:
+
+- The layer control shows it in the extent's settings, after its opacity, as
+  a `<details>` whose `<summary>` is a `<label>` with the `<map-select>`'s
+  `name`, labelling a `<select>`: the select's accessible name is the
+  `name`. The `<select>` has the `<map-select>`'s attributes and an
+  `<option>` for each `<map-option>`, with its attributes and its text, so an
+  option's `label` and `value` are the `<map-option>`'s, or its text where it
+  has none, and the `selected` one is selected.
+- The extent's links put the select's value in place of the `name` in their
+  `tref`, from their first fetch.
+- Choosing an option, with the pointer or the keyboard, draws the extent's
+  links again with the new value (a `features` link fetches its `tref`
+  again, and draws only that response). The select stays open, with focus,
+  and its arrow keys choose an option without moving the map.
+
+| Implementation   | Conforms?           |
+| ---------------- | ------------------- |
+| MapML.js         | yes (the reference) |
+| MapML-OpenLayers | yes                 |
+| MapML-MapLibre   | yes                 |
+
 ## Link elements: `<map-link>`
 
 As in MapML.js (`map-link.js`):
@@ -839,8 +864,8 @@ As in MapML.js (`map-link.js`):
   disabled and its name is in italics, as are its opacity slider (disabled)
   and its `Opacity` heading (in italics); its buttons (remove, settings)
   stay enabled (MapML.js `toggleLayerControlDisabled`).
-- A `features` link with a `tref` fetches it when it is added and after
-  every move while it is in view (with a `step`, see "Feature and image
+- A `features` link with a `tref` fetches it once when it is added, and
+  again after every move while it is in view (with a `step`, see "Feature and image
   zooms"), and its shadow root then holds that response's content in place
   of the previous one's. While it is out of view it fetches nothing
   (MapML.js `TemplatedFeaturesOrTilesLayer._onMoveEnd`, which also empties
@@ -858,7 +883,7 @@ As in MapML.js (`map-link.js`):
 | Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | MapML.js         | yes (the reference)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| MapML-OpenLayers | yes, since its `cross-port: elements/map-link/map-link-api` commit (no `zoomTo()`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| MapML-OpenLayers | yes, since its `cross-port: elements/map-link/map-link-api` commit (no `zoomTo()`) and its `cross-port: layers/templatedFeaturesFilter` commit (a `features` link fetched its `tref` twice when it was added: OpenLayers' first `moveend` comes with nothing moved)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | MapML-MapLibre   | yes, since its `cross-port: elements/map-link/map-link-api` commit (a zoom input its `tref` didn't name was ignored, so an image was drawn below its `min`; `extent.zoom` lacked the native zooms; `zoomTo()` fitted with MapLibre, kept within the link's zoom range, and could zoom in past where the link fits whole) and its `cross-port: elements/map-link/map-link-disabled` commit (a disabled link had an `extent`; a stylesheet colour MapLibre can't parse, e.g. `burgundy`, cost every rule of the stylesheet its colours) and its `cross-port: geojson/geojson2mapml` commit (a `<map-layer>` whose content was inline `<map-feature>`s or `<map-tile>`s, all out of view, wasn't `disabled`: only `<map-extent>`s counted) and its `cross-port: layers/templatedFeaturesCleanup` commit (a `features` link's response was drawn only within its `<map-meta name="zoom">`'s range, and nothing at all at the other zooms) |
 
 ## Custom tiles: `tileloadstart`

@@ -3246,7 +3246,34 @@
       "notes": "Was quarantined as templatedFeaturesCleanup-leaflet.test.js: upstream slept, then counted the <svg>s in the link's Leaflet renderer container (_templatedLayer._container) after zooming in four times, and again after panning and Reload, in one persistent context. Now each test loads its own page (D4), waits for each move (map-moveend) and for the fetches it makes, and judges the drawing by pixels (D5): the response (data/us_pop_density.mapml) is the same whatever the view and its fill is translucent, so a previous response still drawn darkens the map (measured: duplicating the drawn features changes ~25,000 of the 90,000 pixels captured, in all three). After the zooms the map must look as it does once the layer is removed and added again there, and the features must be drawn there (hiding the layer changes the map); after the pans and Reload, as it did at load. The link's shadow root must hold one response's 52 features. It stays in CBMTILE, upstream's fixture (D3). No port-specific test of MapML-OpenLayers covered it. Fixed MapML-MapLibre: a <map-link rel=\"features\"> response was drawn only within its <map-meta name=\"zoom\">'s range (min=2,max=2 here), so nothing was drawn at zooms 0, 1, 3 and 4 (probe on renderer.html: hiding the layer changed no pixels at those zooms, while MapML.js and MapML-OpenLayers drew it at all five). MapML.js checks a feature's zoom range only in a static layer (MapFeatureLayer._validateRendering), so map-feature.ts now leaves the range unbounded for any feature that isn't a <map-layer>'s own. Fixed MapML-MapLibre: after a pointer click on Zoom in or Zoom out, the arrow keys didn't pan, because focus stayed on the button (probe: no map-moveend after a click on Zoom out and ArrowLeft; MapML.js refocuses the map, Leaflet's Control._refocusOnMap, and MapML-OpenLayers' key handler on the viewer still pans). The zoom buttons now focus the map's canvas after a pointer click (detail > 0); a keyboard-activated button keeps focus, as in the other two. CONTRACT.md: \"Link elements\" says a features link draws only its latest response, at every zoom where it is in view; new \"Zoom buttons and the keyboard\". Supersedes MapML-MapLibre tests/link-features.spec.ts's \"renderer cleanup fidelity\" test (MapLibre's feature source ids kept across refetches), removed."
     },
     "layers/templatedFeaturesFilter.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream ran in one persistent context: its first test's toHaveCount wasn't awaited (it asserted nothing), and its third read the layer control's select, relying on the quarantined second (which opened the control through .leaflet-top.leaflet-right) to have opened it. Each test now loads the page itself (D4), in CBMTILE on upstream's fixture and again in OSMTILE (D3) on templatedFeaturesFilterOSMTILE.html (added by core/featureNavigation), and opens the select as a user does, through the layer control's roles; the select is found by its accessible name, the <map-select>'s name (CONTRACT.md, new section Select elements). Features are counted in the link's shadow root; that the map draws the choice is judged by pixels (the map differs with only the Italian restaurant, and is as at load when all are chosen again). Moved in from MapML-MapLibre tests/map-select.spec.ts (trimmed, kept): the link fetches once at load, with the selected option's value, and again with the value chosen; the select stays open after a choice. Added, from MapML-OpenLayers test/templated-image-select.test.js (which stays, for rel=image): ArrowDown on the focused select chooses the next option, keeping focus, without panning the map. MapML-OpenLayers fix: a features link fetched its tref twice when added, because OpenLayers' first moveend comes on the map's second frame with nothing moved (the second fetch replaced the first response, or discarded it when it hadn't arrived yet); TemplatedFeaturesOrTilesLayer now skips a moveend that leaves the view as it was loaded for.",
+      "results": {
+        "MapML.js": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@ea65a6d",
+          "date": "2026-12-01"
+        },
+        "MapML-OpenLayers": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@0c03c1e",
+          "date": "2026-12-01"
+        },
+        "MapML-MapLibre": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@500efd1",
+          "date": "2026-12-01"
+        }
+      }
     },
     "layers/templatedFeaturesOrTilesLayer.test.js": {
       "status": "not-started",
@@ -3865,7 +3892,8 @@
         "status": "pending"
       },
       "tests/map-select.spec.ts": {
-        "status": "pending"
+        "status": "kept",
+        "notes": "Trimmed to MapML-MapLibre's own API and internals: the MapSelect.value setter (MapML.js's <map-select> has none), getInputs() surfacing the select as a hidden MapInputDef, and the <select> node surviving the layer control's rebuild. Its other scenarios (the first fetch uses the selected option, the layer control's details/summary/label/select and the options' label and value, choosing an option fetches with it and draws only that response, the settings staying open) moved to layers/templatedFeaturesFilter.test.js."
       },
       "tests/map-style-media.spec.ts": {
         "status": "deleted",
