@@ -3276,8 +3276,34 @@
       }
     },
     "layers/templatedFeaturesOrTilesLayer.test.js": {
-      "status": "not-started",
-      "notes": "KNOWN DIVERGENCE, decide before converting: the fixture's remote document (data/tiles/cbmt/features-tiles-extents.mapml, served at /data/) has `<map-tile src=\"data/cbmt/0/c3_r3.png\">`. MapML.js resolves `<map-tile src>` against the PAGE (`img.src = mapTile.src`) and loads /data/cbmt/0/c3_r3.png; MapML-MapLibre resolves it against the DOCUMENT, as MapML.js itself does for every other relative URL in a fetched document (`<map-link>` `href`/`tref`, stylesheets: `new URL(..., getBase())`), and requests /data/data/cbmt/0/c3_r3.png (404). The document is the right base; the fixture depends on the MapML.js outlier. Either make the src absolute (/data/cbmt/0/c3_r3.png) so the spec is base-independent, or align MapML.js (MapML-MapLibre TODO.md, Phase 5 step 3)."
+      "status": "converted",
+      "notes": "Upstream ran in one persistent context with slowMo, slept, and counted the layer's and the link's shadow roots. Each test now loads its own page (D4) and polls the counts; it stays in CBMTILE, upstream's fixture (D3: the document's pcrs/tcrs/tilematrix features and its tile are CBMTILE's). Added: the self-referencing document is fetched twice, for the layer and for its link's response, and no more (new in CONTRACT.md 'Link elements': a features response's <map-extent>s never go into the link's shadow root). Fixed MapML-MapLibre: a <map-layer src> in the page's markup fetched its document twice (probe: two requests for data/features-tiles-extents.mapml at load, from attributeChangedCallback and connectedCallback; MapML.js and MapML-OpenLayers make one), because the upgrade's initial attributeChangedCallback ran while the element was already connected; it now ignores src until connectedCallback has run, as MapML.js layer.js #hasConnected. The divergence this record warned about (decided: align on the document): a relative <map-tile src> is now resolved against the tile's document in all three, the page for a tile in the page, the <map-layer src> document, or the response a <map-link> fetched (features or text/mapml tile), after redirects (new in CONTRACT.md 'Tile elements'; <map-base> is not honoured and left open, added to web-map-doc's and MapML-Specification's cross-port to-do lists, which also lacked any statement of relative URL resolution for href/tref/src). The document's src was changed from data/cbmt/0/c3_r3.png (right only against the page) to cbmt/0/c3_r3.png (right only against the document), in MapML.js's own copy too; two tests take a tile's document from another folder (data/tiles/cbmt/tile-response.mapml at /data/cbmt/, fixtures templatedFeaturesOrTilesResponseBase.html and templatedFeaturesOrTilesTileBase.html). Fixed MapML.js and MapML-OpenLayers: every relative <map-tile src> was resolved against the page (probe: /cbmt/0/c3_r3.png and /0/c3_r3.png requested, 404); map-tile.getBase() now gives the document, with the response URL stamped on tiles copied from a response. Fixed MapML-MapLibre: a features response's tiles were resolved against the link's document, not the response (probe: /0/c3_r3.png, 404); its text/mapml tiles already used the tile document's URL. Checked: without the fixes the three tile tests fail on MapML.js and MapML-OpenLayers and the features-response one on MapML-MapLibre. MapML.js's own suite with the change: 705 passed, 6 skipped, 1 failed (mixedLayer-zindex-rendering 'DOM order change affects z-index rendering', a stale screenshot baseline that fails on HEAD as well). Observed, not addressed: MapML-MapLibre substitutes degrees for units=\"gcrs\" features-template location inputs where MapML.js and MapML-OpenLayers substitute PCRS metres (already in MapML-MapLibre TODO.md); MapML.js throws 'Attempted to load an infinite number of tiles' for a text/mapml tile template whose zoom input has max=\"0\". Supersedes MapML-MapLibre tests/link-features.spec.ts's 'remote-mode graft filters out <map-extent>' test, removed.",
+      "results": {
+        "MapML.js": {
+          "passed": 6,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@94cb8ee",
+          "date": "2026-12-01"
+        },
+        "MapML-OpenLayers": {
+          "passed": 6,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@c7250ae",
+          "date": "2026-12-01"
+        },
+        "MapML-MapLibre": {
+          "passed": 6,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@c6fa343",
+          "date": "2026-12-01"
+        }
+      }
     },
     "layers/templatedImageLayer.test.js": {
       "status": "not-started"
@@ -3818,7 +3844,7 @@
       },
       "tests/link-features.spec.ts": {
         "status": "pending",
-        "notes": "Its 'a bounded features layer becomes disabled when panned out of its declared bounds' test was removed (with its <template> in demo/link-features.html), superseded by layers/templatedFeatures.test.js. Its 'remote-mode refetch reuses the same MapLibre feature source across zoom / pan' test was removed, superseded by layers/templatedFeaturesCleanup.test.js; the rest is still pending."
+        "notes": "Its 'a bounded features layer becomes disabled when panned out of its declared bounds' test was removed (with its <template> in demo/link-features.html), superseded by layers/templatedFeatures.test.js. Its 'remote-mode refetch reuses the same MapLibre feature source across zoom / pan' test was removed, superseded by layers/templatedFeaturesCleanup.test.js. Its 'remote-mode graft filters out <map-extent> from the fetched fragment' test (with its 'upstream test parity' describe) was removed, superseded by layers/templatedFeaturesOrTilesLayer.test.js; the rest is still pending."
       },
       "tests/link-tile-mapml.spec.ts": {
         "status": "pending",
