@@ -3006,7 +3006,34 @@
       "notes": "A remote <map-layer src> whose document says its cs is pcrs, with two query extents answered with one pcrs feature each, each response saying so with its own <map-meta name=cs> (MapML.js #958/#961). Upstream opened one page in a persistent context and checked only that paging to the second result raised no page error and left the zoom link (found by MapML.js's .mapml-zoom-link class) visible. Now each test loads its own page (D4); the first also checks both links were fetched and the popup pages 1/2 to 2/2 (read from its iframe). Both popups read alike, so where each result was read to be is told by where its 'Zoom to here' goes (its feature's zoomTo(), CONTRACT.md Queries): centre and zoom as MapML.js measured them. Added: upstream's second extent is labelled 'w/o meta name=cs' but its response has one, so the fallback to the layer's cs was never exercised; three tests edit the responses in flight (page.route) for a response without a cs (the layer's applies), a <map-geometry cs=gcrs> in a pcrs response (the attribute wins) and no cs anywhere (gcrs), the last two moved from MapML-MapLibre's wms-query.spec.ts. Runs in CBMTILE on upstream's fixture and in OSMTILE (D3) on a new counterpart, queryFeatureCSFallbackOSMTILE.html + .mapml, whose responses (data/tiles/osmtile/query-response-fallback-cs-*-osmtile.mapml) carry the same features reprojected; the second is at zoom 3 rather than 0, as MapML-MapLibre can't zoom a 500px high OSMTILE map out past 1. Fixed MapML-MapLibre: a query tref naming no variables was rejected, not fetched (every test failed against a build without the fix: no popup); a result whose response has no cs was read in gcrs, not its extent's or layer's (OSMTILE: zoomed to lat 85.05, lon -11802518); a result's 'Zoom to here' kept the map's zoom instead of zoomTo()'s (with only the tref fix, both result-1 tests failed at zoom 2 for 6). MapML.js and MapML-OpenLayers already conformed."
     },
     "layers/queryGeoJSON.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "One layer with five query extents answered with GeoJSON (geojson2mapml: one result per feature, its properties a table): a CRS:84 polygon, a projected point with a crs member, the same point without one (coordinates past CRS:84's range), a null geometry (put at the click), and a point served as application/geojson. Upstream opened one page in a persistent context, checked the popup's 1/5 count, and read each result's cs meta and geometry from Leaflet's _mapmlFeatures (fixme'd for the ports). Now each test loads its own page (D4) and reads what a user sees: every result's properties table in the popup iframe, paging with Next Feature, that all five links were fetched, and where each result's 'Zoom to here' goes (its feature's zoomTo(), CONTRACT.md Queries), as MapML.js measured it: which cs its geometry was read in, or that a null geometry is at the click. The map is clicked off its centre so the click is not where the map already is. Runs in OSMTILE on upstream's fixture and in CBMTILE (D3) on a new counterpart, queryGeoJSONCBMTILE.html, whose location inputs are pcrs without min/max (whole-world gcrs bounds make no extent in a conic projection). Added (moved from MapML-MapLibre's wms-query.spec.ts, the responses edited in flight): an empty FeatureCollection adds no result, and JSON that isn't GeoJSON is one result showing its text in the iframe, at the click. Fixed MapML-MapLibre: a query result's lone point, or a result without geometry (at the click), had the point's empty extent instead of MapML.js's tile centred on it, so its 'Zoom to here' kept the map's zoom (CBMTILE: 11 instead of 12; on a map over 512px wide and high, OSMTILE too); the four CBMTILE point tests failed against a build without the fix, and its own wms-query tests of geometryless results now expect zoom 5 from 4 on their full-window map (MapML.js, probed on a 600px map, likewise zooms one level in). Fixed MapML-MapLibre: a response that was neither MapML, GeoJSON nor HTML (text/plain, unknown types, JSON that isn't GeoJSON) showed as an escaped <pre> outside the sandboxed iframe the contract requires; it now goes in the iframe read as HTML, as MapML.js. MapML.js and MapML-OpenLayers already conformed.",
+      "results": {
+        "MapML.js": {
+          "passed": 16,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@5705a37",
+          "date": "2026-12-01"
+        },
+        "MapML-OpenLayers": {
+          "passed": 16,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@0de0c83",
+          "date": "2026-12-01"
+        },
+        "MapML-MapLibre": {
+          "passed": 16,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@22724c5",
+          "date": "2026-12-01"
+        }
+      }
     },
     "layers/queryLink-leaflet.test.js": {
       "status": "not-started"
@@ -3416,7 +3443,9 @@
         "notes": "Deleted with its fixture test/fixtures/projection-switch.html. Its centre, scale (nearest level, within half a level, the zoom number giving way), layer state, switch back and styled-layer page-error checks moved into the spec; its matchMedia check is api/matchMedia/map-projection.test.js; its View projection code and extent group visibility checks read OpenLayers internals (what a mismatched extent draws is core/mismatchedLayerWithMap's)."
       },
       "test/query-geojson.test.js": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "layers/queryGeoJSON.test.js",
+        "notes": "Deleted with its fixture test/fixtures/query-geojson.html: a port of the same upstream spec, reading cs metas from the query handler's features. The spec covers all of it through the popup and \"Zoom to here\"."
       },
       "test/query.test.js": {
         "status": "pending",
@@ -3744,7 +3773,7 @@
       },
       "tests/wms-query.spec.ts": {
         "status": "pending",
-        "notes": "Its 'Focus Controls button after query closes the popup and focuses the zoom-in control' test (a parity port of upstream's) was deleted, superseded by core/focusControls.test.js. Its 'globe view: WMS I/J stays consistent with the Mercator BBOX' test was deleted, superseded by mapml-viewer/viewAttribute.test.js (which clicks the map centre rather than a projected point). Its tests two overlapping rel=\"query\" links fire independent requests on one click, two overlapping queryable links → popup aggregates features from BOTH into a single 1/N counter, unchecked <map-extent> → its query links do NOT fire on click, and unchecked parent <map-layer> → its query links do NOT fire were deleted, superseded by layers/multipleHeterogeneousQueryExtents.test.js (the re-check of the extent moved in). Its fixture, demo/wms-query.html, now has one layer (lyr-query) holding the two query extents (ext-mapij, ext-gcrs): only the top queryable layer is queried, as in MapML.js, so its aggregation tests need the links in one layer. Its tests MapML response with <map-meta name=\"cs\" content=\"pcrs\"> at body level, MapML response with explicit cs=\"gcrs\" on <map-geometry> beats a body-level pcrs meta and MapML response without any cs declaration defaults to gcrs were deleted, superseded by layers/queryFeatureCSFallback.test.js (the last two moved in)."
+        "notes": "Its 'Focus Controls button after query closes the popup and focuses the zoom-in control' test (a parity port of upstream's) was deleted, superseded by core/focusControls.test.js. Its 'globe view: WMS I/J stays consistent with the Mercator BBOX' test was deleted, superseded by mapml-viewer/viewAttribute.test.js (which clicks the map centre rather than a projected point). Its tests two overlapping rel=\"query\" links fire independent requests on one click, two overlapping queryable links → popup aggregates features from BOTH into a single 1/N counter, unchecked <map-extent> → its query links do NOT fire on click, and unchecked parent <map-layer> → its query links do NOT fire were deleted, superseded by layers/multipleHeterogeneousQueryExtents.test.js (the re-check of the extent moved in). Its fixture, demo/wms-query.html, now has one layer (lyr-query) holding the two query extents (ext-mapij, ext-gcrs): only the top queryable layer is queried, as in MapML.js, so its aggregation tests need the links in one layer. Its tests MapML response with <map-meta name=\"cs\" content=\"pcrs\"> at body level, MapML response with explicit cs=\"gcrs\" on <map-geometry> beats a body-level pcrs meta and MapML response without any cs declaration defaults to gcrs were deleted, superseded by layers/queryFeatureCSFallback.test.js (the last two moved in). Its tests application/geo+json response opens a popup with one entry per feature and cycling nav, GeoJSON response derives a centroid → \"Zoom to here\" link is present and jumps to the feature, and projected GeoJSON (crs=EPSG:3857) → zoom-link jumps to the correct GCRS lng/lat were deleted, superseded by layers/queryGeoJSON.test.js, and its tests empty GeoJSON FeatureCollection suppresses the popup and non-GeoJSON JSON response still falls through to a plain-text popup were moved into it. Its plain-text response test now reads the text from the sandboxed iframe, and its two geometryless 'Zoom to here' tests expect zoom 5 (the click tile at zoom 4 fits its full-window map at 5, as in MapML.js)."
       },
       "tests/wms-tile-mapml.spec.ts": {
         "status": "pending"
