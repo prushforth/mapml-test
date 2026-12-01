@@ -5,10 +5,14 @@
 // zoom buttons in one page, and read the italic style of the layer's name in
 // the layer control. Each test now loads the fixture itself (docs/PLAN.md,
 // D4): the first clicks in `zoomIn` times, the second out `zoomOut - 1` times,
-// where upstream's sequence ends. The zoom buttons are found by data-testid,
-// and the layer by its label; it must be `disabled`, which the layer control
-// shows with a disabled checkbox and an italic name (docs/CONTRACT.md, "Link
-// elements").
+// where upstream's sequence ends; a third clicks in `zoomIn` times and back
+// out as many, to the fixture's zoom, where the layer must be enabled again
+// (from MapML-OpenLayers' test/helpers/isVisible.js). Not one click back:
+// a layer within its zoom range stays disabled where none of its content is
+// (staticTileLayer's tiles end a zoom before its range does). The zoom buttons are found by data-testid, and
+// the layer by its label (the first group so named, as upstream read the
+// first); it must be `disabled`, which the layer control shows with a
+// disabled checkbox and an italic name (docs/CONTRACT.md, "Link elements").
 import { test, expect } from '@playwright/test';
 import { clickZoom, open, viewer } from './open.js';
 
@@ -18,30 +22,41 @@ const runTests = (path, zoomIn, zoomOut) => {
       await open(page, path);
     });
 
-    async function expectOutOfRange(page) {
+    async function expectInRange(page, inRange) {
       const layer = viewer(page).locator(':scope > map-layer').first();
-      await expect(layer).toHaveAttribute('disabled');
+      if (inRange) await expect(layer).not.toHaveAttribute('disabled');
+      else await expect(layer).toHaveAttribute('disabled');
       const label = await layer.evaluate((l) => l.label);
       const layerControl = viewer(page).getByTestId('layer-control');
       await layerControl.hover();
-      const group = layerControl.getByRole('group', {
-        name: label,
-        exact: true
-      });
-      await expect(
-        group.getByRole('checkbox', { name: label, exact: true })
-      ).toBeDisabled();
+      // The first group so named: layers can share a label (staticTileLayer's
+      // do), and the control lists them in DOM order (core/drag).
+      const group = layerControl
+        .getByRole('group', { name: label, exact: true })
+        .first();
+      const checkbox = group.getByRole('checkbox', { name: label, exact: true });
+      if (inRange) await expect(checkbox).toBeEnabled();
+      else await expect(checkbox).toBeDisabled();
       await expect(group.getByText(label, { exact: true })).toHaveCSS(
         'font-style',
-        'italic'
+        inRange ? 'normal' : 'italic'
       );
     }
+    const expectOutOfRange = (page) => expectInRange(page, false);
 
     test('isVisible property false when zoomed out of bounds (zooming in)', async ({
       page
     }) => {
       await clickZoom(page, 'in', zoomIn);
       await expectOutOfRange(page);
+    });
+    test('isVisible property true again when zoomed back in bounds', async ({
+      page
+    }) => {
+      await clickZoom(page, 'in', zoomIn);
+      await expectOutOfRange(page);
+      await clickZoom(page, 'out', zoomIn);
+      await expectInRange(page, true);
     });
     test('isVisible property false when zoomed out of bounds (zooming out)', async ({
       page

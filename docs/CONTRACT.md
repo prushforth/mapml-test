@@ -921,11 +921,15 @@ say which tile it is, and are fixed once it has connected:
   it connected with, and the tile stays drawn where it was.
 - `src` can still change; the tile is then drawn from the new image.
 
-| Implementation   | Conforms?                                                                                                            |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference)                                                                                                  |
-| MapML-OpenLayers | yes, since its `cross-port: elements/map-tile/map-tile-row-col-zoom-immutable` commit (a changed `src` wasn't drawn) |
-| MapML-MapLibre   | yes                                                                                                                  |
+A `<map-tile>` is drawn only while the map's zoom, rounded, equals its
+`zoom`; at any other zoom it draws nothing, not even scaled (MapML.js
+`MapTileLayer`, a Leaflet `GridLayer` that looks tiles up at its tile zoom).
+
+| Implementation   | Conforms?                                                                                                                                                                                                                                                  |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                                                                                                                                                        |
+| MapML-OpenLayers | yes, since its `cross-port: elements/map-tile/map-tile-row-col-zoom-immutable` commit (a changed `src` wasn't drawn) and its `cross-port: layers/staticTileLayer` commit (a run of `<map-tile>`s was drawn at every zoom, the nearest zoom's tiles scaled) |
+| MapML-MapLibre   | yes                                                                                                                                                                                                                                                        |
 
 ## Vector tile stylesheets
 
