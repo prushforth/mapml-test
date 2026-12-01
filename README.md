@@ -187,7 +187,7 @@ See [docs/PLAN.md](docs/PLAN.md), D7. In short:
 git -C ../MapML.js log --oneline <baseline>..main -- test/e2e   # baseline: porting.json
 git -C ../MapML.js show <sha> -- test/e2e > /tmp/upstream.patch
 # rename paths for any spec quarantined here as *-leaflet.test.js, e.g.
-sed -i 's#e2e/layers/queryLink.test.js#e2e/layers/queryLink-leaflet.test.js#g' /tmp/upstream.patch
+sed -i 's#e2e/layers/templatedFeaturesCleanup.test.js#e2e/layers/templatedFeaturesCleanup-leaflet.test.js#g' /tmp/upstream.patch
 git apply --check -v /tmp/upstream.patch
 git apply --reject /tmp/upstream.patch   # then merge any *.rej by hand
 ```
