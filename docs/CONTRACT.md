@@ -946,7 +946,10 @@ documents (`type="text/mapml"`) (and one without a `tref`, see "Custom
 tiles") draws, at each map zoom, the tiles of one tile zoom:
 
 - The map's zoom, rounded, clamped to the link's native zooms (its zoom
-  input's `min`/`max`): beyond them, the nearest.
+  input's `min`/`max`): beyond them, the nearest. A link with no zoom input
+  needs none (MapML.js issue 669): its native zooms are its zooms, its
+  `<map-meta name="zoom">`'s, else the projection's (MapML.js
+  `_getZoomBounds`).
 - Within them, when the zoom input (its `<map-extent>`'s first) has a
   `step`, the multiple of `step` at or below the map's zoom. A `step`
   larger than the native `max` counts as `max`; a missing, zero or
@@ -958,6 +961,11 @@ tiles") draws, at each map zoom, the tiles of one tile zoom:
   that its `extent` spans at the tile zoom (MapML.js
   `TemplatedTileLayer.getTileUrl`), and draws their content over those
   tiles and nowhere else.
+- Each tile's URL fills the location inputs in `tilematrix` units: an
+  `axis` of `column` or `row` with the tile's, and an `axis` of `easting`
+  or `northing` with a `position` with that corner of the tile, in pcrs
+  (e.g. a WMS GetMap `BBOX` per tile; MapML.js
+  `TemplatedTileLayer.getTileUrl`).
 
 So with `min="0" max="4" step="3"`, zooms 0 to 2 draw the zoom 0 tiles,
 zooms 3 and 4 the zoom 3 tiles, and every zoom past 4 the zoom 4 tiles.

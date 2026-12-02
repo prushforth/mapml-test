@@ -1,4 +1,43 @@
-import { test, expect, chromium } from '@playwright/test';
+// Converted for all implementations (mapml-test docs/PLAN.md). Upstream:
+// MapML.js test/e2e/layers/templatedTileLayer.test.js.
+//
+// templatedTileLayer.html is a 900x400 WGS84 <map is="web-map"> at zoom 1
+// with "Inline Templated Tile", a <map-link rel="tile" type="text/mapml">
+// whose tiles are MapML documents of countries
+// (data/wgs84/{zoom}/r{row}_c{col}.mapml), "Static MapML with tiles" and
+// "Templated Tile Layer for Zoom", a CBMTILE tile link with no zoom input
+// (MapML.js issue 669), so disabled in this map.
+//
+// Upstream ran the shared isVisible, zoomLimit and extentProperty suites,
+// then, in one persistent context, counted the <svg>s in Leaflet's
+// `.mapml-extentlayer-container` (8: one per tile in view) and counted the
+// overlays of Leaflet's layer control (3). The first two shared suites were
+// left out here until they no longer clicked Leaflet's zoom buttons; they
+// run again. Each test now loads the page itself (D4). The tiles are judged
+// by what is fetched, exactly the eight documents of zoom 1 (four columns,
+// two rows), and (D5) by the layer drawing on the map; the layers by the
+// layer control's groups, by name. The WGS84 fixture's data is WGS84's, so
+// those tests stay in WGS84 (D3).
+//
+// Added, for issue 669's link in its own projection,
+// templatedTileLayerCBMTILE.html and templatedTileLayerOSMTILE.html (D3):
+// the link with no zoom input, alone, its `tref` a WMS GetMap of
+// images/toporama_en.jpg, which serves the same picture whatever the BBOX.
+// It fetches every tile in view, at the map's zoom, each request's BBOX
+// that tile's box, and draws them, also after zooming in
+// (docs/CONTRACT.md, "Tile zooms"). From
+// MapML-MapLibre tests/wms-tile.spec.ts (per-tile BBOX, new BBOXes after a
+// move) and MapML-OpenLayers test/templated-tiles-bbox.test.js (BBOX corners
+// resolved, distinct for distinct tiles).
+import { test, expect } from '@playwright/test';
+import { requires } from '../../helpers/capabilities.js';
+import { move } from '../../helpers/featureIndex.js';
+import {
+  countDifferingPixels,
+  settledMapPixels,
+  trackRequests
+} from '../../helpers/render.js';
+import { open, viewer } from './general/open.js';
 
 import isVisible from './general/isVisible.js';
 import zoomLimit from './general/zoomLimit.js';
@@ -25,50 +64,191 @@ let expectedPCRS = {
     }
   };
 
-test.describe('Playwright mapMLTemplatedTile Layer Tests', () => {
-  // TODO(cross-port): Leaflet-only — these shared suites drive the map by clicking
-  // [data-testid="zoom-in-button"]/out, which the OpenLayers port does not render, so every
-  // test in them hangs. Re-enable once they zoom via OpenLayers state.
-  // isVisible.test('templatedTileLayer.html', 2, 2);
-  // zoomLimit.test('templatedTileLayer.html', 1, 0);
-  extentProperty.test('templatedTileLayer.html', expectedPCRS, expectedGCRS);
-  test.describe('General Tests ', () => {
-    let page;
-    let context;
-    test.beforeAll(async () => {
-      context = await chromium.launchPersistentContext('');
-      page =
-        context.pages().find((page) => page.url() === 'about:blank') ||
-        (await context.newPage());
-      await page.goto('templatedTileLayer.html');
-    });
+// The middle of the map, clear of the controls.
+const SIZE = 200;
+// MapML-MapLibre's GPU compositing can be a level off between captures.
+const TOLERANCE = 2;
 
-    test.afterAll(async function () {
-      await context.close();
-    });
+// How many pixels of the middle of the map the first layer draws: hiding it
+// changes them.
+async function drawn(page) {
+  const layer = viewer(page).locator(':scope > map-layer').first();
+  const shown = await settledMapPixels(page, undefined, SIZE);
+  await layer.evaluate((l) => (l.checked = false));
+  const hidden = await settledMapPixels(page, undefined, SIZE);
+  await layer.evaluate((l) => (l.checked = true));
+  return countDifferingPixels(page, shown, hidden, TOLERANCE);
+}
 
-    test.beforeEach(async () => {
-      await page.waitForTimeout(250);
-    });
+const TILE_DOCUMENT = /\/data\/wgs84\/(\d+)\/r(\d+)_c(\d+)\.mapml$/;
 
-    test('SVG tiles load in on default map zoom level', async () => {
-      // # of tiles = 8
-      await expect(
-        page.locator('.mapml-extentlayer-container svg')
-      ).toHaveCount(8);
-    });
+test.describe(
+  'Playwright mapMLTemplatedTile Layer Tests',
+  { tag: '@WGS84' },
+  () => {
+    requires(test, 'WGS84');
 
-    // TODO(cross-port): Leaflet-only (.leaflet-control-container, .leaflet-top, .leaflet-right) — rewrite against OpenLayers state.
-    test.fixme('Templated tile layer works without <map-input> for zoom level', async () => {
-      // tests fix for https://github.com/Maps4HTML/MapML.js/issues/669
-      await page.hover(
-        'div > div.leaflet-control-container > div.leaflet-top.leaflet-right > div'
-      );
-      const layerCount = await page.$eval(
-        'div > div.leaflet-control-container > div.leaflet-top.leaflet-right > div > section > div.leaflet-control-layers-overlays',
-        (el) => el.children.length
-      );
-      expect(layerCount).toEqual(3);
+    isVisible.test('templatedTileLayer.html', 2, 2);
+    zoomLimit.test('templatedTileLayer.html', 1, 0);
+    extentProperty.test('templatedTileLayer.html', expectedPCRS, expectedGCRS);
+
+    test.describe('General Tests ', () => {
+      test('Tiles load in on default map zoom level', async ({ page }) => {
+        const requests = trackRequests(page, TILE_DOCUMENT);
+        const external = trackRequests(page, /datacube\.services\.geo\.ca/);
+        await open(page, 'templatedTileLayer.html');
+        await expect(viewer(page)).toHaveAttribute('zoom', '1');
+        // # of tiles = 8
+        const expected = [];
+        for (const row of [0, 1]) {
+          for (const col of [0, 1, 2, 3]) expected.push(`1/${row}/${col}`);
+        }
+        const fetched = () =>
+          [
+            ...new Set(
+              requests.urls.map((url) => {
+                const [, zoom, row, col] = url.match(TILE_DOCUMENT);
+                return `${zoom}/${row}/${col}`;
+              })
+            )
+          ].sort();
+        await expect.poll(fetched).toEqual(expected.sort());
+        expect(await drawn(page)).toBeGreaterThan(1000);
+        expect(fetched()).toEqual(expected);
+        expect(requests.failed).toEqual([]);
+        // The CBMTILE layer is disabled in this WGS84 map: it fetches nothing.
+        expect(external.urls).toEqual([]);
+      });
+
+      test('Templated tile layer works without <map-input> for zoom level', async ({
+        page
+      }) => {
+        // tests fix for https://github.com/Maps4HTML/MapML.js/issues/669
+        await open(page, 'templatedTileLayer.html');
+        const layerControl = viewer(page).getByTestId('layer-control');
+        await layerControl.hover();
+        for (const label of [
+          'Inline Templated Tile',
+          'Static MapML with tiles',
+          'Templated Tile Layer for Zoom'
+        ]) {
+          await expect(
+            layerControl
+              .getByRole('group', { name: label, exact: true })
+              .getByRole('checkbox', { name: label, exact: true })
+          ).toBeChecked();
+        }
+        await expect(
+          layerControl.getByRole('checkbox', { checked: true })
+        ).toHaveCount(3);
+      });
     });
+  }
+);
+
+const TILE_IMAGE = /\/images\/toporama_en\.jpg\?/;
+const PROJECTIONS = {
+  CBMTILE: { file: 'templatedTileLayerCBMTILE.html', crs: 'EPSG:3978' },
+  OSMTILE: { file: 'templatedTileLayerOSMTILE.html', crs: 'EPSG:3857' }
+};
+
+// The tile matrix at the map's zoom, from the map's extent: a tile's size and
+// the matrix's origin in pcrs, and the tiles of the view.
+const tileMatrix = (page) =>
+  viewer(page).evaluate((v) => {
+    const zoom = +v.zoom;
+    const { topLeft: tl, bottomRight: br } = v.extent;
+    const [tlm, brm] = [tl.tilematrix[zoom], br.tilematrix[zoom]];
+    const width =
+      (br.pcrs.horizontal - tl.pcrs.horizontal) /
+      (brm.horizontal - tlm.horizontal);
+    const height =
+      (tl.pcrs.vertical - br.pcrs.vertical) / (brm.vertical - tlm.vertical);
+    const inView = [];
+    for (let row = Math.floor(tlm.vertical); row < brm.vertical; row++) {
+      for (let col = Math.floor(tlm.horizontal); col < brm.horizontal; col++) {
+        inView.push(`${col}/${row}`);
+      }
+    }
+    return {
+      zoom,
+      width,
+      height,
+      x: tl.pcrs.horizontal - tlm.horizontal * width,
+      y: tl.pcrs.vertical + tlm.vertical * height,
+      inView
+    };
   });
-});
+
+// Each request of `requests` is of one whole tile at the map's zoom, its
+// BBOX that tile's box, and together they include every tile in view.
+async function expectTilesOfView(page, requests, crs) {
+  const matrix = await tileMatrix(page);
+  const tileOf = (url) => {
+    const params = new URL(url).searchParams;
+    expect(params.get('CRS')).toBe(crs);
+    expect(params.get('WIDTH')).toBe('256');
+    const [xmin, ymin, xmax, ymax] = params.get('BBOX').split(',').map(Number);
+    const col = (xmin - matrix.x) / matrix.width;
+    const row = (matrix.y - ymax) / matrix.height;
+    const tile = `${Math.round(col)}/${Math.round(row)}`;
+    for (const [what, value] of [
+      ['column', col - Math.round(col)],
+      ['row', row - Math.round(row)],
+      ['width', (xmax - xmin) / matrix.width - 1],
+      ['height', (ymax - ymin) / matrix.height - 1]
+    ]) {
+      expect(
+        Math.abs(value),
+        `BBOX ${xmin},${ymin},${xmax},${ymax}: the ${what} of tile ${tile} at zoom ${matrix.zoom}`
+      ).toBeLessThan(1e-6);
+    }
+    return tile;
+  };
+  await expect
+    .poll(() => {
+      const fetched = new Set(requests.urls.map(tileOf));
+      return matrix.inView.filter((t) => !fetched.has(t));
+    }, 'the tiles in view not fetched')
+    .toEqual([]);
+  expect(requests.failed).toEqual([]);
+}
+
+for (const [projection, { file, crs }] of Object.entries(PROJECTIONS)) {
+  test.describe(
+    `Templated tile layer without a zoom input (${projection})`,
+    { tag: `@${projection}` },
+    () => {
+      requires(test, projection);
+
+      let requests;
+      test.beforeEach(async ({ page }) => {
+        requests = trackRequests(page, TILE_IMAGE);
+        await open(page, file);
+      });
+
+      test("Fetches each tile in view, the tile's box in its BBOX, and draws them", async ({
+        page
+      }) => {
+        await expect(viewer(page).locator('map-layer')).not.toHaveAttribute(
+          'disabled'
+        );
+        await expectTilesOfView(page, requests, crs);
+        expect(await drawn(page)).toBeGreaterThan(1000);
+      });
+
+      test('Fetches the tiles of the zoom it is zoomed to', async ({ page }) => {
+        await expectTilesOfView(page, requests, crs);
+        const zoom = await viewer(page).evaluate((v) => +v.zoom);
+        await settledMapPixels(page, undefined, SIZE);
+        requests.clear();
+        await move(viewer(page), null, () =>
+          viewer(page).evaluate((v) => v.zoomTo(+v.lat, +v.lon, +v.zoom + 1))
+        );
+        await expect(viewer(page)).toHaveAttribute('zoom', String(zoom + 1));
+        await expectTilesOfView(page, requests, crs);
+        expect(await drawn(page)).toBeGreaterThan(1000);
+      });
+    }
+  );
+}

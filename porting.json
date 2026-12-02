@@ -3396,7 +3396,34 @@
       }
     },
     "layers/templatedTileLayer.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream counted the <svg>s in Leaflet's .mapml-extentlayer-container (8) and the overlays of Leaflet's layer control (3), in one persistent context; its shared isVisible and zoomLimit suites had been commented out here because they clicked Leaflet's zoom buttons, and run again now that they're converted. Each test loads its own page (D4). The tiles: exactly the eight zoom 1 documents (1/r{0,1}_c{0..3}.mapml) are fetched, none fails, the layer draws (D5: hiding it changes the middle of the map), and the projection-mismatched CBMTILE layer fetches nothing. Issue 669: the layer control lists all three layers, each a group holding its checked checkbox, by name. WGS84 only: the fixture and its tile documents are WGS84's (D3). Added, with fixtures templatedTileLayerCBMTILE.html and templatedTileLayerOSMTILE.html (D3): issue 669's tile link with no zoom input, in its own projection, fetches every tile in view at the map's zoom, each request's BBOX that tile's pcrs box (read from the viewer's extent), and draws them, at load and after zooming in. All three implementations conformed; no implementation changes. CONTRACT.md \"Tile zooms\": a link with no zoom input has its zooms as native zooms (map-meta, else the projection's), and tile URLs fill tilematrix location inputs with the tile's column/row or corner in pcrs.",
+      "results": {
+        "MapML.js": {
+          "passed": 15,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@f3e722f",
+          "date": "2026-12-02"
+        },
+        "MapML-OpenLayers": {
+          "passed": 15,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@cbca5d2",
+          "date": "2026-12-02"
+        },
+        "MapML-MapLibre": {
+          "passed": 15,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@04a9d8b",
+          "date": "2026-12-02"
+        }
+      }
     },
     "mapml-viewer/cssDomination.test.js": {
       "status": "not-started"
@@ -3825,7 +3852,8 @@
         "notes": "Deleted with its fixture test/fixtures/templated-image.html. Its request test (WIDTH/HEIGHT, an ordered BBOX, CRS and m4h kept) is the spec's, now checked against the view; its isVisibleTests is the spec's isVisible suite; its check that the link builds an ol/layer/Image in the extent's group read OpenLayers internals, now judged by pixels (the image is drawn)."
       },
       "test/templated-tiles-bbox.test.js": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Its 'the tile source uses a tileUrlFunction' and 'the tileUrlFunction returns distinct BBOXes for distinct tiles' tests were deleted, and its BBOX checks dropped from 'each tile URL resolves the selected TIME': superseded by layers/templatedTileLayer.test.js (each tile's request carries that tile's box). Left: the <map-select> TIME substitution, still pending."
       },
       "test/templated-tiles.test.js": {
         "status": "pending"
@@ -4118,7 +4146,8 @@
         "status": "pending"
       },
       "tests/wms-tile.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Its 'initial tile requests fire with per-tile BBOX in Web Mercator metres' and 'moveend triggers fresh tile requests with new bboxes' tests were deleted: superseded by layers/templatedTileLayer.test.js (each tile in view fetched with its pcrs box, at load and after zooming, in OSMTILE and CBMTILE). Left: the GCRS-units variant (MapML.js fills gcrs tile corners with pcrs values: docs/OPEN-ISSUES.md, issue 1), the raster source type and the unsupported-input warning, still pending."
       },
       "tests/xss-security.spec.ts": {
         "status": "deleted",
