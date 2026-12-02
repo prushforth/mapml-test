@@ -3365,8 +3365,35 @@
         }
       }
     },
-    "layers/templatedPMTilesMVTLayer-leaflet.test.js": {
-      "status": "not-started"
+    "layers/templatedPMTilesMVTLayer.test.js": {
+      "status": "converted",
+      "notes": "Was quarantined as templatedPMTilesMVTLayer-leaflet.test.js, with its rule modules renamed pmtilesRulesModule-leaflet.js and customPmtilesStyleRules-leaflet.js (so the fixtures' imports failed): upstream compared Leaflet screenshots with baselines (deleted) and read MapML.js's console messages. Runs once per vector tile stylesheet format (D3), on fixtures that differ only in their stylesheet links: upstream's, with pmtilesRulesModule.js and customPmtilesStyleRules.js (keyed by import.meta.url, not http://localhost:30001; pmtilesRulesModule.js gives rules instead of protomaps themes), and -json twins with templatedPMTilesDark.json, templatedPMTilesLight.json and customPmtilesStyleRules.json. The stylesheets draw in colours of their own, so the map's pixels say which link was drawn, with which rules (D5), and a link that isn't drawn is seen not to be (nothing in its colours, no .mvt fetched, its layer disabled) instead of read from the console. The console test is split: a stylesheet that doesn't load (both formats: the layer is disabled, nothing is drawn or fetched) and a module with no rules for the tref (pmtiles-stylesheet only: still in view, draws nothing). Fixed (CONTRACT.md 'Vector tile stylesheets', 'Link elements'): MapML-OpenLayers clipped vector tiles to the link's extent (the archive drew nothing at zoom 0, and only the extent's box at zoom 10), drew a tref whose variables no <map-input> gives, and didn't validate disabled when a layer was checked; MapML-MapLibre gave such a link an extent, and its vector sources the link's extent as bounds, so it fetched only tiles inside it; neither disabled a vector tile link without a usable stylesheet, which upstream's CBMTILE test asserts. Added the Spearfish z12 MVT tiles (from the experiments' vector-tiles/pmtiles/tiles/12): at map zoom 12 MapML.js and MapML-MapLibre ask for z11 tiles (512px tiles), MapML-OpenLayers for z12 (the 256px tilematrix); which is right is docs/OPEN-ISSUES.md issue 3. Added: every .mvt request names a zoom, column and row (the author's variable names rewritten), the extent disabled with its layer and nothing drawn out of bounds, and zoomTo() of a layer whose extent comes from its map-inputs (from MapML-MapLibre tests/mvt-tiles.spec.ts). Each test loads its own page (D4) and polls instead of sleeping.",
+      "results": {
+        "MapML.js": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 7,
+          "build": "cross-port-tests@744f2af",
+          "date": "2026-12-02"
+        },
+        "MapML-OpenLayers": {
+          "passed": 7,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 8,
+          "build": "cross-port-tests@b5070fe",
+          "date": "2026-12-02"
+        },
+        "MapML-MapLibre": {
+          "passed": 7,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 8,
+          "build": "cross-port-tests@1ac5f60",
+          "date": "2026-12-02"
+        }
+      }
     },
     "layers/templatedTileLayer.test.js": {
       "status": "not-started"
@@ -3722,7 +3749,9 @@
         "status": "pending"
       },
       "test/mvt.test.js": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "layers/templatedPMTilesMVTLayer.test.js",
+        "notes": "Deleted with its fixtures test/fixtures/mvt.html, mvt-style.json and mvt/. It asserted OpenLayers internals (an ol/layer/VectorTile on ol/source/VectorTile, its URL template, ol-mapbox-style's mapbox-layers, features parsed); the spec judges the same by the tiles requested and the colours drawn."
       },
       "test/paste.test.js": {
         "status": "deleted",
@@ -3730,7 +3759,9 @@
         "notes": "Its Paste item, <map-feature>, <map-layer> and invalid-text tests are covered by the spec."
       },
       "test/pmtiles.test.js": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "layers/templatedPMTilesMVTLayer.test.js",
+        "notes": "Deleted with its fixtures test/fixtures/pmtiles.html, pmtiles-style.json and spearfish.pmtiles. Its internals (PMTilesVectorSource, mapbox-layers, features parsed) are judged by the colours drawn; its missing-stylesheet test (a warning, no layer) is the spec's CBMTILE and missing-stylesheet tests (nothing drawn, the layer disabled)."
       },
       "test/projection-switch.test.js": {
         "status": "deleted",
@@ -4000,7 +4031,8 @@
         "notes": "Split across the api/matchMedia specs: its compound-query, bounding-box, projection-switch, map-zoom, prefers-color-scheme and prefers-lang tests moved to combined-matchMedia.test.js, map-bounding-box.test.js, map-projection.test.js, map-zoom.test.js, prefers-color-scheme.test.js and prefers-lang.test.js; the last of them emptied the file, so it was deleted."
       },
       "tests/mvt-tiles.spec.ts": {
-        "status": "pending"
+        "status": "kept",
+        "notes": "Only two tests remain: a variable-free XYZ MVT tref is refused with a warning (MapML.js accepts it and fetches the one URL for every tile, so there is no reference), and a stylesheet disabled by its media while a tile link waits for it is passed over for the next (MapML.js picks a tile link's stylesheet once). Its source URL, tile request, author variable name, unbound variable and input-bound zoomTo tests are in layers/templatedPMTilesMVTLayer.test.js; its test of the source's bounds, minzoom and maxzoom asserted the bounds that clipped vector tiles to the link's extent, removed by that conversion."
       },
       "tests/opacity-attribute.spec.ts": {
         "status": "deleted",
@@ -4008,7 +4040,8 @@
         "notes": "Its two <map-layer> tests moved to layers/layerOpacityAttribute.test.js; its <map-extent> tests (the attribute on the element and in its slider, composed with the layer's opacity in the drawing, a later setAttribute reaching the slider and the drawing, and the three hidden extents of upstream's fixture) to layers/multipleExtentsOpacity.test.js, the drawing judged by pixels instead of MapLibre's raster-opacity. Fixtures demo/opacity-attribute.html and demo/multiple-extents-opacity.html deleted with it."
       },
       "tests/pmtiles.spec.ts": {
-        "status": "pending"
+        "status": "kept",
+        "notes": "Only three tests remain: re-picking a tile link's stylesheet when a stylesheet's disabled or href changes at run time (MapML.js picks it once; see elements/map-link/pmtiles/map-link-pmtiles-styles.test.js), and no MapML console warnings on load (console output isn't in the contract). Its style layer, range request, missing stylesheet and unchecking tests are in layers/templatedPMTilesMVTLayer.test.js."
       },
       "tests/projection-degraded-extent.spec.ts": {
         "status": "pending",
