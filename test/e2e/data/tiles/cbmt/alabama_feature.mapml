@@ -44,7 +44,7 @@
                 </map-polygon>
             </map-geometry>
         </map-feature>
-        <map-feature data-testid="defaultcsgeometry" class="all  _50-100">
+        <map-feature data-testid="defaultcsgeometry" class="all  _50-100 defaultcs">
             <map-properties>
                 <h1>Alabama</h1>
             </map-properties>

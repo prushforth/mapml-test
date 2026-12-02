@@ -3456,7 +3456,34 @@
       }
     },
     "mapml-viewer/customTCRS.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream shared one page in a persistent context and slept; each test now loads the page (D4). Upstream counted the first viewer's <map-tile> elements (the fixture's markup, drawn or not): the tiles are now judged by their requests and by where the layer draws, the part of the map their box in \"basic\" covers (D5; within 2px on all three). The four fetched features' SVG `d`s (`_groupEl`, private) became, as in layers/templatedFeatures, each feature styled in a colour nothing else has, painted within 3px of upstream's `d` clipped to the map (within 2px on all three); the fixture data alabama_feature.mapml's default-cs feature gained a `defaultcs` class for its colour. The colon test also checks the page error. Added, from MapML-OpenLayers test/custom-projection-disable.test.js: the mismatched layer's <map-extent> is disabled too, and is in its shadow root once. Fixed MapML-MapLibre: a TCRS whose bounds reach left of or above its origin (\"basic\": origin [0, 0], tiles at negative rows and columns) was drawn from a quad grid starting at its origin, so lat 45, lon -90 was outside MapLibre's world, the map was centred on PCRS 0,0 (lon 10.5) and the layer disabled; the quad grid now starts at the top-left of the origin and the bounds, and such a grid is re-gridded (CONTRACT.md 'Custom projections'). Fixed MapML-OpenLayers: a remote layer re-attached by a projection change while its document was loading grafted it twice (two <map-extent>s), and the stale load could settle the new whenReady (CONTRACT.md 'Projection change'). Checked: without the fixes the first test fails on both. Seen, not fixed: MapML-OpenLayers throws four uncaught TypeErrors (map-layer _calculateBounds, map-tile _createOrGetTileLayer) while a layer names \"basic\" before it is defined; MapML.js doesn't, and nothing drawn is affected.",
+      "results": {
+        "MapML.js": {
+          "passed": 3,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@908d20e",
+          "date": "2026-12-02"
+        },
+        "MapML-OpenLayers": {
+          "passed": 3,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@a0580ff",
+          "date": "2026-12-02"
+        },
+        "MapML-MapLibre": {
+          "passed": 3,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@5c91dd1",
+          "date": "2026-12-02"
+        }
+      }
     },
     "mapml-viewer/localization.test.js": {
       "status": "not-started"
@@ -3626,7 +3653,9 @@
         "notes": "Its menu items, Back/Reload states, Back, an item closing the menu, Escape and View Source (click and V) tests were superseded by core/mapContextMenu.test.js, its arrow-key no-pan test by core/ArrowKeyNavContextMenu.test.js, and its last test (Alt+ArrowLeft) moved into core/mapContextMenuKeyboard.test.js. Its fixture test/fixtures/history.html stays: other OpenLayers tests use it."
       },
       "test/custom-projection-disable.test.js": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "mapml-viewer/customTCRS.test.js",
+        "notes": "Its matched/mismatched layer and mismatched <map-extent> disabled assertions moved into the spec (on the CBMT layer's extent); its `disabled` property and private _projectionMatch() reads aren't contract (MapML.js has no disabled property). Its fixture test/fixtures/custom-projection-disable.html went with it."
       },
       "test/custom-projection.test.js": {
         "status": "deleted",
