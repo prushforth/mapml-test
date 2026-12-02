@@ -7,6 +7,8 @@ follow it, and change it (in a commit) rather than working around it.
 - **Where things stand:** [PORTING.md](../PORTING.md), generated from
   [porting.json](../porting.json).
 - **What implementations must provide:** [CONTRACT.md](CONTRACT.md).
+- **Open issues to resolve before the branches are merged:**
+  [OPEN-ISSUES.md](OPEN-ISSUES.md).
 
 ## Goal
 
