@@ -9,14 +9,21 @@
 // (CONTRACT.md, "Keyboard shortcuts dialog").
 //
 // Added (moved in from MapML-OpenLayers test/attribution.test.js): the same
-// dialog opened and closed with the mouse.
+// dialog opened and closed with the mouse. Added with
+// mapml-viewer/localization: Shift with + or - zooms three levels, as the
+// dialog says (MapML.js handlers/keyboard.js).
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
+import { addLayer } from '../../helpers/viewer.js';
 
 const PROJECTIONS = {
   CBMTILE: 'mapml-viewer.html',
   OSMTILE: 'historyOSMTILE.html'
 };
+
+// The map's zoom range is its layers': historyOSMTILE.html's layer stops at
+// zoom 3, so the Shift zoom test adds one that reaches 18.
+const WIDER_ZOOMS = { OSMTILE: '/data/osmtile/osmtile-z18.mapml' };
 
 const viewer = (page) => page.getByTestId('testviewer');
 const attribution = (page) =>
@@ -24,6 +31,18 @@ const attribution = (page) =>
 const shortcutsButton = (page) =>
   attribution(page).getByRole('button', { name: 'Keyboard shortcuts' });
 const dialog = (page) => viewer(page).locator('dialog.shortcuts-dialog');
+
+// zoomTo() and wait until the map has finished moving (MapML.js sets the
+// zoom attribute as the move starts).
+const zoomTo = (page, zoom) =>
+  viewer(page).evaluate(
+    (v, zoom) =>
+      new Promise((resolve) => {
+        v.addEventListener('map-moveend', resolve, { once: true });
+        v.zoomTo(v.lat, v.lon, zoom);
+      }),
+    zoom
+  );
 
 async function open(page, file) {
   await page.goto(file, { waitUntil: 'networkidle' });
@@ -83,6 +102,27 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
         await expect(dialog(page)).toHaveAttribute('open');
         await dialog(page).getByRole('button', { name: 'Close' }).click();
         await expect(dialog(page)).not.toHaveAttribute('open');
+      });
+
+      test('Shift with + or - zooms three levels', async ({ page }) => {
+        if (WIDER_ZOOMS[projection]) {
+          await addLayer(page, { src: WIDER_ZOOMS[projection], checked: '' });
+        }
+        const start = +(await viewer(page).getAttribute('zoom'));
+        // Wait until the map can zoom in from start + 1, once the new layer
+        // has widened its zoom range (CONTRACT.md, "Zoom limits").
+        await zoomTo(page, start + 1);
+        await expect(
+          viewer(page).getByTestId('zoom-in-button')
+        ).not.toHaveAttribute('aria-disabled', 'true');
+        await zoomTo(page, start);
+
+        await page.keyboard.press('Tab');
+        await expect(viewer(page)).toBeFocused();
+        await page.keyboard.press('Shift+Equal');
+        await expect(viewer(page)).toHaveAttribute('zoom', String(start + 3));
+        await page.keyboard.press('Shift+Minus');
+        await expect(viewer(page)).toHaveAttribute('zoom', String(start));
       });
     }
   );

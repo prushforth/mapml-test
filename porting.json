@@ -842,31 +842,31 @@
     },
     "core/kbdAttribution.test.js": {
       "status": "converted",
-      "notes": "Upstream ran in one persistent context, reached the attribution control with a fixed eight Tab presses (MapML.js's control tab order) and closed in its second test the dialog its first had opened, finding it as 'body > mapml-viewer div > dialog'. Now each test loads its own page (D4) and tabs until focus is in the attribution control, in CBMTILE on upstream's fixture and again in OSMTILE on historyOSMTILE.html (D3); the dialog is found by contract class (CONTRACT.md, 'Keyboard shortcuts dialog', added). Moved in from MapML-OpenLayers test/attribution.test.js: opening and closing the dialog with the mouse. No implementation changes were needed.",
+      "notes": "Upstream ran in one persistent context, reached the attribution control with a fixed eight Tab presses (MapML.js's control tab order) and closed in its second test the dialog its first had opened, finding it as 'body > mapml-viewer div > dialog'. Now each test loads its own page (D4) and tabs until focus is in the attribution control, in CBMTILE on upstream's fixture and again in OSMTILE on historyOSMTILE.html (D3); the dialog is found by contract class (CONTRACT.md, 'Keyboard shortcuts dialog', added). Moved in from MapML-OpenLayers test/attribution.test.js: opening and closing the dialog with the mouse. No implementation changes were needed. Added with mapml-viewer/localization: Shift with + or - zooms three levels, as the shortcuts dialog says (in OSMTILE a 0-18 layer is added so three levels fit); MapML-OpenLayers zoomed one level until its cross-port: mapml-viewer/localization commit.",
       "results": {
         "MapML.js": {
-          "passed": 6,
+          "passed": 8,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@043e34c",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@2455bd3",
+          "date": "2026-12-02"
         },
         "MapML-OpenLayers": {
-          "passed": 6,
+          "passed": 8,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@658041b",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@01b7c6c",
+          "date": "2026-12-02"
         },
         "MapML-MapLibre": {
-          "passed": 6,
+          "passed": 8,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@208a58f",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@d3c8bfa",
+          "date": "2026-12-02"
         }
       }
     },
@@ -3486,7 +3486,34 @@
       }
     },
     "mapml-viewer/localization.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "results": {
+        "MapML.js": {
+          "passed": 26,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@2455bd3",
+          "date": "2026-12-02"
+        },
+        "MapML-OpenLayers": {
+          "passed": 26,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@01b7c6c",
+          "date": "2026-12-02"
+        },
+        "MapML-MapLibre": {
+          "passed": 26,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@d3c8bfa",
+          "date": "2026-12-02"
+        }
+      },
+      "notes": "Upstream opened localization.html once in a headed persistent context (and, as ESM, couldn't run here: it used __dirname), and each test built on the state the previous ones left. Each test now loads the page itself (D4) and runs once per viewer (lang=\"fr\", lang=\"en\", and lang=\"browser-language\" with mapml-extension's Ukrainian catalogue injected through <map-options>), so a string missing from one language doesn't hide the others. The fixture's <layer-> elements are now <map-layer>s. Elements are found through the contract (CONTRACT.md, new \"Localization\" section) instead of Leaflet's classes: control testids, menu data-ids, roles, names and titles. The location marker's labels are judged as a user sees them: the following tooltip's text, then, after a drag, hovering the marker shows a tooltip or the marker's title; the drag waits for the map to be centred on the location (MapML-MapLibre flies there in about 4.5s). Upstream's shortcuts dialog check counted headings and items in the loop that checked them, so a shorter dialog passed; the whole list is now required. Added: the layer and extent context menus, the opacity sliders' names, the attribution toggle's name and the popup's \"Zoom to here\" are localized; moved in from MapML-OpenLayers test/i18n.test.js: a viewer without lang inside a lang=\"fr\" element is French. Runs in upstream's CBMTILE only: the strings don't depend on the projection (D3). Fixed MapML-OpenLayers: its shortcuts dialog lacked the feature navigation keys and Shift with + or -, and said Ctrl pans 0.25x (it pans 0.2x); Shift with + or - zoomed one level, not three (test added to core/kbdAttribution). Fixed MapML-MapLibre: its location marker never showed its \"My current location\" tooltip (MapLibre 6's geolocate event carries no coords). Not asserted, left for mapml-viewer/locateButton: where the locate button zooms (MapML.js 16, MapML-MapLibre 17, MapML-OpenLayers stays at the map's zoom). Seen but not localization-checked: MapML.js's reload button has aria-label \"Reload\" in every language, and all three name the extents fieldset \"Sublayers\" in English."
     },
     "mapml-viewer/locateButton.test.js": {
       "status": "not-started"
@@ -3727,7 +3754,9 @@
         "notes": "Its reload() and reload-button-enables checks moved into the spec. Its fixture test/fixtures/history.html stays: other OpenLayers tests use it."
       },
       "test/i18n.test.js": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "mapml-viewer/localization.test.js",
+        "notes": "Deleted with its fixture test/fixtures/i18n.html. Its :lang(fr)-inherited-from-an-ancestor case moved into the spec; its M.options.defaultExtCoor/defaultLocCoor checks are covered by core/mapContextMenu.test.js."
       },
       "test/keyboard.test.js": {
         "status": "pending"
@@ -3759,7 +3788,9 @@
         "notes": "Its layer-control tests (inline and remote legend links, a plain name, a javascript: legend dropped) were deleted, with fixture test/fixtures/legend.mapml: superseded by elements/map-link/map-link-security.test.js. Left: the <map-layer>'s legendLinks, which isn't in the contract."
       },
       "test/localization.test.js": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "mapml-viewer/localization.test.js",
+        "notes": "Deleted with its fixture test/fixtures/localization.html: a port of the same upstream spec."
       },
       "test/locate.test.js": {
         "status": "pending"
@@ -3988,7 +4019,8 @@
         "notes": "Its enter, exit and two-viewer cases are the spec's, with real fullscreen instead of a mocked API. Its 'second viewer's button transfers ownership' case asserted what only the mock allowed; with real fullscreen the first viewer is covered, as upstream asserts."
       },
       "tests/i18n.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Its context menu, layer control, top-left button, attribution toggle, geolocate control (which faked a fix with a geolocate event carrying coords, hiding that MapLibre 6's carries none) and browser-language fall-through tests were deleted: superseded by mapml-viewer/localization.test.js. What remains is MapML-MapLibre's own: its ja/sv/uk bundles' keys, M.options's frozen bundles, :lang(uk) picking the bundled Ukrainian, a <map-options> locale leaving localeEn alone, and the user-location dot as a tab stop."
       },
       "tests/in-shadow-root.spec.ts": {
         "status": "deleted",

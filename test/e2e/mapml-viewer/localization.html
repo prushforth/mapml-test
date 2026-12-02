@@ -47,7 +47,7 @@
   </head>
   <body >
     <mapml-viewer data-testid="french" lang="fr" projection="CBMTILE" zoom="2" lat="56.8" lon="-90" controls controlslist="geolocation search" width="500" height="275">
-      <layer- checked>
+      <map-layer checked>
         <map-meta name="projection" content="CBMTILE"></map-meta>
         <map-link rel="search" tref="localization.mapml?q={searchTerms}"></map-link>
         <map-extent units="CBMTILE" checked>
@@ -59,12 +59,12 @@
             <map-point><map-coordinates>-90 45</map-coordinates></map-point>
           </map-geometry>
         </map-feature>
-      </layer->
-      <layer- src="localization.red.mapml"></layer->
+      </map-layer>
+      <map-layer src="localization.red.mapml"></map-layer>
       
     </mapml-viewer>
     <mapml-viewer data-testid="ukrainian" lang="browser-language" projection="CBMTILE" zoom="2" lat="56.8" lon="-90"  controls controlslist="geolocation search" width="500" height="275">
-      <layer- checked>
+      <map-layer checked>
         <map-meta name="projection" content="CBMTILE"></map-meta>
         <map-link rel="search" tref="localization.mapml?q={searchTerms}"></map-link>
         <map-extent units="CBMTILE" checked>
@@ -76,11 +76,11 @@
             <map-point><map-coordinates>-90 45</map-coordinates></map-point>
           </map-geometry>
         </map-feature>
-      </layer->
-      <layer- src="localization.red.mapml"></layer->
+      </map-layer>
+      <map-layer src="localization.red.mapml"></map-layer>
     </mapml-viewer>
     <mapml-viewer data-testid="english" lang="en" projection="CBMTILE" zoom="2" lat="56.8" lon="-90"  controls controlslist="geolocation search" width="500" height="275">
-      <layer- checked>
+      <map-layer checked>
         <map-meta name="projection" content="CBMTILE"></map-meta>
         <map-link rel="search" tref="localization.mapml?q={searchTerms}"></map-link>
         <map-extent units="CBMTILE" checked>
@@ -93,8 +93,8 @@
           </map-geometry>
           <a href="mapml-viewer.html"></a>
         </map-feature>
-      </layer->
-      <layer- src="localization.red.mapml"></layer->
+      </map-layer>
+      <map-layer src="localization.red.mapml"></map-layer>
     </mapml-viewer> 
   </body>
 </html>

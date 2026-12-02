@@ -181,6 +181,58 @@ As in MapML.js (`LayerControl.js`, `createLayerControlForLayer.js`):
 | MapML-OpenLayers | yes, since its `cross-port: layers/layerLabel` commit (an unnamed layer's `label` was `''`, and the layer control showed no name) and its `cross-port: layers/multipleExtents` commit (hovering the control moved focus to the first layer's checkbox)                                                                                |
 | MapML-MapLibre   | yes, since its `cross-port: layers/layerOpacityAttribute` commit (setting `opacity` rebuilt the layer control to update the slider, which closed the layer's settings, and the slider with them, under the user) and its `cross-port: layers/multipleExtents` commit (hovering the control moved focus to the first layer's checkbox) |
 
+## Localization
+
+As in MapML.js (`_setLocale`, `GlobalM.js`), a viewer's chrome is in its
+locale, which follows its language as CSS `:lang()` sees it (its own `lang`,
+or else its nearest ancestor's):
+
+- `:lang(fr)`: `M.options.localeFr`; `:lang(en)`: `M.options.localeEn`.
+  These are the mapml-extension message catalogues (`_locales/fr`, `_locales/en`),
+  flattened to `{ key: message }`, with the same keys.
+- Any other language (e.g. `lang="browser-language"`): `M.options.locale`. A
+  `<map-options>` in `<head>`, present before the viewers connect, whose
+  JSON has a `locale` (e.g. mapml-extension's `_locales/uk`, flattened) sets
+  it.
+
+Where the strings appear (keys in parentheses):
+
+- the `title` of the `zoom-in-button` (`btnZoomIn`), the `zoom-out-button`
+  (`btnZoomOut`), the button in `reload-control` (`cmReload`) and the one in
+  `fullscreen-control` (see "Fullscreen");
+- the map menu's items (see "Context menus"): `back` (`cmBack`), `forward`
+  (`cmForward`), `reload` (`cmReload`), `fullscreen`, `copy`
+  (`cmCopyCoords`), `paste` (`cmPasteLayer`), `toggle-controls`
+  (`cmToggleControls`), `toggle-debug` (`cmToggleDebug`), `view-source`
+  (`cmViewSource`); the copy submenu's `copy-map` (`cmCopyMapML`),
+  `copy-extent` (`cmCopyExtent`), `copy-location` (`cmCopyLocation`); the
+  layer menu's `zoom-to-layer` (`lmZoomToLayer`), `copy-layer`
+  (`lmCopyLayer`); the extent menu's `zoom-to-extent` (`lmZoomToExtent`),
+  `copy-extent` (`lmCopyExtent`);
+- in the `layer-control`, the `title`s of a layer's remove and settings
+  buttons (`lmRemoveLayer`, `lmLayerSettings`) and of an extent's
+  (`lmRemoveExtent`, `lmExtentSettings`), the opacity sliders' names
+  (`lcOpacity`), the default names of layers and extents (`dfLayer`,
+  `dfExtent`), and, for a layer with alternate styles (`<map-link
+rel="style">`), the text over their choices (`lmStyle`);
+- the search control (see "Search control");
+- the `locate-control`'s button `title`: `btnLocTrackOff` while not
+  tracking, `btnLocTrackOn` while following the user's location (the map
+  centred on it), `btnLocTrackLastKnown` once the map has been moved away.
+  While following, the location marker has a visible tooltip whose text is
+  `btnMyLocTrackOn`; once moved away, hovering the marker shows
+  `btnMyLastKnownLocTrackOn`, as a tooltip or as the marker's `title`;
+- the attribution toggle's name and `title` (`btnAttribution`) and the
+  keyboard shortcuts dialog (see "Keyboard shortcuts dialog");
+- a feature popup's navigation bar and "Zoom to here" (see "Feature
+  popups").
+
+| Implementation   | Conforms?                                                                                                                                                                                                                                     |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                                                                                                                                           |
+| MapML-OpenLayers | yes, since its `cross-port: mapml-viewer/localization` commit (see "Keyboard shortcuts dialog")                                                                                                                                               |
+| MapML-MapLibre   | yes (it also bundles `ja`, `sv` and `uk` locales, for `:lang(ja)` etc.); the location marker's tooltip since its `cross-port: mapml-viewer/localization` commit (MapLibre 6's `geolocate` event has no `coords`, so the tooltip never showed) |
+
 ## Context menus: `data-id`
 
 Each menu item is a `<button>` with a `data-id`. The menus keep MapML.js's
@@ -498,12 +550,28 @@ opens, as a modal (`showModal()`), a `<dialog class="shortcuts-dialog">` in
 the viewer's shadow root listing the map's keyboard shortcuts, with focus on
 its `<button aria-label="Close">`, which closes it (by click or Enter).
 
+The list is MapML.js's: three `<b>` headings, beginning with the locale's
+`kbdShortcuts`, `kbdMovement` and `kbdFeature`, and eleven `<li>`s, each
+its key(s) then, at its end, the locale's `kbdPanUp`, `kbdPanDown`,
+`kbdPanLeft`, `kbdPanRight`, `btnZoomIn`, `btnZoomOut`, `kbdPanIncrement`
+(Shift, 3x), `kbdPanIncrement` (Ctrl, 0.2x), `kbdZoom` (Shift with + or -),
+`kbdPrevFeature` and `kbdNextFeature`. The keys do what it says: as in
+MapML.js (`handlers/keyboard.js`), Shift with + or - zooms three levels
+(within the map's zoom range).
+
+| Implementation   | Conforms?                                                                                                                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| MapML.js         | yes (the reference)                                                                                                                                                                              |
+| MapML-OpenLayers | yes, since its `cross-port: mapml-viewer/localization` commit (the list lacked the feature navigation keys and Shift with + or -, which zoomed one level, and said Ctrl pans 0.25x for its 0.2x) |
+| MapML-MapLibre   | yes                                                                                                                                                                                              |
+
 ## Search control: `.mapml-search-*`
 
 As in MapML.js (`SearchButton.js`), with the class names it uses:
 
 - **The button**, `<button class="mapml-search-button">` inside
-  `search-control`, named and titled `Search`. It sits in the top-left
+  `search-control`, named and titled `Search` (the locale's `btnSearch`;
+  the strings below are the locale's too, see "Localization"). It sits in the top-left
   column between `zoom-control` and `reload-control` (at the top when zoom
   is hidden). It is `aria-disabled="true"` unless a checked `<map-layer>`
   has a `<map-link rel="search">`, inline or in its `src` document, and
