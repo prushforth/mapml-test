@@ -3306,7 +3306,34 @@
       }
     },
     "layers/templatedImageLayer.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream ran the shared isVisible and zoomLimit suites (commented out here until the zoom buttons had data-testids) and extentProperty, then, in one persistent context with slowMo where each test went on from the previous one's state, read Leaflet's `_location` of the image after a keyboard pan and the layer unchecked and checked again (quarantined), and counted Leaflet's loaded images after four keyboard moves (quarantined). Each test now loads its own page (D4); isVisible and zoomLimit re-enabled. In CBMTILE on upstream's fixture and again in OSMTILE (D3) on a new counterpart, templatedImageLayerOSMTILE.html (location inputs without min/max). The image is judged by pixels (D5): the fixture serves the same picture for every BBOX, covering the view, so after the pan and the toggle the map must look as it did before the toggle, and the image fetched must be of the view. An opaque picture hides any image left beneath it, so the removal test serves the real picture made half transparent (in the page, at test time): after moves that end where the map started (upstream's keys reordered up, left, down, right, so every move is to a new view, and fetches), the map must look as it did at load; checked by stopping MapML.js's dist removing the previous overlay, which fails it on every pixel. New in CONTRACT.md 'Link elements': an image link fetches the image of the view, the map's size, also where the view reaches beyond its extent, and draws only it. Moved in, from MapML-OpenLayers test/templated-image.test.js and MapML-MapLibre tests/wms-image.spec.ts: the request's WIDTH/HEIGHT are the map's size and its BBOX the view to within a pixel, the tref's other parameters (CRS, m4h) kept; every move fetches; removing the layer takes its image off the map. Not moved: MapML-MapLibre's GCRS variant: MapML.js's TemplatedImageLayer substitutes PCRS metres for location inputs with units=\"gcrs\" (MapML-MapLibre sends degrees), a divergence left for a later decision. Fixed MapML-OpenLayers: an image link's ol/layer/Image had the link's extent as its `extent`, so OpenLayers clipped the request to it; after upstream's five pans up the view reached 52 km past the extent's top, and the map's top 10px were drawn without the image (reproduced in a probe page: MapML.js fetched the 720px view, MapML-OpenLayers 710px). Checked: the off-then-on test fails on the build without the fix.",
+      "results": {
+        "MapML.js": {
+          "passed": 17,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@736cbb8",
+          "date": "2026-12-02"
+        },
+        "MapML-OpenLayers": {
+          "passed": 17,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@bfed97b",
+          "date": "2026-12-02"
+        },
+        "MapML-MapLibre": {
+          "passed": 17,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@2f8f45d",
+          "date": "2026-12-02"
+        }
+      }
     },
     "layers/templatedMapMLTileLayer-leaflet.test.js": {
       "status": "not-started"
@@ -3735,7 +3762,9 @@
         "status": "pending"
       },
       "test/templated-image.test.js": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "layers/templatedImageLayer.test.js",
+        "notes": "Deleted with its fixture test/fixtures/templated-image.html. Its request test (WIDTH/HEIGHT, an ordered BBOX, CRS and m4h kept) is the spec's, now checked against the view; its isVisibleTests is the spec's isVisible suite; its check that the link builds an ol/layer/Image in the extent's group read OpenLayers internals, now judged by pixels (the image is drawn)."
       },
       "test/templated-tiles-bbox.test.js": {
         "status": "pending"
@@ -4016,7 +4045,7 @@
       },
       "tests/wms-image.spec.ts": {
         "status": "pending",
-        "notes": "Its 'globe view clamps image-source latitudes to the Web Mercator limit' test was deleted, superseded by mapml-viewer/viewAttribute.test.js."
+        "notes": "Its 'globe view clamps image-source latitudes to the Web Mercator limit' test was deleted, superseded by mapml-viewer/viewAttribute.test.js. Its 'initial request fires with viewport bbox + CSS-pixel WIDTH/HEIGHT', 'PCRS variant sends BBOX in Web Mercator metres', 'moveend triggers a fresh request with a new bbox' and 'removing a <map-layer> tears down the image source' were removed, superseded by layers/templatedImageLayer.test.js. Left: the GCRS variant (MapML.js sends PCRS metres for units=\"gcrs\" location inputs on an image link: a divergence to decide), the MapLibre image source (internals), the license in the attribution, and MapML-MapLibre's warnings for unsupported inputs and a missing tref."
       },
       "tests/wms-query.spec.ts": {
         "status": "pending",
