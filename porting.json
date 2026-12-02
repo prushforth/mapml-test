@@ -3335,8 +3335,35 @@
         }
       }
     },
-    "layers/templatedMapMLTileLayer-leaflet.test.js": {
-      "status": "not-started"
+    "layers/templatedMapMLTileLayer.test.js": {
+      "status": "converted",
+      "notes": "Was quarantined as templatedMapMLTileLayer-leaflet.test.js: upstream counted the <svg>s in the link's Leaflet tile container (_templatedLayer._container) after a fixed wait, in one persistent context. Now each test loads its own page (D4); the tiles the link's extent spans are read from its `extent` (columns 0 and 1 of row 1 at zoom 2: upstream's 2), only their documents may be fetched (of the twelve in view), and (D5) hiding the layer changes the pixels within those two tiles and none of the rest of the map (clear of the control corners: MapML.js redraws its attribution button when a layer is hidden). A second test follows the fixture's own comment (\"tiles at zoom=2 are scaled to zoom=3,4,5 and 6\"): at zooms 3 and 6 the layer still draws and nothing more is fetched. OSMTILE only: the fixture and its tile documents are OSMTILE's (D3). Fixed MapML-OpenLayers: past the zoom input's max (2) a text/mapml link fetched the documents of the map's zoom (3/2/1.mapml, 4/5/3.mapml, ...), which don't exist, and drew nothing (probe on upstream's fixture at lat 48, lon -82, zooms 3, 4 and 6: blank map, where MapML.js draws the zoom 2 documents scaled); TemplatedTileLayer._tileZoom clamped to the link's whole zoom range instead of clampZoom over its native zooms and step. Fixed MapML-MapLibre: likewise, and its moveend re-harvest fetched every tile in view at the map's zoom, outside the link's extent too (also while the layer was disabled), and its prune then dropped the zoom 2 documents' features; the text/mapml handle's re-grid context now takes the link's tileZoom, as the image tile path's does, and the re-harvest and prune work at the tile zoom within the link's extent. Observed, not covered: MapML-MapLibre draws these tiles unstyled and strokes their clip seams, because tiles/vector-tile.css uses type and attribute selectors (path.fclass, g[data-fid] > path, path.noline), which its style compiler doesn't support (class selectors only; see MapML-MapLibre tests/map-style.spec.ts's entry). CONTRACT.md: \"Tile zooms\" now covers text/mapml links, and says they fetch only the documents of the tiles their extent spans. Supersedes MapML-OpenLayers test/text-mapml-tiles.test.js's \"only the tile documents covering the view are requested\" test, removed.",
+      "results": {
+        "MapML.js": {
+          "passed": 2,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@ab1bae3",
+          "date": "2026-12-02"
+        },
+        "MapML-OpenLayers": {
+          "passed": 2,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@f37aafb",
+          "date": "2026-12-02"
+        },
+        "MapML-MapLibre": {
+          "passed": 2,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@2b2a4a3",
+          "date": "2026-12-02"
+        }
+      }
     },
     "layers/templatedPMTilesMVTLayer-leaflet.test.js": {
       "status": "not-started"
@@ -3774,7 +3801,7 @@
       },
       "test/text-mapml-tiles.test.js": {
         "status": "pending",
-        "notes": "Its '<map-span> tile boundaries are hidden while the outline is stroked' test was removed, superseded by core/mapSpan.test.js; the rest is still pending."
+        "notes": "Its '<map-span> tile boundaries are hidden while the outline is stroked' test was removed, superseded by core/mapSpan.test.js. Its 'only the tile documents covering the view are requested' test was removed, superseded by layers/templatedMapMLTileLayer.test.js; the rest is still pending."
       },
       "test/tms.test.js": {
         "status": "deleted",

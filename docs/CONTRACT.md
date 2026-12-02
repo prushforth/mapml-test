@@ -937,9 +937,9 @@ and not at all in its `globe` and `perspective` views.
 ## Tile zooms: `<map-input type="zoom" step>`
 
 As in MapML.js (`TemplatedTileLayer._clampZoom`; web-map-doc's map-input
-`step`), a `<map-link rel="tile">` with a `tref` to images (and one without
-a `tref`, see "Custom tiles") draws, at each map zoom, the tiles of one tile
-zoom:
+`step`), a `<map-link rel="tile">` with a `tref` to images or to MapML
+documents (`type="text/mapml"`) (and one without a `tref`, see "Custom
+tiles") draws, at each map zoom, the tiles of one tile zoom:
 
 - The map's zoom, rounded, clamped to the link's native zooms (its zoom
   input's `min`/`max`): beyond them, the nearest.
@@ -950,15 +950,19 @@ zoom:
 - Tiles of a tile zoom other than the map's are drawn scaled. They are
   fetched once: zooming between two map zooms with the same tile zoom
   fetches nothing.
+- A `text/mapml` link fetches the documents of only the tiles of the view
+  that its `extent` spans at the tile zoom (MapML.js
+  `TemplatedTileLayer.getTileUrl`), and draws their content over those
+  tiles and nowhere else.
 
 So with `min="0" max="4" step="3"`, zooms 0 to 2 draw the zoom 0 tiles,
 zooms 3 and 4 the zoom 3 tiles, and every zoom past 4 the zoom 4 tiles.
 
-| Implementation   | Conforms?                                                                                                                                                                                                                       |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference)                                                                                                                                                                                                             |
-| MapML-OpenLayers | yes, since its `cross-port: layers/step/tileStep` commit (`step` was ignored, and image tiles were fetched at the map's zoom beyond the native zooms); a zoom input without `max` has the link's maximum zoom as its native max |
-| MapML-MapLibre   | yes, since its `cross-port: layers/step/tileStep` commit (`step` was ignored, and image tiles were fetched at the map's zoom beyond the native zooms); a zoom input without `max` has the link's maximum zoom as its native max |
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                                                                                                                                                                                                                                                                                                         |
+| MapML-OpenLayers | yes, since its `cross-port: layers/step/tileStep` commit (`step` was ignored, and image tiles were fetched at the map's zoom beyond the native zooms) and its `cross-port: layers/templatedMapMLTileLayer` commit (likewise `text/mapml` documents, so beyond the native zooms nothing was drawn); a zoom input without `max` has the link's maximum zoom as its native max                                 |
+| MapML-MapLibre   | yes, since its `cross-port: layers/step/tileStep` commit (`step` was ignored, and image tiles were fetched at the map's zoom beyond the native zooms) and its `cross-port: layers/templatedMapMLTileLayer` commit (likewise `text/mapml` documents, also outside the link's extent, so beyond the native zooms nothing was drawn); a zoom input without `max` has the link's maximum zoom as its native max |
 
 ## Feature and image zooms: `<map-input type="zoom" step>`
 
