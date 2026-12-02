@@ -43,6 +43,22 @@ is 300×150 CSS px (`display: inline-block`, `contain: layout size`, with a
 depends on it. Fixtures that want a full-window map must therefore say so in
 both dimensions (`width: 100%` as well as `height`).
 
+### Width and height
+
+As in MapML.js (`_changeWidth`, `_changeHeight`), a `<mapml-viewer>`'s
+`width` and `height` attributes size it the way an `<img>`'s do: author CSS on
+the element overrides them. The `width` and `height` properties are the
+element's computed size, so they can differ from the attributes. The whole
+map is the element's size, not just its box: its `extent`, its controls and
+its drawing. A `<map is="web-map">`'s attributes, by contrast, are its inline
+style, so they override author CSS (as in MapML.js's `web-map.js`).
+
+| Implementation   | Conforms?                                                                                                                                                                                                                                 |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference), since its `cross-port: mapml-viewer/cssDomination` commit (the map inside the box kept the attributes' size: of a 600×600 map in a 300×300 box, only the top left quarter showed, the author's centre in its corner) |
+| MapML-OpenLayers | yes, since its `cross-port: mapml-viewer/cssDomination` commit (likewise, but the 600×600 map spilled out of the box onto the page)                                                                                                       |
+| MapML-MapLibre   | yes, since its `cross-port: mapml-viewer/cssDomination` commit (the attributes were the element's inline style, so they overrode author CSS, and the properties returned the attributes)                                                  |
+
 ### Control lifecycle
 
 As in MapML.js (`_createControls`, `_toggleControls`):
