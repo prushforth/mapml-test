@@ -8,12 +8,14 @@
 // The Ukrainian locale is injected by localization.test.js via
 // page.addInitScript (window.__browserLocale), sourced from mapml-extension's
 // uk/messages.json so it can never drift from the extension. The map-options
-// element must be in <head> before mapml-viewer connects. When opened
-// standalone (no test) it falls back to an empty locale, so the viewer still
-// loads but its strings won't be localized.
-    let options = document.createElement('map-options');
-    options.textContent = JSON.stringify({ locale: window.__browserLocale || {} });
-    document.head.appendChild(options);
+// element must be in <head> before mapml-viewer connects. Without it (opened
+// standalone, or by a test that doesn't inject one) there is no <map-options>,
+// and M.options.locale is the implementation's default, English.
+    if (window.__browserLocale) {
+      let options = document.createElement('map-options');
+      options.textContent = JSON.stringify({ locale: window.__browserLocale });
+      document.head.appendChild(options);
+    }
 
     let f1 = {
       "type": "Feature",

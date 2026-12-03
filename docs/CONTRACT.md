@@ -185,15 +185,26 @@ As in MapML.js (`LayerControl.js`, `createLayerControlForLayer.js`):
 
 As in MapML.js (`_setLocale`, `GlobalM.js`), a viewer's chrome is in its
 locale, which follows its language as CSS `:lang()` sees it (its own `lang`,
-or else its nearest ancestor's):
+or else its nearest ancestor's). Only English and French are built in, an
+exception made so the implementations can be used in Canada as they are;
+every other language is what a browser that implemented MapML would supply
+from its own settings, and mapml-extension stands in for that with a
+`<map-options>`. So:
 
 - `:lang(fr)`: `M.options.localeFr`; `:lang(en)`: `M.options.localeEn`.
-  These are the mapml-extension message catalogues (`_locales/fr`, `_locales/en`),
-  flattened to `{ key: message }`, with the same keys.
-- Any other language (e.g. `lang="browser-language"`): `M.options.locale`. A
-  `<map-options>` in `<head>`, present before the viewers connect, whose
-  JSON has a `locale` (e.g. mapml-extension's `_locales/uk`, flattened) sets
-  it.
+  These are the whole mapml-extension message catalogues (`_locales/fr`,
+  `_locales/en`), flattened to `{ key: message }` (without `extName` and
+  `extDescription`), taken from mapml-extension when the implementation is
+  built (MapML.js `load-locales.js`), never from a copy of its own. A spec
+  compares them with mapml-test's mapml-extension, so the implementations
+  and mapml-test pin the same mapml-extension commit.
+- Any other language (e.g. `lang="uk"`, `lang="ja"`, or
+  `lang="browser-language"`): `M.options.locale`. It is a copy of
+  `M.options.localeEn`, whatever the browser's language
+  (`navigator.language` is not read), unless a `<map-options>` in `<head>`,
+  present before the viewers connect, has JSON with a `locale` (e.g.
+  mapml-extension's `_locales/uk`, flattened), which replaces it. An
+  implementation builds in no other language.
 
 Where the strings appear (keys in parentheses):
 
@@ -227,11 +238,19 @@ rel="style">`), the text over their choices (`lmStyle`);
 - a feature popup's navigation bar and "Zoom to here" (see "Feature
   popups").
 
-| Implementation   | Conforms?                                                                                                                                                                                                                                     |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference)                                                                                                                                                                                                                           |
-| MapML-OpenLayers | yes, since its `cross-port: mapml-viewer/localization` commit (see "Keyboard shortcuts dialog")                                                                                                                                               |
-| MapML-MapLibre   | yes (it also bundles `ja`, `sv` and `uk` locales, for `:lang(ja)` etc.); the location marker's tooltip since its `cross-port: mapml-viewer/localization` commit (MapLibre 6's `geolocate` event has no `coords`, so the tooltip never showed) |
+No string of a viewer's chrome (in its shadow root: text, `title`,
+`aria-label`, `placeholder`, `alt`) is a message of `M.options.localeEn`
+that the viewer's locale translates differently: a French or Ukrainian map
+says nothing in English that its locale has a word for. Shortcut key names
+(`Alt+Left Arrow`, `shift`) are not messages, and stay in English, as in
+MapML.js. Some chrome has no message yet, and is English in every locale:
+see [OPEN-ISSUES.md](OPEN-ISSUES.md).
+
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference), since its `cross-port: mapml-viewer/localization — no English` commit (the reload button was named "Reload" in every locale)                                                                                                                                                                                                                                                                                                 |
+| MapML-OpenLayers | yes, since its `cross-port: mapml-viewer/localization` commit (see "Keyboard shortcuts dialog")                                                                                                                                                                                                                                                                                                                                                   |
+| MapML-MapLibre   | yes, since its `cross-port: mapml-viewer/localization` commit (the location marker's tooltip never showed: MapLibre 6's `geolocate` event has no `coords`) and its `cross-port: mapml-viewer/localization — no English` commit (the map was named "Map", MapLibre's default; `localeEn`/`localeFr` held only the keys it reads; it built in `ja`, `sv` and `uk` too, matched by `:lang()`, and took `M.options.locale` from `navigator.language`) |
 
 ## Context menus: `data-id`
 

@@ -25,8 +25,14 @@
 //
 // Added: the layer and extent context menus, the opacity sliders' names,
 // the attribution toggle's name and the popup's "Zoom to here" link are
-// localized too. Moved in from MapML-OpenLayers test/i18n.test.js: a
-// viewer without lang inside a lang="fr" element is French.
+// localized too; the English and French locales are mapml-extension's own
+// catalogues (each implementation's build reads them, as MapML.js's
+// load-locales.js does); and no English message (one the viewer's locale
+// translates differently) is left anywhere in a French or Ukrainian viewer's
+// chrome. A viewer without lang inside a lang="fr" or lang="en" element is
+// French or English (moved in from MapML-OpenLayers test/i18n.test.js), and
+// inside an element in any other language takes M.options.locale; without a
+// <map-options>, that is English, whatever the browser's language.
 //
 // Projections: the strings don't depend on the projection, so this runs
 // in upstream's CBMTILE only (D3).
@@ -90,6 +96,48 @@ const MENUS = {
   extent: '.mapml-extent-menu'
 };
 
+// Append a viewer without lang inside a <div lang="{lang}">.
+async function addViewerIn(page, lang) {
+  await page.evaluate(async (lang) => {
+    const div = document.createElement('div');
+    div.lang = lang;
+    div.innerHTML = `<mapml-viewer data-testid="inherited" projection="CBMTILE"
+        zoom="2" lat="56.8" lon="-90" controls width="500" height="275">
+        <map-layer checked>
+          <map-feature>
+            <map-geometry cs="gcrs">
+              <map-point><map-coordinates>-90 45</map-coordinates></map-point>
+            </map-geometry>
+          </map-feature>
+        </map-layer>
+      </mapml-viewer>`;
+    document.body.appendChild(div);
+    await div.querySelector('mapml-viewer').whenLayersReady();
+  }, lang);
+  return page.getByTestId('inherited');
+}
+
+// The viewer's zoom in button, layer control and map menu are in `locale`.
+async function expectLocalized(page, viewer, locale) {
+  await expect(viewer.getByTestId('zoom-in-button')).toHaveAttribute(
+    'title',
+    locale.btnZoomIn
+  );
+  await viewer.getByTestId('layer-control').hover();
+  await expect(
+    viewer
+      .getByTestId('layer-control')
+      .getByRole('group', { name: locale.dfLayer, exact: true })
+      .first()
+      .getByTitle(locale.lmLayerSettings, { exact: true })
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+  await viewer.click({ button: 'right' });
+  await expect(
+    viewer.locator(`${MENUS.map} [data-id="back"]`)
+  ).toHaveText(startsWith(locale.cmBack));
+}
+
 test.describe('<mapml-viewer> localization tests', { tag: '@CBMTILE' }, () => {
   requires(test, 'CBMTILE');
 
@@ -112,44 +160,62 @@ test.describe('<mapml-viewer> localization tests', { tag: '@CBMTILE' }, () => {
     }
   });
 
-  // A viewer without lang takes its ancestors' (:lang()).
-  test('A viewer in a lang="fr" element is French', async ({ page }) => {
+  // Each implementation builds its English and French locales from
+  // mapml-extension (MapML.js load-locales.js), so they are the catalogues,
+  // not a copy that can fall behind them.
+  test('The English and French locales are mapml-extension\'s', async ({
+    page
+  }) => {
     await open(page);
-    const frLocale = await page.evaluate(() => M.options.localeFr);
-    await page.evaluate(async () => {
-      const div = document.createElement('div');
-      div.lang = 'fr';
-      div.innerHTML = `<mapml-viewer data-testid="inherited" projection="CBMTILE"
-          zoom="2" lat="56.8" lon="-90" controls width="500" height="275">
-          <map-layer checked>
-            <map-feature>
-              <map-geometry cs="gcrs">
-                <map-point><map-coordinates>-90 45</map-coordinates></map-point>
-              </map-geometry>
-            </map-feature>
-          </map-layer>
-        </mapml-viewer>`;
-      document.body.appendChild(div);
-      await div.querySelector('mapml-viewer').whenLayersReady();
-    });
-    const viewer = page.getByTestId('inherited');
-    await expect(viewer.getByTestId('zoom-in-button')).toHaveAttribute(
-      'title',
-      frLocale.btnZoomIn
+    expect(await page.evaluate(() => M.options.localeEn)).toEqual(
+      loadLocale('en')
     );
-    await viewer.getByTestId('layer-control').hover();
-    await expect(
-      viewer
-        .getByTestId('layer-control')
-        .getByRole('group', { name: frLocale.dfLayer, exact: true })
-        .getByTitle(frLocale.lmLayerSettings, { exact: true })
-    ).toBeVisible();
-    await page.keyboard.press('Escape');
-    await viewer.click({ button: 'right' });
-    await expect(
-      viewer.locator(`${MENUS.map} [data-id="back"]`)
-    ).toHaveText(startsWith(frLocale.cmBack));
+    expect(await page.evaluate(() => M.options.localeFr)).toEqual(
+      loadLocale('fr')
+    );
   });
+
+  // As in MapML.js (_setLocale), a viewer without lang takes its ancestors'
+  // (:lang()), and only English and French are built in: in any other
+  // language it takes M.options.locale (here the Ukrainian <map-options>).
+  const INHERITED = {
+    fr: ['is French', () => M.options.localeFr],
+    en: ['is English', () => M.options.localeEn],
+    ja: ['takes M.options.locale', () => M.options.locale]
+  };
+  for (const [lang, [outcome, getLocale]] of Object.entries(INHERITED)) {
+    test(`A viewer in a lang="${lang}" element ${outcome}`, async ({ page }) => {
+      await open(page);
+      const locale = await page.evaluate(getLocale);
+      const viewer = await addViewerIn(page, lang);
+      await expectLocalized(page, viewer, locale);
+    });
+  }
+
+  // Without a <map-options>, M.options.locale is English, whatever the
+  // browser's language: MapML.js doesn't read it (a browser that implemented
+  // MapML would; mapml-extension stands in for that, with a <map-options>).
+  for (const browserLanguage of ['fr-CA', 'uk-UA']) {
+    test.describe(`In a ${browserLanguage} browser`, () => {
+      test.use({ locale: browserLanguage });
+
+      test('Without <map-options>, other languages are English', async ({
+        page
+      }) => {
+        await page.goto('localization.html', { waitUntil: 'networkidle' });
+        await page.waitForLoadState('load');
+        expect(await page.evaluate(() => navigator.language)).toBe(
+          browserLanguage
+        );
+        expect(await page.evaluate(() => M.options.locale)).toEqual(
+          loadLocale('en')
+        );
+        const viewer = page.getByTestId('ukrainian');
+        await viewer.evaluate((v) => v.whenLayersReady());
+        await expectLocalized(page, viewer, loadLocale('en'));
+      });
+    });
+  }
 
   for (const [language, getLocale] of Object.entries(VIEWERS)) {
     test.describe(`The ${language} viewer`, () => {
@@ -458,6 +524,61 @@ test.describe('<mapml-viewer> localization tests', { tag: '@CBMTILE' }, () => {
           ].map((key) => endsWith(locale[key]))
         );
       });
+
+      // Every string of the chrome that has a key comes from the viewer's
+      // locale: none is the English one (where the two differ), whether
+      // shown, a name (aria-label), a title or a placeholder.
+      if (language !== 'english') {
+        test('No English message is left in the chrome', async ({ page }) => {
+          const en = loadLocale('en');
+          // Open what is only built when used.
+          await viewer(page)
+            .getByTestId('map-feature')
+            .evaluate((feature) => feature.click());
+          await expect(viewer(page).getByRole('dialog')).toBeVisible();
+          await viewer(page).locator('.mapml-search-button').click();
+          await viewer(page)
+            .getByTestId('locate-control')
+            .getByRole('button')
+            .click();
+          await expect(
+            viewer(page).getByText(locale.btnMyLocTrackOn, { exact: true })
+          ).toBeVisible();
+          await layerControl(page).hover();
+          await layerGroup(page, locale.dfLayer)
+            .getByTitle(locale.lmLayerSettings, { exact: true })
+            .click();
+
+          const strings = await viewer(page).evaluate((v) => {
+            const found = new Map();
+            const add = (text, where) => {
+              // A context menu item's label is followed by " (" and its
+              // shortcut.
+              const t = text.trim().replace(/\s*\($/, '');
+              if (t && !found.has(t)) found.set(t, where);
+            };
+            const walk = (root) => {
+              for (const el of root.querySelectorAll('*')) {
+                if (el.localName === 'style' || el.localName === 'script')
+                  continue;
+                for (const a of ['title', 'aria-label', 'placeholder', 'alt'])
+                  if (el.hasAttribute(a))
+                    add(el.getAttribute(a), `${el.localName}[${a}]`);
+                for (const n of el.childNodes)
+                  if (n.nodeType === Node.TEXT_NODE)
+                    add(n.textContent, `${el.localName} text`);
+                if (el.shadowRoot) walk(el.shadowRoot);
+              }
+            };
+            walk(v.shadowRoot);
+            return Object.fromEntries(found);
+          });
+          const leaks = Object.keys(en)
+            .filter((key) => en[key] !== locale[key] && en[key] in strings)
+            .map((key) => `${key} "${en[key]}" in ${strings[en[key]]}`);
+          expect(leaks).toEqual([]);
+        });
+      }
     });
   }
 });
