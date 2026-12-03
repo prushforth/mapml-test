@@ -260,9 +260,11 @@ function resolveFixture(pathname) {
 }
 
 // res.sendFile (unlike a hand-rolled read) honours byte-range requests, which
-// pmtiles archives need.
-function sendFile(res, file, type, next) {
-  if (type) res.type(type);
+// pmtiles archives need. `exact` sends `type` as it is, as upstream's routes
+// do: res.type() would add "; charset=utf-8" to text/* and application/json.
+function sendFile(res, file, type, next, { exact = false } = {}) {
+  if (type && exact) res.setHeader('Content-Type', type);
+  else if (type) res.type(type);
   res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(file, { dotfiles: 'deny' }, (err) => err && next(err));
 }
@@ -293,7 +295,9 @@ export function createApp(impl) {
     const exact = EXACT[pathname];
     if (exact) {
       const file = join(E2E, exact[0]);
-      return isFile(file) ? sendFile(res, file, exact[1], next) : next();
+      return isFile(file)
+        ? sendFile(res, file, exact[1], next, { exact: true })
+        : next();
     }
 
     const file = resolveFixture(pathname);

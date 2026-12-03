@@ -327,7 +327,10 @@ What the map menu's items do is MapML.js's (`ContextMenu.js`,
   so is a URL that isn't http(s) (e.g. `javascript:`). What is pasted is
   never run: a URL becomes the layer's `src` as it is, and GeoJSON's text
   (e.g. a Feature's `id`, which becomes its `<map-featurecaption>`) stays
-  text.
+  text. Ctrl+V while the map has focus pastes the same way (MapML.js: the
+  viewer's `keydown` listener). A URL taken for a MapML document is added as
+  a layer even if it isn't one; that layer fails to load and is removed
+  again.
 - **View Map Source** opens, in a new window, the viewer's markup as it was
   when it connected, as text.
 
@@ -338,11 +341,11 @@ without scrolling the page. While the map has focus, with the menu closed,
 Alt+Left Arrow, Alt+Right Arrow and Ctrl+R are Back, Forward and Reload
 (the map's, not the page's).
 
-| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                         |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference)                                                                                                                                                                                                                                                                                                                                                                               |
-| MapML-OpenLayers | yes, since its `cross-port: core/fullscreenControl` commit (it wrote `<span>Label</span><kbd>K</kbd>`, as a key-cap chip); the map menu's actions since its `cross-port: core/mapContextMenu` commit (Toggle Controls was disabled while controls were off, Copy Map kept web-map's internals, its own `tabindex` and a round-tripped `lat`, and the copy coordinate systems were read only once) |
-| MapML-MapLibre   | yes, since its `cross-port: core/fullscreenControl` commit (likewise); the map menu's actions since its `cross-port: core/mapContextMenu` commit (Copy Map kept web-map's shadow host div and lacked `role="application"`, Copy Location fell back to `gcrs` outside OSMTILE, and the menu overhung a web-map's bottom edge)                                                                      |
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| MapML-OpenLayers | yes, since its `cross-port: core/fullscreenControl` commit (it wrote `<span>Label</span><kbd>K</kbd>`, as a key-cap chip); the map menu's actions since its `cross-port: core/mapContextMenu` commit (Toggle Controls was disabled while controls were off, Copy Map kept web-map's internals, its own `tabindex` and a round-tripped `lat`, and the copy coordinate systems were read only once); Ctrl+V since its `cross-port: mapml-viewer/mapml-viewer` commit (it did nothing) |
+| MapML-MapLibre   | yes, since its `cross-port: core/fullscreenControl` commit (likewise); the map menu's actions since its `cross-port: core/mapContextMenu` commit (Copy Map kept web-map's shadow host div and lacked `role="application"`, Copy Location fell back to `gcrs` outside OSMTILE, and the menu overhung a web-map's bottom edge); Ctrl+V since its `cross-port: mapml-viewer/mapml-viewer` commit (it did nothing)                                                                      |
 
 ## Touch
 
@@ -520,8 +523,10 @@ these hold:
 
 As in MapML.js (`QueryHandler._queryTopLayerAtMapCenter`), Space or Enter
 while the map itself has focus queries the map where the crosshair is, at
-its centre, as a click there would (see "Feature popups"), and Space doesn't
-scroll the page. The Enter that closes a popup doesn't query too. Once a
+its centre, as a click there would (see "Feature popups"). Space while the
+map itself has focus never scrolls the page, whether or not there is a
+queryable layer (MapML.js: the viewer's `keydown` listener). The Enter that
+closes a popup doesn't query too. Once a
 query's popup has closed, its result is no longer a focus stop (see "Feature
 focus stops"): Tab from the map goes where it went before the query.
 
@@ -529,7 +534,7 @@ focus stops"): Tab from the map goes where it went before the query.
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | MapML.js         | yes (the reference), since its `cross-port: contract — crosshair shows when the map gains focus` commit (it waited for a key, so focus returned to the map by a script didn't show it)                                                                                                                                                                                                                                                                                                                                                                    |
 | MapML-OpenLayers | yes, since its `cross-port: core/reticle` commit (it had none) and its `cross-port: contract — crosshair shows when the map gains focus` commit (likewise); Space and Enter query since its `cross-port: core/reticle — keyboard query` commit (they were only heard on the OL viewport, while Tab leaves focus on the viewer, and Space scrolled the page), and a closed query popup's result leaves no focus stop since its `cross-port: core/reticle — query result focus stop` commit (Tab from the map went to the result's stop, or out of the map) |
-| MapML-MapLibre   | yes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| MapML-MapLibre   | yes, Space without a queryable layer since its `cross-port: mapml-viewer/mapml-viewer` commit (it scrolled the page)                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 ## Feature popups: `.mapml-popup-content`
 
@@ -1462,12 +1467,27 @@ bounds at its width and height, not the pixel clicked on the screen.
 | MapML-OpenLayers | no capability (likewise)                                                                                                                                                                                                                                                      |
 | MapML-MapLibre   | yes, since its `cross-port: mapml-viewer/viewAttribute` commits (the first added the `view-control` and `compass-control` testids; the second made a globe's zoom its size, which a pan used to change, and kept wheel zooms on whole levels in one move, at the minimum too) |
 
+## Fitting the map to a box: `zoomToExtent`
+
+As in MapML.js (`zoomToExtent`, which is Leaflet's `fitBounds`), a viewer's
+`zoomToExtent(west, south, east, north)` moves the map to the deepest whole
+zoom level, within the map's zoom range, at which the longitude/latitude
+box fits in the map: the box's size is that of its north-west to south-east
+corners in the map's projection, and the map is centred on the middle of
+its south-west and north-east corners in that projection.
+
+| Implementation   | Conforms?                                                                   |
+| ---------------- | --------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                         |
+| MapML-OpenLayers | yes, since its `cross-port: mapml-viewer/mapml-viewer` commit (it had none) |
+| MapML-MapLibre   | yes, since its `cross-port: mapml-viewer/mapml-viewer` commit (it had none) |
+
 ## Public API that specs may use
 
 The elements' documented API: attributes and properties (`lat`, `lon`,
 `zoom`, `projection`, `controls`, `controlsList`, `width`, `height`,
 `extent`, `layers`, `label`, `checked`, `hidden`, `opacity`, ...), methods
-(`zoomTo`, `back`, `forward`, `reload`, `toggleDebug`,
+(`zoomTo`, `zoomToExtent`, `back`, `forward`, `reload`, `toggleDebug`,
 `defineCustomProjection`, `matchMedia`, `whenReady`, `mapml2geojson`, ...)
 and events (`map-moveend`, `zoomend`, `map-change`, `loadedmetadata`, ...).
 `zoomend` is dispatched on the viewer after the map's zoom has changed, with
