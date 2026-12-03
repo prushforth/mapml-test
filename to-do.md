@@ -1,21 +1,20 @@
-- mapml-test  test development  ~19 to go...
+- mapml-test  test development  ~15 to go...
 - Add <gcds-ext-map> to mapml-test implementation.js
 - Make a list of / review all the changes to MapML.js in cross-port-tests
+- validate WGS84 semantics, especially gcrs axis units/names, add tests 
 - Fix outstanding issues recorded in mapml-test docs
 - Integrate Aliyan's Legend work
-- Finish remaking Experiments into use cases and experiments, 3 or 4 implementations in framed maps
+- Upgrade MapML.js, <gcds-ext-map>  to Leaflet 2.0
+- Finish remaking Experiments into use cases and experiments, 3 implementations in framed maps
 - Set up Apple-specific tests on mapml-test
 - Set up cross-browser tests on mapml-test
-- Add simple CBMTILE experiments - everything was implemented using OSM tiles due to earlier stability issues, need some experiment variety for adequate library validation
-- validate WGS84 semantics, especially gcrs axis units/names, add tests 
 - Web platform tests research
 - add custom projection support to MapMLifier
 - begin making WPT for MapML
 - Finish UME conversation with Claude (home laptop)
-- Upgrade MapML.js, <gcds-ext-map>  to Leaflet 2.0
-- Find WGS84 world public base map for MapMLifier 
-- Create final gcds-extensions/map repo, release, docs repo
-- Implementing Canada base map style.json in pmtiles form
+- web-map-doc: a page on localization: the implementations are reference implementations that drive the spec, mapml-extension stands in for what a MapML browser would build in (user settings: language, etc.); en and fr are built in only so Canadians can use the software for real; any other language needs a `<map-options>` with a `locale` in the page's `<head>`
+
+- Implementing Canada base map style.json in Leaflet pmtiles' module form
 - Create a new vector tiles experiment that implements mvt for Canada Base Map in ML and OL, uses image tiles for MapML.js.  i.e. vector tiles with non-OSMTILE data -> https://www.arcgis.com/apps/mapviewer/index.html?layers=88ad9e2ef6e040a19472985e6606a2f9
 - Create monorepo-style project for "MapML.js", create "MapML-Leaflet" sub-project.  Release process chooses which sub-project is designated "mapml.js", but provides all implementations as "mapml-ol.js", "mapml-leaflet.js" and "mapml-ml.js", respectively.  Designate this release "1.0.0".
 - Investigate  implementing "MapML CSS Parser" that converts "MapML CSS" (transliteration of Mapbox / MapLibre styles to "MapML CSS" vocabulary) in new branch mapml-css-parser
@@ -31,4 +30,4 @@
 - Make the popup dismiss X the same size and font across ports
 - Make the content format and style of popup table the same across ports
 - Add popup category tag to experiments, assign to Restaurants experiment for sure, possibly others
-- 
+- look at making the fullscreen control the 1st one; also consider how to make all requested controls appear when the map is resized despite being initially pruned by the height budget
