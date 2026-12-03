@@ -181,6 +181,31 @@ As in MapML.js (`LayerControl.js`, `createLayerControlForLayer.js`):
 | MapML-OpenLayers | yes, since its `cross-port: layers/layerLabel` commit (an unnamed layer's `label` was `''`, and the layer control showed no name) and its `cross-port: layers/multipleExtents` commit (hovering the control moved focus to the first layer's checkbox)                                                                                |
 | MapML-MapLibre   | yes, since its `cross-port: layers/layerOpacityAttribute` commit (setting `opacity` rebuilt the layer control to update the slider, which closed the layer's settings, and the slider with them, under the user) and its `cross-port: layers/multipleExtents` commit (hovering the control moved focus to the first layer's checkbox) |
 
+### Locate control
+
+As in MapML.js (`GeolocationButton.js`, leaflet.locatecontrol's defaults),
+the `locate-control` is in the map's bottom-right corner, and its button
+tracks the user's location (its titles and the location marker's labels:
+see "Localization"):
+
+- Pressed while not tracking, it starts: once a location arrives, the map
+  fits the location's accuracy circle, at most at zoom 16 (within the map's
+  zoom range), and follows the location, which has a marker.
+- Pressed while the location is on the map, followed or not, it stops: the
+  marker goes, and the map stays where it is.
+- Pressed while the location is off the map (the map was moved away), it
+  goes back to the location as when it starts, and follows it again.
+- A drag or a zoom that isn't the control's own stops following; the
+  marker stays, at the last known location.
+
+Playwright's geolocation has an accuracy of 0, so specs see zoom 16.
+
+| Implementation   | Conforms?                                                                                                                                                                                                                                                |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                                                                                                                                                      |
+| MapML-OpenLayers | yes, since its `cross-port: mapml-viewer/locateButton` commit (the map stayed at its zoom: the accuracy circle was read before OpenLayers had set it; a zoom didn't stop following; pressed with the last known location on the map, it went back to it) |
+| MapML-MapLibre   | yes, since its `cross-port: mapml-viewer/locateButton` commit (in CBMTILE the map went to zoom 17: MapLibre's zoom 15 limit wasn't converted; a zoom didn't stop following; pressed with the last known location on the map, it went back to it)         |
+
 ## Localization
 
 As in MapML.js (`_setLocale`, `GlobalM.js`), a viewer's chrome is in its

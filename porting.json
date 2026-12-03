@@ -3516,7 +3516,42 @@
       "notes": "Upstream opened localization.html once in a headed persistent context (and, as ESM, couldn't run here: it used __dirname), and each test built on the state the previous ones left. Each test now loads the page itself (D4) and runs once per viewer (lang=\"fr\", lang=\"en\", and lang=\"browser-language\" with mapml-extension's Ukrainian catalogue injected through <map-options>), so a string missing from one language doesn't hide the others. The fixture's <layer-> elements are now <map-layer>s. Elements are found through the contract (CONTRACT.md, new \"Localization\" section) instead of Leaflet's classes: control testids, menu data-ids, roles, names and titles. The location marker's labels are judged as a user sees them: the following tooltip's text, then, after a drag, hovering the marker shows a tooltip or the marker's title; the drag waits for the map to be centred on the location (MapML-MapLibre flies there in about 4.5s). Upstream's shortcuts dialog check counted headings and items in the loop that checked them, so a shorter dialog passed; the whole list is now required. Added: the layer and extent context menus, the opacity sliders' names, the attribution toggle's name and the popup's \"Zoom to here\" are localized; moved in from MapML-OpenLayers test/i18n.test.js: a viewer without lang inside a lang=\"fr\" element is French. Runs in upstream's CBMTILE only: the strings don't depend on the projection (D3). Fixed MapML-OpenLayers: its shortcuts dialog lacked the feature navigation keys and Shift with + or -, and said Ctrl pans 0.25x (it pans 0.2x); Shift with + or - zoomed one level, not three (test added to core/kbdAttribution). Fixed MapML-MapLibre: its location marker never showed its \"My current location\" tooltip (MapLibre 6's geolocate event carries no coords). Not asserted, left for mapml-viewer/locateButton: where the locate button zooms (MapML.js 16, MapML-MapLibre 17, MapML-OpenLayers stays at the map's zoom). Added later: M.options.localeEn and localeFr must equal mapml-test's mapml-extension en and fr catalogues (MapML-MapLibre's held only the keys it reads; MapML-OpenLayers's and MapML-MapLibre's lockfiles now pin mapml-extension 830d0a3, as mapml-test's and MapML.js's do), and no English message the viewer's locale translates differently may appear in a French or Ukrainian viewer's chrome (text, title, aria-label, placeholder, alt). That found MapML.js's reload button named \"Reload\" in every locale, and MapML-MapLibre's map named \"Map\" (MapLibre's Map.Title), both fixed. English chrome with no message at all (\"Layers\", \"Sublayers\", \"Close popup\", the scale bar, ...) and French kbdFocusMap's typo are docs/OPEN-ISSUES.md 4. Then, by the principle that only English and French are built in (anything else is what a MapML browser would supply, and mapml-extension stands in for that with a <map-options>): a viewer in a lang=\"en\", lang=\"fr\" or lang=\"ja\" element is English, French, or takes M.options.locale; and without a <map-options>, M.options.locale is English in an fr-CA or uk-UA browser (localization.html now adds its <map-options> only when a test injects a locale). MapML-MapLibre built in ja, sv and uk, matched by :lang(), and took M.options.locale from navigator.language; changed to en and fr only."
     },
     "mapml-viewer/locateButton.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream opened one page in a persistent context, and its second test (a test.fixme: it read Leaflet's control container) started from the state the first left; the first read the marker's Leaflet tooltip. Each test now builds its own viewer (D4), in OSMTILE (tiles/osmtile/osmtile-z18.mapml, whose zoom range reaches 16) and CBMTILE (D3); the button is found through the locate-control testid and the marker's labels by text or title, and the view is polled for (MapML-MapLibre flies there in about 4.5s). New contract section \"Locate control\" (leaflet.locatecontrol's defaults, as MapML.js uses them). Added: the button fits the location at zoom 16 (left over from mapml-viewer/localization: MapML-OpenLayers stayed at the map's zoom, MapML-MapLibre went to 17 in CBMTILE); a zoom stops following, as a drag does (it didn't in MapML-OpenLayers); pressed with the last known location on the map it stops, and off the map it goes back to it and follows (both ports always went back); from MapML-OpenLayers test/locate.test.js, the control is in the bottom-right corner. Fixed in both ports. Not moved from MapML-MapLibre tests/locate-button.spec.ts: the dot's aria-label, role and tab stop (MapML.js's marker is a Leaflet Marker, role button, with no accessible name; the ports' dots are role img with an aria-label; MapML-MapLibre's tests/i18n.spec.ts keeps the tab stop) and the tooltip having no close button (MapLibre popup internals).",
+      "supersedes": {
+        "MapML-OpenLayers": [
+          "test/locate.test.js"
+        ],
+        "MapML-MapLibre": [
+          "tests/locate-button.spec.ts"
+        ]
+      },
+      "results": {
+        "MapML.js": {
+          "passed": 12,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@6f49f19",
+          "date": "2026-12-03"
+        },
+        "MapML-OpenLayers": {
+          "passed": 12,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@ce60da6",
+          "date": "2026-12-03"
+        },
+        "MapML-MapLibre": {
+          "passed": 12,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@bf8e9f6",
+          "date": "2026-12-03"
+        }
+      }
     },
     "mapml-viewer/mapml-viewer.test.js": {
       "status": "not-started"
@@ -3793,7 +3828,9 @@
         "notes": "Deleted with its fixture test/fixtures/localization.html: a port of the same upstream spec."
       },
       "test/locate.test.js": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "mapml-viewer/locateButton.test.js",
+        "notes": "Deleted with its fixture test/fixtures/locate.html. Its locate() tests were already covered by api/locateApi.test.js; its button tests (corner, start, stop) moved here."
       },
       "test/map-a-inline-or-remote-templated.test.js": {
         "status": "deleted",
@@ -4059,7 +4096,8 @@
         "supersededBy": "api/locateApi.test.js"
       },
       "tests/locate-button.spec.ts": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "mapml-viewer/locateButton.test.js"
       },
       "tests/map-a.spec.ts": {
         "status": "pending",
