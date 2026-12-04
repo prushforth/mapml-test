@@ -3682,8 +3682,34 @@
       }
     },
     "mapml-viewer/mapml-viewerScale.test.js": {
-      "status": "not-started",
-      "notes": "KNOWN DIVERGENCE, reconcile when converting: the scale bar is measured at a different place. Leaflet (MapML.js, `L.Control.Scale._update`) takes the great-circle distance from the LEFT edge, container points (0, h/2) to (maxWidth, h/2); MapLibre's `ScaleControl` (MapML-MapLibre) measures maxWidth centred on the map. Same answer in OSMTILE (scale depends on latitude only), different in a conic CRS where it varies across the view: on this fixture (CBMTILE, zoom 0) MapML.js shows 2000 km, MapML-MapLibre 3000 km; zooms 1-3 agree. Upstream expects the zoom-0 value (2.6 centimeters to 2000 kilometers). Not yet checked: MapML-OpenLayers (`ol/control/ScaleLine` measures at the view centre)."
+      "status": "converted",
+      "notes": "Upstream ran in one persistent context: it zoomed in from 0 to 3 with the zoom in button, then out from there to 1 (its comment says 0), reading the scale bar's live region a second after each Enter. Now each test loads its own page (D4), in CBMTILE on upstream's fixture and in OSMTILE on a new counterpart, mapml-viewerScaleOSMTILE.html (layer zooms 2 to 18, at 45°N) (D3), and waits for map-moveend. The text is exact, as upstream's, now that every implementation measures and rounds the bar as MapML.js does (CONTRACT.md, \"Scale bar\"); each reading also checks the control's aria-label is the same text and that the bar is as long as the centimetres or inches it announces (polled: MapML-OpenLayers' bar is animated by ol.css). Added: zooming out to the layer's minimum, a move that keeps the zoom, M.options.announceScale \"imperial\" (the page's <map-options> rewritten by a route, since a <map-options> must be put in <head> by a script), the live region's role, aria-live and aria-atomic, the control's tabindex, and the scale announced again (emptied, then refilled) when the map is focused, from MapML-OpenLayers test/scale.test.js and MapML-MapLibre tests/scale.spec.ts. The implementations used to disagree on where the scale is measured, which matters in a conic CRS where it varies across the view (CBMTILE, zoom 0: MapML.js 1.8 centimeters to 2000 kilometers). Fixed MapML-OpenLayers: ol/control/ScaleLine measured at the view centre and rounded to 1, 2 or 5 times a power of ten, at least 64px (3.5 centimeters to 5000 kilometers); replaced by Leaflet's Control.Scale arithmetic, in both projections and in imperial. Fixed MapML-MapLibre: MapLibre's ScaleControl measured 100px centred on the map (2.1 centimeters to 3000 kilometers); it now measures from the left edge, and M.options.announceScale is read (it was always metric). Both failed the spec before their fix (9 and 6 of 10 tests).",
+      "results": {
+        "MapML.js": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@a67b67f",
+          "date": "2026-12-04"
+        },
+        "MapML-OpenLayers": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@41542e0",
+          "date": "2026-12-04"
+        },
+        "MapML-MapLibre": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@5eba3c1",
+          "date": "2026-12-04"
+        }
+      }
     },
     "mapml-viewer/staticAttribute.test.js": {
       "status": "converted",
@@ -4054,7 +4080,9 @@
         "status": "pending"
       },
       "test/scale.test.js": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "mapml-viewer/mapml-viewerScale.test.js",
+        "notes": "Deleted with its fixture test/fixtures/scale.html. Its live region and aria-label checks and its re-announce on zoom are in the spec; the rest read OL internals (.ol-scale-line-inner, data-mapml-corner), and its noscale case is in mapml-viewer/mapml-viewerControls.test.js."
       },
       "test/search.test.js": {
         "status": "kept",
@@ -4332,7 +4360,9 @@
         "status": "pending"
       },
       "tests/scale.spec.ts": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "mapml-viewer/mapml-viewerScale.test.js",
+        "notes": "Its tabindex, aria-label, live region and re-announce on focus checks are in the spec. Its role=\"group\" on the control is MapML-MapLibre's own (MapML.js sets none) and was not moved."
       },
       "tests/scroll.spec.ts": {
         "status": "deleted",
@@ -4373,7 +4403,9 @@
         "notes": "Its projection=\"GLOBE\" alias test moved into tests/projection-viewer.spec.ts (now against demo/projection-viewer.html?projection=GLOBE). demo/view-modes.html stays as a demo."
       },
       "tests/viewer-scale-values.spec.ts": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "mapml-viewer/mapml-viewerScale.test.js",
+        "notes": "It pinned MapLibre's own OSMTILE values; the spec pins MapML.js's, which MapML-MapLibre now gives, in CBMTILE and OSMTILE."
       },
       "tests/web-map.spec.ts": {
         "status": "pending"

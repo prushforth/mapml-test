@@ -390,6 +390,44 @@ feature-index overlay's `<output>`, which shares it
 when a move leaves the layers' bounds the map goes back, and the live region
 gives the bound message first and then, once the map is back, `zoom level N`.
 
+## Scale bar: `.mapml-screen-reader-output-scale`
+
+The `scale-control` is MapML.js's `ScaleBar`, Leaflet's `Control.Scale`
+with a `maxWidth` of 100 px, and every implementation measures and rounds
+it the same way, so it reads the same everywhere:
+
+- The distance is the great circle between the map's points at its left
+  edge and 100 CSS px in from it, both at half the map's height, on a
+  sphere of radius 6371000 m (Leaflet's `CRS.Earth.distance`, which MapML.js
+  uses in every projection). Where it is measured matters in a conic
+  projection such as CBMTILE, where the scale varies across the view: at
+  zoom 0 on `mapml-viewer/mapml-viewer.html`, the left edge gives 2000 km
+  where the centre gives 3000 km.
+- The bar's distance is that distance rounded down to 1, 2, 3 or 5 times a
+  power of ten, and the bar is that fraction of 100 px, to a whole pixel.
+  Metric: metres below 1000 m (`500 m`), else kilometres (`2000 km`).
+  Imperial: feet up to a mile (`500 ft`), else miles (`300 mi`).
+- `M.options.announceScale` picks the units: `"metric"`, `"imperial"`, or
+  `{ metric, imperial }` (the default, `{ metric: true, imperial: false }`);
+  metric unless `metric` is `false`.
+
+The control is a tab stop (`tabindex="0"`), and its `aria-label` spells the
+bar out: its length on screen, at 96 px to the inch times
+`devicePixelRatio`, to a tenth, then the distance with its unit in words:
+`1.8 centimeters to 2000 kilometers`, `0.6 inches to 300 miles`. The viewer's
+shadow root has a live region, `<output
+class="mapml-screen-reader-output-scale" role="status" aria-live="polite"
+aria-atomic="true">`, with the same text. Both are updated when a move
+ends. When the map gains focus, the live region is emptied and then (about
+100 ms later) given the text again, so a screen reader reads it out even
+though it hasn't changed.
+
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                    |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                                                                                                                                                                          |
+| MapML-OpenLayers | yes, since its `cross-port: mapml-viewer/mapml-viewerScale` commit (`ol/control/ScaleLine` measured at the view centre and rounded to 1, 2 or 5 times a power of ten, at least 64 px long: there it read `3.5 centimeters to 5000 kilometers`, and in imperial, feet and miles differed too) |
+| MapML-MapLibre   | yes, since its `cross-port: mapml-viewer/mapml-viewerScale` commit (MapLibre's `ScaleControl` measured 100 px centred on the map: there it read `2.1 centimeters to 3000 kilometers`; and `announceScale` was ignored, always metric)                                          |
+
 ## Feature index overlay: `.mapml-feature-index-box`, `output.mapml-feature-index`
 
 With `M.options.featureIndexOverlayOption` on
