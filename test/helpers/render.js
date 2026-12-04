@@ -267,3 +267,32 @@ export async function pixels(locator, inset = 0) {
     { b64: png.toString('base64'), inset }
   );
 }
+
+/**
+ * The shape of the icon on a button (`locator`): which of its pixels, inside
+ * a 4px inset, are nearer its glyph colour than its background (its commonest
+ * colour), whatever the colours. Compare two with `likeness`.
+ */
+export async function glyph(locator) {
+  const px = await pixels(locator, 4);
+  const counts = new Map();
+  for (const rgb of px)
+    counts.set(rgb.join(), (counts.get(rgb.join()) ?? 0) + 1);
+  const background = [...counts].sort((a, b) => b[1] - a[1])[0][0].split(',');
+  const distance = px.map((rgb) =>
+    Math.max(...rgb.map((c, i) => Math.abs(c - background[i])))
+  );
+  const contrast = Math.max(...distance);
+  return distance.map((d) => d > contrast / 2);
+}
+
+// How alike two icon shapes are: intersection over union, 1 when identical.
+export function likeness(a, b) {
+  let both = 0;
+  let either = 0;
+  a.forEach((on, i) => {
+    if (on && b[i]) both++;
+    if (on || b[i]) either++;
+  });
+  return both / either;
+}

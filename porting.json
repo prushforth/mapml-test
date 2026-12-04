@@ -3742,7 +3742,34 @@
       }
     },
     "mapml-viewer/staticControl.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "results": {
+        "MapML.js": {
+          "passed": 28,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@f6ba20f",
+          "date": "2026-12-04"
+        },
+        "MapML-OpenLayers": {
+          "passed": 28,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@982c692",
+          "date": "2026-12-04"
+        },
+        "MapML-MapLibre": {
+          "passed": 28,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@3a58738",
+          "date": "2026-12-04"
+        }
+      },
+      "notes": "Upstream shared one page between its tests, found the control by its .mapml-static-button class (on the button in MapML.js, on the control's container in the ports) and read its hidden attribute, and checked the map's interaction through Leaflet's _map.dragging._enabled. Now each test loads its own page (D4), in CBMTILE on upstream's fixture and in OSMTILE on staticControlOSMTILE.html, on <mapml-viewer> and on <map is=\"web-map\"> (staticControlWebMap.html, staticControlWebMapOSMTILE.html), whose code MapML.js keeps in a separate copy (D3). The control is found by its contract testid (static-control) and judged by visibility, its button by role and name, and the map's interaction by whether a drag moves it (viewer.extent); what static does to the map is staticAttribute.test.js's. Moved in from MapML-OpenLayers test/static.test.js and MapML-MapLibre tests/static-control.spec.ts: the control's place in the top right, below the layer control (MapML-MapLibre's 'below the view control' is its own, the view control being MapML-MapLibre's), and aria-pressed following a script's changes both ways. Added: the button's name and title (btnStatic, 'Toggle static map'), its icon (a lock, open while the map isn't static; judged by the glyph's shape, with glyph() and likeness() moved from core/featureIndexControl.test.js into test/helpers/render.js), and toggling it with Enter. Not Space: MapML.js's viewer keydown listener (mapml-viewer.js and web-map.js) preventDefaults every Space not aimed at an <input>, so Space activates none of its control buttons; the ports let it. Left as is for now, for fear of regressions in Space-to-query and page scrolling."
     },
     "mapml-viewer/viewAttribute.test.js": {
       "status": "converted",
@@ -4132,8 +4159,8 @@
         "notes": "Its 'map-link.extent returns the template bounds + zoom for a rel=tile link' test was deleted: superseded by elements/map-link/map-link-api.test.js. Its 'each run becomes one sub-layer, z-ordered by document position' test was deleted: superseded by layers/mixedLayer-zindex-rendering.test.js. The rest is still pending (its registry test now expects the <map-feature> run registered too). Its isVisibleTests (a port of upstream's isVisible.test('staticTileLayer.html', 3, 3)) were deleted: superseded by layers/staticTileLayer.test.js, whose shared isVisible suite took in their 'enabled again back in range' check. Its URL-function test now reads grid level 3 (the tiles' zoom), the grid being the projection's."
       },
       "test/static.test.js": {
-        "status": "pending",
-        "notes": "Its two static attribute tests are covered by mapml-viewer/staticAttribute.test.js and were replaced by one test of how the frozen zoom buttons look (this port's styling). The rest covers the static control, for mapml-viewer/staticControl.test.js."
+        "status": "kept",
+        "notes": "Its two static attribute tests are covered by mapml-viewer/staticAttribute.test.js and were replaced by one test of how the frozen zoom buttons look (this port's styling), which is all it keeps. Its static control tests were deleted: superseded by mapml-viewer/staticControl.test.js."
       },
       "test/templated-features.test.js": {
         "status": "deleted",
@@ -4414,7 +4441,9 @@
         "notes": "Its handler states (MapLibre isEnabled() reads, including dragRotate and the stock keyboard handler kept off) are renderer internals; the spec judges the same by moving the map. It expected both zoom buttons enabled after removing static at zoom 0, the minimum, where MapML.js keeps zoom out disabled; MapML-MapLibre was fixed. demo/static-attribute.html stays as a demo."
       },
       "tests/static-control.spec.ts": {
-        "status": "pending"
+        "status": "deleted",
+        "supersededBy": "mapml-viewer/staticControl.test.js",
+        "notes": "Its dragPan.isEnabled() reads are renderer internals; the spec judges the same by dragging the map. Its 'installs below the view control' is MapML-MapLibre's own ordering (the view control is MapML-MapLibre's); the spec checks the static control is below the layer control. demo/static-control.html stays as a demo."
       },
       "tests/touch-layer-control.spec.ts": {
         "status": "deleted",

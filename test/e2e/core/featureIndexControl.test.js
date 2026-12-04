@@ -12,7 +12,7 @@
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
 import { expectOverlay } from '../../helpers/featureIndex.js';
-import { pixels } from '../../helpers/render.js';
+import { glyph, likeness, pixels } from '../../helpers/render.js';
 
 // Per projection, the fixture for each viewer element.
 const PROJECTIONS = {
@@ -37,31 +37,6 @@ const grey =
   (level, tolerance = 3) =>
   (rgb) =>
     rgb.every((c) => Math.abs(c - level) <= tolerance);
-
-// The shape of the button's icon: which of its pixels are nearer its glyph
-// colour than its background (its commonest colour), whatever the colours.
-async function glyph(viewer) {
-  const px = await pixels(button(viewer), 4);
-  const counts = new Map();
-  for (const rgb of px) counts.set(rgb.join(), (counts.get(rgb.join()) ?? 0) + 1);
-  const background = [...counts].sort((a, b) => b[1] - a[1])[0][0].split(',');
-  const distance = px.map((rgb) =>
-    Math.max(...rgb.map((c, i) => Math.abs(c - background[i])))
-  );
-  const contrast = Math.max(...distance);
-  return distance.map((d) => d > contrast / 2);
-}
-
-// How alike two icon shapes are: intersection over union, 1 when identical.
-function likeness(a, b) {
-  let both = 0;
-  let either = 0;
-  a.forEach((on, i) => {
-    if (on && b[i]) both++;
-    if (on || b[i]) either++;
-  });
-  return both / either;
-}
 
 // Load the page (with `query`, e.g. '?preference') and wait for its layers.
 async function open(page, file, element, query = '') {
@@ -138,16 +113,16 @@ for (const [projection, files] of Object.entries(PROJECTIONS)) {
 
         test('The icon shows whether the index is on', async ({ page }) => {
           const viewer = await open(page, file, element);
-          const off = await glyph(viewer);
+          const off = await glyph(button(viewer));
 
           await viewer.evaluate((v) => (v.featureIndex = true));
           await expect(button(viewer)).toHaveAttribute('aria-pressed', 'true');
-          const on = await glyph(viewer);
+          const on = await glyph(button(viewer));
           expect(likeness(on, off)).toBeLessThan(0.9);
 
           await viewer.evaluate((v) => (v.featureIndex = false));
           await expect(button(viewer)).toHaveAttribute('aria-pressed', 'false');
-          expect(likeness(await glyph(viewer), off)).toBeGreaterThan(0.95);
+          expect(likeness(await glyph(button(viewer)), off)).toBeGreaterThan(0.95);
         });
 
         test('Clicking the button shows and hides the feature index overlay', async ({
@@ -260,15 +235,15 @@ for (const [projection, files] of Object.entries(PROJECTIONS)) {
           page
         }) => {
           let viewer = await open(page, file, element);
-          const off = await glyph(viewer);
+          const off = await glyph(button(viewer));
           await viewer.evaluate((v) => (v.featureIndex = true));
           await expect(button(viewer)).toHaveAttribute('aria-pressed', 'true');
-          const on = await glyph(viewer);
+          const on = await glyph(button(viewer));
 
           // The preference forces the index on: the on icon, greyed.
           viewer = await open(page, file, element, '?preference');
           await expect(button(viewer)).toBeDisabled();
-          const forced = await glyph(viewer);
+          const forced = await glyph(button(viewer));
           expect(likeness(forced, on)).toBeGreaterThan(0.9);
           expect(likeness(forced, off)).toBeLessThan(0.9);
         });
