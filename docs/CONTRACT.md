@@ -322,15 +322,16 @@ What the map menu's items do is MapML.js's (`ContextMenu.js`,
   read each time the map menu opens, so a page can change them at any time.
 - **Paste** appends what is on the clipboard: a `<map-layer>` as it is, a
   `<map-feature>` in a "Pasted Layer" in the map's projection, GeoJSON
-  through `geojson2mapml`, and a URL as GeoJSON (by its content type or
-  extension) or else as a `<map-layer src>`. Anything else is ignored, and
-  so is a URL that isn't http(s) (e.g. `javascript:`). What is pasted is
-  never run: a URL becomes the layer's `src` as it is, and GeoJSON's text
-  (e.g. a Feature's `id`, which becomes its `<map-featurecaption>`) stays
-  text. Ctrl+V while the map has focus pastes the same way (MapML.js: the
-  viewer's `keydown` listener). A URL taken for a MapML document is added as
-  a layer even if it isn't one; that layer fails to load and is removed
-  again.
+  through `geojson2mapml`, and a URL as GeoJSON (by its content type,
+  `application/json` or `application/geo+json` with or without parameters
+  such as `charset`, or its extension) or else as a `<map-layer src>`.
+  Anything else is ignored, and so is a URL that isn't http(s) (e.g.
+  `javascript:`). What is pasted is never run: a URL becomes the layer's
+  `src` as it is, and GeoJSON's text (e.g. a Feature's `id`, which becomes
+  its `<map-featurecaption>`) stays text. Ctrl+V while the map has focus
+  pastes the same way (MapML.js: the viewer's `keydown` listener). A URL
+  taken for a MapML document is added as a layer even if it isn't one; that
+  layer fails to load and is removed again.
 - **View Map Source** opens, in a new window, the viewer's markup as it was
   when it connected, as text.
 
@@ -341,11 +342,11 @@ without scrolling the page. While the map has focus, with the menu closed,
 Alt+Left Arrow, Alt+Right Arrow and Ctrl+R are Back, Forward and Reload
 (the map's, not the page's).
 
-| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference)                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| MapML-OpenLayers | yes, since its `cross-port: core/fullscreenControl` commit (it wrote `<span>Label</span><kbd>K</kbd>`, as a key-cap chip); the map menu's actions since its `cross-port: core/mapContextMenu` commit (Toggle Controls was disabled while controls were off, Copy Map kept web-map's internals, its own `tabindex` and a round-tripped `lat`, and the copy coordinate systems were read only once); Ctrl+V since its `cross-port: mapml-viewer/mapml-viewer` commit (it did nothing) |
-| MapML-MapLibre   | yes, since its `cross-port: core/fullscreenControl` commit (likewise); the map menu's actions since its `cross-port: core/mapContextMenu` commit (Copy Map kept web-map's shadow host div and lacked `role="application"`, Copy Location fell back to `gcrs` outside OSMTILE, and the menu overhung a web-map's bottom edge); Ctrl+V since its `cross-port: mapml-viewer/mapml-viewer` commit (it did nothing)                                                                      |
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference), since its `cross-port: mapml-viewer/mapml-viewer — JSON content type with a charset` commit (a GeoJSON URL served as `application/json; charset=utf-8`, without a `.json` extension, was taken for MapML and nothing was pasted)                                                                                                                                                                                                                                                                                                                                                                      |
+| MapML-OpenLayers | yes, since its `cross-port: core/fullscreenControl` commit (it wrote `<span>Label</span><kbd>K</kbd>`, as a key-cap chip); the map menu's actions since its `cross-port: core/mapContextMenu` commit (Toggle Controls was disabled while controls were off, Copy Map kept web-map's internals, its own `tabindex` and a round-tripped `lat`, and the copy coordinate systems were read only once); Ctrl+V since its `cross-port: mapml-viewer/mapml-viewer` commit (it did nothing); a GeoJSON URL with a `charset` since its `cross-port: mapml-viewer/mapml-viewer — JSON content type with a charset` commit (likewise) |
+| MapML-MapLibre   | yes, since its `cross-port: core/fullscreenControl` commit (likewise); the map menu's actions since its `cross-port: core/mapContextMenu` commit (Copy Map kept web-map's shadow host div and lacked `role="application"`, Copy Location fell back to `gcrs` outside OSMTILE, and the menu overhung a web-map's bottom edge); Ctrl+V since its `cross-port: mapml-viewer/mapml-viewer` commit (it did nothing)                                                                                                                                                                                                             |
 
 ## Touch
 

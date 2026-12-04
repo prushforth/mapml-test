@@ -3555,31 +3555,31 @@
     },
     "mapml-viewer/mapml-viewer.test.js": {
       "status": "converted",
-      "notes": "Upstream ran in one persistent context where each test went on from the state the previous one left (map position, controlslist, the layers pasted so far), slept after loading and moving, compared the extent exactly, read the attribution control through the private _map, found controls by Leaflet control markup and menu items by position (the attribution tests, Toggle Controls keeping controlslist hidden, the search control between zoom and reload, and zoomToExtent were quarantined as Leaflet-only). Now each test loads its own page (D4), in CBMTILE on upstream fixture and in OSMTILE on core/historyOSMTILE.html (D3); moves are awaited on map-moveend. The extent is checked as in core/mapElement (to within a pixel; gcrs in OSMTILE only). zoomToExtent is checked against MapML.js (Leaflet fitBounds): zoom exactly, centre to within a pixel; added an OSMTILE box clamped to the layer max zoom. Controls are contract testids judged by visibility, Toggle Controls is the toggle-controls item, and the search control place is judged by its drawn box. Pastes write the clipboard directly; https://example.com is routed to an HTML page. Upstream only counted layers, which a URL wrongly taken for MapML passes for a moment (the layer is added, fails and is removed): now each paste is judged by the layer it adds once ready (src, or GeoJSON map-features). That exposed a harness deviation: test/server.js sent mocked routes through res.type(), which appends \"; charset=utf-8\" to application/json, so Util._pasteLayer (exact Content-Type match, in MapML.js and MapML-OpenLayers) took /data/query/geojsonPoint for MapML; upstream sends the bare type, and the harness now does too (mocked routes only; no change in the 130 tests of core/layerContextMenu, core/mapContextMenu, layers/queryGeoJSON, queryFeatureCSFallback, queryableMapExtent). Space is checked on a page made scrollable, with a control that it scrolls without map focus. Contract additions: zoomToExtent and Ctrl+V paste (both missing in MapML-OpenLayers and MapML-MapLibre), and Space never scrolling from the map (MapML-MapLibre scrolled the page 630px when no layer was queryable). Not changed: MapML.js Util._pasteLayer misses GeoJSON served as application/json with a charset (as most servers send it); MapML-MapLibre ignores parameters.",
+      "notes": "Upstream ran in one persistent context where each test went on from the state the previous one left (map position, controlslist, the layers pasted so far), slept after loading and moving, compared the extent exactly, read the attribution control through the private _map, found controls by Leaflet control markup and menu items by position (the attribution tests, Toggle Controls keeping controlslist hidden, the search control between zoom and reload, and zoomToExtent were quarantined as Leaflet-only). Now each test loads its own page (D4), in CBMTILE on upstream fixture and in OSMTILE on core/historyOSMTILE.html (D3); moves are awaited on map-moveend. The extent is checked as in core/mapElement (to within a pixel; gcrs in OSMTILE only). zoomToExtent is checked against MapML.js (Leaflet fitBounds): zoom exactly, centre to within a pixel; added an OSMTILE box clamped to the layer max zoom. Controls are contract testids judged by visibility, Toggle Controls is the toggle-controls item, and the search control place is judged by its drawn box. Pastes write the clipboard directly; https://example.com is routed to an HTML page. Upstream only counted layers, which a URL wrongly taken for MapML passes for a moment (the layer is added, fails and is removed): now each paste is judged by the layer it adds once ready (src, or GeoJSON map-features). That exposed a harness deviation: test/server.js sent mocked routes through res.type(), which appends \"; charset=utf-8\" to application/json, so Util._pasteLayer (exact Content-Type match, in MapML.js and MapML-OpenLayers) took /data/query/geojsonPoint for MapML; upstream sends the bare type, and the harness now does too (mocked routes only; no change in the 130 tests of core/layerContextMenu, core/mapContextMenu, layers/queryGeoJSON, queryFeatureCSFallback, queryableMapExtent). Space is checked on a page made scrollable, with a control that it scrolls without map focus. Contract additions: zoomToExtent and Ctrl+V paste (both missing in MapML-OpenLayers and MapML-MapLibre), and Space never scrolling from the map (MapML-MapLibre scrolled the page 630px when no layer was queryable). Added a paste of a link served as application/json; charset=utf-8 without a .json extension (route /data/query/geojsonPointCharset), as most servers send JSON: MapML.js and MapML-OpenLayers Util._pasteLayer compared the whole Content-Type with ===, took it for MapML and pasted nothing; both now match with startsWith, as MapML.js QueryHandler does (MapML-MapLibre already dropped the parameters).",
       "results": {
         "MapML.js": {
-          "passed": 53,
+          "passed": 55,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@cfe77fb",
-          "date": "2026-12-03"
+          "build": "cross-port-tests@99e1d41",
+          "date": "2026-12-04"
         },
         "MapML-OpenLayers": {
-          "passed": 53,
+          "passed": 55,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@cd2837d",
-          "date": "2026-12-03"
+          "build": "cross-port-tests@13422b9",
+          "date": "2026-12-04"
         },
         "MapML-MapLibre": {
-          "passed": 53,
+          "passed": 55,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@32655ff",
-          "date": "2026-12-03"
+          "date": "2026-12-04"
         }
       }
     },

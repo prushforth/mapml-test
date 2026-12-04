@@ -29,9 +29,11 @@
 // to settle for a second, as upstream did, and adds nothing; a valid paste
 // after it still adds its layer.
 //
-// Added: zoomToExtent in OSMTILE stays within the layers' zoom range; the
-// search control is hidden by default; Space scrolls the page when the map
-// doesn't have focus, so its test can't pass because the page can't scroll.
+// Added: a link whose JSON content-type has a parameter (charset), without
+// a .json extension; zoomToExtent in OSMTILE stays within the layers' zoom
+// range; the search control is hidden by default; Space scrolls the page
+// when the map doesn't have focus, so its test can't pass because the page
+// can't scroll.
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
 import { expectControls } from '../../helpers/viewer.js';
@@ -152,6 +154,11 @@ const PASTES = {
   jsonContentType: {
     text: 'http://localhost:30001/data/query/geojsonPoint',
     name: 'Paste links with JSON content-type to map using ctrl+v',
+    layer: { src: null, features: 1 }
+  },
+  jsonContentTypeCharset: {
+    text: 'http://localhost:30001/data/query/geojsonPointCharset',
+    name: 'Paste links with JSON content-type and charset to map using ctrl+v',
     layer: { src: null, features: 1 }
   },
   geojsonExt: {

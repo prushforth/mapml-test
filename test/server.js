@@ -101,6 +101,11 @@ const EXACT = {
     'data/geojson/geojsonNullGeometry.json',
     'application/geo+json'
   ],
+  // the media type with a parameter, as most servers send it
+  '/data/query/geojsonPointCharset': [
+    'data/geojson/geojsonPoint.json',
+    'application/json; charset=utf-8'
+  ],
   // deliberately wrong media type, to test the error path
   '/data/query/geojsonErroneousMediaType': [
     'data/geojson/geojsonPoint.json',
