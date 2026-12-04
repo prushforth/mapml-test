@@ -43,6 +43,12 @@ is 300×150 CSS px (`display: inline-block`, `contain: layout size`, with a
 depends on it. Fixtures that want a full-window map must therefore say so in
 both dimensions (`width: 100%` as well as `height`).
 
+| Implementation   | Conforms?                                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                             |
+| MapML-OpenLayers | yes, since its `cross-port: web-map/mapHeightAndWidthAttributes` commit (a `<mapml-viewer>` had no border; its web-map had one) |
+| MapML-MapLibre   | yes                                                                                                                             |
+
 ### Width and height
 
 As in MapML.js (`_changeWidth`, `_changeHeight`), a `<mapml-viewer>`'s
@@ -51,13 +57,15 @@ the element overrides them. The `width` and `height` properties are the
 element's computed size, so they can differ from the attributes. The whole
 map is the element's size, not just its box: its `extent`, its controls and
 its drawing. A `<map is="web-map">`'s attributes, by contrast, are its inline
-style, so they override author CSS (as in MapML.js's `web-map.js`).
+style, so they override author CSS (as in MapML.js's `web-map.js`); without
+them, its size is the author's CSS, followed as it changes (a map the page's
+CSS sizes to the window follows the window).
 
-| Implementation   | Conforms?                                                                                                                                                                                                                                 |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference), since its `cross-port: mapml-viewer/cssDomination` commit (the map inside the box kept the attributes' size: of a 600×600 map in a 300×300 box, only the top left quarter showed, the author's centre in its corner) |
-| MapML-OpenLayers | yes, since its `cross-port: mapml-viewer/cssDomination` commit (likewise, but the 600×600 map spilled out of the box onto the page)                                                                                                       |
-| MapML-MapLibre   | yes, since its `cross-port: mapml-viewer/cssDomination` commit (the attributes were the element's inline style, so they overrode author CSS, and the properties returned the attributes)                                                  |
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference), since its `cross-port: mapml-viewer/cssDomination` commit (the map inside the box kept the attributes' size: of a 600×600 map in a 300×300 box, only the top left quarter showed, the author's centre in its corner) and, for web-map, its `cross-port: web-map/mapHeightAndWidthAttributes` commit (a web-map without attributes wrote its first computed size into its inline style, so a full-window map stayed 720px tall when the window shrank to 300px) |
+| MapML-OpenLayers | yes, since its `cross-port: mapml-viewer/cssDomination` commit (likewise, but the 600×600 map spilled out of the box onto the page)                                                                                                                                                                                                                                                                                                                                                 |
+| MapML-MapLibre   | yes, since its `cross-port: mapml-viewer/cssDomination` commit (the attributes were the element's inline style, so they overrode author CSS, and the properties returned the attributes)                                                                                                                                                                                                                                                                                            |
 
 ### Control lifecycle
 
@@ -424,11 +432,11 @@ ends. When the map gains focus, the live region is emptied and then (about
 100 ms later) given the text again, so a screen reader reads it out even
 though it hasn't changed.
 
-| Implementation   | Conforms?                                                                                                                                                                                                                                                                    |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference)                                                                                                                                                                                                                                                          |
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                    |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                                                                                                                                                                                          |
 | MapML-OpenLayers | yes, since its `cross-port: mapml-viewer/mapml-viewerScale` commit (`ol/control/ScaleLine` measured at the view centre and rounded to 1, 2 or 5 times a power of ten, at least 64 px long: there it read `3.5 centimeters to 5000 kilometers`, and in imperial, feet and miles differed too) |
-| MapML-MapLibre   | yes, since its `cross-port: mapml-viewer/mapml-viewerScale` commit (MapLibre's `ScaleControl` measured 100 px centred on the map: there it read `2.1 centimeters to 3000 kilometers`; and `announceScale` was ignored, always metric)                                          |
+| MapML-MapLibre   | yes, since its `cross-port: mapml-viewer/mapml-viewerScale` commit (MapLibre's `ScaleControl` measured 100 px centred on the map: there it read `2.1 centimeters to 3000 kilometers`; and `announceScale` was ignored, always metric)                                                        |
 
 ## Feature index overlay: `.mapml-feature-index-box`, `output.mapml-feature-index`
 

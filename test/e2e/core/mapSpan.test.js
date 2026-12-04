@@ -58,12 +58,12 @@ async function distanceFromTileBoundary(page, selector) {
     .evaluate((v) => {
       const zoom = +v.zoom;
       const { horizontal, vertical } = v.extent.topLeft.tilematrix[zoom];
-      const box = v.getBoundingClientRect();
+      // The map inside the border, which the centred capture is centred on.
       return {
         col: horizontal,
         row: vertical,
-        width: box.width,
-        height: box.height
+        width: v.clientWidth,
+        height: v.clientHeight
       };
     });
   const toBoundary = (px, origin) => {
