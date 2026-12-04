@@ -3629,7 +3629,7 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@46ed08e",
+          "build": "cross-port-tests@78f2103",
           "date": "2026-12-04"
         },
         "MapML-OpenLayers": {
@@ -3637,7 +3637,7 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@f3c294e",
+          "build": "cross-port-tests@a507894",
           "date": "2026-12-04"
         },
         "MapML-MapLibre": {
@@ -3645,11 +3645,11 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@b6695f3",
+          "build": "cross-port-tests@79e61c2",
           "date": "2026-12-04"
         }
       },
-      "notes": "Upstream read the private _map.contextMenu._items[8] to find Toggle Controls. The item is now found by its contract data-id in the map menu, opened with a right-click; each test loads its own page (D4), in CBMTILE on upstream's fixture and in OSMTILE on the new mapml-viewerControlsOSMTILE.html (D3). Added, from the contract (MapML.js _toggleControls sets the item when the map is created and when controlslist changes, not when controls does): adding controls shows the controls but leaves the item disabled, and a controlslist change once controls are on enables it. No port-specific test covered this; core/mapContextMenu covers the same starting case for a web-map created by script."
+      "notes": "Its scenarios, shared with web-map/mapControls.test.js, are in mapml-viewer/general/controls.js. Upstream read the private _map.contextMenu._items[8] to find Toggle Controls. The item is now found by its contract data-id in the map menu, opened with a right-click; each test loads its own page (D4), in CBMTILE on upstream's fixture and in OSMTILE on the new mapml-viewerControlsOSMTILE.html (D3). Added, from the contract (MapML.js _toggleControls sets the item when the map is created and when controlslist changes, not when controls does): adding controls shows the controls but leaves the item disabled, and a controlslist change once controls are on enables it. No port-specific test covered this; core/mapContextMenu covers the same starting case for a web-map created by script."
     },
     "mapml-viewer/mapml-viewerHeightAndWidthAttributes.test.js": {
       "status": "converted",
@@ -3870,7 +3870,34 @@
       }
     },
     "web-map/mapControls.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "mapml-viewer/mapml-viewerControls.test.js with <map is=\"web-map\">. The scenarios of both specs now live in mapml-viewer/general/controls.js, so this spec gets mapml-viewerControls' conversion: Toggle Controls is found by its contract data-id in the map menu, opened with a right-click, instead of the private _map.contextMenu._items[8]; each test loads its own page (D4), in CBMTILE on upstream's fixture and in OSMTILE on the new mapControlsOSMTILE.html (D3). Gains the adding-controls and controlslist tests. Removed (superseded, with api/domApi-web-map.test.js, which covers controls added and removed and no layer control without layers): the controls tests of MapML-OpenLayers test/web-map.test.js and MapML-MapLibre tests/web-map.spec.ts. No implementation changes were needed.",
+      "results": {
+        "MapML.js": {
+          "passed": 6,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@78f2103",
+          "date": "2026-12-04"
+        },
+        "MapML-OpenLayers": {
+          "passed": 6,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@a507894",
+          "date": "2026-12-04"
+        },
+        "MapML-MapLibre": {
+          "passed": 6,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@79e61c2",
+          "date": "2026-12-04"
+        }
+      }
     },
     "web-map/mapCssNoDomination.test.js": {
       "status": "not-started"
@@ -4225,7 +4252,7 @@
       },
       "test/web-map.test.js": {
         "status": "pending",
-        "notes": "Its 'sets the aria-label from the <map-caption>' test was deleted: superseded by web-map/mapCaption.test.js. The rest is still pending."
+        "notes": "Its 'sets the aria-label from the <map-caption>' test was deleted: superseded by web-map/mapCaption.test.js. Its 'removing the controls attribute hides the map controls' and 'a programmatically created web-map with no layers has no layer control' tests were deleted: superseded by web-map/mapControls.test.js and api/domApi-web-map.test.js. The rest is still pending."
       }
     },
     "MapML-MapLibre": {
@@ -4493,7 +4520,7 @@
       },
       "tests/web-map.spec.ts": {
         "status": "pending",
-        "notes": "Its 'mirrors <map-caption> into aria-label' test was deleted: superseded by web-map/mapCaption.test.js. The rest is still pending."
+        "notes": "Its 'mirrors <map-caption> into aria-label' test was deleted: superseded by web-map/mapCaption.test.js. Its 'installs controls in the render root' test was deleted: superseded by web-map/mapControls.test.js and api/domApi-web-map.test.js. The rest is still pending."
       },
       "tests/wms-image.spec.ts": {
         "status": "pending",
