@@ -507,31 +507,31 @@
     },
     "core/drag.test.js": {
       "status": "converted",
-      "notes": "Was quarantined as drag-leaflet.test.js. Upstream counted the layer control's Leaflet fieldsets (.leaflet-control-layers-overlays > fieldset) and read the drawing order from the z-index of Leaflet's layer containers; now the layer control is used by role and name, the DOM order is read from the viewer's layers, and the drawing order is judged from the map's pixels (D5): the base layer is opaque over the middle of the map and the US states translucent over part of it, so with the base layer on top the map matches a capture with only the base layer checked (taken on a page of its own) and below the states it doesn't. The single-step moves check that the base layer still draws below the states; the #955 test that it draws on top after being moved there, unchecked and re-checked, and that the layer control and the DOM keep the new order throughout. Upstream's first test ('Drag and drop of invalid HTML page') dropped nothing, its DataTransfer handle being undefined (setData returns nothing); it now drops the URL of an HTML page and waits for the fetch and for any layer added for it to be removed. Each test loads its own page (D4), on <map is=\"web-map\"> as upstream, in CBMTILE on upstream's fixture and in OSMTILE on a counterpart, dragOSMTILE.html (D3). Fixed MapML-MapLibre: the layer control's layer and extent drag handlers were installed only when viewer.shadowRoot existed, which <map is=\"web-map\"> never has (its shadow root is on an inner div), so nothing in a web-map's layer control could be dragged (observed in a probe page on dragOSMTILE.html against a build without the fix: no drag started; shadowRoot null, renderRoot set); they now use viewer.renderRoot. Fixed MapML-MapLibre: a dropped or pasted URL whose content isn't a MapML layer left a broken layer ('Layer') in the map and the layer control (observed in a probe page: the layer stayed though its whenReady() rejected); it is now removed when its whenReady() rejects, as MapML.js's Util._pasteLayer does.",
+      "notes": "Was quarantined as drag-leaflet.test.js. Upstream counted the layer control's Leaflet fieldsets (.leaflet-control-layers-overlays > fieldset) and read the drawing order from the z-index of Leaflet's layer containers; now the layer control is used by role and name, the DOM order is read from the viewer's layers, and the drawing order is judged from the map's pixels (D5): the base layer is opaque over the middle of the map and the US states translucent over part of it, so with the base layer on top the map matches a capture with only the base layer checked (taken on a page of its own) and below the states it doesn't. The single-step moves check that the base layer still draws below the states; the #955 test that it draws on top after being moved there, unchecked and re-checked, and that the layer control and the DOM keep the new order throughout. Upstream's first test ('Drag and drop of invalid HTML page') dropped nothing, its DataTransfer handle being undefined (setData returns nothing); it now drops the URL of an HTML page and waits for the fetch and for any layer added for it to be removed. Each test loads its own page (D4), on <map is=\"web-map\"> as upstream, in CBMTILE on upstream's fixture and in OSMTILE on a counterpart, dragOSMTILE.html (D3). Fixed MapML-MapLibre: the layer control's layer and extent drag handlers were installed only when viewer.shadowRoot existed, which <map is=\"web-map\"> never has (its shadow root is on an inner div), so nothing in a web-map's layer control could be dragged (observed in a probe page on dragOSMTILE.html against a build without the fix: no drag started; shadowRoot null, renderRoot set); they now use viewer.renderRoot. Fixed MapML-MapLibre: a dropped or pasted URL whose content isn't a MapML layer left a broken layer ('Layer') in the map and the layer control (observed in a probe page: the layer stayed though its whenReady() rejected); it is now removed when its whenReady() rejects, as MapML.js's Util._pasteLayer does. Later added (port tests batch 0): moving a <map-layer src> in the layer control does not fetch its document again (MapML.js sets data-moving on the moved layer so it is not removed and re-added); from MapML-MapLibre tests/layer-reorder.spec.ts. Without the guard (data-moving suppressed) MapML-OpenLayers and MapML-MapLibre re-fetch the document and MapML.js re-adds the layer out of order, so it fails on all three.",
       "results": {
         "MapML.js": {
-          "passed": 10,
+          "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@043e34c",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@1b653ba",
+          "date": "2026-12-04"
         },
         "MapML-OpenLayers": {
-          "passed": 10,
+          "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@658041b",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@a33c8b8",
+          "date": "2026-12-04"
         },
         "MapML-MapLibre": {
-          "passed": 10,
+          "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@208a58f",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@a437886",
+          "date": "2026-12-04"
         }
       }
     },
@@ -4161,8 +4161,9 @@
         "notes": "Its menu labels and Escape checks moved into the spec; its mouse-open 'ArrowDown moves focus from Zoom to Copy' is superseded by the spec's MapML.js behaviour (no focus until the first ArrowDown). Its fixture test/fixtures/layer-control.html stays: other OpenLayers tests use it."
       },
       "test/layer-control.test.js": {
-        "status": "pending",
-        "notes": "Its 'unchecking a layer hides its group' was deleted: superseded by layers/layerControl.test.js (the layer's checkbox stops and restarts its drawing, by pixels). Left: OL class names and control order. Triage 2026-12-04 (docs/triage/controls.txt): 4 superseded. Verdict: Delete."
+        "status": "deleted",
+        "supersededBy": "layers/layerControl.test.js",
+        "notes": "Its 'unchecking a layer hides its group' was deleted: superseded by layers/layerControl.test.js (the layer's checkbox stops and restarts its drawing, by pixels). The rest was deleted (batch 0 of docs/FINISHING.md), with its fixture test/fixtures/layer-control.html: its collapsed toggle, one group per layer and hover expansion are covered by layers/layerControl.test.js, its extent sub-groups in the settings by layers/multipleExtents.test.js, and the attribution following the layer control in the Tab order by core/popupTabNavigation.test.js (Focus Controls test)."
       },
       "test/layer-loadedmetadata.test.js": {
         "status": "pending",
@@ -4238,8 +4239,9 @@
         "notes": "Deleted with its fixtures test/fixtures/map-link-stylesheet-media.html and red.css. Its scenarios (media disables and removing it restores the stylesheet, disabled toggled, disabled removed while a non-matching media is present, the disabled attribute set by media) are in the spec, judged by pixels rather than the resolved ol/Style."
       },
       "test/map-link-stylesheet.test.js": {
-        "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 1 superseded. Verdict: Delete."
+        "status": "deleted",
+        "supersededBy": "core/styleParsing.test.js",
+        "notes": "Deleted (batch 0 of docs/FINISHING.md), with its fixtures test/fixtures/map-link-stylesheet.html and feature-style.css: core/styleParsing.test.js judges a <map-link rel=stylesheet> styling features by pixels, and elements/map-link/map-link-disabled.test.js its removal."
       },
       "test/map-span-subring.test.js": {
         "status": "pending",
@@ -4373,8 +4375,9 @@
         "notes": "Its hide/restore and T-shortcut tests moved into the spec; its assertion that the item is disabled while controls are off was wrong (see the spec notes)."
       },
       "test/web-map.test.js": {
-        "status": "pending",
-        "notes": "Its 'sets the aria-label from the <map-caption>' test was deleted: superseded by web-map/mapCaption.test.js. Its 'removing the controls attribute hides the map controls' and 'a programmatically created web-map with no layers has no layer control' tests were deleted: superseded by web-map/mapControls.test.js and api/domApi-web-map.test.js. Its 'sizes the <map> element from its width/height attributes' test was deleted: superseded by web-map/mapHeightAndWidthAttributes.test.js. The rest is still pending. Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 5 superseded. Verdict: Delete."
+        "status": "deleted",
+        "supersededBy": "api/domApi-web-map.test.js",
+        "notes": "Its 'sets the aria-label from the <map-caption>' test was deleted: superseded by web-map/mapCaption.test.js. Its 'removing the controls attribute hides the map controls' and 'a programmatically created web-map with no layers has no layer control' tests were deleted: superseded by web-map/mapControls.test.js and api/domApi-web-map.test.js. Its 'sizes the <map> element from its width/height attributes' test was deleted: superseded by web-map/mapHeightAndWidthAttributes.test.js. The rest was deleted (batch 0 of docs/FINISHING.md), with its fixture test/fixtures/web-map.html: upgrading, creation with document.createElement in a given projection, and the layer control hiding with its only layer are in api/general/domApi.js (run on <map is=\"web-map\"> by api/domApi-web-map.test.js), the projection read back in mapml-viewer/general/mapml-viewer.js. Its child-div shadow root and OL View checks were internals."
       }
     },
     "MapML-MapLibre": {
@@ -4406,8 +4409,9 @@
         "notes": "Deleted with its fixture demo/disabled-layers.html. Its projection-mismatch checks (extent and layer disabled, a layer with a mix of extents stays enabled, the layer control's disabled checkbox, italic name and still-enabled settings button, a disabled extent in an enabled layer) and its extent-side 'author-set disabled is overwritten' check moved into the spec. Not moved: flipping a <map-extent>'s units at runtime re-validating it, which MapML.js doesn't do (its attributeChangedCallback has no side effects for units)."
       },
       "tests/disabled-out-of-view.spec.ts": {
-        "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/maplibre-templated.txt): 6 superseded. Verdict: Delete."
+        "status": "deleted",
+        "supersededBy": "layers/multipleExtents.test.js",
+        "notes": "Deleted (batch 0 of docs/FINISHING.md), with demo/disabled-out-of-view.html: layers and extents disabled out of bounds and enabled again back in bounds, and the layer control showing it, are in layers/multipleExtents.test.js; layers bounded by <map-meta name=extent> in layers/templatedFeatures.test.js; out of the zoom range in layers/general/isVisible.js."
       },
       "tests/drag-drop.spec.ts": {
         "status": "deleted",
@@ -4450,8 +4454,9 @@
         "notes": "Its 'layer context menu' tests (except one) and its 'layer / extent menu — arrow-key navigation' describe were deleted: superseded by core/layerContextMenu.test.js (which took over its labels, Escape, Z/L, the hidden-layer regression, the extent menu's precedence, the mouse-click Zoom To and the right-click-on-the-map checks) and core/ArrowKeyNavContextMenu.test.js; their mouse-open focus expectation is superseded by the spec's MapML.js behaviour. Left: 'extent menu Z falls back to the owning layer's <map-meta name=\"extent\">' (an extent's bounds when its inputs are unbounded; belongs with the map-extent specs). Its Shift+F10 describe was deleted too: superseded by core/layerContextMenuKeyboard.test.js. Triage 2026-12-04 (docs/triage/controls.txt): 1 partly. Verdict: Move then delete."
       },
       "tests/layer-reorder.spec.ts": {
-        "status": "pending",
-        "notes": "Its 'applyExtentReorder swaps sibling <map-extent> DOM order' test was deleted: superseded by layers/multipleExtents.test.js (dragging extents in the layer control, judged by the drawing too). Left: the <map-layer> reorder tests. Triage 2026-12-04 (docs/triage/controls.txt): 5 superseded. Verdict: Delete."
+        "status": "deleted",
+        "supersededBy": "core/drag.test.js",
+        "notes": "Its 'applyExtentReorder swaps sibling <map-extent> DOM order' test was deleted: superseded by layers/multipleExtents.test.js (dragging extents in the layer control, judged by the drawing too). The rest was deleted (batch 0 of docs/FINISHING.md), with demo/layer-reorder.html: dragging layers in the layer control (one and two places, outside the control, re-checking after a move, #955) is in core/drag.test.js, judged by DOM order, the control and the drawing. What only it covered, that a moved layer is not torn down (MapML.js data-moving), moved into core/drag.test.js as \"Moving a remote layer in control overlay does not reload it\"; its renderer-id and MapLibre style-stack checks were internals."
       },
       "tests/legend-link.spec.ts": {
         "status": "deleted",

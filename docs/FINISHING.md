@@ -36,10 +36,11 @@ the port tests, update porting.json, commit (after asking) with
 by the last one. Batch 0 first; the rest in any order, though 7 and 8 are
 best after open issue 2 (section 3) is decided.
 
-- [ ] **0. Superseded files: delete.** Every test already covered.
+- [x] **0. Superseded files: delete.** Every test already covered.
       OL `layer-control`, `map-link-stylesheet`, `web-map`; MapLibre
       `layer-reorder`, `disabled-out-of-view`. (OL `legend` waits on the
-      `legendLinks` decision in 1d.)
+      `legendLinks` decision in 1d.) One behaviour only `layer-reorder`
+      covered, that a moved layer isn't reloaded, went into core/drag.
 - [ ] **1. Feature focus, popups, tooltips.** Into core/featureNavigation,
       core/popupTabNavigation, layers/featureLayer,
       elements/map-feature/map-feature-rendering, core/featureIndexOverlay\*.

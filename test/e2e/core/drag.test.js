@@ -22,7 +22,8 @@ import { VIEWERS } from '../../helpers/viewer.js';
 import {
   differingPixels,
   mapPixels,
-  settledMapPixels
+  settledMapPixels,
+  trackRequests
 } from '../../helpers/render.js';
 
 const STATIC = 'Static MapML with tiles';
@@ -226,6 +227,24 @@ for (const fixture of FIXTURES) {
         await expect.poll(() => listed(page, LAYERS)).toEqual(moved);
         expect(await domOrder(page)).toEqual(moved);
         await expectBaseUnderStates(page, ref);
+      });
+
+      // The layer is moved, not removed and added again (MapML.js marks it
+      // data-moving for the move): a <map-layer src> keeps its content
+      // instead of fetching its document anew.
+      test('Moving a remote layer in control overlay does not reload it', async ({
+        page
+      }) => {
+        await open(page, file);
+        const requests = trackRequests(page, /\.mapml(\?|$)/);
+
+        await drag(page, STATES, -1);
+
+        const moved = [base, STATES, STATIC];
+        await expect.poll(() => listed(page, LAYERS)).toEqual(moved);
+        expect(await domOrder(page)).toEqual(moved);
+        await page.locator(VIEWER).evaluate((v) => v.whenLayersReady());
+        expect(requests.urls).toEqual([]);
       });
 
       // MapML.js #955: re-checking a layer that had been moved in the layer
