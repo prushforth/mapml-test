@@ -3780,7 +3780,34 @@
       }
     },
     "mapml-viewer/viewerContextMenu.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "results": {
+        "MapML.js": {
+          "passed": 50,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@a67b67f",
+          "date": "2026-12-04"
+        },
+        "MapML-OpenLayers": {
+          "passed": 50,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@41542e0",
+          "date": "2026-12-04"
+        },
+        "MapML-MapLibre": {
+          "passed": 50,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@5eba3c1",
+          "date": "2026-12-04"
+        }
+      },
+      "notes": "Upstream, the <mapml-viewer> twin of core/mapContextMenu, ran in one persistent context where each test went on from the state the previous one left, found menu items by position, read focus through the viewer shadow root, slept after moves, compared the extent exactly, pasted the clipboard into a <textarea> to read it, and set the copy coordinate systems through the private _map.contextMenu (those five copy/paste tests and the opacity one, which used Leaflet layer-control markup, were quarantined as Leaflet-only); an OL-only edit (focus on .ol-viewport) had broken its layer-menu tests on MapML.js. Now each test loads its own page (D4), in CBMTILE on upstream fixture mapml-viewer.html and again in OSMTILE (D3) on its established counterpart, ../core/historyOSMTILE.html, with core/mapContextMenu helpers: items by contract data-id, menus by class judged by visibility, the clipboard read and written directly, controls with expectControls, moves awaited on map-moveend at the target zoom. The extent after Back and Forward is checked as in mapml-viewer.test.js, to within a pixel at the map zoom (upstream values in CBMTILE, MapML.js measurements in OSMTILE, gcrs in OSMTILE only): MapML.js history replays whole-pixel positions, so its OSMTILE Forward lands exactly one pixel off where zoomTo went, which needed a floating-point allowance and one-pixel degree tolerances rounded up rather than down. Copy Extent and Copy Location are checked to within half a pixel, with MapML.js markup otherwise exact (OSMTILE values measured on MapML.js); the copy coordinate systems are set through M.options, which the map menu reads each time it opens, so the quarantined tests run again. Upstream back/reload-disabled test is kept as its scenario: after a move and Back, Back and Reload are disabled and Forward enabled. The layer menu is reached by Tab until the layer control has focus. No port-specific test was left to move or delete (core/mapContextMenu took them). No implementation changes."
     },
     "web-map/map.test.js": {
       "status": "not-started"
