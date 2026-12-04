@@ -3555,30 +3555,30 @@
     },
     "mapml-viewer/mapml-viewer.test.js": {
       "status": "converted",
-      "notes": "Upstream ran in one persistent context where each test went on from the state the previous one left (map position, controlslist, the layers pasted so far), slept after loading and moving, compared the extent exactly, read the attribution control through the private _map, found controls by Leaflet control markup and menu items by position (the attribution tests, Toggle Controls keeping controlslist hidden, the search control between zoom and reload, and zoomToExtent were quarantined as Leaflet-only). Now each test loads its own page (D4), in CBMTILE on upstream fixture and in OSMTILE on core/historyOSMTILE.html (D3); moves are awaited on map-moveend. The extent is checked as in core/mapElement (to within a pixel; gcrs in OSMTILE only). zoomToExtent is checked against MapML.js (Leaflet fitBounds): zoom exactly, centre to within a pixel; added an OSMTILE box clamped to the layer max zoom. Controls are contract testids judged by visibility, Toggle Controls is the toggle-controls item, and the search control place is judged by its drawn box. Pastes write the clipboard directly; https://example.com is routed to an HTML page. Upstream only counted layers, which a URL wrongly taken for MapML passes for a moment (the layer is added, fails and is removed): now each paste is judged by the layer it adds once ready (src, or GeoJSON map-features). That exposed a harness deviation: test/server.js sent mocked routes through res.type(), which appends \"; charset=utf-8\" to application/json, so Util._pasteLayer (exact Content-Type match, in MapML.js and MapML-OpenLayers) took /data/query/geojsonPoint for MapML; upstream sends the bare type, and the harness now does too (mocked routes only; no change in the 130 tests of core/layerContextMenu, core/mapContextMenu, layers/queryGeoJSON, queryFeatureCSFallback, queryableMapExtent). Space is checked on a page made scrollable, with a control that it scrolls without map focus. Contract additions: zoomToExtent and Ctrl+V paste (both missing in MapML-OpenLayers and MapML-MapLibre), and Space never scrolling from the map (MapML-MapLibre scrolled the page 630px when no layer was queryable). Added a paste of a link served as application/json; charset=utf-8 without a .json extension (route /data/query/geojsonPointCharset), as most servers send JSON: MapML.js and MapML-OpenLayers Util._pasteLayer compared the whole Content-Type with ===, took it for MapML and pasted nothing; both now match with startsWith, as MapML.js QueryHandler does (MapML-MapLibre already dropped the parameters).",
+      "notes": "Upstream ran in one persistent context where each test went on from the state the previous one left (map position, controlslist, the layers pasted so far), slept after loading and moving, compared the extent exactly, read the attribution control through the private _map, found controls by Leaflet control markup and menu items by position (the attribution tests, Toggle Controls keeping controlslist hidden, the search control between zoom and reload, and zoomToExtent were quarantined as Leaflet-only). Now each test loads its own page (D4), in CBMTILE on upstream fixture and in OSMTILE on core/historyOSMTILE.html (D3); moves are awaited on map-moveend. The extent is checked as in core/mapElement (to within a pixel; gcrs in OSMTILE only). zoomToExtent is checked against MapML.js (Leaflet fitBounds): zoom exactly, centre to within a pixel; added an OSMTILE box clamped to the layer max zoom. Controls are contract testids judged by visibility, Toggle Controls is the toggle-controls item, and the search control place is judged by its drawn box. Pastes write the clipboard directly; https://example.com is routed to an HTML page. Upstream only counted layers, which a URL wrongly taken for MapML passes for a moment (the layer is added, fails and is removed): now each paste is judged by the layer it adds once ready (src, or GeoJSON map-features). That exposed a harness deviation: test/server.js sent mocked routes through res.type(), which appends \"; charset=utf-8\" to application/json, so Util._pasteLayer (exact Content-Type match, in MapML.js and MapML-OpenLayers) took /data/query/geojsonPoint for MapML; upstream sends the bare type, and the harness now does too (mocked routes only; no change in the 130 tests of core/layerContextMenu, core/mapContextMenu, layers/queryGeoJSON, queryFeatureCSFallback, queryableMapExtent). Space is checked on a page made scrollable, with a control that it scrolls without map focus. Contract additions: zoomToExtent and Ctrl+V paste (both missing in MapML-OpenLayers and MapML-MapLibre), and Space never scrolling from the map (MapML-MapLibre scrolled the page 630px when no layer was queryable). Added a paste of a link served as application/json; charset=utf-8 without a .json extension (route /data/query/geojsonPointCharset), as most servers send JSON: MapML.js and MapML-OpenLayers Util._pasteLayer compared the whole Content-Type with ===, took it for MapML and pasted nothing; both now match with startsWith, as MapML.js QueryHandler does (MapML-MapLibre already dropped the parameters). The scenarios moved to mapml-viewer/general/mapml-viewer.js, shared with web-map/map.test.js, which added a test for both: zoomToExtent right after whenLayersReady() keeps to the layers' zoom range (MapML.js's whenLayersReady() could end before the map had the range; fixed in its cross-port: web-map/map commit).",
       "results": {
         "MapML.js": {
-          "passed": 55,
+          "passed": 58,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@99e1d41",
+          "build": "cross-port-tests@8106113",
           "date": "2026-12-04"
         },
         "MapML-OpenLayers": {
-          "passed": 55,
+          "passed": 58,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@13422b9",
+          "build": "cross-port-tests@41542e0",
           "date": "2026-12-04"
         },
         "MapML-MapLibre": {
-          "passed": 55,
+          "passed": 58,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@32655ff",
+          "build": "cross-port-tests@5eba3c1",
           "date": "2026-12-04"
         }
       }
@@ -3837,7 +3837,34 @@
       "notes": "Upstream, the <mapml-viewer> twin of core/mapContextMenu, ran in one persistent context where each test went on from the state the previous one left, found menu items by position, read focus through the viewer shadow root, slept after moves, compared the extent exactly, pasted the clipboard into a <textarea> to read it, and set the copy coordinate systems through the private _map.contextMenu (those five copy/paste tests and the opacity one, which used Leaflet layer-control markup, were quarantined as Leaflet-only); an OL-only edit (focus on .ol-viewport) had broken its layer-menu tests on MapML.js. Now each test loads its own page (D4), in CBMTILE on upstream fixture mapml-viewer.html and again in OSMTILE (D3) on its established counterpart, ../core/historyOSMTILE.html, with core/mapContextMenu helpers: items by contract data-id, menus by class judged by visibility, the clipboard read and written directly, controls with expectControls, moves awaited on map-moveend at the target zoom. The extent after Back and Forward is checked as in mapml-viewer.test.js, to within a pixel at the map zoom (upstream values in CBMTILE, MapML.js measurements in OSMTILE, gcrs in OSMTILE only): MapML.js history replays whole-pixel positions, so its OSMTILE Forward lands exactly one pixel off where zoomTo went, which needed a floating-point allowance and one-pixel degree tolerances rounded up rather than down. Copy Extent and Copy Location are checked to within half a pixel, with MapML.js markup otherwise exact (OSMTILE values measured on MapML.js); the copy coordinate systems are set through M.options, which the map menu reads each time it opens, so the quarantined tests run again. Upstream back/reload-disabled test is kept as its scenario: after a move and Back, Back and Reload are disabled and Forward enabled. The layer menu is reached by Tab until the layer control has focus. No port-specific test was left to move or delete (core/mapContextMenu took them). No implementation changes."
     },
     "web-map/map.test.js": {
-      "status": "not-started"
+      "status": "converted",
+      "notes": "Upstream: mapml-viewer/mapml-viewer.test.js on <map is=\"web-map\">, with fewer tests (the pastes, Space, zoomToExtent and the search control). The scenarios are in mapml-viewer/general/mapml-viewer.js, shared by mapml-viewer/mapml-viewer.test.js (<mapml-viewer>) and web-map/map.test.js (<map is=\"web-map\">), so web-map also gets the tests its upstream lacked (the attribution, the extent, the zoom, reload, fullscreen and layer controls); its notes say what changed from upstream. Each test loads its own page (D4), in CBMTILE on upstream's fixture and in OSMTILE on the new mapOSMTILE.html, core/historyOSMTILE.html with web-map (D3); the extent and zoomToExtent figures are MapML.js's on those fixtures. Upstream's zoomToExtent only checked that the zoom went up and the centre was within half a degree; now the zoom and the centre (to within a pixel) are MapML.js's, and since upstream's CBMTILE box is clamped to the layer's maximum zoom (4), a box that fits at zoom 1 is added. Added, for both elements: zoomToExtent right after whenLayersReady() keeps to the layers' zoom range, called from a page script at ten delays across 200ms. Fixed MapML.js: each whenReady() polls on its own 200ms timer and the viewer set the map's zoom range in its own whenLayersReady().then(), so about half the time a page's whenLayersReady() ended first and zoomToExtent() went past the layers' zooms (to 5 for a layer stopping at 4; with announceMovement, the map was then sent back where it started). That made mapml-viewer's OSMTILE zoomToExtent test fail under load. whenLayersReady() now sets the range before it resolves. No port-specific tests to delete: MapML-OpenLayers test/web-map.test.js and MapML-MapLibre tests/web-map.spec.ts belong to api/domApi-web-map and the other web-map specs.",
+      "results": {
+        "MapML.js": {
+          "passed": 60,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@8106113",
+          "date": "2026-12-04"
+        },
+        "MapML-OpenLayers": {
+          "passed": 60,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@41542e0",
+          "date": "2026-12-04"
+        },
+        "MapML-MapLibre": {
+          "passed": 60,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@5eba3c1",
+          "date": "2026-12-04"
+        }
+      }
     },
     "web-map/mapCaption.test.js": {
       "status": "converted",

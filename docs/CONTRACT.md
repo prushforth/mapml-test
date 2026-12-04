@@ -123,13 +123,15 @@ layers as they are added and removed. The `zoom-in-button` is disabled
 (natively, or `aria-disabled="true"`) while the map is at the top of that
 range, and the `zoom-out-button` at the bottom, also when the range changed
 without the map moving (Leaflet's zoom control updates on
-`zoomlevelschange`).
+`zoomlevelschange`). When a viewer's `whenLayersReady()` resolves, the map
+already has its layers' zoom range, so a `zoomTo()` or `zoomToExtent()`
+made then keeps to it.
 
-| Implementation   | Conforms?                                                                                                                                                        |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference)                                                                                                                                              |
-| MapML-OpenLayers | yes                                                                                                                                                              |
-| MapML-MapLibre   | yes, since its `cross-port: layers/featureLayer` commit (a button at a limit the layers had just set stayed enabled, though it did nothing, until the map moved) |
+| Implementation   | Conforms?                                                                                                                                                                                                                                              |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| MapML.js         | yes (the reference), since its `cross-port: web-map/map` commit (each `whenReady()` polled on its own timer, so about half the time a page's `whenLayersReady()` ended before the map had the range, and `zoomToExtent()` went past the layers' zooms) |
+| MapML-OpenLayers | yes                                                                                                                                                                                                                                                    |
+| MapML-MapLibre   | yes, since its `cross-port: layers/featureLayer` commit (a button at a limit the layers had just set stayed enabled, though it did nothing, until the map moved)                                                                                       |
 
 ### Zoom buttons and the keyboard
 
