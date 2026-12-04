@@ -11,45 +11,145 @@ Step 5 of [PLAN.md](PLAN.md)'s order of work. Each test ends up `deleted`
 (with `supersededBy`), moved into a spec and then deleted, or `kept` (with a
 reason), as in D1 and D6.
 
-### 1a. Triage (read-only)
+### 1a. Triage (read-only) — done 2026-12-04
 
-- [ ] Read every pending test, list what it asserts, and record in its
-      porting.json `notes` which of these it falls into:
-  - **superseded**: a converted spec already covers it; delete it;
-  - **partly covered**: move the rest into the named spec(s), then delete;
-  - **kept**: renderer internals or a unit test (D1), with the reason;
-  - **blocked**: waits on an item in section 3 (name it).
-- [ ] Group the tests into batches by the spec they feed, across both ports,
-      and list the batches below.
+- [x] Every pending test classified, one row per test, in
+      [triage/](triage/) (one report per group). Each row gives what the test
+      checks, a verdict, and evidence as `test/e2e/<spec>:<line> "<title>"`;
+      every citation was checked to name a real test. Each port test's
+      porting.json `notes` ends with a one-line summary pointing to its
+      report.
+- [x] Grouped into the batches below.
 
-Starting groups, by file name only (the triage replaces these):
-
-| Group                      | MapML-OpenLayers `test/`                                                                                 | MapML-MapLibre `tests/`                                                                                                                                                           |
-| -------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Projections, alternates    | alternate-projection                                                                                     | inline-alternate, remote-alternate, projection-alternate, projection-layers, projection-sibling-extent, projection-viewer, maplibre-projection                                    |
-| Remote layers, metadata    | remote-layer, remote-extent-layer-control, meta, layer-loadedmetadata, legend                            | remote-layer, extent-derivation, map-extent                                                                                                                                       |
-| Styles                     | map-link-style, map-link-stylesheet                                                                      | map-link-style, map-link-stylesheet, map-link-ordering                                                                                                                            |
-| Features, links, a11y      | feature, feature-a11y, feature-index, feature-interaction, map-a, map-a-subring, map-span-subring        | map-feature, map-a, crosshair, feature-index-control, mapml2geojson                                                                                                               |
-| Image maps                 | map-area                                                                                                 | map-area                                                                                                                                                                          |
-| `<map is="web-map">`       | web-map                                                                                                  | web-map                                                                                                                                                                           |
-| Tiles, templated content   | static-tiles, templated-tiles, templated-tiles-bbox, templated-image-select, text-mapml-tiles, spearfish | raster-tiles, link-tile-mapml, link-features, link-features-tiles, spearfish-wms-mapml-tile, wms-image, wms-query, wms-tile, wms-tile-mapml, wms-tile-query, disabled-out-of-view |
-| Controls, chrome, keyboard | attribution, keyboard, layer-control, smoke                                                              | attribution, i18n, layer-context-menu, layer-reorder, smoke, view-attrs-reflect                                                                                                   |
+Verdicts over the 64 files (366 rows): 129 superseded, 111 partly covered,
+82 uncovered, 26 port-only, 14 kept, 4 blocked (on open issue 1). The
+reports name, for each partly covered or uncovered row, what is missing and
+which spec it goes into. They are a starting point, not a verdict: each batch
+re-reads its rows before moving or deleting anything (D9).
 
 ### 1b. Batches
 
 One batch at a time, following steps 5 to 9 of the per-spec routine: move
-what's missing into the spec, run it on all three, delete or keep the port
-tests, update porting.json, commit (after asking) with
-`cross-port: port tests — <group>`.
+what's missing into the named specs, run them on all three, delete or keep
+the port tests, update porting.json, commit (after asking) with
+`cross-port: port tests — <batch>`. A file split across batches is deleted
+by the last one. Batch 0 first; the rest in any order, though 7 and 8 are
+best after open issue 2 (section 3) is decided.
 
-- [ ] _(batches listed here after the triage)_
+- [ ] **0. Superseded files: delete.** Every test already covered.
+      OL `layer-control`, `map-link-stylesheet`, `web-map`; MapLibre
+      `layer-reorder`, `disabled-out-of-view`. (OL `legend` waits on the
+      `legendLinks` decision in 1d.)
+- [ ] **1. Feature focus, popups, tooltips.** Into core/featureNavigation,
+      core/popupTabNavigation, layers/featureLayer,
+      elements/map-feature/map-feature-rendering, core/featureIndexOverlay\*.
+      OL `feature`, `feature-a11y`, `feature-index`, `feature-interaction`;
+      MapLibre `map-feature`, `feature-index-control`.
+- [ ] **2. Links, sub-parts, spans.** Into core/featureLinks,
+      elements/map-a/\*, core/mapSpan. OL `map-a`, `map-a-subring`,
+      `map-span-subring`; MapLibre `map-a`.
+- [ ] **3. Keyboard, crosshair, map focus ring.** Into core/reticle,
+      core/kbdAttribution, new core/mapFocusRing. OL `keyboard`; MapLibre
+      `crosshair`.
+- [ ] **4. Queries.** Into layers/queryLink, layers/queryGeoJSON,
+      layers/multipleHeterogeneousQueryExtents, core/reticle (tile-local
+      i/j and tile boxes need a new fixture). MapLibre `wms-query`,
+      `wms-tile-query`, and the query rows of `link-tile-mapml`,
+      `wms-tile-mapml`.
+- [ ] **5. Templated features and text/mapml tiles.** Into
+      layers/templatedFeaturesOrTilesLayer, layers/templatedFeatures,
+      layers/templatedMapMLTileLayer, core/styleParsing (a tile image drawn
+      under the features over it serves five files). OL `templated-tiles`,
+      `text-mapml-tiles`, `spearfish`; MapLibre `link-features`,
+      `link-features-tiles`, `link-tile-mapml`, `spearfish-wms-mapml-tile`,
+      `wms-tile-mapml`.
+- [ ] **6. Tile and image links, `<map-select>`.** Into
+      layers/templatedTileLayer, layers/templatedImageLayer,
+      layers/templatedFeaturesFilter, layers/staticTileLayer,
+      elements/map-tile, elements/map-link/map-link-api. OL `static-tiles`,
+      `templated-tiles-bbox`, `templated-image-select`,
+      `remote-extent-layer-control`; MapLibre `raster-tiles`, `wms-image`,
+      `wms-tile` (their gcrs rows wait on open issue 1).
+- [ ] **7. Projections in the viewer and layers.** WGS84 and APSTILE added to
+      the PROJECTIONS of mapml-viewer, templatedTileLayer, templatedImageLayer,
+      templatedMapMLTileLayer and the scale spec; new
+      layers/templatedLayerProjections; a wheel zoom ends on a whole level
+      (mapml-viewer/viewAttribute). MapLibre `projection-layers`,
+      `projection-viewer`, `maplibre-projection` (kept).
+- [ ] **8. Alternate projections.** New
+      elements/map-layer/map-layer-alternate, per projection, remote and
+      inline layers. OL `alternate-projection`; MapLibre `inline-alternate`,
+      `remote-alternate`, `projection-alternate`,
+      `projection-sibling-extent`.
+- [ ] **9. Extents, metadata, remote layers.** Into
+      elements/map-layer/layer-extent, elements/map-extent/\*,
+      elements/map-layer/layer-src, elements/map-link/map-link, a new
+      `<map-meta>` element spec and a `loadedmetadata` event spec. OL
+      `remote-layer`, `meta`, `layer-loadedmetadata`; MapLibre
+      `remote-layer`, `extent-derivation`, `map-extent`,
+      `layer-context-menu`.
+- [ ] **10. Viewer element, attribution, view attributes.** Into
+      api/general/domApi.js, mapml-viewer/general/mapml-viewer.js,
+      mapml-viewer/general/heightAndWidth.js, core/projectionChange,
+      layers/layerControl. OL `attribution`, `smoke`; MapLibre `attribution`,
+      `i18n`, `smoke`, `view-attrs-reflect`, `web-map`.
+- [ ] **11. Styles and image maps (new specs, contract first).** New
+      elements/map-link/map-link-style (alternate styles),
+      elements/map-link/map-link-stylesheet (added, removed and failing
+      stylesheets), elements/map-area/map-area; sibling tile links' drawing
+      order into layers/mixedLayer-zindex-rendering. CONTRACT.md gains
+      sections for style choices and `<area>`. OL `map-link-style`,
+      `map-area`; MapLibre `map-link-style`, `map-link-stylesheet`,
+      `map-link-ordering`, `map-area`.
+- [ ] **12. GeoJSON.** Into geojson/mapml2geojson (pcrs input, round trip,
+      both entry points compared). MapLibre `mapml2geojson`.
 
 ### 1c. Records
 
-- [ ] MapML-MapLibre `tests/projection-degraded-extent.spec.ts` is `pending`
-      and `missing`: the file is gone from MapML-MapLibre. Find what replaced
-      it (git log), record it `deleted` or move the record.
+- [x] MapML-MapLibre `tests/projection-degraded-extent.spec.ts`: recorded
+      `deleted`; it became `projection-sibling-extent.spec.ts` in
+      MapML-MapLibre `21bbb21`, before the cross-port work.
 - [ ] No `pending` entries left in porting.json; PORTING.md regenerated.
+
+### 1d. Decisions the triage raised
+
+Port tests marked port-only where the port does something MapML.js doesn't.
+Each needs a decision: make it part of the contract (and implement it in the
+other implementations), bring the port in line with MapML.js, or keep the
+test as the port's own (`kept`, with the reason).
+
+- [ ] MapML-MapLibre diverges from MapML.js and CONTRACT.md on features
+      (`map-feature.spec.ts`): an uncaptioned feature shows no tooltip
+      (MapML.js shows "Feature"); the hover tooltip hides while a popup is
+      open; a feature with neither properties nor a link is a focus stop;
+      Escape after a mouse-opened popup focuses the map, not the feature.
+      Likely: fix MapML-MapLibre (D9: reproduce first).
+- [ ] MapML-OpenLayers draws a `rel=features` response's tiles under all its
+      features, whatever their order (`templated-tiles.test.js` L46);
+      MapML.js and CONTRACT.md "Drawing order" use DOM order.
+- [ ] MapML-MapLibre reads `<map-meta name="extent">`/`"zoom"` as children
+      of the viewer (`smoke.spec.ts`, `extent-derivation.spec.ts`); MapML.js
+      doesn't.
+- [ ] MapML-MapLibre draws `<map-feature>` children of a `rel=features` link
+      with no `tref` (`link-features.spec.ts` L172); MapML.js doesn't.
+- [ ] MapML-MapLibre makes `<area>`s keyboard focus stops
+      (`map-area.spec.ts` L132, L158); MapML.js doesn't (an accessibility
+      gain the contract could adopt).
+- [ ] MapML-MapLibre's user-location dot is a tab stop (`i18n.spec.ts` L66):
+      CONTRACT "Tab order" first, if adopted.
+- [ ] MapML-MapLibre falls back to OSMTILE for an unknown projection, where
+      MapML.js throws (`projection-viewer.spec.ts` L118); stops alternate
+      loops (`remote-alternate.spec.ts` L124); returns `null` for the extent
+      of a link outside a `<map-extent>`, where MapML.js throws
+      (`extent-derivation.spec.ts` L552); skips a tile link of an unknown
+      `type`, which MapML.js fetches as images (`raster-tiles.spec.ts`
+      L127).
+- [ ] `legendLinks` on `<map-layer>` (OL `legend.test.js`): add it to
+      CONTRACT.md and a spec, or delete the test.
+
+The remaining port-only rows are MapML-MapLibre's console warnings for
+malformed links and its `projection="GLOBE"` alias: keep them as the port's
+own.
 
 ## 2. Known bugs quarantined with `test.fixme`
 

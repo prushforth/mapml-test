@@ -4050,7 +4050,8 @@
   "portTests": {
     "MapML-OpenLayers": {
       "test/alternate-projection.test.js": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/projections.txt): 3 partly, 1 superseded. Verdict: Move then delete."
       },
       "test/announce-movement.test.js": {
         "status": "deleted",
@@ -4059,7 +4060,7 @@
       },
       "test/attribution.test.js": {
         "status": "pending",
-        "notes": "Its 'keyboard-shortcuts button is left-most and opens the dialog' test was deleted: superseded by core/kbdAttribution.test.js, which took over opening the dialog with the mouse. Its 'exposes a localized aria-label and role on the control' test was deleted: superseded by core/mapElement.test.js, which took over the toggle's name."
+        "notes": "Its 'keyboard-shortcuts button is left-most and opens the dialog' test was deleted: superseded by core/kbdAttribution.test.js, which took over opening the dialog with the mouse. Its 'exposes a localized aria-label and role on the control' test was deleted: superseded by core/mapElement.test.js, which took over the toggle's name. Triage 2026-12-04 (docs/triage/controls.txt): 1 superseded, 1 partly, 1 kept, 1 uncovered. Verdict: Split: keep L56; move L40 and L70 into mapml-viewer/general/mapml-viewer.js; delete L30."
       },
       "test/context-menu-copy.test.js": {
         "status": "deleted",
@@ -4116,19 +4117,19 @@
       },
       "test/feature-a11y.test.js": {
         "status": "pending",
-        "notes": "Its popup tests (Enter opens the popup, Escape returns to the feature, the nav bar and its 1/1 count, Next Feature, Focus Map) were deleted: superseded by core/popupTabNavigation.test.js, which took over the count and Focus Map."
+        "notes": "Its popup tests (Enter opens the popup, Escape returns to the feature, the nav bar and its 1/1 count, Next Feature, Focus Map) were deleted: superseded by core/popupTabNavigation.test.js, which took over the count and Focus Map. Triage 2026-12-04 (docs/triage/features.txt): 6 superseded, 2 partly. Verdict: Move then delete."
       },
       "test/feature-index.test.js": {
         "status": "pending",
-        "notes": "Its megaphone-control tests (token, label/aria-pressed, user preference) moved to core/featureIndexControl.test.js and were deleted, with fixture test/fixtures/feature-index-preference.html. Its results list, 9/8 paging, number key 1 popup and 'No features found' tests were deleted, superseded by core/featureIndexOverlayResults.test.js. What remains: the control tab order, OpenLayers' pointerdown refocus, 'Escape from a popup returns focus to the map while the overlay is on' (core/featureIndexOverlayFocus port fixes) and a property-less feature dismissing a popup."
+        "notes": "Its megaphone-control tests (token, label/aria-pressed, user preference) moved to core/featureIndexControl.test.js and were deleted, with fixture test/fixtures/feature-index-preference.html. Its results list, 9/8 paging, number key 1 popup and 'No features found' tests were deleted, superseded by core/featureIndexOverlayResults.test.js. What remains: the control tab order, OpenLayers' pointerdown refocus, 'Escape from a popup returns focus to the map while the overlay is on' (core/featureIndexOverlayFocus port fixes) and a property-less feature dismissing a popup. Triage 2026-12-04 (docs/triage/features.txt): 3 partly, 1 uncovered. Verdict: Move then delete."
       },
       "test/feature-interaction.test.js": {
         "status": "pending",
-        "notes": "Its popup-opens-with-properties, close-button and zoom-to-here tests were deleted: superseded by features/mapFeature.test.js (and core/mapFeature.test.js for zoomTo() with a zoom attribute). The rest is still pending."
+        "notes": "Its popup-opens-with-properties, close-button and zoom-to-here tests were deleted: superseded by features/mapFeature.test.js (and core/mapFeature.test.js for zoomTo() with a zoom attribute). The rest is still pending. Triage 2026-12-04 (docs/triage/features.txt): 1 partly, 1 uncovered, 2 superseded. Verdict: Move then delete."
       },
       "test/feature.test.js": {
         "status": "pending",
-        "notes": "Its tests ‘layer.extent unions feature bounds’, ‘a lone point feature is a tile wide’ and ‘feature zoom bounds honour min/max attributes’ were deleted: superseded by elements/map-feature/map-feature-extent.test.js. The rest test OL internals (ol/Feature parsing, the _mapmlvectors layer, rendering pruning) or belong with the isVisible specs."
+        "notes": "Its tests ‘layer.extent unions feature bounds’, ‘a lone point feature is a tile wide’ and ‘feature zoom bounds honour min/max attributes’ were deleted: superseded by elements/map-feature/map-feature-extent.test.js. The rest test OL internals (ol/Feature parsing, the _mapmlvectors layer, rendering pruning) or belong with the isVisible specs. Triage 2026-12-04 (docs/triage/features.txt): 4 partly, 2 superseded, 1 uncovered. Verdict: Move then delete."
       },
       "test/fullscreen.test.js": {
         "status": "deleted",
@@ -4151,7 +4152,8 @@
         "notes": "Deleted with its fixture test/fixtures/i18n.html. Its :lang(fr)-inherited-from-an-ancestor case moved into the spec; its M.options.defaultExtCoor/defaultLocCoor checks are covered by core/mapContextMenu.test.js."
       },
       "test/keyboard.test.js": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/controls.txt): 1 partly, 2 superseded, 1 uncovered. Verdict: Split: move the Shift/Ctrl steps of L49 into core/kbdAttribution.test.js and L99 into new: test/e2e/core/mapFocusRing.test.js; delete L74 and L82."
       },
       "test/layer-context-menu.test.js": {
         "status": "deleted",
@@ -4160,10 +4162,11 @@
       },
       "test/layer-control.test.js": {
         "status": "pending",
-        "notes": "Its 'unchecking a layer hides its group' was deleted: superseded by layers/layerControl.test.js (the layer's checkbox stops and restarts its drawing, by pixels). Left: OL class names and control order."
+        "notes": "Its 'unchecking a layer hides its group' was deleted: superseded by layers/layerControl.test.js (the layer's checkbox stops and restarts its drawing, by pixels). Left: OL class names and control order. Triage 2026-12-04 (docs/triage/controls.txt): 4 superseded. Verdict: Delete."
       },
       "test/layer-loadedmetadata.test.js": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/remote.txt): 2 uncovered. Verdict: Move then delete."
       },
       "test/layer-opacity.test.js": {
         "status": "deleted",
@@ -4177,7 +4180,7 @@
       },
       "test/legend.test.js": {
         "status": "pending",
-        "notes": "Its layer-control tests (inline and remote legend links, a plain name, a javascript: legend dropped) were deleted, with fixture test/fixtures/legend.mapml: superseded by elements/map-link/map-link-security.test.js. Left: the <map-layer>'s legendLinks, which isn't in the contract."
+        "notes": "Its layer-control tests (inline and remote legend links, a plain name, a javascript: legend dropped) were deleted, with fixture test/fixtures/legend.mapml: superseded by elements/map-link/map-link-security.test.js. Left: the <map-layer>'s legendLinks, which isn't in the contract. Triage 2026-12-04 (docs/triage/remote.txt): 1 superseded. Verdict: Delete (keep it only if `legendLinks` is added to CONTRACT.md)"
       },
       "test/localization.test.js": {
         "status": "deleted",
@@ -4194,14 +4197,16 @@
         "supersededBy": "elements/map-a/map-a-inline-or-remote-templated.test.js"
       },
       "test/map-a-subring.test.js": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/features.txt): 5 partly. Verdict: Move then delete."
       },
       "test/map-a.test.js": {
         "status": "pending",
-        "notes": "Its pan link (#z,lon,lat) test and the window-opening and no-popup checks of its text/html _blank test were deleted: superseded by core/linkTypes.test.js. Its hover preview test was deleted: superseded by elements/map-a/map-a-inline-or-remote-templated.test.js. Its visited check remains as its own test, with the element test. Its 'Util._handleLink ignores an unsafe javascript: URL' test was deleted: superseded by elements/map-link/map-link-security.test.js, which follows such links."
+        "notes": "Its pan link (#z,lon,lat) test and the window-opening and no-popup checks of its text/html _blank test were deleted: superseded by core/linkTypes.test.js. Its hover preview test was deleted: superseded by elements/map-a/map-a-inline-or-remote-templated.test.js. Its visited check remains as its own test, with the element test. Its 'Util._handleLink ignores an unsafe javascript: URL' test was deleted: superseded by elements/map-link/map-link-security.test.js, which follows such links. Triage 2026-12-04 (docs/triage/features.txt): 1 superseded, 1 uncovered. Verdict: Move then delete."
       },
       "test/map-area.test.js": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 8 uncovered. Verdict: Move then delete."
       },
       "test/map-caption.test.js": {
         "status": "deleted",
@@ -4224,7 +4229,8 @@
         "notes": "Deleted with its fixture test/fixtures/map-link-media.html. Its scenarios (a media-gated tile link disabled and re-enabled by zoom, media set, changed and removed, an invalid query never matching) are in the spec, on a features link."
       },
       "test/map-link-style.test.js": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 1 partly, 2 uncovered. Verdict: Move then delete."
       },
       "test/map-link-stylesheet-media.test.js": {
         "status": "deleted",
@@ -4232,10 +4238,12 @@
         "notes": "Deleted with its fixtures test/fixtures/map-link-stylesheet-media.html and red.css. Its scenarios (media disables and removing it restores the stylesheet, disabled toggled, disabled removed while a non-matching media is present, the disabled attribute set by media) are in the spec, judged by pixels rather than the resolved ol/Style."
       },
       "test/map-link-stylesheet.test.js": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 1 superseded. Verdict: Delete."
       },
       "test/map-span-subring.test.js": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/features.txt): 1 partly, 1 superseded, 2 uncovered. Verdict: Move then delete."
       },
       "test/map-style-media.test.js": {
         "status": "deleted",
@@ -4257,7 +4265,8 @@
         "notes": "Split across the api/matchMedia specs: its compound-query, bounding-box, projection-switch, map-zoom, prefers-color-scheme and prefers-lang tests moved to combined-matchMedia.test.js, map-bounding-box.test.js, map-projection.test.js, map-zoom.test.js, prefers-color-scheme.test.js and prefers-lang.test.js; the last of them emptied the file, so it was deleted with its fixture test/fixtures/match-media.html."
       },
       "test/meta.test.js": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/remote.txt): 4 uncovered, 5 superseded, 1 partly. Verdict: Move then delete."
       },
       "test/mvt.test.js": {
         "status": "deleted",
@@ -4290,10 +4299,12 @@
         "supersededBy": "layers/queryLink.test.js"
       },
       "test/remote-extent-layer-control.test.js": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/remote.txt): 1 superseded, 2 partly. Verdict: Move then delete."
       },
       "test/remote-layer.test.js": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/remote.txt): 4 superseded, 1 partly. Verdict: Move then delete."
       },
       "test/scale.test.js": {
         "status": "deleted",
@@ -4305,11 +4316,12 @@
         "notes": "Only its narrow-map test remains: on a 240px map the close button stays on the map and closes the panel. That is MapML-OpenLayers' design experiment DE-3 (DESIGN-EXPERIMENTS.md); MapML.js and MapML-MapLibre hang the button 24px past the panel, off a map that narrow (measured). Its other tests (the button enabled by a rel=search layer; its place between zoom and reload, and at the top with nozoom) were deleted: superseded by core/searchDefault.test.js."
       },
       "test/smoke.test.js": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/controls.txt): 3 superseded, 1 partly. Verdict: Move then delete (APSTILE into api/general/domApi.js)"
       },
       "test/spearfish.test.js": {
         "status": "pending",
-        "notes": "Its 'the fixed-zoom mosaic renders at a different map zoom (single-res grid)' test asserted the scaling layers/staticTileLayer removed; it now checks the mosaic's source is on the projection's grid, finds its cells only at their zoom (13), and picks the level Math.round(zoom) names at zooms 12.45, 12.55 and 13.45 (this port's continuous zoom). The rest is still pending."
+        "notes": "Its 'the fixed-zoom mosaic renders at a different map zoom (single-res grid)' test asserted the scaling layers/staticTileLayer removed; it now checks the mosaic's source is on the projection's grid, finds its cells only at their zoom (13), and picks the level Math.round(zoom) names at zooms 12.45, 12.55 and 13.45 (this port's continuous zoom). The rest is still pending. Triage 2026-12-04 (docs/triage/tiles.txt): 2 superseded, 3 partly, 1 kept, 1 uncovered. Verdict: Split: keep L75 (KEPT); move L50, L85 into layers/templatedFeaturesOrTilesLayer.test.js, L124 into elements/map-feature/map-feature-rendering.test.js and L148 into layers/staticTileLayer.test.js; delete L31, L107."
       },
       "test/static-tiles-toggle.test.js": {
         "status": "deleted",
@@ -4318,7 +4330,7 @@
       },
       "test/static-tiles.test.js": {
         "status": "pending",
-        "notes": "Its 'map-link.extent returns the template bounds + zoom for a rel=tile link' test was deleted: superseded by elements/map-link/map-link-api.test.js. Its 'each run becomes one sub-layer, z-ordered by document position' test was deleted: superseded by layers/mixedLayer-zindex-rendering.test.js. The rest is still pending (its registry test now expects the <map-feature> run registered too). Its isVisibleTests (a port of upstream's isVisible.test('staticTileLayer.html', 3, 3)) were deleted: superseded by layers/staticTileLayer.test.js, whose shared isVisible suite took in their 'enabled again back in range' check. Its URL-function test now reads grid level 3 (the tiles' zoom), the grid being the projection's."
+        "notes": "Its 'map-link.extent returns the template bounds + zoom for a rel=tile link' test was deleted: superseded by elements/map-link/map-link-api.test.js. Its 'each run becomes one sub-layer, z-ordered by document position' test was deleted: superseded by layers/mixedLayer-zindex-rendering.test.js. The rest is still pending (its registry test now expects the <map-feature> run registered too). Its isVisibleTests (a port of upstream's isVisible.test('staticTileLayer.html', 3, 3)) were deleted: superseded by layers/staticTileLayer.test.js, whose shared isVisible suite took in their 'enabled again back in range' check. Its URL-function test now reads grid level 3 (the tiles' zoom), the grid being the projection's. Triage 2026-12-04 (docs/triage/tiles.txt): 1 kept, 4 superseded, 1 uncovered. Verdict: Split: keep L25 (KEPT), move L79 into elements/map-tile/map-tile.test.js, delete the rest."
       },
       "test/static.test.js": {
         "status": "kept",
@@ -4330,7 +4342,8 @@
         "notes": "Deleted with its fixtures test/fixtures/templated-features.html and .mapml. Its shadow-root graft, out-of-bounds disabled and isVisible tests are the spec's; its 'render into the extent feature layer' and 'hit-testable' tests read OpenLayers internals, now judged by pixels (the features are drawn); its 'panning outside clears; returning re-fetches' moved into the spec as 'enabled and fetched again when panned back in bounds'."
       },
       "test/templated-image-select.test.js": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/tiles.txt): 4 superseded, 2 partly. Verdict: Move then delete (L45 and L102 into layers/templatedImageLayer.test.js; porting.json's \"stays, for rel=image\" then no longer applies)"
       },
       "test/templated-image.test.js": {
         "status": "deleted",
@@ -4339,14 +4352,15 @@
       },
       "test/templated-tiles-bbox.test.js": {
         "status": "pending",
-        "notes": "Its 'the tile source uses a tileUrlFunction' and 'the tileUrlFunction returns distinct BBOXes for distinct tiles' tests were deleted, and its BBOX checks dropped from 'each tile URL resolves the selected TIME': superseded by layers/templatedTileLayer.test.js (each tile's request carries that tile's box). Left: the <map-select> TIME substitution, still pending."
+        "notes": "Its 'the tile source uses a tileUrlFunction' and 'the tileUrlFunction returns distinct BBOXes for distinct tiles' tests were deleted, and its BBOX checks dropped from 'each tile URL resolves the selected TIME': superseded by layers/templatedTileLayer.test.js (each tile's request carries that tile's box). Left: the <map-select> TIME substitution, still pending. Triage 2026-12-04 (docs/triage/tiles.txt): 2 partly. Verdict: Move then delete."
       },
       "test/templated-tiles.test.js": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/tiles.txt): 4 superseded, 1 port-only, 1 kept, 1 partly. Verdict: Split: keep L46 (PORT-ONLY) and L80 (KEPT), move L88 into layers/templatedFeaturesOrTilesLayer.test.js, delete the rest."
       },
       "test/text-mapml-tiles.test.js": {
         "status": "pending",
-        "notes": "Its '<map-span> tile boundaries are hidden while the outline is stroked' test was removed, superseded by core/mapSpan.test.js. Its 'only the tile documents covering the view are requested' test was removed, superseded by layers/templatedMapMLTileLayer.test.js; the rest is still pending."
+        "notes": "Its '<map-span> tile boundaries are hidden while the outline is stroked' test was removed, superseded by core/mapSpan.test.js. Its 'only the tile documents covering the view are requested' test was removed, superseded by layers/templatedMapMLTileLayer.test.js; the rest is still pending. Triage 2026-12-04 (docs/triage/tiles.txt): 2 port-only, 3 partly, 1 uncovered, 3 superseded. Verdict: Split: keep L67 and L163 (PORT-ONLY); move L86, L115 into layers/templatedFeaturesOrTilesLayer.test.js and L153, L219 into core/styleParsing; delete L138, L200, L231."
       },
       "test/tms.test.js": {
         "status": "deleted",
@@ -4360,7 +4374,7 @@
       },
       "test/web-map.test.js": {
         "status": "pending",
-        "notes": "Its 'sets the aria-label from the <map-caption>' test was deleted: superseded by web-map/mapCaption.test.js. Its 'removing the controls attribute hides the map controls' and 'a programmatically created web-map with no layers has no layer control' tests were deleted: superseded by web-map/mapControls.test.js and api/domApi-web-map.test.js. Its 'sizes the <map> element from its width/height attributes' test was deleted: superseded by web-map/mapHeightAndWidthAttributes.test.js. The rest is still pending."
+        "notes": "Its 'sets the aria-label from the <map-caption>' test was deleted: superseded by web-map/mapCaption.test.js. Its 'removing the controls attribute hides the map controls' and 'a programmatically created web-map with no layers has no layer control' tests were deleted: superseded by web-map/mapControls.test.js and api/domApi-web-map.test.js. Its 'sizes the <map> element from its width/height attributes' test was deleted: superseded by web-map/mapHeightAndWidthAttributes.test.js. The rest is still pending. Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 5 superseded. Verdict: Delete."
       }
     },
     "MapML-MapLibre": {
@@ -4371,7 +4385,7 @@
       },
       "tests/attribution.spec.ts": {
         "status": "pending",
-        "notes": "Its first test's role and aria-label check is covered by core/mapElement.test.js; the rest (attribution kept with controls off or any controlslist token, the Community Group prefix and attribution order) is not yet."
+        "notes": "Its first test's role and aria-label check is covered by core/mapElement.test.js; the rest (attribution kept with controls off or any controlslist token, the Community Group prefix and attribution order) is not yet. Triage 2026-12-04 (docs/triage/controls.txt): 2 partly, 3 uncovered, 1 superseded. Verdict: Move then delete."
       },
       "tests/context-menu.spec.ts": {
         "status": "deleted",
@@ -4384,7 +4398,7 @@
       },
       "tests/crosshair.spec.ts": {
         "status": "pending",
-        "notes": "Its crosshair visibility and Space/Enter query tests were removed, superseded by core/reticle.test.js, which took over their mouse-press, extent-uncheck, scripted-focus, Space/Enter query (centre i/j, popup, no page scroll, nothing without a queryable layer) cases and, in place of its mounted-beside-the-canvas check, checks the crosshair marks the map centre. Not moved: its aria-hidden check, which MapML.js doesn't do. What remains (the arrow-key pan bindings) is still pending."
+        "notes": "Its crosshair visibility and Space/Enter query tests were removed, superseded by core/reticle.test.js, which took over their mouse-press, extent-uncheck, scripted-focus, Space/Enter query (centre i/j, popup, no page scroll, nothing without a queryable layer) cases and, in place of its mounted-beside-the-canvas check, checks the crosshair marks the map centre. Not moved: its aria-hidden check, which MapML.js doesn't do. What remains (the arrow-key pan bindings) is still pending. Triage 2026-12-04 (docs/triage/features.txt): 1 superseded, 2 uncovered, 1 kept, 1 partly. Verdict: Split: keep L187, move L125/L157/L230 (then delete them and L110)"
       },
       "tests/disabled-layers.spec.ts": {
         "status": "deleted",
@@ -4392,7 +4406,8 @@
         "notes": "Deleted with its fixture demo/disabled-layers.html. Its projection-mismatch checks (extent and layer disabled, a layer with a mix of extents stays enabled, the layer control's disabled checkbox, italic name and still-enabled settings button, a disabled extent in an enabled layer) and its extent-side 'author-set disabled is overwritten' check moved into the spec. Not moved: flipping a <map-extent>'s units at runtime re-validating it, which MapML.js doesn't do (its attributeChangedCallback has no side effects for units)."
       },
       "tests/disabled-out-of-view.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/maplibre-templated.txt): 6 superseded. Verdict: Delete."
       },
       "tests/drag-drop.spec.ts": {
         "status": "deleted",
@@ -4401,11 +4416,11 @@
       },
       "tests/extent-derivation.spec.ts": {
         "status": "pending",
-        "notes": "Its OSMTILE port of core/axisInferring.test.js (the '<map-layer>.extent — <map-meta name=\"extent\"> CS inference + feature bbox union' describe) was removed, superseded by core/axisInferring.test.js. Its '<map-link>.zoomTo()' describe was removed, superseded by elements/map-link/map-link-api.test.js. Its '<map-link>.extent' tests 'returns null for tref-less links' (superseded by elements/map-link/map-link-api.test.js), 'cascades bounds through parent extent meta' and 'zoom fallback' (superseded by elements/map-link/map-link.test.js) were removed. The rest is still pending; its 'returns null when the link isn't inside a <map-extent>' expects null where MapML.js throws."
+        "notes": "Its OSMTILE port of core/axisInferring.test.js (the '<map-layer>.extent — <map-meta name=\"extent\"> CS inference + feature bbox union' describe) was removed, superseded by core/axisInferring.test.js. Its '<map-link>.zoomTo()' describe was removed, superseded by elements/map-link/map-link-api.test.js. Its '<map-link>.extent' tests 'returns null for tref-less links' (superseded by elements/map-link/map-link-api.test.js), 'cascades bounds through parent extent meta' and 'zoom fallback' (superseded by elements/map-link/map-link.test.js) were removed. The rest is still pending; its 'returns null when the link isn't inside a <map-extent>' expects null where MapML.js throws. Triage 2026-12-04 (docs/triage/remote.txt): 4 partly, 7 superseded, 1 uncovered, 2 port-only. Verdict: Split: keep L470 and L552 (port-only), move L40, L253, L412, L502 and L647, delete the rest."
       },
       "tests/feature-index-control.spec.ts": {
         "status": "pending",
-        "notes": "Its control tests (token, label/aria-pressed, placement, button toggling, featureindex attribute reflection, user preference) moved to core/featureIndexControl.test.js and were deleted; demo/feature-index-preference.html stays as a demo. Its listing and number-key popup-switching tests were deleted, superseded by core/featureIndexOverlayResults.test.js (which took over their reticle-hidden-behind-the-popup check). What remains: the list following a programmatic camera move, and number-key popups being dismissed (a popup-less feature activated from the index keeps the reticle hidden; Escape returns focus to the map), changed toward MapML.js with the core/featureIndexOverlayFocus fixes."
+        "notes": "Its control tests (token, label/aria-pressed, placement, button toggling, featureindex attribute reflection, user preference) moved to core/featureIndexControl.test.js and were deleted; demo/feature-index-preference.html stays as a demo. Its listing and number-key popup-switching tests were deleted, superseded by core/featureIndexOverlayResults.test.js (which took over their reticle-hidden-behind-the-popup check). What remains: the list following a programmatic camera move, and number-key popups being dismissed (a popup-less feature activated from the index keeps the reticle hidden; Escape returns focus to the map), changed toward MapML.js with the core/featureIndexOverlayFocus fixes. Triage 2026-12-04 (docs/triage/features.txt): 3 partly. Verdict: Move then delete."
       },
       "tests/feature-navigation.spec.ts": {
         "status": "deleted",
@@ -4419,7 +4434,7 @@
       },
       "tests/i18n.spec.ts": {
         "status": "pending",
-        "notes": "Superseded except for the M.options shape (locale, localeEn, localeFr, the latter frozen) and the user-location dot as a tab stop, which are MapML-MapLibre's own. Its context menu, layer control, top-left button, attribution toggle and geolocate tests (which faked a fix carrying coords, hiding that MapLibre 6's geolocate event carries none), its :lang() and <map-options> tests, and its ja/sv/uk bundle tests (MapML-MapLibre no longer builds those in) were deleted: superseded by mapml-viewer/localization.test.js."
+        "notes": "Superseded except for the M.options shape (locale, localeEn, localeFr, the latter frozen) and the user-location dot as a tab stop, which are MapML-MapLibre's own. Its context menu, layer control, top-left button, attribution toggle and geolocate tests (which faked a fix carrying coords, hiding that MapLibre 6's geolocate event carries none), its :lang() and <map-options> tests, and its ja/sv/uk bundle tests (MapML-MapLibre no longer builds those in) were deleted: superseded by mapml-viewer/localization.test.js. Triage 2026-12-04 (docs/triage/controls.txt): 1 port-only, 1 uncovered, 1 superseded. Verdict: Split: keep L19; move L66 (after a CONTRACT change) into mapml-viewer/locateButton.test.js; delete L140."
       },
       "tests/in-shadow-root.spec.ts": {
         "status": "deleted",
@@ -4427,15 +4442,16 @@
         "notes": "Deleted with its fixture demo/in-shadow-root.html. Its <map-extent>, <map-feature> and <map-input> tests had already gone to elements/map-extent/map-extent-in-shadow-root.test.js, elements/map-feature/feature-in-shadow-root.test.js and elements/map-input/map-input-in-shadow-root.test.js; its <map-link> tests (an inline link's getMapEl()/getLayerEl()) are in the spec's inline layer."
       },
       "tests/inline-alternate.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/projections.txt): 1 partly, 1 superseded. Verdict: Move then delete."
       },
       "tests/layer-context-menu.spec.ts": {
         "status": "pending",
-        "notes": "Its 'layer context menu' tests (except one) and its 'layer / extent menu — arrow-key navigation' describe were deleted: superseded by core/layerContextMenu.test.js (which took over its labels, Escape, Z/L, the hidden-layer regression, the extent menu's precedence, the mouse-click Zoom To and the right-click-on-the-map checks) and core/ArrowKeyNavContextMenu.test.js; their mouse-open focus expectation is superseded by the spec's MapML.js behaviour. Left: 'extent menu Z falls back to the owning layer's <map-meta name=\"extent\">' (an extent's bounds when its inputs are unbounded; belongs with the map-extent specs). Its Shift+F10 describe was deleted too: superseded by core/layerContextMenuKeyboard.test.js."
+        "notes": "Its 'layer context menu' tests (except one) and its 'layer / extent menu — arrow-key navigation' describe were deleted: superseded by core/layerContextMenu.test.js (which took over its labels, Escape, Z/L, the hidden-layer regression, the extent menu's precedence, the mouse-click Zoom To and the right-click-on-the-map checks) and core/ArrowKeyNavContextMenu.test.js; their mouse-open focus expectation is superseded by the spec's MapML.js behaviour. Left: 'extent menu Z falls back to the owning layer's <map-meta name=\"extent\">' (an extent's bounds when its inputs are unbounded; belongs with the map-extent specs). Its Shift+F10 describe was deleted too: superseded by core/layerContextMenuKeyboard.test.js. Triage 2026-12-04 (docs/triage/controls.txt): 1 partly. Verdict: Move then delete."
       },
       "tests/layer-reorder.spec.ts": {
         "status": "pending",
-        "notes": "Its 'applyExtentReorder swaps sibling <map-extent> DOM order' test was deleted: superseded by layers/multipleExtents.test.js (dragging extents in the layer control, judged by the drawing too). Left: the <map-layer> reorder tests."
+        "notes": "Its 'applyExtentReorder swaps sibling <map-extent> DOM order' test was deleted: superseded by layers/multipleExtents.test.js (dragging extents in the layer control, judged by the drawing too). Left: the <map-layer> reorder tests. Triage 2026-12-04 (docs/triage/controls.txt): 5 superseded. Verdict: Delete."
       },
       "tests/legend-link.spec.ts": {
         "status": "deleted",
@@ -4443,15 +4459,16 @@
         "notes": "Deleted with its fixtures demo/legend-link.html and demo/data/legend-link.mapml."
       },
       "tests/link-features-tiles.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/maplibre-templated.txt): 1 superseded, 1 partly. Verdict: Move then delete."
       },
       "tests/link-features.spec.ts": {
         "status": "pending",
-        "notes": "Its 'a bounded features layer becomes disabled when panned out of its declared bounds' test was removed (with its <template> in demo/link-features.html), superseded by layers/templatedFeatures.test.js. Its 'remote-mode refetch reuses the same MapLibre feature source across zoom / pan' test was removed, superseded by layers/templatedFeaturesCleanup.test.js. Its 'remote-mode graft filters out <map-extent> from the fetched fragment' test (with its 'upstream test parity' describe) was removed, superseded by layers/templatedFeaturesOrTilesLayer.test.js; the rest is still pending."
+        "notes": "Its 'a bounded features layer becomes disabled when panned out of its declared bounds' test was removed (with its <template> in demo/link-features.html), superseded by layers/templatedFeatures.test.js. Its 'remote-mode refetch reuses the same MapLibre feature source across zoom / pan' test was removed, superseded by layers/templatedFeaturesCleanup.test.js. Its 'remote-mode graft filters out <map-extent> from the fetched fragment' test (with its 'upstream test parity' describe) was removed, superseded by layers/templatedFeaturesOrTilesLayer.test.js; the rest is still pending. Triage 2026-12-04 (docs/triage/maplibre-templated.txt): 1 port-only, 1 blocked, 2 superseded, 1 uncovered, 2 partly. Verdict: Split: keep L172 (and L310's inline-mode assertions; port-only inline mode); keep L239 until issue 1 is decided, then move it to the issue-1 spec; move L341, L376, L439; delete L277, L310."
       },
       "tests/link-tile-mapml.spec.ts": {
         "status": "pending",
-        "notes": "Its 'hides <map-span class=\"bbox\"> tile-clip polygon boundaries' test was removed, superseded by core/mapSpan.test.js; the rest is still pending."
+        "notes": "Its 'hides <map-span class=\"bbox\"> tile-clip polygon boundaries' test was removed, superseded by core/mapSpan.test.js; the rest is still pending. Triage 2026-12-04 (docs/triage/maplibre-templated.txt): 1 superseded, 1 uncovered, 2 partly. Verdict: Move then delete."
       },
       "tests/locate-api.spec.ts": {
         "status": "deleted",
@@ -4463,10 +4480,11 @@
       },
       "tests/map-a.spec.ts": {
         "status": "pending",
-        "notes": "Its link target tests (pan-only, text/html _blank and _top, and MapML _blank, _parent and _self) were deleted: superseded by core/linkTypes.test.js. What remains: attribute reflection, the GeoJSON link properties (renderer internals), Enter on a non-linked feature, and the sub-part link tests (core/featureLinks.test.js covers their behaviour, except that its sub-part stops aren't asserted to be role=link, which MapML.js's aren't)."
+        "notes": "Its link target tests (pan-only, text/html _blank and _top, and MapML _blank, _parent and _self) were deleted: superseded by core/linkTypes.test.js. What remains: attribute reflection, the GeoJSON link properties (renderer internals), Enter on a non-linked feature, and the sub-part link tests (core/featureLinks.test.js covers their behaviour, except that its sub-part stops aren't asserted to be role=link, which MapML.js's aren't). Triage 2026-12-04 (docs/triage/features.txt): 1 uncovered, 1 kept, 2 superseded, 2 partly. Verdict: Split: keep L113, move L54/L253/L296 (then delete them, L176 and L270)"
       },
       "tests/map-area.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 6 uncovered, 2 port-only. Verdict: Split: keep L132, L158 (PORT-ONLY keyboard access), move the rest then delete."
       },
       "tests/map-caption.spec.ts": {
         "status": "deleted",
@@ -4489,11 +4507,11 @@
       },
       "tests/map-extent.spec.ts": {
         "status": "pending",
-        "notes": "Its 'removing and re-inserting a <map-layer> via outerHTML does not throw' test was deleted: superseded by elements/map-extent/handleChange-bug.test.js (it counted MapLibre style layers; the spec checks the layer and its extent through their API). Its hidden, checked, label and remove/append tests were deleted: superseded by elements/map-extent/map-extent.test.js. Left: a <map-link rel=\"tile\"> outside a <map-extent> warns and registers nothing, for the map-link specs."
+        "notes": "Its 'removing and re-inserting a <map-layer> via outerHTML does not throw' test was deleted: superseded by elements/map-extent/handleChange-bug.test.js (it counted MapLibre style layers; the spec checks the layer and its extent through their API). Its hidden, checked, label and remove/append tests were deleted: superseded by elements/map-extent/map-extent.test.js. Left: a <map-link rel=\"tile\"> outside a <map-extent> warns and registers nothing, for the map-link specs. Triage 2026-12-04 (docs/triage/remote.txt): 1 uncovered. Verdict: Move then delete."
       },
       "tests/map-feature.spec.ts": {
         "status": "pending",
-        "notes": "Its test of the popup's Focus controls button (closes the popup and focuses the first control button) moved to core/focusControls.test.js (the inline feature popup case) and was deleted. Its '|< button closes the popup and focuses the map canvas' test and the first four tests of its '<map-feature> popup keyboard' describe (keyboard open focuses the content; Escape, Shift+Tab from the content and Tab off the close button return to the feature) were deleted: superseded by core/popupTabNavigation.test.js. Kept for now: the nav bar's layout (MapLibre CSS), and 'mouse-opened popup: Escape returns focus to the map canvas', which differs from MapML.js (which returns focus to the feature). Its ‘<map-feature>.extent exposes the multi-CRS envelope for its geometry’ and ‘<map-layer>.extent unions in child feature bounds’ tests were deleted: superseded by elements/map-feature/map-feature-extent.test.js (lone point tile box, default zoom range, layer union). Its 'removing a <map-feature> shrinks the aggregated FeatureCollection' and 'removing all <map-feature>s tears down the composite layer' tests were deleted: superseded by elements/map-feature/map-feature-rendering.test.js. Its caption-fallback heading test (the popup no longer has a caption heading) and its \"Zoom to here\" pan test were deleted: superseded by features/mapFeature.test.js. Its 'clicking a feature without <map-properties> does not open a content popup' test was deleted: superseded by layers/featureLayer.test.js."
+        "notes": "Its test of the popup's Focus controls button (closes the popup and focuses the first control button) moved to core/focusControls.test.js (the inline feature popup case) and was deleted. Its '|< button closes the popup and focuses the map canvas' test and the first four tests of its '<map-feature> popup keyboard' describe (keyboard open focuses the content; Escape, Shift+Tab from the content and Tab off the close button return to the feature) were deleted: superseded by core/popupTabNavigation.test.js. Kept for now: the nav bar's layout (MapLibre CSS), and 'mouse-opened popup: Escape returns focus to the map canvas', which differs from MapML.js (which returns focus to the feature). Its ‘<map-feature>.extent exposes the multi-CRS envelope for its geometry’ and ‘<map-layer>.extent unions in child feature bounds’ tests were deleted: superseded by elements/map-feature/map-feature-extent.test.js (lone point tile box, default zoom range, layer union). Its 'removing a <map-feature> shrinks the aggregated FeatureCollection' and 'removing all <map-feature>s tears down the composite layer' tests were deleted: superseded by elements/map-feature/map-feature-rendering.test.js. Its caption-fallback heading test (the popup no longer has a caption heading) and its \"Zoom to here\" pan test were deleted: superseded by features/mapFeature.test.js. Its 'clicking a feature without <map-properties> does not open a content popup' test was deleted: superseded by layers/featureLayer.test.js. Triage 2026-12-04 (docs/triage/maplibre-feature.txt): 1 kept, 10 uncovered, 6 partly, 4 port-only, 7 superseded. Verdict: Split: keep L99 (port internals), and the PORT-ONLY divergences L458, L675, L1032 and L1369 until they are decided (fix the port to the contract, or record the divergence in CONTRACT.md). Move L121, L194, L216, L276, L414, L603, L642, L719, L887, L1007, L1065, L1092, L1123, L1199, L1297 and L1327 as listed. Delete L526, L810, L854, L932, L976, L1228 and L1256."
       },
       "tests/map-layer-media.spec.ts": {
         "status": "deleted",
@@ -4510,10 +4528,12 @@
         "notes": "Deleted with its fixture demo/map-link-media.html. Its scenarios (a media-gated tile link disabled and re-enabled by zoom, media set, changed and removed, no tile requests while it doesn't match) are in the spec, on a features link."
       },
       "tests/map-link-ordering.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 1 uncovered. Verdict: Move then delete."
       },
       "tests/map-link-style.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 1 partly, 3 uncovered. Verdict: Move then delete."
       },
       "tests/map-link-stylesheet-media.spec.ts": {
         "status": "deleted",
@@ -4521,7 +4541,8 @@
         "notes": "Deleted with its fixture demo/map-link-stylesheet-media.html. Its scenarios (media disables and removing it restores the stylesheet, disabled toggled, disabled removed while a non-matching media is present, the disabled attribute set by media) are in the spec, judged by pixels rather than MapLibre's compiled fill-color."
       },
       "tests/map-link-stylesheet.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 2 partly, 1 kept, 1 uncovered. Verdict: Split: keep L97, move L29, L127, L191 (then delete them)"
       },
       "tests/map-select.spec.ts": {
         "status": "kept",
@@ -4542,7 +4563,8 @@
         "notes": "Deleted with its fixture demo/mapml-viewer-in-shadow-root.html. Its four scenarios are the spec's, run with real fullscreen instead of a mocked Fullscreen API; its 'sibling steals fullscreen' step asserted what only the mock allowed (with real fullscreen the other viewers are covered, as upstream asserts)."
       },
       "tests/mapml2geojson.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/maplibre-feature.txt): 4 partly, 8 superseded. Verdict: Move then delete (strengthen :53 for L23/L50, and add the pcrs and round-trip cases to geojson/mapml2geojson.test.js; the other rows are superseded)."
       },
       "tests/match-media.spec.ts": {
         "status": "deleted",
@@ -4563,18 +4585,20 @@
         "notes": "Only three tests remain: re-picking a tile link's stylesheet when a stylesheet's disabled or href changes at run time (MapML.js picks it once; see elements/map-link/pmtiles/map-link-pmtiles-styles.test.js), and no MapML console warnings on load (console output isn't in the contract). Its style layer, range request, missing stylesheet and unchecking tests are in layers/templatedPMTilesMVTLayer.test.js."
       },
       "tests/projection-degraded-extent.spec.ts": {
-        "status": "pending",
-        "missing": true
+        "status": "deleted",
+        "notes": "Deleted in MapML-MapLibre 21bbb21 (2026-11-07), before the cross-port work: once CBMTILE was drawn it no longer degraded to OSMTILE, and the test was reversed into tests/projection-sibling-extent.spec.ts, which is tracked separately."
       },
       "tests/raster-tiles.spec.ts": {
         "status": "pending",
-        "notes": "Its two tms tests (OSMTILE row inversion, and the zoom 1 upstream-parity request set) were removed, superseded by core/tms.test.js; the rest is still pending."
+        "notes": "Its two tms tests (OSMTILE row inversion, and the zoom 1 upstream-parity request set) were removed, superseded by core/tms.test.js; the rest is still pending. Triage 2026-12-04 (docs/triage/tiles.txt): 3 superseded, 1 kept, 1 port-only, 1 blocked, 1 partly. Verdict: Split: keep L97 (KEPT), L127 (PORT-ONLY) and L201 (BLOCKED, issue 1); move L234's type-getter check into elements/map-link/map-link-api.test.js; delete L70, L170, L286."
       },
       "tests/remote-alternate.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/projections.txt): 2 partly, 1 port-only, 1 uncovered. Verdict: Split: keep L124 (PORT-ONLY loop guard); move L61 to new elements/map-layer/map-layer-alternate.test.js, and L151 and L224 to layers/templatedFeaturesOrTilesLayer.test.js."
       },
       "tests/remote-layer.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/remote.txt): 5 superseded, 3 partly, 1 uncovered. Verdict: Move then delete."
       },
       "tests/scale.spec.ts": {
         "status": "deleted",
@@ -4593,10 +4617,11 @@
       },
       "tests/smoke.spec.ts": {
         "status": "pending",
-        "notes": "Its 'history + reload' tests of the reload button (enabled after a move, click rewinds) and of back()/forward() were deleted: superseded by core/history.test.js, which took over the reload checks. 'moveend that does not change the view is not recorded' remains: it guards against a MapLibre no-op moveend, and MapML.js's _addToHistory has no such check. Its two core/layerAttributes ports (the layer control hidden while every layer is hidden; an author-set map-layer disabled is reset) were deleted: superseded by core/layerAttributes.test.js. Its 'Setting projection to an unknown value warns to the console' was deleted: superseded by elements/mapml-viewer/mapml-viewer-unknown-projection.test.js (the property now reports a page error, as MapML.js). Its 'Clicking the layer checkbox hides and re-shows the raster layer' and 'Toggling the extent checkbox does not collapse the open settings panel' were deleted: superseded by layers/layerControl.test.js. Its 'Unnamed <map-layer> defaults its label to \"Layer\" and renders that in the control' was deleted: superseded by layers/layerLabel.test.js. Its 'viewer.zoomTo(lat, lon, zoom) pans and zooms the underlying map' and 'AttributionControl exposes ARIA group role and label' were deleted: superseded by mapml-viewer/mapml-viewer.test.js (zoomTo judged by the viewer extent, and the attribution control role and label). Its 'width and height attributes resize the host element' and 'width/height setters reflect to the attribute' were deleted: superseded by mapml-viewer/mapml-viewerHeightAndWidthAttributes.test.js."
+        "notes": "Its 'history + reload' tests of the reload button (enabled after a move, click rewinds) and of back()/forward() were deleted: superseded by core/history.test.js, which took over the reload checks. 'moveend that does not change the view is not recorded' remains: it guards against a MapLibre no-op moveend, and MapML.js's _addToHistory has no such check. Its two core/layerAttributes ports (the layer control hidden while every layer is hidden; an author-set map-layer disabled is reset) were deleted: superseded by core/layerAttributes.test.js. Its 'Setting projection to an unknown value warns to the console' was deleted: superseded by elements/mapml-viewer/mapml-viewer-unknown-projection.test.js (the property now reports a page error, as MapML.js). Its 'Clicking the layer checkbox hides and re-shows the raster layer' and 'Toggling the extent checkbox does not collapse the open settings panel' were deleted: superseded by layers/layerControl.test.js. Its 'Unnamed <map-layer> defaults its label to \"Layer\" and renders that in the control' was deleted: superseded by layers/layerLabel.test.js. Its 'viewer.zoomTo(lat, lon, zoom) pans and zooms the underlying map' and 'AttributionControl exposes ARIA group role and label' were deleted: superseded by mapml-viewer/mapml-viewer.test.js (zoomTo judged by the viewer extent, and the attribution control role and label). Its 'width and height attributes resize the host element' and 'width/height setters reflect to the attribute' were deleted: superseded by mapml-viewer/mapml-viewerHeightAndWidthAttributes.test.js. Triage 2026-12-04 (docs/triage/controls.txt): 9 superseded, 3 uncovered, 3 partly, 4 port-only. Verdict: Split: keep L284, L348, L401, L457; move L25 (api/general/domApi.js), L122 (layers/layerControl.test.js), L182 (mapml-viewer/general/mapml-viewer.js), L190 (mapml-viewer/general/heightAndWidth.js), L257 (core/projectionChange.test.js) and L518 (elements/map-layer/layer-extent.test.js); delete the rest."
       },
       "tests/spearfish-wms-mapml-tile.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/maplibre-templated.txt): 1 partly. Verdict: Move then delete."
       },
       "tests/static-attribute.spec.ts": {
         "status": "deleted",
@@ -4614,7 +4639,8 @@
         "notes": "The same three tap-expand/tap-dismiss cycles as upstream's ghost-click test, which the spec keeps."
       },
       "tests/view-attrs-reflect.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/controls.txt): 6 uncovered, 1 partly, 1 kept. Verdict: Split: keep L111; move L79, L93, L121, L131, L147, L189 and L212 into api/general/domApi.js (L93's lat/lon attributes into mapml-viewer/general/mapml-viewer.js `expectCentre`)"
       },
       "tests/view-modes.spec.ts": {
         "status": "deleted",
@@ -4628,25 +4654,27 @@
       },
       "tests/web-map.spec.ts": {
         "status": "pending",
-        "notes": "Its 'mirrors <map-caption> into aria-label' test was deleted: superseded by web-map/mapCaption.test.js. Its 'installs controls in the render root' test was deleted: superseded by web-map/mapControls.test.js and api/domApi-web-map.test.js. Its 'applies the 300x150 default object size' and 'honours width / height attributes' tests were deleted: superseded by web-map/mapHeightAndWidthAttributes.test.js. The rest is still pending."
+        "notes": "Its 'mirrors <map-caption> into aria-label' test was deleted: superseded by web-map/mapCaption.test.js. Its 'installs controls in the render root' test was deleted: superseded by web-map/mapControls.test.js and api/domApi-web-map.test.js. Its 'applies the 300x150 default object size' and 'honours width / height attributes' tests were deleted: superseded by web-map/mapHeightAndWidthAttributes.test.js. The rest is still pending. Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 3 superseded, 1 partly, 1 uncovered. Verdict: Split: delete L29, L69, L98; move L37 and L90, then delete them."
       },
       "tests/wms-image.spec.ts": {
         "status": "pending",
-        "notes": "Its 'globe view clamps image-source latitudes to the Web Mercator limit' test was deleted, superseded by mapml-viewer/viewAttribute.test.js. Its 'initial request fires with viewport bbox + CSS-pixel WIDTH/HEIGHT', 'PCRS variant sends BBOX in Web Mercator metres', 'moveend triggers a fresh request with a new bbox' and 'removing a <map-layer> tears down the image source' were removed, superseded by layers/templatedImageLayer.test.js. Left: the GCRS variant (MapML.js sends PCRS metres for units=\"gcrs\" location inputs on an image link: docs/OPEN-ISSUES.md, issue 1), the MapLibre image source (internals), the license in the attribution, and MapML-MapLibre's warnings for unsupported inputs and a missing tref."
+        "notes": "Its 'globe view clamps image-source latitudes to the Web Mercator limit' test was deleted, superseded by mapml-viewer/viewAttribute.test.js. Its 'initial request fires with viewport bbox + CSS-pixel WIDTH/HEIGHT', 'PCRS variant sends BBOX in Web Mercator metres', 'moveend triggers a fresh request with a new bbox' and 'removing a <map-layer> tears down the image source' were removed, superseded by layers/templatedImageLayer.test.js. Left: the GCRS variant (MapML.js sends PCRS metres for units=\"gcrs\" location inputs on an image link: docs/OPEN-ISSUES.md, issue 1), the MapLibre image source (internals), the license in the attribution, and MapML-MapLibre's warnings for unsupported inputs and a missing tref. Triage 2026-12-04 (docs/triage/maplibre-templated.txt): 1 blocked, 1 kept, 1 superseded, 2 port-only. Verdict: Split: keep L113 (internals), L164, L205 (port-only warnings); keep L79 until issue 1 is decided, then move it to the issue-1 spec; delete L127."
       },
       "tests/wms-query.spec.ts": {
         "status": "pending",
-        "notes": "Its 'Focus Controls button after query closes the popup and focuses the zoom-in control' test (a parity port of upstream's) was deleted, superseded by core/focusControls.test.js. Its 'globe view: WMS I/J stays consistent with the Mercator BBOX' test was deleted, superseded by mapml-viewer/viewAttribute.test.js (which clicks the map centre rather than a projected point). Its tests two overlapping rel=\"query\" links fire independent requests on one click, two overlapping queryable links → popup aggregates features from BOTH into a single 1/N counter, unchecked <map-extent> → its query links do NOT fire on click, and unchecked parent <map-layer> → its query links do NOT fire were deleted, superseded by layers/multipleHeterogeneousQueryExtents.test.js (the re-check of the extent moved in). Its fixture, demo/wms-query.html, now has one layer (lyr-query) holding the two query extents (ext-mapij, ext-gcrs): only the top queryable layer is queried, as in MapML.js, so its aggregation tests need the links in one layer. Its tests MapML response with <map-meta name=\"cs\" content=\"pcrs\"> at body level, MapML response with explicit cs=\"gcrs\" on <map-geometry> beats a body-level pcrs meta and MapML response without any cs declaration defaults to gcrs were deleted, superseded by layers/queryFeatureCSFallback.test.js (the last two moved in). Its tests application/geo+json response opens a popup with one entry per feature and cycling nav, GeoJSON response derives a centroid → \"Zoom to here\" link is present and jumps to the feature, and projected GeoJSON (crs=EPSG:3857) → zoom-link jumps to the correct GCRS lng/lat were deleted, superseded by layers/queryGeoJSON.test.js, and its tests empty GeoJSON FeatureCollection suppresses the popup and non-GeoJSON JSON response still falls through to a plain-text popup were moved into it. Its plain-text response test now reads the text from the sandboxed iframe, and its two geometryless 'Zoom to here' tests expect zoom 5 (the click tile at zoom 4 fits its full-window map at 5, as in MapML.js). Its tests text/mapml response with 3 <map-feature>s opens a popup with `1/3` and cycling nav, MapML response with geometry produces a \"Zoom to here\" link that pans the map to the feature centroid, MapML response with geometry paints a transient highlight overlay that clears on popup close and multi-feature query highlights one feature at a time, tracking the popup nav bar were deleted, superseded by layers/queryLink.test.js (paging, stopping at either end, \"Zoom to here\", and the result shown drawn alone until the popup closes, judged by pixels)."
+        "notes": "Its 'Focus Controls button after query closes the popup and focuses the zoom-in control' test (a parity port of upstream's) was deleted, superseded by core/focusControls.test.js. Its 'globe view: WMS I/J stays consistent with the Mercator BBOX' test was deleted, superseded by mapml-viewer/viewAttribute.test.js (which clicks the map centre rather than a projected point). Its tests two overlapping rel=\"query\" links fire independent requests on one click, two overlapping queryable links → popup aggregates features from BOTH into a single 1/N counter, unchecked <map-extent> → its query links do NOT fire on click, and unchecked parent <map-layer> → its query links do NOT fire were deleted, superseded by layers/multipleHeterogeneousQueryExtents.test.js (the re-check of the extent moved in). Its fixture, demo/wms-query.html, now has one layer (lyr-query) holding the two query extents (ext-mapij, ext-gcrs): only the top queryable layer is queried, as in MapML.js, so its aggregation tests need the links in one layer. Its tests MapML response with <map-meta name=\"cs\" content=\"pcrs\"> at body level, MapML response with explicit cs=\"gcrs\" on <map-geometry> beats a body-level pcrs meta and MapML response without any cs declaration defaults to gcrs were deleted, superseded by layers/queryFeatureCSFallback.test.js (the last two moved in). Its tests application/geo+json response opens a popup with one entry per feature and cycling nav, GeoJSON response derives a centroid → \"Zoom to here\" link is present and jumps to the feature, and projected GeoJSON (crs=EPSG:3857) → zoom-link jumps to the correct GCRS lng/lat were deleted, superseded by layers/queryGeoJSON.test.js, and its tests empty GeoJSON FeatureCollection suppresses the popup and non-GeoJSON JSON response still falls through to a plain-text popup were moved into it. Its plain-text response test now reads the text from the sandboxed iframe, and its two geometryless 'Zoom to here' tests expect zoom 5 (the click tile at zoom 4 fits its full-window map at 5, as in MapML.js). Its tests text/mapml response with 3 <map-feature>s opens a popup with `1/3` and cycling nav, MapML response with geometry produces a \"Zoom to here\" link that pans the map to the feature centroid, MapML response with geometry paints a transient highlight overlay that clears on popup close and multi-feature query highlights one feature at a time, tracking the popup nav bar were deleted, superseded by layers/queryLink.test.js (paging, stopping at either end, \"Zoom to here\", and the result shown drawn alone until the popup closes, judged by pixels). Triage 2026-12-04 (docs/triage/wms-query.txt): 15 partly, 6 uncovered, 2 port-only, 1 superseded. Verdict: Split: keep L370 and L398 (port-only diagnostic warnings); move the gaps for L107, L146, L194, L236, L256, L282, L329, L436, L488, L513, L550, L585, L669, L725, L824, L927, L1041, L1064, L1100, L1166 and L1202 into the specs named, then delete them; delete L763 now."
       },
       "tests/wms-tile-mapml.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/maplibre-templated.txt): 2 partly, 1 superseded, 1 uncovered. Verdict: Move then delete."
       },
       "tests/wms-tile-query.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/maplibre-templated.txt): 1 uncovered, 1 superseded. Verdict: Move then delete."
       },
       "tests/wms-tile.spec.ts": {
         "status": "pending",
-        "notes": "Its 'initial tile requests fire with per-tile BBOX in Web Mercator metres' and 'moveend triggers fresh tile requests with new bboxes' tests were deleted: superseded by layers/templatedTileLayer.test.js (each tile in view fetched with its pcrs box, at load and after zooming, in OSMTILE and CBMTILE). Left: the GCRS-units variant (MapML.js fills gcrs tile corners with pcrs values: docs/OPEN-ISSUES.md, issue 1), the raster source type and the unsupported-input warning, still pending."
+        "notes": "Its 'initial tile requests fire with per-tile BBOX in Web Mercator metres' and 'moveend triggers fresh tile requests with new bboxes' tests were deleted: superseded by layers/templatedTileLayer.test.js (each tile in view fetched with its pcrs box, at load and after zooming, in OSMTILE and CBMTILE). Left: the GCRS-units variant (MapML.js fills gcrs tile corners with pcrs values: docs/OPEN-ISSUES.md, issue 1), the raster source type and the unsupported-input warning, still pending. Triage 2026-12-04 (docs/triage/maplibre-templated.txt): 1 blocked, 1 kept, 1 port-only. Verdict: Keep (L108 internals, L123 port-only warning); move L75 to the issue-1 spec once that is decided."
       },
       "tests/xss-security.spec.ts": {
         "status": "deleted",
@@ -4659,20 +4687,24 @@
         "notes": "A port of upstream's spec; deleted with its fixture demo/map-element.html. Its reload check read the MapML-MapLibre historyLength; the spec judges the reload button instead."
       },
       "tests/maplibre-projection.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/projections.txt): 1 kept. Verdict: Keep (MapLibre projection registration and worker internals)"
       },
       "tests/projection-alternate.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/projections.txt): 1 partly. Verdict: Move then delete."
       },
       "tests/projection-layers.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/projections.txt): 8 partly. Verdict: Move then delete."
       },
       "tests/projection-sibling-extent.spec.ts": {
-        "status": "pending"
+        "status": "pending",
+        "notes": "Triage 2026-12-04 (docs/triage/projections.txt): 1 partly, 3 superseded. Verdict: Move then delete."
       },
       "tests/projection-viewer.spec.ts": {
         "status": "pending",
-        "notes": "Its view=\"globe\" is OSMTILE only describe was deleted, superseded by mapml-viewer/viewAttribute.test.js. It took in view-modes.spec.ts's projection=\"GLOBE\" alias test."
+        "notes": "Its view=\"globe\" is OSMTILE only describe was deleted, superseded by mapml-viewer/viewAttribute.test.js. It took in view-modes.spec.ts's projection=\"GLOBE\" alias test. Triage 2026-12-04 (docs/triage/projections.txt): 2 partly, 3 uncovered, 2 port-only, 1 kept, 2 superseded. Verdict: Split: keep L118 and L129 (PORT-ONLY) and L140 (KEPT); move L96, L108, L168, L179 and L209; L153 and L218 are superseded."
       }
     }
   }
