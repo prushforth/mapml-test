@@ -205,6 +205,71 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
             .toEqual({ below: true, ownLine: true, centred: true });
         });
 
+        // Added: the navigation bar is one row, its buttons and count side
+        // by side in order (mapml.css .mapml-focus-buttons); moved in from
+        // MapML-MapLibre tests/map-feature.spec.ts.
+        test('The navigation bar is one row', async ({ page }) => {
+          await tabToFeature(page);
+          await openPopup(page);
+          const parts = [
+            button(page, 'Focus Map'),
+            button(page, 'Previous Feature'),
+            dialogs(page).locator('.mapml-feature-count'),
+            button(page, 'Next Feature'),
+            button(page, 'Focus Controls')
+          ];
+          const boxes = [];
+          for (const part of parts) boxes.push(await part.boundingBox());
+          for (let i = 1; i < boxes.length; i++) {
+            const [a, b] = [boxes[i - 1], boxes[i]];
+            expect(b.x + b.width / 2).toBeGreaterThan(a.x + a.width);
+            expect(
+              Math.abs(b.y + b.height / 2 - (a.y + a.height / 2))
+            ).toBeLessThanOrEqual(4);
+          }
+        });
+
+        // Added: a popup opened by the pointer closes on Escape and focus
+        // goes to its feature's stop, as from a keyboard-opened one
+        // (MapML.js MapLayer._attachSkipButtons focusFeature).
+        test('Escape in a popup opened by the pointer focuses its feature', async ({
+          page
+        }) => {
+          await viewer(page)
+            .getByRole('button', { name: SQUARE, exact: true })
+            .click({ force: true });
+          await expect(popups(page)).toHaveCount(1);
+          await page.keyboard.press('Escape');
+          await expect(popups(page)).toHaveCount(0);
+          await expect.poll(() => focusedName(page)).toEqual(SQUARE);
+        });
+
+        // Added: Space opens the focused feature's popup, as Enter does
+        // (MapML.js geometry.js _handleFocus); moved in from MapML-MapLibre
+        // tests/map-feature.spec.ts.
+        test('Space opens the popup of the focused feature', async ({
+          page
+        }) => {
+          await tabToFeature(page);
+          await page.keyboard.press(' ');
+          await expect(popups(page)).toHaveCount(1);
+          await expect(popups(page)).toBeFocused();
+        });
+
+        // Added: opening the popup closes the feature's tooltip, which stays
+        // closed while the popup is open (MapML.js geometry.js _handleFocus
+        // calls closeTooltip() before openPopup()); moved in from
+        // MapML-MapLibre tests/map-feature.spec.ts.
+        test('No tooltip shows while the popup is open', async ({ page }) => {
+          await tabToFeature(page);
+          await expectFocus(page, SQUARE);
+          await pressHeld(page, 'Enter');
+          await expect(popups(page)).toHaveCount(1);
+          await expect(tooltips(page)).toHaveCount(0);
+          await page.waitForTimeout(500);
+          await expect(tooltips(page)).toHaveCount(0);
+        });
+
         test('Tab to next feature after tabbing out of popup', async ({
           page
         }) => {

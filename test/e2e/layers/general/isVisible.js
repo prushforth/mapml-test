@@ -12,7 +12,8 @@
 // (staticTileLayer's tiles end a zoom before its range does). The zoom buttons are found by data-testid, and
 // the layer by its label (the first group so named, as upstream read the
 // first); it must be `disabled`, which the layer control shows with a
-// disabled checkbox and an italic name (docs/CONTRACT.md, "Link elements").
+// disabled checkbox and opacity slider and an italic name (docs/CONTRACT.md,
+// "Link elements").
 import { test, expect } from '@playwright/test';
 import { clickZoom, open, viewer } from './open.js';
 
@@ -37,6 +38,13 @@ const runTests = (path, zoomIn, zoomOut) => {
       const checkbox = group.getByRole('checkbox', { name: label, exact: true });
       if (inRange) await expect(checkbox).toBeEnabled();
       else await expect(checkbox).toBeDisabled();
+      // (moved in from MapML-OpenLayers test/helpers/isVisible.js: the
+      // layer's opacity slider, its first, is disabled with it)
+      const slider = group
+        .getByRole('slider', { name: 'Opacity', includeHidden: true })
+        .first();
+      if (inRange) await expect(slider).toBeEnabled();
+      else await expect(slider).toBeDisabled();
       await expect(group.getByText(label, { exact: true })).toHaveCSS(
         'font-style',
         inRange ? 'normal' : 'italic'

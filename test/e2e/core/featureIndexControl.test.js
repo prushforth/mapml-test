@@ -172,6 +172,59 @@ for (const [projection, files] of Object.entries(PROJECTIONS)) {
           await expectOverlay(viewer);
         });
 
+        // Added: the feature index control (top right) and the locate
+        // control (bottom right) take their places in the controls' tab
+        // order, corner by corner (CONTRACT.md "Tab order"); moved in from
+        // MapML-OpenLayers test/feature-index.test.js.
+        test('Tab reaches the control in its corner', async ({ page }) => {
+          const viewer = await open(page, file, element);
+          await viewer.evaluate((v) =>
+            v.setAttribute('controlslist', 'static featureindex geolocation')
+          );
+          await expect(control(viewer)).toBeVisible();
+          await expect(viewer.getByTestId('locate-control')).toBeVisible();
+          const CORNERS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
+          const stops = [];
+          await page.keyboard.press('Tab'); // the map
+          for (let i = 0; i < 30; i++) {
+            await page.keyboard.press('Tab');
+            const stop = await viewer.evaluate((v) => {
+              let el = document.activeElement;
+              if (el !== v && !v.contains(el)) return null;
+              while (el.shadowRoot?.activeElement)
+                el = el.shadowRoot.activeElement;
+              let c = el.closest('[data-testid]');
+              while (c && !c.dataset.testid.endsWith('-control'))
+                c = c.parentElement?.closest('[data-testid]');
+              const map = v.getBoundingClientRect();
+              const box = el.getBoundingClientRect();
+              const x = box.x + box.width / 2 - map.x;
+              const y = box.y + box.height / 2 - map.y;
+              return {
+                control: c?.dataset.testid ?? null,
+                corner: `${y < map.height / 2 ? 'top' : 'bottom'}-${
+                  x < map.width / 2 ? 'left' : 'right'
+                }`
+              };
+            });
+            if (!stop) break;
+            stops.push(stop);
+          }
+          const controls = stops.map((s) => s.control);
+          expect(controls).toContain('feature-index-control');
+          expect(controls).toContain('locate-control');
+          const ranks = stops.map((s) => CORNERS.indexOf(s.corner));
+          expect(ranks).toEqual(ranks.toSorted((a, b) => a - b));
+          for (const [testid, corner] of [
+            ['feature-index-control', 'top-right'],
+            ['locate-control', 'bottom-right']
+          ]) {
+            expect(stops.find((s) => s.control === testid).corner).toBe(
+              corner
+            );
+          }
+        });
+
         test('A user preference forces the overlay on and disables the button', async ({
           page
         }) => {

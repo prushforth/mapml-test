@@ -41,11 +41,18 @@ best after open issue 2 (section 3) is decided.
       `layer-reorder`, `disabled-out-of-view`. (OL `legend` waits on the
       `legendLinks` decision in 1d.) One behaviour only `layer-reorder`
       covered, that a moved layer isn't reloaded, went into core/drag.
-- [ ] **1. Feature focus, popups, tooltips.** Into core/featureNavigation,
+- [x] **1. Feature focus, popups, tooltips.** Into core/featureNavigation,
       core/popupTabNavigation, layers/featureLayer,
       elements/map-feature/map-feature-rendering, core/featureIndexOverlay\*.
       OL `feature`, `feature-a11y`, `feature-index`, `feature-interaction`;
-      MapLibre `map-feature`, `feature-index-control`.
+      MapLibre `map-feature`, `feature-index-control`. Also into
+      core/featureIndexControl, core/mapFeature, elements/map-style and
+      layers/general/isVisible. MapLibre `map-feature` is kept, trimmed to
+      its MapLibre-internals test. Fixed on the way: MapML.js left a popup
+      open when the index key of a feature without one focused it;
+      MapML-OpenLayers left a popup open when its layer was unchecked or
+      removed; both ports made features without properties or a link focus
+      stops.
 - [ ] **2. Links, sub-parts, spans.** Into core/featureLinks,
       elements/map-a/\*, core/mapSpan. OL `map-a`, `map-a-subring`,
       `map-span-subring`; MapLibre `map-a`.
@@ -119,12 +126,14 @@ Each needs a decision: make it part of the contract (and implement it in the
 other implementations), bring the port in line with MapML.js, or keep the
 test as the port's own (`kept`, with the reason).
 
-- [ ] MapML-MapLibre diverges from MapML.js and CONTRACT.md on features
+- [x] MapML-MapLibre diverges from MapML.js and CONTRACT.md on features
       (`map-feature.spec.ts`): an uncaptioned feature shows no tooltip
       (MapML.js shows "Feature"); the hover tooltip hides while a popup is
       open; a feature with neither properties nor a link is a focus stop;
       Escape after a mouse-opened popup focuses the map, not the feature.
-      Likely: fix MapML-MapLibre (D9: reproduce first).
+      Settled in batch 1: MapML-MapLibre brought to MapML.js (and
+      MapML-OpenLayers, which also made such features stops), tested in
+      layers/featureLayer and core/popupTabNavigation.
 - [ ] MapML-OpenLayers draws a `rel=features` response's tiles under all its
       features, whatever their order (`templated-tiles.test.js` L46);
       MapML.js and CONTRACT.md "Drawing order" use DOM order.

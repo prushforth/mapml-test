@@ -17,9 +17,14 @@
 //   a <map-feature> from the DOM erases its square and leaves the others as
 //   they were; removing them all leaves the map as blank as with the layer
 //   unchecked.
+// - The same fixtures (added with the port tests, batch 1): the MapML
+//   content takes no room on the page; a square whose coordinates are edited
+//   is drawn in its new shape; and the squares (min="2" max="2") aren't drawn,
+//   nor focus stops, at zoom 3.
 import { test, expect } from '@playwright/test';
 import { requires } from '../../../helpers/capabilities.js';
 import {
+  countDifferingPixels,
   differingPixels,
   mapPixels,
   pixelsOfColour,
@@ -87,6 +92,58 @@ const SIZE = 400;
 // stroke, plus antialiasing and the border some viewers draw inside their box.
 const MARGIN = 4;
 
+// The capture of the viewer once it has changed from `before` and
+// settled.
+async function changedPixels(page, before) {
+  await expect
+    .poll(async () =>
+      (await mapPixels(page, '[data-testid=viewer]', SIZE)).equals(
+        before
+      )
+    )
+    .toBe(false);
+  return settledMapPixels(page, '[data-testid=viewer]', SIZE);
+}
+
+// The map, captured with the inline layer unchecked, and checked again.
+async function blankPixels(page, drawn) {
+  const layer = page.locator('map-layer').first();
+  await layer.evaluate((l) => (l.checked = false));
+  const blank = await changedPixels(page, drawn);
+  await layer.evaluate((l) => (l.checked = true));
+  await changedPixels(page, blank);
+  return blank;
+}
+
+// Whether a point of a capture is within `margin` of a feature's
+// square, from the viewer's extent: the tilematrix coordinates of its
+// top-left corner at its zoom, and 256px tiles.
+async function squareOf(page, feature) {
+  return page.locator('[data-testid=viewer]').evaluate(
+    (v, { feature, SIZE }) => {
+      const zoom = +v.zoom;
+      const tl = v.extent.topLeft.tilematrix[zoom];
+      const [x, y] = v
+        .querySelectorAll('map-feature')
+        [feature].querySelector('map-coordinates')
+        .textContent.trim()
+        .split(/\s+/)
+        .map(Number);
+      const offset = (v.clientWidth - SIZE) / 2;
+      return {
+        x: (x - tl.horizontal) * 256 - offset,
+        y: (y - tl.vertical) * 256 - offset
+      };
+    },
+    { feature, SIZE }
+  );
+}
+const within = (square, margin) => ([x, y]) =>
+  x >= square.x - margin &&
+  x <= square.x + 256 + margin &&
+  y >= square.y - margin &&
+  y <= square.y + 256 + margin;
+
 for (const [projection, file] of Object.entries(PROJECTIONS)) {
   test.describe(
     `map-feature removal (${projection})`,
@@ -97,58 +154,6 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
       test.beforeEach(async ({ page }) => {
         await open(page, file);
       });
-
-      // The capture of the viewer once it has changed from `before` and
-      // settled.
-      async function changedPixels(page, before) {
-        await expect
-          .poll(async () =>
-            (await mapPixels(page, '[data-testid=viewer]', SIZE)).equals(
-              before
-            )
-          )
-          .toBe(false);
-        return settledMapPixels(page, '[data-testid=viewer]', SIZE);
-      }
-
-      // The map, captured with the inline layer unchecked, and checked again.
-      async function blankPixels(page, drawn) {
-        const layer = page.locator('map-layer').first();
-        await layer.evaluate((l) => (l.checked = false));
-        const blank = await changedPixels(page, drawn);
-        await layer.evaluate((l) => (l.checked = true));
-        await changedPixels(page, blank);
-        return blank;
-      }
-
-      // Whether a point of a capture is within `margin` of a feature's
-      // square, from the viewer's extent: the tilematrix coordinates of its
-      // top-left corner at its zoom, and 256px tiles.
-      async function squareOf(page, feature) {
-        return page.locator('[data-testid=viewer]').evaluate(
-          (v, { feature, SIZE }) => {
-            const zoom = +v.zoom;
-            const tl = v.extent.topLeft.tilematrix[zoom];
-            const [x, y] = v
-              .querySelectorAll('map-feature')
-              [feature].querySelector('map-coordinates')
-              .textContent.trim()
-              .split(/\s+/)
-              .map(Number);
-            const offset = (v.clientWidth - SIZE) / 2;
-            return {
-              x: (x - tl.horizontal) * 256 - offset,
-              y: (y - tl.vertical) * 256 - offset
-            };
-          },
-          { feature, SIZE }
-        );
-      }
-      const within = (square, margin) => ([x, y]) =>
-        x >= square.x - margin &&
-        x <= square.x + 256 + margin &&
-        y >= square.y - margin &&
-        y <= square.y + 256 + margin;
 
       test('removing a map-feature from DOM removes its rendering', async ({
         page
@@ -208,6 +213,128 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
           (await differingPixels(page, after, blank, SAME)).length,
           'pixels differing from the map with the layer unchecked'
         ).toBe(0);
+      });
+    }
+  );
+
+  test.describe(
+    `map-feature rendering (${projection})`,
+    { tag: `@${projection}` },
+    () => {
+      requires(test, projection);
+
+      test.beforeEach(async ({ page }) => {
+        await open(page, file);
+      });
+
+      // Added: once the viewer is defined, its MapML content takes no room
+      // on the page (MapML.js: `mapml-viewer > * {display: none}` in the
+      // viewer's styles); moved in from MapML-MapLibre
+      // tests/map-feature.spec.ts. The fixture's own `map-layer` style is
+      // removed first.
+      test('The viewer shows none of its MapML content as page content', async ({
+        page
+      }) => {
+        const shown = await page.getByTestId('viewer').evaluate((v) => {
+          document.querySelectorAll('head > style').forEach((s) => s.remove());
+          return [...v.querySelectorAll('*')]
+            .filter((el) => el.localName.startsWith('map-'))
+            .filter((el) => {
+              const box = el.getBoundingClientRect();
+              return box.width > 0 || box.height > 0;
+            })
+            .map((el) => el.localName);
+        });
+        expect(shown).toEqual([]);
+      });
+
+      // Added: a feature edited after it was drawn is drawn in its new
+      // shape (CONTRACT.md "Feature elements": a change to its content
+      // re-renders it); moved in from MapML-MapLibre
+      // tests/map-feature.spec.ts. The second square, wholly in view,
+      // becomes the triangle of its top-left half.
+      test('A feature whose coordinates change is drawn in its new shape', async ({
+        page
+      }) => {
+        const viewer = page.getByTestId('viewer');
+        const before = await settledMapPixels(
+          page,
+          '[data-testid=viewer]',
+          SIZE
+        );
+        const blank = await blankPixels(page, before);
+        const square = await squareOf(page, 1);
+
+        await viewer.evaluate((v) => {
+          const coords = v
+            .querySelectorAll('map-feature')[1]
+            .querySelector('map-coordinates');
+          const [x, y] = coords.textContent.trim().split(/\s+/).map(Number);
+          coords.textContent = `${x} ${y} ${x + 1} ${y} ${x} ${y + 1} ${x} ${y}`;
+        });
+        const after = await changedPixels(page, before);
+        const changed = await differingPixels(page, before, after, SAME);
+        expect(
+          changed.filter((p) => !within(square, MARGIN)(p)).length,
+          'changed pixels outside the edited square'
+        ).toBe(0);
+        // The triangle is drawn in the top-left of the square, and the
+        // bottom-right is blank.
+        const drawn = await differingPixels(page, after, blank, SAME);
+        const near = (dx, dy) => ([x, y]) =>
+          Math.abs(x - (square.x + dx)) <= 16 &&
+          Math.abs(y - (square.y + dy)) <= 16;
+        expect(drawn.filter(near(64, 64)).length, 'top left').toBeGreaterThan(
+          0
+        );
+        expect(drawn.filter(near(192, 192)).length, 'bottom right').toBe(0);
+      });
+
+      // Added: a feature outside its own min and max zoom is not drawn,
+      // nor a focus stop, and is again once back in range (MapML.js
+      // MapFeatureLayer._validateRendering); moved in from MapML-OpenLayers
+      // test/feature.test.js and MapML-MapLibre tests/map-feature.spec.ts.
+      // The fixture's squares have min="2" max="2", in a layer of zooms 0
+      // to 10; the second, wholly in view, is given a popup, to be a stop.
+      test('A feature outside its min and max zoom is not drawn', async ({
+        page
+      }) => {
+        const viewer = page.getByTestId('viewer');
+        await viewer.evaluate((v) => {
+          const f = v.querySelectorAll('map-feature')[1];
+          f.insertAdjacentHTML(
+            'afterbegin',
+            '<map-featurecaption>Ranged</map-featurecaption>' +
+              '<map-properties><p>Ranged</p></map-properties>'
+          );
+        });
+        const stop = viewer.getByRole('button', { name: 'Ranged', exact: true });
+        await expect(stop).toBeAttached();
+        // The map centre is inside the second square at zooms 2 and 3, so
+        // the middle of the map is its fill wherever it is drawn.
+        const MIDDLE = 100;
+        const middle = () =>
+          settledMapPixels(page, '[data-testid=viewer]', MIDDLE);
+        const differing = async (a, b) =>
+          countDifferingPixels(page, a, b, SAME);
+        const filled = await middle();
+        const zoomTo = (z) =>
+          viewer.evaluate(
+            (v, z) =>
+              new Promise((resolve) => {
+                v.addEventListener('map-moveend', resolve, { once: true });
+                v.zoomTo(+v.lat, +v.lon, z);
+              }),
+            z
+          );
+
+        await zoomTo(3);
+        await expect(stop).toHaveCount(0);
+        expect(await differing(filled, await middle())).toBe(MIDDLE * MIDDLE);
+
+        await zoomTo(2);
+        await expect(stop).toBeAttached();
+        await expect.poll(async () => differing(filled, await middle())).toBe(0);
       });
     }
   );

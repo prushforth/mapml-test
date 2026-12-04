@@ -462,10 +462,18 @@ first. Keys `1` to `7` number a page of features; a `9 More results` row
 follows when there are more, and later pages end with `8 Previous results`
 (and `9 More results` if another page follows). With no features under the
 reticle it holds a single `<span>` with the locale's `fIndexNoFeatures`
-("No features found"). While the map or a feature popup in it has focus, `1`
-to `7` activate that row's feature (open its popup, else focus it), and `8`
-and `9` page back and forward. Like MapML.js, Tab leaves focus on the map
-itself, and the keys work from there.
+("No features found"). The rows follow every move of the map, one made by
+script (`zoomTo()`) too. While the map or a feature popup in it has focus,
+`1` to `7` activate that row's feature (open its popup, else focus it,
+closing any popup that is open), and `8` and `9` page back and forward.
+Like MapML.js, Tab leaves focus on the map itself, and the keys work from
+there; so does a mouse press on the map, so they work after a drag.
+
+| Implementation   | Conforms?                                                                                                                                                             |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference), since its `cross-port: port tests — batch 1` commit (the key of a feature without a popup focused it and left the open popup open, until Escape) |
+| MapML-OpenLayers | yes                                                                                                                                                                   |
+| MapML-MapLibre   | yes                                                                                                                                                                   |
 
 ### The feature index control
 
@@ -588,7 +596,7 @@ focus stops"): Tab from the map goes where it went before the query.
 ## Feature popups: `.mapml-popup-content`
 
 A feature's popup (its `<map-properties>`, opened by clicking the feature, by
-Enter on it, or by its feature index number key) has, in the viewer's shadow
+Enter or Space on it, or by its feature index number key) has, in the viewer's shadow
 root, a visible `.mapml-popup-content` element holding that content, and
 only that: the feature's caption is its stop's name and its tooltip, not a
 heading in the popup. A map shows at most one: opening another closes the
@@ -605,17 +613,20 @@ click of its own, not the second click of a double-click.
 The popup is a `role="dialog"` element holding, after the content (not
 inside `.mapml-popup-content`), a "Zoom to here" link (the locale's
 `popupZoom`), centred on a line of its own (MapML.js `mapml.css`), and
-MapML.js's navigation bar:
+MapML.js's navigation bar, one row of
 buttons titled with the locale's `kbdFocusMap`, `kbdPrevFeature` and (after
-the count, `1/1` in a feature's popup) `kbdNextFeature` and
-`kbdFocusControls`; then a close button named "Close popup". Opened from the
-keyboard, it focuses `.mapml-popup-content`, and Tab goes through the
+the count, a `.mapml-feature-count` reading `1/1` in a feature's popup)
+`kbdNextFeature` and `kbdFocusControls`; then a close button named "Close
+popup". Opened from the keyboard, it closes the feature's tooltip, which
+stays closed while the popup is open, and it focuses
+`.mapml-popup-content`, and Tab goes through the
 content's links, "Zoom to here", the four buttons and the close button, in
 that order. As in MapML.js (`MapLayer._attachSkipButtons`):
 
 - Escape, Enter on the close button, Tab from the close button, and
   Shift+Tab from the content or its first link close the popup and return
-  focus to its feature's stop, which shows its tooltip. For a query popup, or
+  focus to its feature's stop, which shows its tooltip, whether the popup
+  was opened from the keyboard or by the pointer. For a query popup, or
   while the feature index overlay is on, focus goes to the map instead, and
   Tab from the close button only closes the popup.
 - "Zoom to here" closes it, calls its feature's `zoomTo()` and focuses the
@@ -633,11 +644,14 @@ that order. As in MapML.js (`MapLayer._attachSkipButtons`):
   "Tab order" under "Controls"): zoom in, or with the controls off, the
   attribution's toggle, whether it is expanded or not.
 
-| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference), since its `cross-port: core/popupTabNavigation` commit (Focus Controls focused the first visible `<a>` among the controls: with the controls off, a link in the expanded attribution, or, collapsed, nothing, losing focus to the page); except that it closes a popup whose `<map-link rel="features">` is fetched again (Leaflet closes the popup of a layer it removes; `test.fixme` in core/popupTabNavigation)                                                                                                                                                                                                                                                                                                |
-| MapML-OpenLayers | yes, since its `cross-port: core/popupTabNavigation` commit (its close button came first in the popup, only Escape left it, and Focus Controls, with the controls off, skipped the attribution's toggle) and its `cross-port: features/mapFeature` commit (a click on the map within 250 ms of a click in a popup or on a control was a double-click, which zoomed in) and its `cross-port: contract — Zoom to here` commit ("Zoom to here" left focus on the page, and did nothing once a move had fetched its feature again)                                                                                                                                                                                                          |
-| MapML-MapLibre   | yes, since its `cross-port: core/popupTabNavigation` commit (Previous and Next Feature did nothing in a feature's popup, and Focus Controls, with the controls off, left focus on the map) and its `cross-port: features/mapFeature` commit (the popup began with an `<h3>` of the feature's caption, and "Zoom to here" went to the feature's native zoom instead of calling its `zoomTo()`) and its `cross-port: contract — Zoom to here` commit (`.mapml-popup-content` also held the link and navigation bar, the link was left-aligned, and it did nothing once a move had fetched its feature again) and its `cross-port: layers/multipleHeterogeneousQueryExtents` commit (paging a query popup left its close button named "×") |
+Unchecking or removing a feature's `<map-layer>` closes the feature's popup
+(Leaflet closes the popup of a layer it removes from the map).
+
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| MapML.js         | yes (the reference), since its `cross-port: core/popupTabNavigation` commit (Focus Controls focused the first visible `<a>` among the controls: with the controls off, a link in the expanded attribution, or, collapsed, nothing, losing focus to the page); except that it closes a popup whose `<map-link rel="features">` is fetched again (Leaflet closes the popup of a layer it removes; `test.fixme` in core/popupTabNavigation)                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| MapML-OpenLayers | yes, since its `cross-port: core/popupTabNavigation` commit (its close button came first in the popup, only Escape left it, and Focus Controls, with the controls off, skipped the attribution's toggle) and its `cross-port: features/mapFeature` commit (a click on the map within 250 ms of a click in a popup or on a control was a double-click, which zoomed in) and its `cross-port: contract — Zoom to here` commit ("Zoom to here" left focus on the page, and did nothing once a move had fetched its feature again); it closes a feature's popup with its layer since its `cross-port: port tests — batch 1` commit (the popup stayed open once its layer was unchecked or removed)                                                                                                                                                                                                   |
+| MapML-MapLibre   | yes, since its `cross-port: core/popupTabNavigation` commit (Previous and Next Feature did nothing in a feature's popup, and Focus Controls, with the controls off, left focus on the map) and its `cross-port: features/mapFeature` commit (the popup began with an `<h3>` of the feature's caption, and "Zoom to here" went to the feature's native zoom instead of calling its `zoomTo()`) and its `cross-port: contract — Zoom to here` commit (`.mapml-popup-content` also held the link and navigation bar, the link was left-aligned, and it did nothing once a move had fetched its feature again) and its `cross-port: layers/multipleHeterogeneousQueryExtents` commit (paging a query popup left its close button named "×"); it returns focus to the feature's stop on Escape in a popup the pointer opened since its `cross-port: port tests — batch 1` commit (it focused the map) |
 
 ## Keyboard shortcuts dialog: `dialog.shortcuts-dialog`
 
@@ -749,7 +763,21 @@ not followed (MapML.js `Util._handleLink`).
 As in MapML.js, an arrow key takes the stop it leaves out of the tab order,
 so once the arrows have moved off the nearest stop, Shift+Tab goes back to
 the map (focus on the viewer element, not a stop), and the next Tab lands on
-the stop nearest the map centre again.
+the stop nearest the map centre again. Escape on a stop also focuses the
+map (MapML.js `geometry.js` `_handleFocus`). The stops are those of the
+features drawn: unchecking a layer takes its features' stops away.
+
+The feature (or sub-part) whose stop has focus is drawn with a focus
+indicator, which goes once focus leaves it. How it looks is the
+implementation's (MapML.js strokes it in `LinkText` inside the UA focus
+outline, `mapml.css`), so specs only check that the map changes, and
+changes back.
+
+| Implementation   | Conforms?                                                                                                                  |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                        |
+| MapML-OpenLayers | yes, since its `cross-port: port tests — batch 1` commit (a feature with neither `<map-properties>` nor a link was a stop) |
+| MapML-MapLibre   | yes, since its `cross-port: port tests — batch 1` commit (likewise)                                                        |
 
 While a feature's stop has focus, the viewer's shadow root shows one visible
 `role="tooltip"` element whose text is the stop's name (MapML.js: the
@@ -785,6 +813,16 @@ As in MapML.js (`map-feature.js`, and `Util.mapml2geojson` for one feature):
   feature to what is beneath it, another feature or the map: hovering it
   shows no tooltip of its own, and clicking it dispatches no `click` on its
   `<map-feature>` and opens the popup of an interactive feature beneath.
+  Hovering an interactive feature shows, as when its stop has focus, one
+  visible `role="tooltip"` holding its stop's name (see "Feature focus
+  stops"), which goes when the pointer leaves the feature. Clicking it
+  leaves the tooltip shown with the popup the click opens (MapML.js:
+  Leaflet's sticky tooltip reopens on click).
+- A feature is drawn, and is a focus stop, only at map zooms within its
+  `min` and `max` (MapML.js `MapFeatureLayer._validateRendering`); its
+  layer's MapML content (`<map-layer>` and every `map-*` element in it)
+  takes no room on the page once the viewer is defined (MapML.js:
+  `mapml-viewer > * {display: none}`).
 - A change to the feature's content (`<map-coordinates>`,
   `<map-properties>`, ...) or to its `zoom`, `min` or `max` re-renders it,
   and its `extent` follows once the change has been observed (MapML.js
@@ -822,7 +860,7 @@ maxZoom, minNativeZoom, maxNativeZoom}`: the feature's `min` and `max`
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | MapML.js         | yes (the reference), except that `mapml2geojson()` unprojects every coordinate from the map's CRS as if it were `pcrs`, whatever the `cs` (`Util.mapml2geojson`; `test.fixme` in core/mapFeature); it pairs `<map-coordinates>` that wrap across lines as written since its `cross-port: geojson/mapml2geojson` commit (it dropped the number before each line break)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | MapML-OpenLayers | yes, since its `cross-port: core/mapFeature` commit (no `focus`/`blur` events, `stopPropagation()` on `originalEvent` was ignored, `focus()` did nothing out of view, an edited feature kept its old extent, and `zoomTo()` fitted the raw geometry) and its `cross-port: layers/templatedFeatures` commit (a fetched feature's native zoom ignored its response's `<map-meta name="zoom">`, so its `extent` and `zoomTo()` used the map's zoom), except `mapml2geojson()`'s `cs`, as MapML.js; it pairs `<map-coordinates>` that wrap across lines as written since its `cross-port: geojson/mapml2geojson` commit (likewise); it lets the pointer through a feature without `<map-properties>` or a link since its `cross-port: layers/featureLayer` commit (such a feature took it: its caption showed as a tooltip, it got the `click`, and a feature beneath it opened no popup); it projects an OSMTILE longitude past ±180 unwrapped since its `cross-port: contract — Zoom to here` commit (proj4 wrapped it, so Alaska's extent reached past +170 and `zoomTo()` went 180° off) |
-| MapML-MapLibre   | yes, since its `cross-port: core/mapFeature` commit (no `focus()`, `blur()` or `click()` beyond the native ones, no `focus`/`blur` events, no `click` on a pointer click, `zoomTo()` ignored `zoom`, `extent.zoom` lacked the native zooms, and `mapml2geojson()` ignored `cs` and wrapped collections); it lets the pointer through a feature without `<map-properties>` or a link since its `cross-port: layers/featureLayer` commit (such a feature got the `click`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| MapML-MapLibre   | yes, since its `cross-port: core/mapFeature` commit (no `focus()`, `blur()` or `click()` beyond the native ones, no `focus`/`blur` events, no `click` on a pointer click, `zoomTo()` ignored `zoom`, `extent.zoom` lacked the native zooms, and `mapml2geojson()` ignored `cs` and wrapped collections); it lets the pointer through a feature without `<map-properties>` or a link since its `cross-port: layers/featureLayer` commit (such a feature got the `click`); it shows the hover tooltip as MapML.js does since its `cross-port: port tests — batch 1` commit (an uncaptioned feature showed none, a captioned one without `<map-properties>` or a link did, and it hid while a popup the pointer opened was open)                                                                                                                                                                                                                                                                                                                                                            |
 
 ## Link preview: `.mapml-link-preview`
 

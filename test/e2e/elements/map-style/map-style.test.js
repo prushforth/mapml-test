@@ -11,7 +11,7 @@
 // own page (D4), in OSMTILE on upstream's fixture and in CBMTILE on a
 // counterpart (D3). Moved in from MapML-OpenLayers test/map-style.test.js and
 // MapML-MapLibre tests/map-style.spec.ts: a style styles only the features it
-// selects, lines and points as well as polygons, a class on a <map-polygon>
+// selects, lines, points and multipoints as well as polygons, a class on a <map-polygon>
 // (alone or in a <map-multipolygon>)
 // styles it, and a <map-style> added or removed after the map is ready
 // restyles it.
@@ -145,6 +145,8 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
         expect(lime.every(([x]) => x < SIZE / 2)).toBe(true);
       });
 
+      // (The multipoint, each of whose points is drawn, moved in from
+      // MapML-OpenLayers test/feature.test.js.)
       test('a map-style styles lines and points', async ({ page }) => {
         await page.locator(VIEWER).evaluate(async (viewer) => {
           const lat = +viewer.lat;
@@ -153,7 +155,15 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
           layer.setAttribute('label', 'Squares');
           layer.setAttribute('checked', '');
           layer.innerHTML = `
-            <map-style>.line {stroke: lime} .point {stroke: aqua}</map-style>
+            <map-style>.line {stroke: lime} .point {stroke: aqua}
+              .multipoint {stroke: magenta}</map-style>
+            <map-feature class="multipoint">
+              <map-geometry cs="gcrs">
+                <map-multipoint>
+                  <map-coordinates>${lon - 9} ${lat - 4} ${lon + 4} ${lat - 4}</map-coordinates>
+                </map-multipoint>
+              </map-geometry>
+            </map-feature>
             <map-feature class="line">
               <map-geometry cs="gcrs">
                 <map-linestring>
@@ -169,7 +179,15 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
           viewer.append(layer);
           await layer.whenReady();
         });
-        await expectShown(page, ['black', 'lime', 'aqua']);
+        await expectShown(page, ['black', 'lime', 'aqua', 'magenta']);
+        const magenta = await pixelsOfColour(
+          page,
+          await mapPixels(page, VIEWER, SIZE),
+          COLOURS.magenta,
+          SAME
+        );
+        expect(magenta.some(([x]) => x < SIZE / 2)).toBe(true);
+        expect(magenta.some(([x]) => x > SIZE / 2)).toBe(true);
       });
 
       test('a class on a map-polygon styles it', async ({ page }) => {

@@ -179,6 +179,13 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
         await expect(popups(viewer)).toHaveCount(1);
         await expect(popups(viewer)).toContainText('Test');
 
+        // (moved in from MapML-OpenLayers test/feature-interaction.test.js)
+        // a second click() closes it, and a third opens it again
+        await viewer.evaluate((map) => map.querySelector('.button').click());
+        await expect(popups(viewer)).toHaveCount(0);
+        await viewer.evaluate((map) => map.querySelector('.button').click());
+        await expect(popups(viewer)).toHaveCount(1);
+
         // <map-feature> with role="link" follows its link, which adds a
         // layer. (MapML.js also follows the link of the feature's linked
         // point, as it simulates a click on every part of the feature, so it

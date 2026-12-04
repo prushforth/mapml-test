@@ -81,6 +81,11 @@ const FEATURES = {
 };
 // A point on the inline feature.
 const ON_INLINE = { x: 200, y: 40 };
+// A point on the tilematrix feature, one on the pcrs feature (which has no
+// caption), and one on none of the features.
+const ON_TILEMATRIX = { x: 415, y: 210 };
+const ON_PCRS = { x: 60, y: 300 };
+const OFF_FEATURES = { x: 230, y: 250 };
 
 const layer = (page, selector) => page.locator(`${VIEWER} > ${selector}`);
 
@@ -295,6 +300,214 @@ test.describe(
         await expect(popups).toHaveCount(1);
         await expect(popups.getByRole('heading')).toHaveText('Below');
         expect(await page.evaluate(() => window.inlineClicks)).toBe(0);
+      });
+
+      // Added: hovering a feature without a caption shows the locale's
+      // dfFeatureCaption, "Feature" (MapML.js MapFeatureLayer binds it as
+      // the tooltip), as its stop is named.
+      test('Hovering a feature without a caption shows "Feature"', async ({
+        page
+      }) => {
+        const map = page.locator(VIEWER);
+        await map.evaluate((m) => {
+          for (const id of ['#US', '[label="Static MapML with tiles"]']) {
+            m.querySelector(`:scope > map-layer${id}`).checked = false;
+          }
+        });
+        const tooltips = map
+          .locator('[role="tooltip"]')
+          .filter({ visible: true });
+        await expect(async () => {
+          await page.mouse.move(0, 0);
+          await map.hover({ position: ON_PCRS, force: true });
+          await expect(tooltips).toHaveText(['Feature'], { timeout: 1000 });
+        }).toPass();
+      });
+
+      // Added: a feature with neither <map-properties> nor a link is not a
+      // focus stop (CONTRACT.md "Feature focus stops"); a sibling with
+      // properties is.
+      test('A feature without properties or a link is not a focus stop', async ({
+        page
+      }) => {
+        const map = page.locator(VIEWER);
+        await map.evaluate(async (m) => {
+          const l = document.createElement('map-layer');
+          l.setAttribute('label', 'Stops');
+          l.setAttribute('checked', '');
+          const square = (x) => `<map-geometry cs="tilematrix"><map-polygon>
+              <map-coordinates>${x} 11 ${x + 1} 11 ${x + 1} 12 ${x} 12 ${x} 11</map-coordinates>
+            </map-polygon></map-geometry>`;
+          l.innerHTML = `<map-meta name="projection" content="CBMTILE"></map-meta>
+            <map-feature zoom="2">
+              <map-featurecaption>Active</map-featurecaption>
+              <map-properties><p>Active</p></map-properties>
+              ${square(11)}
+            </map-feature>
+            <map-feature zoom="2">
+              <map-featurecaption>Inert</map-featurecaption>
+              ${square(10)}
+            </map-feature>`;
+          m.appendChild(l);
+          await l.whenReady();
+        });
+        const stop = (name) =>
+          map.getByRole('button', { name, exact: true }).or(
+            map.getByRole('link', { name, exact: true })
+          );
+        await expect(stop('Active')).toBeAttached();
+        await expect(stop('Inert')).toHaveCount(0);
+      });
+
+      // Added: the tooltip goes when the pointer leaves the feature; moved
+      // in from MapML-OpenLayers test/feature-interaction.test.js and
+      // MapML-MapLibre tests/map-feature.spec.ts.
+      test('Hovering a feature shows its caption until the pointer leaves it', async ({
+        page
+      }) => {
+        const map = page.locator(VIEWER);
+        await map.evaluate((m) => {
+          for (const id of ['#US', '[label="Static MapML with tiles"]']) {
+            m.querySelector(`:scope > map-layer${id}`).checked = false;
+          }
+        });
+        const tooltips = map
+          .locator('[role="tooltip"]')
+          .filter({ visible: true });
+        await expect(async () => {
+          await page.mouse.move(0, 0);
+          await map.hover({ position: ON_TILEMATRIX, force: true });
+          await expect(tooltips).toHaveText(['Accessible Square'], {
+            timeout: 1000
+          });
+        }).toPass();
+
+        // onto the map where no feature is
+        await map.hover({ position: OFF_FEATURES, force: true });
+        await expect(tooltips).toHaveCount(0);
+      });
+
+      // Added: clicking a feature opens its popup and leaves its tooltip
+      // shown while the pointer is on it (MapML.js: Leaflet's sticky
+      // tooltip reopens on click); unlike a keyboard-opened popup's (see
+      // core/popupTabNavigation).
+      test('Clicking a feature leaves its tooltip shown', async ({ page }) => {
+        const map = page.locator(VIEWER);
+        await map.evaluate((m) => {
+          for (const id of ['#US', '[label="Static MapML with tiles"]']) {
+            m.querySelector(`:scope > map-layer${id}`).checked = false;
+          }
+        });
+        const tooltips = map
+          .locator('[role="tooltip"]')
+          .filter({ visible: true });
+        await expect(async () => {
+          await page.mouse.move(0, 0);
+          await map.hover({ position: ON_TILEMATRIX, force: true });
+          await expect(tooltips).toHaveText(['Accessible Square'], {
+            timeout: 1000
+          });
+        }).toPass();
+
+        await map.click({ position: ON_TILEMATRIX, force: true });
+        await expect(
+          map.locator('.mapml-popup-content').filter({ visible: true })
+        ).toHaveCount(1);
+        await page.waitForTimeout(500);
+        await expect(tooltips).toHaveText(['Accessible Square']);
+      });
+
+      // Added: an unchecked layer's features are not drawn, and the other
+      // layers' still are; moved in from MapML-MapLibre
+      // tests/map-feature.spec.ts.
+      test('Unchecking a layer of inline features stops drawing them, not the others', async ({
+        page
+      }) => {
+        await paint(page, ['tilematrix', 'inline']);
+        await paintedBox(page, 'tilematrix');
+        await paintedBox(page, 'inline');
+
+        await layer(page, 'map-layer[label="Arizona"]').evaluate(
+          (l) => (l.checked = false)
+        );
+        const count = async (name) =>
+          (
+            await pixelsOfColour(
+              page,
+              await mapPixels(page, VIEWER, SIZE),
+              FEATURES[name].colour,
+              TOLERANCE
+            )
+          ).length;
+        await expect.poll(() => count('tilematrix')).toBe(0);
+        expect(await count('inline')).toBeGreaterThan(0);
+      });
+
+      // Added: a feature's popup closes when its layer is unchecked or
+      // removed (MapML.js: Leaflet closes a layer's popup when the layer is
+      // removed from the map); moved in from MapML-MapLibre
+      // tests/map-feature.spec.ts.
+      for (const [how, hide] of [
+        ['unchecked', (l) => (l.checked = false)],
+        ['removed', (l) => l.remove()]
+      ]) {
+        test(`A feature's popup closes when its layer is ${how}`, async ({
+          page
+        }) => {
+          const popups = page
+            .locator(VIEWER)
+            .locator('.mapml-popup-content')
+            .filter({ visible: true });
+          await layer(
+            page,
+            'map-layer[label="Arizona"] > map-feature.tilematrix'
+          ).evaluate((f) => f.click());
+          await expect(popups).toHaveCount(1);
+
+          await layer(page, 'map-layer[label="Arizona"]').evaluate(hide);
+          await expect(popups).toHaveCount(0);
+        });
+      }
+
+      // Added: a layer whose only zoom range is its features' min and max
+      // is disabled outside it, and enabled again inside; moved in from
+      // MapML-OpenLayers test/feature.test.js (its isVisible tests).
+      test("A layer ranged by its features' min and max is disabled outside it", async ({
+        page
+      }) => {
+        const map = page.locator(VIEWER);
+        const ranged = layer(page, 'map-layer[label="Ranged"]');
+        await map.evaluate(async (m) => {
+          const l = document.createElement('map-layer');
+          l.setAttribute('label', 'Ranged');
+          l.setAttribute('checked', '');
+          l.innerHTML = `<map-meta name="projection" content="CBMTILE"></map-meta>
+            <map-feature zoom="2" min="1" max="3">
+              <map-properties><h1>Ranged</h1></map-properties>
+              <map-geometry cs="tilematrix"><map-polygon>
+                <map-coordinates>11 11 12 11 12 12 11 12 11 11</map-coordinates>
+              </map-polygon></map-geometry>
+            </map-feature>`;
+          m.appendChild(l);
+          await l.whenReady();
+        });
+        const checkbox = map
+          .getByTestId('layer-control')
+          .getByRole('checkbox', {
+            name: 'Ranged',
+            exact: true,
+            includeHidden: true
+          });
+        const zoomTo = (z) =>
+          map.evaluate((m, z) => m.zoomTo(+m.lat, +m.lon, z), z);
+
+        await expect(ranged).not.toHaveAttribute('disabled');
+        await zoomTo(5);
+        await expect(ranged).toHaveAttribute('disabled');
+        await expect(checkbox).toBeDisabled();
+        await zoomTo(2);
+        await expect(ranged).not.toHaveAttribute('disabled');
+        await expect(checkbox).toBeEnabled();
       });
     });
   }
