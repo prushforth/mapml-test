@@ -66,9 +66,18 @@ best after open issue 2 (section 3) is decided.
       ports (neither a button nor a link). Fixed: MapML.js (a link followed
       by the keyboard wasn't drawn visited), both ports (link colours),
       MapML-MapLibre (a `<map-span>`'s inline `style`).
-- [ ] **3. Keyboard, crosshair, map focus ring.** Into core/reticle,
-      core/kbdAttribution, new core/mapFocusRing. OL `keyboard`; MapLibre
-      `crosshair`.
+- [x] **3. Keyboard, crosshair, map focus ring.** Into core/kbdAttribution and
+      new core/mapFocusRing. OL `keyboard`; MapLibre `crosshair`, kept,
+      trimmed to its MapLibre-internals test (Shift+ArrowUp doesn't tilt the
+      map). Shift and Ctrl with an arrow pan three times and a fifth as far
+      (core/kbdAttribution; Shift with + or − was already there). core/reticle
+      needed nothing: the crosshair tests had moved there before. Decided, and
+      recorded in CONTRACT.md "Map focus ring": MapML.js's rule, that the map
+      is ringed while it has focus itself, by Tab or by a script, except after
+      a mouse press on it, until a key is pressed. Fixed: MapML-OpenLayers
+      (the ring stayed while a feature or control had focus and showed after a
+      mouse press, and a web-map had none), MapML-MapLibre (the ring showed
+      after a mouse press on the map).
 - [ ] **4. Queries.** Into layers/queryLink, layers/queryGeoJSON,
       layers/multipleHeterogeneousQueryExtents, core/reticle (tile-local
       i/j and tile boxes need a new fixture). MapLibre `wms-query`,

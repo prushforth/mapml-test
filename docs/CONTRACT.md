@@ -593,6 +593,27 @@ focus stops"): Tab from the map goes where it went before the query.
 | MapML-OpenLayers | yes, since its `cross-port: core/reticle` commit (it had none) and its `cross-port: contract — crosshair shows when the map gains focus` commit (likewise); Space and Enter query since its `cross-port: core/reticle — keyboard query` commit (they were only heard on the OL viewport, while Tab leaves focus on the viewer, and Space scrolled the page), and a closed query popup's result leaves no focus stop since its `cross-port: core/reticle — query result focus stop` commit (Tab from the map went to the result's stop, or out of the map) |
 | MapML-MapLibre   | yes, Space without a queryable layer since its `cross-port: mapml-viewer/mapml-viewer` commit (it scrolled the page)                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
+## Map focus ring
+
+As in MapML.js, the map draws a focus ring at its edge while the map itself
+has focus (not a feature, control or popup in it, nor anything outside the
+viewer), except after a mouse press on the map: then not until a key is next
+pressed. So Tab into the map rings it, and so does focus a script returns to
+it (e.g. a feature's `blur()`); a mouse press on the map takes the ring
+away, or doesn't show it, until a key is pressed, even Shift. MapML.js draws
+two rings that between them make that rule: the browser's `:focus-visible`
+outline on Leaflet's container, which Leaflet hides after a mouse press on
+the map until a key is pressed (`DomUtil.preventOutline`), and its
+`.mapml-outline` (`Crosshair.js`), after a key event on the map. The ring's
+colour and width are each implementation's own: specs judge it by the pixels
+along the map's edges.
+
+| Implementation   | Conforms?                                                                                                                                                                                              |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| MapML.js         | yes (the reference)                                                                                                                                                                                    |
+| MapML-OpenLayers | yes, since its `cross-port: port tests — batch 3` commit (the ring stayed while a feature or control in the map had focus, showed after a mouse press on the map, and a `<map is="web-map">` had none) |
+| MapML-MapLibre   | yes, since its `cross-port: port tests — batch 3` commit (the ring showed after a mouse press on the map)                                                                                              |
+
 ## Feature popups: `.mapml-popup-content`
 
 A feature's popup (its `<map-properties>`, opened by clicking the feature, by

@@ -11,7 +11,10 @@
 // Added (moved in from MapML-OpenLayers test/attribution.test.js): the same
 // dialog opened and closed with the mouse. Added with
 // mapml-viewer/localization: Shift with + or - zooms three levels, as the
-// dialog says (MapML.js handlers/keyboard.js).
+// dialog says (MapML.js handlers/keyboard.js). Added (moved in from
+// MapML-OpenLayers test/keyboard.test.js and MapML-MapLibre
+// tests/crosshair.spec.ts): Shift with an arrow pans three times as far, and
+// Ctrl a fifth as far.
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
 import { addLayer } from '../../helpers/viewer.js';
@@ -43,6 +46,27 @@ const zoomTo = (page, zoom) =>
       }),
     zoom
   );
+
+// The map centre's x in TCRS at the map's zoom.
+const centreX = (page) =>
+  viewer(page).evaluate((v) => {
+    const zoom = +v.zoom;
+    const { topLeft, bottomRight } = v.extent;
+    return (topLeft.tcrs[zoom].horizontal + bottomRight.tcrs[zoom].horizontal) / 2;
+  });
+
+// Press `key` on the map; how far right the map's centre moved, in px.
+async function panBy(page, key) {
+  const before = await centreX(page);
+  await viewer(page).evaluate((v) => {
+    window.moved = new Promise((resolve) =>
+      v.addEventListener('map-moveend', resolve, { once: true })
+    );
+  });
+  await page.keyboard.press(key);
+  await page.evaluate(() => window.moved);
+  return (await centreX(page)) - before;
+}
 
 async function open(page, file) {
   await page.goto(file, { waitUntil: 'networkidle' });
@@ -123,6 +147,17 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
         await expect(viewer(page)).toHaveAttribute('zoom', String(start + 3));
         await page.keyboard.press('Shift+Minus');
         await expect(viewer(page)).toHaveAttribute('zoom', String(start));
+      });
+
+      test('Shift with an arrow pans three times as far, Ctrl a fifth as far', async ({
+        page
+      }) => {
+        await page.keyboard.press('Tab');
+        await expect(viewer(page)).toBeFocused();
+        // Implementations measure to different sub-pixel precision.
+        expect(await panBy(page, 'ArrowRight')).toBeCloseTo(80, 0);
+        expect(await panBy(page, 'Shift+ArrowRight')).toBeCloseTo(240, 0);
+        expect(await panBy(page, 'Control+ArrowRight')).toBeCloseTo(16, 0);
       });
     }
   );

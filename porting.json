@@ -842,31 +842,31 @@
     },
     "core/kbdAttribution.test.js": {
       "status": "converted",
-      "notes": "Upstream ran in one persistent context, reached the attribution control with a fixed eight Tab presses (MapML.js's control tab order) and closed in its second test the dialog its first had opened, finding it as 'body > mapml-viewer div > dialog'. Now each test loads its own page (D4) and tabs until focus is in the attribution control, in CBMTILE on upstream's fixture and again in OSMTILE on historyOSMTILE.html (D3); the dialog is found by contract class (CONTRACT.md, 'Keyboard shortcuts dialog', added). Moved in from MapML-OpenLayers test/attribution.test.js: opening and closing the dialog with the mouse. No implementation changes were needed. Added with mapml-viewer/localization: Shift with + or - zooms three levels, as the shortcuts dialog says (in OSMTILE a 0-18 layer is added so three levels fit); MapML-OpenLayers zoomed one level until its cross-port: mapml-viewer/localization commit.",
+      "notes": "Upstream ran in one persistent context, reached the attribution control with a fixed eight Tab presses (MapML.js's control tab order) and closed in its second test the dialog its first had opened, finding it as 'body > mapml-viewer div > dialog'. Now each test loads its own page (D4) and tabs until focus is in the attribution control, in CBMTILE on upstream's fixture and again in OSMTILE on historyOSMTILE.html (D3); the dialog is found by contract class (CONTRACT.md, 'Keyboard shortcuts dialog', added). Moved in from MapML-OpenLayers test/attribution.test.js: opening and closing the dialog with the mouse. No implementation changes were needed. Added with mapml-viewer/localization: Shift with + or - zooms three levels, as the shortcuts dialog says (in OSMTILE a 0-18 layer is added so three levels fit); MapML-OpenLayers zoomed one level until its cross-port: mapml-viewer/localization commit. Added in port tests batch 3 (moved in from MapML-OpenLayers test/keyboard.test.js and MapML-MapLibre tests/crosshair.spec.ts): Shift with an arrow pans three times as far (240px), Ctrl a fifth as far (16px); no implementation changes were needed.",
       "results": {
         "MapML.js": {
-          "passed": 8,
+          "passed": 10,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@2455bd3",
-          "date": "2026-12-02"
+          "build": "cross-port-tests@0977d6a",
+          "date": "2026-12-05"
         },
         "MapML-OpenLayers": {
-          "passed": 8,
+          "passed": 10,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@01b7c6c",
-          "date": "2026-12-02"
+          "build": "cross-port-tests@938cbf6",
+          "date": "2026-12-05"
         },
         "MapML-MapLibre": {
-          "passed": 8,
+          "passed": 10,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@d3c8bfa",
-          "date": "2026-12-02"
+          "build": "cross-port-tests@2ac1ada",
+          "date": "2026-12-05"
         }
       }
     },
@@ -1107,6 +1107,36 @@
           "skipped": 0,
           "build": "cross-port-tests@7e41d24",
           "date": "2026-12-04"
+        }
+      }
+    },
+    "core/mapFocusRing.test.js": {
+      "status": "converted",
+      "notes": "No upstream original (port tests batch 3): moved in from MapML-OpenLayers test/keyboard.test.js ('the viewport shows a focus ring on keyboard focus'), for the new CONTRACT.md 'Map focus ring'. Decided: MapML.js exactly. The map is ringed while it has focus itself, by Tab or by a script (a feature's blur()), except after a mouse press on it, until a key is pressed (even Shift); a feature, a control or focus outside the viewer takes the ring away. MapML.js draws two rings that between them make that rule: the browser's :focus-visible outline on Leaflet's container, hidden after a mouse press until a key (Leaflet's DomUtil.preventOutline), and Crosshair.js's .mapml-outline, after a key event on the map. Judged by pixels (D5): strips across the middle of the map's four edges, clear of the controls, against the unfocused map. Runs on both viewer elements in CBMTILE and OSMTILE (D3) on existing fixtures (mapml-viewer.html, historyOSMTILE.html, map.html, mapOSMTILE.html). Fixed MapML-OpenLayers (its :host(:focus-within) ring stayed while a feature or control had focus and showed after a mouse press; it is now the crosshair's .mapml-outline) and MapML-MapLibre (the canvas's own outline showed after a mouse press on the map; it is now a .mapml-outline beside the crosshair). MapML.js unchanged.",
+      "results": {
+        "MapML.js": {
+          "passed": 28,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@0977d6a",
+          "date": "2026-12-05"
+        },
+        "MapML-OpenLayers": {
+          "passed": 28,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@938cbf6",
+          "date": "2026-12-05"
+        },
+        "MapML-MapLibre": {
+          "passed": 28,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@2ac1ada",
+          "date": "2026-12-05"
         }
       }
     },
@@ -4186,8 +4216,9 @@
         "notes": "Deleted with its fixture test/fixtures/i18n.html. Its :lang(fr)-inherited-from-an-ancestor case moved into the spec; its M.options.defaultExtCoor/defaultLocCoor checks are covered by core/mapContextMenu.test.js."
       },
       "test/keyboard.test.js": {
-        "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/controls.txt): 1 partly, 2 superseded, 1 uncovered. Verdict: Split: move the Shift/Ctrl steps of L49 into core/kbdAttribution.test.js and L99 into new: test/e2e/core/mapFocusRing.test.js; delete L74 and L82."
+        "status": "deleted",
+        "supersededBy": "core/mapFocusRing.test.js",
+        "notes": "Deleted with its fixture test/fixtures/history.html (port tests batch 3, docs/triage/controls.txt). Moved: the keyboard focus ring into the new core/mapFocusRing.test.js (judged by pixels; its #e59700 colour and ::after overlay are this port's own), the Shift (3x) and Ctrl (1/5) arrow-pan steps into core/kbdAttribution.test.js. Superseded: the 80px pan (core/history.test.js), Alt+Arrow not panning (core/mapContextMenuKeyboard.test.js), +/- and = zooming one level (core/announceMovement.test.js, core/history.test.js)."
       },
       "test/layer-context-menu.test.js": {
         "status": "deleted",
@@ -4437,8 +4468,8 @@
         "supersededBy": "api/domApi-mapml-viewer.test.js"
       },
       "tests/crosshair.spec.ts": {
-        "status": "pending",
-        "notes": "Its crosshair visibility and Space/Enter query tests were removed, superseded by core/reticle.test.js, which took over their mouse-press, extent-uncheck, scripted-focus, Space/Enter query (centre i/j, popup, no page scroll, nothing without a queryable layer) cases and, in place of its mounted-beside-the-canvas check, checks the crosshair marks the map centre. Not moved: its aria-hidden check, which MapML.js doesn't do. What remains (the arrow-key pan bindings) is still pending. Triage 2026-12-04 (docs/triage/features.txt): 1 superseded, 2 uncovered, 1 kept, 1 partly. Verdict: Split: keep L187, move L125/L157/L230 (then delete them and L110)"
+        "status": "kept",
+        "notes": "Trimmed to 'Shift+ArrowUp does NOT tilt the map', which guards that MapLibre's own keyboard handler (its Shift+Arrow pitch) is replaced, a renderer internal (D1). Port tests batch 3 (docs/triage/features.txt) moved the Shift (3x) and Ctrl (1/5) arrow-pan steps into core/kbdAttribution.test.js; the 80px pan (core/history.test.js) and Shift with + or - zooming three levels (core/kbdAttribution.test.js) were superseded. Its crosshair visibility and Space/Enter query tests had moved earlier to core/reticle.test.js (not moved: its aria-hidden check, which MapML.js doesn't do)."
       },
       "tests/disabled-layers.spec.ts": {
         "status": "deleted",
