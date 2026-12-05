@@ -47,6 +47,11 @@ export default defineConfig({
     headless: true,
     browserName: 'chromium',
     baseURL: 'http://localhost:30001/',
-    ignoreHTTPSErrors: true
+    ignoreHTTPSErrors: true,
+    // Text is antialiased the same everywhere, whatever the host's fontconfig
+    // says: with subpixel (LCD) antialiasing, a control's text over the map
+    // repaints differently when what's under it changes, which pixel
+    // assertions comparing the map before and after take for a drawing.
+    launchOptions: { args: ['--disable-lcd-text'] }
   }
 });

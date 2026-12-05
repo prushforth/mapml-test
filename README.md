@@ -33,6 +33,12 @@ Each sibling checkout needs its own `node_modules` (`npm ci` there). This
 project uses the Chromium that comes with Playwright 1.64.x, the same version
 upstream uses.
 
+The specs expect the English and French messages of the `mapml-extension`
+installed here, and each implementation builds in those of its own install.
+`npm install` doesn't refresh a git dependency whose version hasn't changed,
+so `run.mjs` warns when a sibling's copy differs; reinstall it there with
+`rm -rf node_modules/mapml-extension && npm install`.
+
 ## Running
 
 ```bash

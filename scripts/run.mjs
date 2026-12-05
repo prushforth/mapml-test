@@ -183,6 +183,35 @@ function oneProjectionArgs(impl, keep, args) {
   return [...rest, '--grep-invert', invert];
 }
 
+// The specs expect mapml-extension's English and French messages as installed
+// here; each implementation builds them in from its own install. A git
+// dependency isn't refreshed by `npm install` while its version is unchanged,
+// so a sibling's copy can be older than its lock file says.
+function checkLocales(impl, src) {
+  const stale = ['en', 'fr'].filter((lang) => {
+    const file = (root) =>
+      join(
+        root,
+        'node_modules/mapml-extension/src/_locales',
+        lang,
+        'messages.json'
+      );
+    const ours = file(ROOT);
+    const theirs = file(src);
+    return (
+      existsSync(ours) &&
+      (!existsSync(theirs) || !readFileSync(ours).equals(readFileSync(theirs)))
+    );
+  });
+  if (stale.length) {
+    console.warn(
+      `WARNING: ${impl.name}: ${src}/node_modules/mapml-extension has other ${stale.join(' and ')} messages than mapml-test's; ` +
+        `its build won't have the messages the specs expect. ` +
+        `Reinstall it there: rm -rf node_modules/mapml-extension && npm install`
+    );
+  }
+}
+
 function build(impl, src) {
   if (!existsSync(join(src, 'node_modules'))) {
     throw new Error(
@@ -272,6 +301,7 @@ for (const impl of opts.impls) {
   try {
     if (opts.copy) {
       const src = siblingDir(impl, opts.siblings);
+      checkLocales(impl, src);
       if (opts.build) build(impl, src);
       copy(impl, src);
     }

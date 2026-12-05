@@ -139,7 +139,10 @@ changed). To test what a piece of markup draws, compare its capture with one
 of markup that should draw the same, or style it in a colour nothing else on
 the map has: `differingPixels` and `pixelsOfColour` say where (e.g.
 core/mapSpan). Pixels are only compared with another capture from the same run;
-the implementations never agree pixel for pixel. Upstream's screenshot
+the implementations never agree pixel for pixel. Text is drawn without
+subpixel antialiasing (`--disable-lcd-text` in playwright.config.js), so a
+control's text repaints the same over a changed map whatever the host's
+fontconfig. Upstream's screenshot
 baselines are Leaflet renderings and are not used for the other
 implementations.
 
