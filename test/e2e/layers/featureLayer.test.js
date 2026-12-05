@@ -324,10 +324,11 @@ test.describe(
         }).toPass();
       });
 
-      // Added: a feature with neither <map-properties> nor a link is not a
-      // focus stop (CONTRACT.md "Feature focus stops"); a sibling with
-      // properties is.
-      test('A feature without properties or a link is not a focus stop', async ({
+      // Added: a feature with neither <map-properties> nor a link is a focus
+      // stop (a focusable element named by its caption), but neither a
+      // button nor a link: MapML.js gives its <g> no role (CONTRACT.md
+      // "Feature focus stops"); a sibling with properties is a button.
+      test('A feature without properties or a link is a focus stop, neither a button nor a link', async ({
         page
       }) => {
         const map = page.locator(VIEWER);
@@ -357,6 +358,9 @@ test.describe(
           );
         await expect(stop('Active')).toBeAttached();
         await expect(stop('Inert')).toHaveCount(0);
+        await expect(map.locator('[aria-label="Inert"][tabindex]')).toHaveCount(
+          1
+        );
       });
 
       // Added: the tooltip goes when the pointer leaves the feature; moved

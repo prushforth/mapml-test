@@ -743,22 +743,31 @@ Tab from the map moves to the one nearest the map centre, and ArrowDown /
 ArrowRight (ArrowUp / ArrowLeft) move to the next (previous), wrapping.
 The stops are, in order of distance from the map centre:
 
-- each feature with a popup (`<map-properties>`) or a link, located at the
-  centre of its geometry's bounds, except that a `<map-geometrycollection>`
-  is located at the centre of the bounds of its members' centres;
+- each feature, located at the centre of its geometry's bounds, except that
+  a `<map-geometrycollection>` is located at the centre of the bounds of its
+  members' centres (MapML.js indexes every feature, whether or not it has a
+  popup or a link: `geometry.js` `updateInteraction`, where `onEachFeature`
+  is always set);
 - each linked sub-part, located at the centre of its own bounds: a
   `<map-a>` run inside `<map-coordinates>`, and a `<map-geometrycollection>`
   member whose parent is a `<map-a>`. A sub-part's link is its innermost
-  `<map-a>`.
+  `<map-a>`;
+- each `<map-span>` run inside `<map-coordinates>` with a `tabindex`,
+  located at the centre of its own bounds.
 
 A stop is in view when its location is inside the map's extent. A feature's
 stop has an `aria-label` that is its `<map-featurecaption>`, or the locale's
 `dfFeatureCaption` ("Feature") when it has none; it is a link
 (`role="link"`) when the feature is linked, else a button (`role="button"`,
-or a `<button>`). Enter on a stop follows its link (a sub-part's own link,
-not its feature's), or opens the feature's popup. A link whose `href`
-doesn't resolve, against the page, to an http(s) URL (e.g. `javascript:`) is
-not followed (MapML.js `Util._handleLink`).
+or a `<button>`) when it has a popup (`<map-properties>`), else neither (MapML.js
+gives its `<g>` an `aria-label` and no role). A sub-part's stop has the
+`aria-label` of the `<map-a>` or `<map-span>` wrapping its run, or of its
+collection member's shape element (`<map-point>`, ...), as MapML.js copies
+those attributes onto the sub-part's path (`featureRenderer.js`
+`_createPath`); a linked sub-part's stop is a link. Enter on a stop follows
+its link (a sub-part's own link, not its feature's), or opens the feature's
+popup. A link whose `href` doesn't resolve, against the page, to an http(s)
+URL (e.g. `javascript:`) is not followed (MapML.js `Util._handleLink`).
 
 As in MapML.js, an arrow key takes the stop it leaves out of the tab order,
 so once the arrows have moved off the nearest stop, Shift+Tab goes back to
@@ -773,11 +782,11 @@ implementation's (MapML.js strokes it in `LinkText` inside the UA focus
 outline, `mapml.css`), so specs only check that the map changes, and
 changes back.
 
-| Implementation   | Conforms?                                                                                                                  |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference)                                                                                                        |
-| MapML-OpenLayers | yes, since its `cross-port: port tests — batch 1` commit (a feature with neither `<map-properties>` nor a link was a stop) |
-| MapML-MapLibre   | yes, since its `cross-port: port tests — batch 1` commit (likewise)                                                        |
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                    |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference); a linked sub-part's stop is a link since its `cross-port: port tests — batch 2` commit (its path had no role)                                                                                                                                           |
+| MapML-OpenLayers | yes; its stop for a feature with neither `<map-properties>` nor a link is neither a button nor a link since its `cross-port: port tests — batch 2` commit (it was a button, and its `cross-port: port tests — batch 1` commit, misreading MapML.js, had taken the stop away) |
+| MapML-MapLibre   | yes; likewise since its `cross-port: port tests — batch 2` commit                                                                                                                                                                                                            |
 
 While a feature's stop has focus, the viewer's shadow root shows one visible
 `role="tooltip"` element whose text is the stop's name (MapML.js: the
@@ -880,6 +889,41 @@ preview may stay in the DOM, so specs count only visible ones
 | MapML.js         | yes (the reference)                                                                                                                |
 | MapML-OpenLayers | yes, since its `cross-port: elements/map-a/map-a-inline-or-remote-templated` commit (only the pointer showed it, not the keyboard) |
 | MapML-MapLibre   | yes, since its `cross-port: elements/map-a/map-a-inline-or-remote-templated` commit (it had none)                                  |
+
+## Link colours
+
+As in MapML.js (`featureRenderer.js` `_updatePathStyle`, `path.js`
+`attachLinkHandler`), a feature linked as a whole (its geometry, or a shape
+of it, wrapped in a `<map-a>`) is outlined in `#0000EE`, 1px wide, solid and
+opaque, and once its link has been followed, by the pointer or the keyboard,
+in `#6c00a2`; its fill is unchanged. These are presentation attributes, so
+the author's CSS wins over them. While its stop has focus, or the pointer is
+over it, it is drawn as the implementation's focus indicator, so specs look
+at it with focus and the pointer elsewhere. How a linked sub-part's run is
+drawn isn't specified (MapML.js draws a polygon's with no stroke of its own
+until followed).
+
+| Implementation   | Conforms?                                                                                                                                                                                    |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference), since its `cross-port: port tests — batch 2` commit (following a feature's link by the keyboard left it in `#0000EE`: only the `<g>` was marked visited, not its paths) |
+| MapML-OpenLayers | yes, since its `cross-port: port tests — batch 2` commit (a link was drawn as any feature, and once followed in a 3px `#6c00a2` stroke with no fill)                                         |
+| MapML-MapLibre   | yes, since its `cross-port: port tests — batch 2` commit (a link was drawn as any feature, followed or not)                                                                                  |
+
+## Anchor elements: `<map-a>`
+
+As in MapML.js (`map-a.js`), `<map-a>` is a defined element whose `href`,
+`target` and `type` properties return those attributes (`""` when absent)
+and set them, and whose `inplace` property is whether the `inplace`
+attribute is present, setting it (as `""`) when set true and removing it
+when set false. A change to a `<map-a>`'s attributes changes its feature's
+link, as any change to a feature's content re-renders it (see "Feature
+elements").
+
+| Implementation   | Conforms?                                                                                                                                                                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| MapML.js         | yes, since its `cross-port: port tests — batch 2` commit (`map-a.js` was never registered, so `<map-a>` had no properties; its `href` setter recursed, its `inplace` setter wrote `inpalce` and its getter returned the attribute's value) |
+| MapML-OpenLayers | yes                                                                                                                                                                                                                                        |
+| MapML-MapLibre   | yes                                                                                                                                                                                                                                        |
 
 ## Layer extents: `<map-layer>.extent`, `<map-extent>.extent`
 
@@ -1247,13 +1291,16 @@ specific rule (a selector of class selectors counts its classes, so
 `.a.a` outranks `.a`), and of the latest in shadow-including document order
 among rules as specific. So a `<map-style>` added to a `<map-layer>` comes
 after, and wins over, a rule as specific in a response its `<map-link
-rel="features">` fetched, which is in that link's shadow root.
+rel="features">` fetched, which is in that link's shadow root. A
+`<map-span>` run inside `<map-coordinates>` takes the feature's class (or its
+own `class`), and its own `style` attribute wins over every rule, as
+MapML.js copies the span's attributes onto the run's path.
 
-| Implementation   | Conforms?                                                                                                                            |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| MapML.js         | yes (the reference)                                                                                                                  |
-| MapML-OpenLayers | yes                                                                                                                                  |
-| MapML-MapLibre   | yes, since its `cross-port: layers/templatedFeatures` commit (the earliest matching rule won, whatever its or a later's specificity) |
+| Implementation   | Conforms?                                                                                                                                                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| MapML.js         | yes (the reference)                                                                                                                                                                                                            |
+| MapML-OpenLayers | yes                                                                                                                                                                                                                            |
+| MapML-MapLibre   | yes, since its `cross-port: layers/templatedFeatures` commit (the earliest matching rule won, whatever its or a later's specificity), and its `cross-port: port tests — batch 2` commit (a `<map-span>`'s `style` was ignored) |
 
 ## Style elements: `<map-style media>`
 

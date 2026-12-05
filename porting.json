@@ -687,31 +687,31 @@
     },
     "core/featureLinks.test.js": {
       "status": "converted",
-      "notes": "Upstream ran in one persistent context where each test started from the map the previous one left (the second and third removed the first test’s layer through Leaflet’s layer control DOM, so they were quarantined), slept after every key press, and counted the map’s child elements (Leaflet’s DOM) to see a layer added. Now each test loads its own page (D4), in CBMTILE on upstream’s fixture and again in OSMTILE on a counterpart, featureLinksOSMTILE.html (the same features shifted to lie around the map centre as they do upstream, linking to the new data/tiles/osmtile/osmtile-nw.mapml and to osmtile.mapml) (D3). Each test reaches its stop from the initial view, so the second and third tests press ArrowDown 6 and 5 times (upstream’s 9 and 8 counted from where the first test left the map); a layer being added is read through viewer.layers and the new layer’s label; remote tiles are not requested. Added: before Enter on the Inplace feature, the focused stop is a link named Inplace. The zoomed-to extent is checked in pcrs to within a pixel of MapML.js’s (upstream compared gcrs exactly, but Leaflet rounds its pixel origin to a whole pixel). A link counts as followed once focus is back on the map (CONTRACT.md: implementations return focus to the map after following a link), which comes after the zoom: waiting for the new layer’s whenReady() and two frames failed on a faster machine, because MapML.js’s and MapML-MapLibre’s whenReady() poll every 200ms, so the test’s call can resolve before the link handler’s, which then zooms up to 200ms later. CONTRACT.md gains a ‘Feature focus stops’ section (MapML.js’s FeatureIndex order, role=link on linked stops). Fixed MapML-OpenLayers: a <map-a>-wrapped <map-geometrycollection> member was dropped (not drawn, not a focus stop, its link unreachable); a collection’s focus stop was placed at its extent centre rather than at the centre of its members’ centres (geometry.js getPCRSCenter), which put features 4 and 5 out of view; <map-layer>/<map-extent> zoomTo used an unconstrained view.fit, leaving the map at zoom 1.98 while its zoom attribute said 1 (now MapML.js’s centre + Util.getMaxZoom, ported). Fixed MapML-MapLibre: no linked sub-part focus stops and the collection centre (its index cycled Feature, Accessible Square, Inplace), linked stops were not role=link, Enter on a sub-part followed the feature’s link, and following a link never zoomed to the new layer (handleFeatureLink is now a port of _handleLink incl. postTraversalSetup and the hash rules); in OSMTILE the camera kept the whole viewport inside the world and viewer.extent clamped to it, so MapML.js’s zoom-1 view of the north-west quarter (past the pole) was unreachable: now only the centre is held in the world, as in Leaflet, and a flat view’s extent is the unclamped viewport. Not asserted: MapML-OpenLayers wraps extent gcrs longitudes into ±180 (94.22 where MapML.js reports -265.78). The port tests on <map-a> (MapML-OpenLayers test/map-a.test.js, test/map-a-subring.test.js; MapML-MapLibre tests/map-a.spec.ts) stay pending: they mostly cover link targets (core/linkTypes.test.js), pointer hover/click and the element API.",
+      "notes": "Upstream ran in one persistent context where each test started from the map the previous one left (the second and third removed the first test’s layer through Leaflet’s layer control DOM, so they were quarantined), slept after every key press, and counted the map’s child elements (Leaflet’s DOM) to see a layer added. Now each test loads its own page (D4), in CBMTILE on upstream’s fixture and again in OSMTILE on a counterpart, featureLinksOSMTILE.html (the same features shifted to lie around the map centre as they do upstream, linking to the new data/tiles/osmtile/osmtile-nw.mapml and to osmtile.mapml) (D3). Each test reaches its stop from the initial view, so the second and third tests press ArrowDown 6 and 5 times (upstream’s 9 and 8 counted from where the first test left the map); a layer being added is read through viewer.layers and the new layer’s label; remote tiles are not requested. Added: before Enter on the Inplace feature, the focused stop is a link named Inplace. The zoomed-to extent is checked in pcrs to within a pixel of MapML.js’s (upstream compared gcrs exactly, but Leaflet rounds its pixel origin to a whole pixel). A link counts as followed once focus is back on the map (CONTRACT.md: implementations return focus to the map after following a link), which comes after the zoom: waiting for the new layer’s whenReady() and two frames failed on a faster machine, because MapML.js’s and MapML-MapLibre’s whenReady() poll every 200ms, so the test’s call can resolve before the link handler’s, which then zooms up to 200ms later. CONTRACT.md gains a ‘Feature focus stops’ section (MapML.js’s FeatureIndex order, role=link on linked stops). Fixed MapML-OpenLayers: a <map-a>-wrapped <map-geometrycollection> member was dropped (not drawn, not a focus stop, its link unreachable); a collection’s focus stop was placed at its extent centre rather than at the centre of its members’ centres (geometry.js getPCRSCenter), which put features 4 and 5 out of view; <map-layer>/<map-extent> zoomTo used an unconstrained view.fit, leaving the map at zoom 1.98 while its zoom attribute said 1 (now MapML.js’s centre + Util.getMaxZoom, ported). Fixed MapML-MapLibre: no linked sub-part focus stops and the collection centre (its index cycled Feature, Accessible Square, Inplace), linked stops were not role=link, Enter on a sub-part followed the feature’s link, and following a link never zoomed to the new layer (handleFeatureLink is now a port of _handleLink incl. postTraversalSetup and the hash rules); in OSMTILE the camera kept the whole viewport inside the world and viewer.extent clamped to it, so MapML.js’s zoom-1 view of the north-west quarter (past the pole) was unreachable: now only the centre is held in the world, as in Leaflet, and a flat view’s extent is the unclamped viewport. Not asserted: MapML-OpenLayers wraps extent gcrs longitudes into ±180 (94.22 where MapML.js reports -265.78). The port tests on <map-a> (MapML-OpenLayers test/map-a.test.js, test/map-a-subring.test.js; MapML-MapLibre tests/map-a.spec.ts) were left for later; port tests batch 2 settled them (below). Port tests batch 2 (from MapML-OpenLayers test/map-a.test.js and test/map-a-subring.test.js, MapML-MapLibre tests/map-a.spec.ts): the sub-parts' stops are links named by an aria-label (upstream's fixtures gained aria-label=\"Corner link\" on the corner's <map-a> and aria-label=\"Inplace point\" on the inplace member's <map-point>, where MapML.js reads a member's name), the sub-point's link zooms to the layer it adds and leaves its feature's popup closed. New fixtures featureLinksPointer.html / featureLinksPointerOSMTILE.html (pcrs, centred on the map): a linked run inside a linked line is its own stop and previews, follows on click and on Enter its own link (MapML.js only shows the preview once the pointer is inside the map: its container's mouseenter handler removes one shown as the pointer enters the map and a link at once, so the test enters the map first); a linked square is drawn as the same square styled stroke #0000EE 1px, and once followed by click or Enter as one styled #6c00a2 (CONTRACT.md 'Link colours'). Fixed MapML.js: following a feature's link by the keyboard marked only its <g> visited, not the paths drawing it, which stayed #0000EE (the test failed on a build without the fix); a linked sub-part's path had no role, now role=link (decision: adopt the ports' role). Fixed MapML-OpenLayers: links were drawn as any feature, and once followed with a 3px #6c00a2 stroke and no fill (now the style probe takes MapML.js's link presentation attributes); map-feature click(), which Enter on a stop goes through, never redrew a followed link. Fixed MapML-MapLibre: links were drawn as any feature, followed or not (the line paint's baseline is now link-aware, and a followed <map-a> is recorded and its layer rebuilt).",
       "results": {
         "MapML.js": {
-          "passed": 6,
+          "passed": 16,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@dcf3617",
-          "date": "2026-11-27"
+          "build": "cross-port-tests@0977d6a",
+          "date": "2026-12-05"
         },
         "MapML-OpenLayers": {
-          "passed": 6,
+          "passed": 16,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@3671ae2",
-          "date": "2026-11-27"
+          "build": "cross-port-tests@00398ed",
+          "date": "2026-12-05"
         },
         "MapML-MapLibre": {
-          "passed": 6,
+          "passed": 16,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@306f79e",
-          "date": "2026-11-27"
+          "build": "cross-port-tests@7121e8d",
+          "date": "2026-12-05"
         }
       }
     },
@@ -1114,31 +1114,31 @@
       "status": "converted",
       "results": {
         "MapML.js": {
-          "passed": 6,
+          "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@f291c2c",
-          "date": "2026-12-04"
+          "build": "cross-port-tests@0977d6a",
+          "date": "2026-12-05"
         },
         "MapML-OpenLayers": {
-          "passed": 6,
+          "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@06954ac",
-          "date": "2026-12-04"
+          "build": "cross-port-tests@00398ed",
+          "date": "2026-12-05"
         },
         "MapML-MapLibre": {
-          "passed": 6,
+          "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@02fddce",
-          "date": "2026-12-04"
+          "build": "cross-port-tests@7121e8d",
+          "date": "2026-12-05"
         }
       },
-      "notes": "Was quarantined as mapSpan-leaflet.test.js: it read Leaflet's SVG (the style and d of the paths of the first feature in the first tile, found by position) in one persistent context. Its second test (MapML.js#559) only reached the feature it meant, fclass.73, because the fixture's tref ({row}_{col}) loaded a single tile file holding that feature alone (data/osmtile/2/1_1.mapml) and 404ed the rest; with the tiles' real paths ({row}/{col}) its selector found another feature. Rewritten to judge what the viewers paint (D5): each test loads its own page (D4), in WGS84 (@WGS84, upstream's projection for the first test, mapSpan.html) and OSMTILE (mapSpanOSMTILE.html), each with seven viewers that differ only in their markup. Tile boundaries: upstream's tiles (all of them now), with the noline spans styled red; drawn, the red lies only along tile boundaries (from the viewer's public extent), and with display:none there is none. Outline: an inline square whose western edge is a hidden span (the ring's last run; and the first and last, each half the edge) paints the same as a fill-only polygon plus a line along the rest of its outline, and not like the closed polygon. Each span wraps just the segment it styles (no vertex is repeated in the text run), as in the tile data, so the edges joining a text run to its neighbouring spans must be drawn too. #559: the same square pretty-printed and compact paints the same. Pixels are compared within 2 levels per channel: MapLibre's GPU fill rounds a level differently when the ring starts at another vertex. Checked the tests catch what they should: with MapML.js's #559 fix taken out of its build, both inline tests fail (the outline becomes the pin); without display:none, all six fail. New render.js helpers differingPixels and pixelsOfColour (positions where two captures differ, or a capture shows a colour), and a timeout option on settledMapPixels. Fixed MapML-MapLibre: stroke:none / fill:none became an invalid colour in the paint expression, so MapLibre dropped every author style on the layer (the reference drew in the default blue); none is now a transparent colour. Fixed MapML-MapLibre: it stroked each text run of a span-bearing boundary on its own, without the edges joining it to its neighbouring spans (MapML.js path.js _generateOutlinePoints), so wherever a text run and a span don't share a vertex (the tile data's case) the outline had a gap; boundarySegmentsFromElement now joins them, wrapping around in a polygon ring. Fixed MapML-OpenLayers (separate commit, 'cross-port: contract — faster <map-meta> lookup for grafted features'): it stalled ~5s drawing the two tiled viewers' WGS84 tile documents (1.7MB), in <map-feature>.getMeta()/_getFallbackCS(), which searched the <map-link>'s whole shadow root for a cs/zoom meta on every call for every grafted feature; they now scan its direct children, where the metas are grafted (getMeta 1931ms -> 304ms, page settled in ~3.4s instead of ~6.7s). beforeEach waits up to 10s for the tiled viewers to settle. Removed (superseded): the <map-span> tests of MapML-OpenLayers test/text-mapml-tiles.test.js and MapML-MapLibre tests/link-tile-mapml.spec.ts. data/tiles/osmtile/2/1_1.mapml is now unused, kept as upstream data; mapSpan.css, the old fixture's stylesheet, is deleted (each layer now carries its own <map-style>)."
+      "notes": "Was quarantined as mapSpan-leaflet.test.js: it read Leaflet's SVG (the style and d of the paths of the first feature in the first tile, found by position) in one persistent context. Its second test (MapML.js#559) only reached the feature it meant, fclass.73, because the fixture's tref ({row}_{col}) loaded a single tile file holding that feature alone (data/osmtile/2/1_1.mapml) and 404ed the rest; with the tiles' real paths ({row}/{col}) its selector found another feature. Rewritten to judge what the viewers paint (D5): each test loads its own page (D4), in WGS84 (@WGS84, upstream's projection for the first test, mapSpan.html) and OSMTILE (mapSpanOSMTILE.html), each with seven viewers that differ only in their markup. Tile boundaries: upstream's tiles (all of them now), with the noline spans styled red; drawn, the red lies only along tile boundaries (from the viewer's public extent), and with display:none there is none. Outline: an inline square whose western edge is a hidden span (the ring's last run; and the first and last, each half the edge) paints the same as a fill-only polygon plus a line along the rest of its outline, and not like the closed polygon. Each span wraps just the segment it styles (no vertex is repeated in the text run), as in the tile data, so the edges joining a text run to its neighbouring spans must be drawn too. #559: the same square pretty-printed and compact paints the same. Pixels are compared within 2 levels per channel: MapLibre's GPU fill rounds a level differently when the ring starts at another vertex. Checked the tests catch what they should: with MapML.js's #559 fix taken out of its build, both inline tests fail (the outline becomes the pin); without display:none, all six fail. New render.js helpers differingPixels and pixelsOfColour (positions where two captures differ, or a capture shows a colour), and a timeout option on settledMapPixels. Fixed MapML-MapLibre: stroke:none / fill:none became an invalid colour in the paint expression, so MapLibre dropped every author style on the layer (the reference drew in the default blue); none is now a transparent colour. Fixed MapML-MapLibre: it stroked each text run of a span-bearing boundary on its own, without the edges joining it to its neighbouring spans (MapML.js path.js _generateOutlinePoints), so wherever a text run and a span don't share a vertex (the tile data's case) the outline had a gap; boundarySegmentsFromElement now joins them, wrapping around in a polygon ring. Fixed MapML-OpenLayers (separate commit, 'cross-port: contract — faster <map-meta> lookup for grafted features'): it stalled ~5s drawing the two tiled viewers' WGS84 tile documents (1.7MB), in <map-feature>.getMeta()/_getFallbackCS(), which searched the <map-link>'s whole shadow root for a cs/zoom meta on every call for every grafted feature; they now scan its direct children, where the metas are grafted (getMeta 1931ms -> 304ms, page settled in ~3.4s instead of ~6.7s). beforeEach waits up to 10s for the tiled viewers to settle. Removed (superseded): the <map-span> tests of MapML-OpenLayers test/text-mapml-tiles.test.js and MapML-MapLibre tests/link-tile-mapml.spec.ts. data/tiles/osmtile/2/1_1.mapml is now unused, kept as upstream data; mapSpan.css, the old fixture's stylesheet, is deleted (each layer now carries its own <map-style>). Port tests batch 2 (from MapML-OpenLayers test/map-span-subring.test.js): two more viewers, #styled (the western edge in a <map-span tabindex aria-label=\"West edge\" style=\"stroke: yellow; stroke-width: 4px\">) and #plain (in a bare <map-span>): the inline style strokes only that run yellow, the rest keeps the feature's style; a plain span draws as the closed polygon; the styled span is a stop named West edge after its feature's (Feature), the plain one adds none. Fixed MapML-MapLibre: a <map-span>'s style was ignored, and a span without a class was merged into the text runs (now each span is its own run, its style baked as style:line-color / style:line-width and put ahead of every rule)."
     },
     "core/metaDefault.test.js": {
       "status": "converted",
@@ -1679,6 +1679,36 @@
         }
       },
       "notes": "Each test loads its own page (D4): upstream's second test built on the inline layer the first left behind, so it now makes the layer inline itself. Fixed waits replaced by the <layer->'s whenReady() and polling; the missing await on the disabled assertion added. <layer-> is MapML.js's legacy name for <map-layer>: capability `layer-` (MapML.js only), so MapML-OpenLayers and MapML-MapLibre report the spec skipped; its <map-layer> twin, elements/map-layer/layer-src.test.js, is where they are checked. No port-specific tests covered it."
+    },
+    "elements/map-a/map-a-api.test.js": {
+      "status": "converted",
+      "notes": "No upstream original (port tests batch 2): moved in from MapML-MapLibre tests/map-a.spec.ts (attribute reflection), for CONTRACT.md 'Anchor elements: <map-a>'. <map-a> is defined and upgraded; href, target and type read their attributes ('' when absent) and set them; inplace is a boolean, setting a bare attribute or removing it. Added: changing a <map-a>'s href changes where its feature's link goes (the link preview, then Enter adds that layer). Runs in OSMTILE and CBMTILE (D3) on new fixtures map-a-api.html / map-a-apiCBMTILE.html. Fixed MapML.js: src/map-a.js was never imported (its define() named an undefined class), so <map-a> had no properties; its href setter recursed, its inplace setter wrote 'inpalce' and its getter returned the attribute's value. It is now registered by mapml-viewer.js with the setters fixed (decision: fix and register).",
+      "results": {
+        "MapML.js": {
+          "passed": 6,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@0977d6a",
+          "date": "2026-12-05"
+        },
+        "MapML-OpenLayers": {
+          "passed": 6,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@00398ed",
+          "date": "2026-12-05"
+        },
+        "MapML-MapLibre": {
+          "passed": 6,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@7121e8d",
+          "date": "2026-12-05"
+        }
+      }
     },
     "elements/map-a/map-a-inline-or-remote-templated.test.js": {
       "status": "converted",
@@ -2683,27 +2713,27 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@f7f4a71",
-          "date": "2026-12-04"
+          "build": "cross-port-tests@0977d6a",
+          "date": "2026-12-05"
         },
         "MapML-OpenLayers": {
           "passed": 23,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@d71bf01",
-          "date": "2026-12-04"
+          "build": "cross-port-tests@00398ed",
+          "date": "2026-12-05"
         },
         "MapML-MapLibre": {
           "passed": 23,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@7e41d24",
-          "date": "2026-12-04"
+          "build": "cross-port-tests@7121e8d",
+          "date": "2026-12-05"
         }
       },
-      "notes": "Upstream ran the shared isVisible and zoomLimit suites (commented out here until the zoom buttons had data-testids) and extentProperty, and read Leaflet's SVG, in persistent contexts. Now every test loads its own page (D4), in the shared layers/general suites too (isVisible, zoomLimit and extentProperty rewritten, with a new general/open.js; staticTileLayer, templatedFeatures, templatedImageLayer and templatedTileLayer still call them, their isVisible/zoomLimit calls commented out until their own conversion). isVisible and zoomLimit replay upstream's clicks of the zoom buttons (data-testid), each test the clicks that lead to its state, waiting for each zoom. isVisible checks the layer is disabled and the layer control shows it with a disabled checkbox and an italic name (now said in CONTRACT.md 'Link elements'); zoomLimit judges the zoom buttons disabled natively or by aria-disabled (new CONTRACT.md 'Zoom limits'). extentProperty reads the fixture's first viewer, as upstream's selectors did. Upstream's 52 SVG paths of the remote layer: its 52 <map-feature>s are in its shadow root, and the map changes when it is unchecked. The `d` of the tilematrix, pcrs, tcrs and inline features' paths: each feature is styled in a colour nothing else has, with the other layers unchecked and the controls off, and where that colour is painted must be within 3px of upstream's path (all three paint within 1px). The inline feature's missing leaflet-interactive class: the pointer goes through it to a feature with a popup added beneath it, whose tooltip and popup it gets, and it gets no click (new in CONTRACT.md 'Feature elements'). Fixture: the four features carry a class naming their coordinate system, or inline, for the colours. Stays in CBMTILE (@CBMTILE): its coordinates and extents are CBMTILE's. Fixed MapML-OpenLayers: a feature without <map-properties> or a link took the pointer (its caption showed as the tooltip, it got the click, and the feature beneath opened no popup). Fixed MapML-MapLibre: such a feature got the click; and when a layer change narrowed the map's zoom range around the current zoom, the zoom button at the new limit stayed enabled, doing nothing, until the map moved. Checked: without the fixes the inline test fails on both, and the two zoom-out zoomLimit tests on MapML-MapLibre. Left to staticTileLayer: its extentProperty test fails on MapML-OpenLayers with the old suite as with the new (pcrs differing in the last digits). Superseded MapML-MapLibre tests/map-feature.spec.ts 'clicking a feature without <map-properties> does not open a content popup' (removed). Later added (port tests batch 1): hovering a feature shows its caption as a tooltip, gone once the pointer leaves the feature; unchecking a layer of inline features stops drawing them and not another layer's (by pixels); a feature's popup closes when its layer is unchecked or removed; a layer whose only zoom range is its feature's min and max is disabled outside it (attribute and layer-control checkbox). From MapML-OpenLayers test/feature-interaction.test.js and test/feature.test.js, and MapML-MapLibre tests/map-feature.spec.ts. Fixed MapML-OpenLayers: a feature's popup stayed open once its layer was unchecked or removed (observed in a probe page on featureLayer.html: the Arizona features were gone and their popup still showed); map-layer now closes it (FeatureInteraction.closePopupIn) when unchecked and in _onRemove. CONTRACT.md gained the hover tooltip (\"Feature elements\") and the popup closing with its layer (\"Feature popups\"). Also (port tests batch 1, FINISHING 1d, decided with the user: bring MapML-MapLibre to MapML.js): hovering a feature without a caption shows \"Feature\"; clicking a feature leaves its tooltip shown with the popup; a feature without <map-properties> or a link is not a focus stop. Fixed MapML-OpenLayers and MapML-MapLibre: such a feature was a focus stop (and listed by the feature index overlay) — observed with this spec against builds without the fix, Inert found by role on both; their FeatureIndex/FeatureFocusIndex now skip it (MapML.js geometry.js updateInteraction indexes onEachFeature || link). Fixed MapML-MapLibre: an uncaptioned feature showed no hover tooltip, a captioned one without properties or link did, and the tooltip hid once the pointer opened the popup (observed in a probe on featureLayer.html: MapML.js and MapML-OpenLayers keep \"Accessible Square\" shown after the click, MapML-MapLibre showed none); the hover pick now takes the topmost interactive feature, names it its caption or dfFeatureCaption, and the click re-shows it. Its shared isVisible suite (layers/general/isVisible.js, also run by staticTileLayer, templatedTileLayer, templatedImageLayer and templatedFeatures) now also checks that the layer's opacity slider is disabled out of range and enabled in it, from MapML-OpenLayers test/helpers/isVisible.js."
+      "notes": "Upstream ran the shared isVisible and zoomLimit suites (commented out here until the zoom buttons had data-testids) and extentProperty, and read Leaflet's SVG, in persistent contexts. Now every test loads its own page (D4), in the shared layers/general suites too (isVisible, zoomLimit and extentProperty rewritten, with a new general/open.js; staticTileLayer, templatedFeatures, templatedImageLayer and templatedTileLayer still call them, their isVisible/zoomLimit calls commented out until their own conversion). isVisible and zoomLimit replay upstream's clicks of the zoom buttons (data-testid), each test the clicks that lead to its state, waiting for each zoom. isVisible checks the layer is disabled and the layer control shows it with a disabled checkbox and an italic name (now said in CONTRACT.md 'Link elements'); zoomLimit judges the zoom buttons disabled natively or by aria-disabled (new CONTRACT.md 'Zoom limits'). extentProperty reads the fixture's first viewer, as upstream's selectors did. Upstream's 52 SVG paths of the remote layer: its 52 <map-feature>s are in its shadow root, and the map changes when it is unchecked. The `d` of the tilematrix, pcrs, tcrs and inline features' paths: each feature is styled in a colour nothing else has, with the other layers unchecked and the controls off, and where that colour is painted must be within 3px of upstream's path (all three paint within 1px). The inline feature's missing leaflet-interactive class: the pointer goes through it to a feature with a popup added beneath it, whose tooltip and popup it gets, and it gets no click (new in CONTRACT.md 'Feature elements'). Fixture: the four features carry a class naming their coordinate system, or inline, for the colours. Stays in CBMTILE (@CBMTILE): its coordinates and extents are CBMTILE's. Fixed MapML-OpenLayers: a feature without <map-properties> or a link took the pointer (its caption showed as the tooltip, it got the click, and the feature beneath opened no popup). Fixed MapML-MapLibre: such a feature got the click; and when a layer change narrowed the map's zoom range around the current zoom, the zoom button at the new limit stayed enabled, doing nothing, until the map moved. Checked: without the fixes the inline test fails on both, and the two zoom-out zoomLimit tests on MapML-MapLibre. Left to staticTileLayer: its extentProperty test fails on MapML-OpenLayers with the old suite as with the new (pcrs differing in the last digits). Superseded MapML-MapLibre tests/map-feature.spec.ts 'clicking a feature without <map-properties> does not open a content popup' (removed). Later added (port tests batch 1): hovering a feature shows its caption as a tooltip, gone once the pointer leaves the feature; unchecking a layer of inline features stops drawing them and not another layer's (by pixels); a feature's popup closes when its layer is unchecked or removed; a layer whose only zoom range is its feature's min and max is disabled outside it (attribute and layer-control checkbox). From MapML-OpenLayers test/feature-interaction.test.js and test/feature.test.js, and MapML-MapLibre tests/map-feature.spec.ts. Fixed MapML-OpenLayers: a feature's popup stayed open once its layer was unchecked or removed (observed in a probe page on featureLayer.html: the Arizona features were gone and their popup still showed); map-layer now closes it (FeatureInteraction.closePopupIn) when unchecked and in _onRemove. CONTRACT.md gained the hover tooltip (\"Feature elements\") and the popup closing with its layer (\"Feature popups\"). Also (port tests batch 1, FINISHING 1d, decided with the user: bring MapML-MapLibre to MapML.js): hovering a feature without a caption shows \"Feature\"; clicking a feature leaves its tooltip shown with the popup; a feature without <map-properties> or a link is a focus stop, neither a button nor a link (corrected in port tests batch 2: batch 1 said it was no stop, which MapML.js passed only because the test looked stops up by role; MapML.js indexes every feature, geometry.js updateInteraction with onEachFeature always set, giving an inert feature's <g> no role, and both ports were brought back to that, with role=group). Fixed MapML-OpenLayers and MapML-MapLibre: such a feature was a focus stop (and listed by the feature index overlay) — observed with this spec against builds without the fix, Inert found by role on both; their FeatureIndex/FeatureFocusIndex now skip it (MapML.js geometry.js updateInteraction indexes onEachFeature || link). Fixed MapML-MapLibre: an uncaptioned feature showed no hover tooltip, a captioned one without properties or link did, and the tooltip hid once the pointer opened the popup (observed in a probe on featureLayer.html: MapML.js and MapML-OpenLayers keep \"Accessible Square\" shown after the click, MapML-MapLibre showed none); the hover pick now takes the topmost interactive feature, names it its caption or dfFeatureCaption, and the click re-shows it. Its shared isVisible suite (layers/general/isVisible.js, also run by staticTileLayer, templatedTileLayer, templatedImageLayer and templatedFeatures) now also checks that the layer's opacity slider is disabled out of range and enabled in it, from MapML-OpenLayers test/helpers/isVisible.js."
     },
     "layers/layerControl.test.js": {
       "status": "converted",
@@ -4202,12 +4232,14 @@
         "supersededBy": "elements/map-a/map-a-inline-or-remote-templated.test.js"
       },
       "test/map-a-subring.test.js": {
-        "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/features.txt): 5 partly. Verdict: Move then delete."
+        "status": "deleted",
+        "supersededBy": "core/featureLinks.test.js",
+        "notes": "Deleted with its fixture test/fixtures/map-a-subring.html (port tests batch 2, docs/triage/features.txt). Moved into core/featureLinks.test.js: a sub-part's stop is a link named by its aria-label; following the sub-point's link zooms to the layer it adds and leaves its feature's popup closed; a linked run inside a linked feature is its own stop, previews and follows its own link on hover, click and Enter (on a line: MapML.js gives a polygon's linked run no stroke, so the pointer can't reach it)."
       },
       "test/map-a.test.js": {
-        "status": "pending",
-        "notes": "Its pan link (#z,lon,lat) test and the window-opening and no-popup checks of its text/html _blank test were deleted: superseded by core/linkTypes.test.js. Its hover preview test was deleted: superseded by elements/map-a/map-a-inline-or-remote-templated.test.js. Its visited check remains as its own test, with the element test. Its 'Util._handleLink ignores an unsafe javascript: URL' test was deleted: superseded by elements/map-link/map-link-security.test.js, which follows such links. Triage 2026-12-04 (docs/triage/features.txt): 1 superseded, 1 uncovered. Verdict: Move then delete."
+        "status": "deleted",
+        "supersededBy": "core/featureLinks.test.js",
+        "notes": "Deleted with its fixture test/fixtures/map-a.html (port tests batch 2, docs/triage/features.txt). Its visited check moved into core/featureLinks.test.js as 'A link is drawn in the link colour, and in the visited colour once followed' (CONTRACT.md 'Link colours'), judged by pixels against squares styled in MapML.js's link colours; its rendering check was superseded by elements/map-a/map-a-inline-or-remote-templated.test.js and core/linkTypes.test.js."
       },
       "test/map-area.test.js": {
         "status": "pending",
@@ -4248,8 +4280,9 @@
         "notes": "Deleted (batch 0 of docs/FINISHING.md), with its fixtures test/fixtures/map-link-stylesheet.html and feature-style.css: core/styleParsing.test.js judges a <map-link rel=stylesheet> styling features by pixels, and elements/map-link/map-link-disabled.test.js its removal."
       },
       "test/map-span-subring.test.js": {
-        "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/features.txt): 1 partly, 1 superseded, 2 uncovered. Verdict: Move then delete. Port tests batch 1 changed 'a plain map-span is neither restyled nor a focus stop': its feature, with neither <map-properties> nor a link, is no longer a stop (CONTRACT.md 'Feature focus stops')."
+        "status": "deleted",
+        "supersededBy": "core/mapSpan.test.js",
+        "notes": "Deleted with its fixture test/fixtures/map-span-subring.html (port tests batch 2, docs/triage/features.txt). Moved into core/mapSpan.test.js: a <map-span>'s inline style draws its run (yellow, judged by pixels), a <map-span tabindex> is a stop named by its aria-label beside its feature's, and a plain one draws like the rest of the outline and adds no stop. Its default-style row was superseded by the spec's outline tests."
       },
       "test/map-style-media.test.js": {
         "status": "deleted",
@@ -4489,8 +4522,8 @@
         "supersededBy": "mapml-viewer/locateButton.test.js"
       },
       "tests/map-a.spec.ts": {
-        "status": "pending",
-        "notes": "Its link target tests (pan-only, text/html _blank and _top, and MapML _blank, _parent and _self) were deleted: superseded by core/linkTypes.test.js. What remains: attribute reflection, the GeoJSON link properties (renderer internals), Enter on a non-linked feature, and the sub-part link tests (core/featureLinks.test.js covers their behaviour, except that its sub-part stops aren't asserted to be role=link, which MapML.js's aren't). Triage 2026-12-04 (docs/triage/features.txt): 1 uncovered, 1 kept, 2 superseded, 2 partly. Verdict: Split: keep L113, move L54/L253/L296 (then delete them, L176 and L270)"
+        "status": "kept",
+        "notes": "Trimmed to 'emits linkHref / linkTarget / linkType into the aggregated GeoJSON source', which reads MapLibre's sources and style layers (renderer internals, D1). Port tests batch 2 (docs/triage/features.txt) moved the rest: attribute reflection into the new elements/map-a/map-a-api.test.js (CONTRACT.md 'Anchor elements: <map-a>'), sub-part stop names and roles and the zoom to the layer a sub-part link adds into core/featureLinks.test.js; Enter on a non-linked feature (core/popupTabNavigation, core/mapFeature) and on an inplace sub-part (core/featureLinks) were superseded. Earlier batches had moved its link target tests to core/linkTypes.test.js."
       },
       "tests/map-area.spec.ts": {
         "status": "pending",
@@ -4521,7 +4554,7 @@
       },
       "tests/map-feature.spec.ts": {
         "status": "kept",
-        "notes": "Trimmed to 'inline features register a per-layer GeoJSON source + fill/line/circle sub-layers', which reads MapLibre's sources and style layers (renderer internals, D1). Port tests batch 1 (docs/triage/maplibre-feature.txt) moved the rest: markup taking no room, an edited feature redrawn and min/max zoom to elements/map-feature/map-feature-rendering; an unchecked layer not drawn, the tooltip going on mouse-out and popups closing with their layer to layers/featureLayer; ArrowRight/ArrowLeft, Escape to the map, unchecked layers' stops and the focus indicator to core/featureNavigation; Space, the one-row navigation bar and no tooltip with a keyboard-opened popup to core/popupTabNavigation; the superseded rows were deleted. Its four port-only divergences were settled toward MapML.js (FINISHING 1d) and are tested the other way: an uncaptioned feature's hover tooltip reads 'Feature', the tooltip stays with a pointer-opened popup, and a feature without <map-properties> or a link is no stop (layers/featureLayer), and Escape in a popup the pointer opened focuses the feature (core/popupTabNavigation). Earlier batches had moved its popup, extent and removal tests."
+        "notes": "Trimmed to 'inline features register a per-layer GeoJSON source + fill/line/circle sub-layers', which reads MapLibre's sources and style layers (renderer internals, D1). Port tests batch 1 (docs/triage/maplibre-feature.txt) moved the rest: markup taking no room, an edited feature redrawn and min/max zoom to elements/map-feature/map-feature-rendering; an unchecked layer not drawn, the tooltip going on mouse-out and popups closing with their layer to layers/featureLayer; ArrowRight/ArrowLeft, Escape to the map, unchecked layers' stops and the focus indicator to core/featureNavigation; Space, the one-row navigation bar and no tooltip with a keyboard-opened popup to core/popupTabNavigation; the superseded rows were deleted. Its four port-only divergences were settled toward MapML.js (FINISHING 1d) and are tested the other way: an uncaptioned feature's hover tooltip reads 'Feature', the tooltip stays with a pointer-opened popup, (layers/featureLayer), and Escape in a popup the pointer opened focuses the feature (core/popupTabNavigation). Earlier batches had moved its popup, extent and removal tests. Port tests batch 2 found batch 1 had misread MapML.js on stops: MapML.js makes every feature a stop (geometry.js updateInteraction, onEachFeature always set), so a feature without <map-properties> or a link is a stop again, neither a button nor a link (layers/featureLayer)."
       },
       "tests/map-layer-media.spec.ts": {
         "status": "deleted",

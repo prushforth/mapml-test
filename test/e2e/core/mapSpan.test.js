@@ -9,7 +9,7 @@
 // Now the behaviours are judged by what the viewers paint (D5), on
 // mapSpan.html (WGS84, upstream's projection for the first test) and
 // mapSpanOSMTILE.html (OSMTILE, the second's). Each has a pair of tiled
-// viewers and five inline ones that show the same view, differing only in
+// viewers and seven inline ones that show the same view, differing only in
 // their markup, so their captures can be compared:
 //
 // - A <map-span> in a polygon's coordinates is drawn on its own, so a
@@ -19,6 +19,10 @@
 //   rest of its boundary.
 // - Whitespace around a <map-span> (pretty-printed markup) doesn't change
 //   what is drawn (MapML.js#559: it turned the outline into a point marker).
+// - A <map-span> takes its attributes as MapML.js's path for it does: an
+//   inline style draws its run alone, a tabindex makes it a focus stop named
+//   by its aria-label; a plain one draws like the rest of the outline and is
+//   no stop (moved from MapML-OpenLayers test/map-span-subring.test.js).
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
 import {
@@ -44,6 +48,7 @@ const SAME = 2;
 // within TOLERANCE of it (the middle of a stroke, not its antialiased rim).
 const RED = [255, 0, 0];
 const BLUE = [0, 0, 255];
+const YELLOW = [255, 255, 0];
 const TOLERANCE = 64;
 // How far (CSS px) from a tile boundary a tile-clip edge's stroke paints:
 // half its 2px width, plus antialiasing.
@@ -80,7 +85,7 @@ async function distanceFromTileBoundary(page, selector) {
 for (const [projection, file] of Object.entries(PROJECTIONS)) {
   test.describe(`<map-span> (${projection})`, { tag: `@${projection}` }, () => {
     requires(test, projection);
-    // Seven viewers, two of them drawing tile documents: on a busy machine
+    // Nine viewers, two of them drawing tile documents: on a busy machine
     // the page takes far longer than usual to settle.
     test.slow();
 
@@ -166,6 +171,62 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
         (await differingPixels(page, compact, closed, SAME)).length,
         'pixels differing from the closed polygon'
       ).toBeGreaterThan(0);
+    });
+    test('A <map-span> with an inline style draws its run in that style', async ({
+      page
+    }) => {
+      // #styled's western edge is stroked yellow, and nothing else is...
+      const styled = await settledMapPixels(page, '#styled', SIZE);
+      const yellow = await pixelsOfColour(page, styled, YELLOW, TOLERANCE);
+      expect(yellow.length, 'yellow pixels').toBeGreaterThan(0);
+      expect(
+        yellow.filter(([x]) => x > SIZE / 3).length,
+        'yellow pixels away from the western edge'
+      ).toBe(0);
+      // ...while the rest of the outline keeps the feature's style.
+      expect(
+        (await pixelsOfColour(page, styled, BLUE, TOLERANCE)).length,
+        'blue pixels'
+      ).toBeGreaterThan(0);
+    });
+
+    test('A plain <map-span> draws like the rest of its outline', async ({
+      page
+    }) => {
+      const plain = await settledMapPixels(page, '#plain', SIZE);
+      const closed = await settledMapPixels(page, '#closed', SIZE);
+      expect(
+        (await differingPixels(page, plain, closed, SAME)).length,
+        'pixels differing from the closed polygon'
+      ).toBe(0);
+    });
+
+    // MapML.js puts a sub-part with a tabindex in the feature index, beside
+    // its feature (geometry.js updateInteraction), and names its path by the
+    // sub-part's aria-label (featureRenderer.js _createPath).
+    test('A <map-span> with a tabindex is a focus stop named by its aria-label', async ({
+      page
+    }) => {
+      // Click an empty part of the map, which focuses it, Tab onto the stop
+      // nearest the centre (the feature's), then ArrowDown `n` times: the
+      // name of the element with focus.
+      const stopAfter = async (id, n) => {
+        await page
+          .locator(id)
+          .click({ position: { x: 150, y: 280 }, force: true });
+        await page.keyboard.press('Tab');
+        for (let i = 0; i < n; i++) await page.keyboard.press('ArrowDown');
+        return page.evaluate(() => {
+          let el = document.activeElement;
+          while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+          return el.getAttribute('aria-label');
+        });
+      };
+      expect(await stopAfter('#styled', 0)).toBe('Feature');
+      expect(await stopAfter('#styled', 1)).toBe('West edge');
+      // a plain span is no stop: the feature's is the only one
+      expect(await stopAfter('#plain', 0)).toBe('Feature');
+      expect(await stopAfter('#plain', 1)).toBe('Feature');
     });
   });
 }

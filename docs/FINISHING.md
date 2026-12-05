@@ -53,9 +53,19 @@ best after open issue 2 (section 3) is decided.
       MapML-OpenLayers left a popup open when its layer was unchecked or
       removed; both ports made features without properties or a link focus
       stops.
-- [ ] **2. Links, sub-parts, spans.** Into core/featureLinks,
+- [x] **2. Links, sub-parts, spans.** Into core/featureLinks,
       elements/map-a/\*, core/mapSpan. OL `map-a`, `map-a-subring`,
-      `map-span-subring`; MapLibre `map-a`.
+      `map-span-subring`; MapLibre `map-a`. New elements/map-a/map-a-api;
+      MapLibre `map-a` is kept, trimmed to its GeoJSON-source test.
+      Decided, and recorded in CONTRACT.md: MapML.js's link colours
+      (`#0000EE`, `#6c00a2` once followed), the `<map-a>` element API
+      (MapML.js's `map-a.js` registered and fixed), and `role="link"` on
+      linked sub-part stops (MapML.js gains it). Found on the way: batch 1
+      had misread MapML.js, which makes every feature a focus stop, so a
+      feature with neither properties nor a link is a stop again in both
+      ports (neither a button nor a link). Fixed: MapML.js (a link followed
+      by the keyboard wasn't drawn visited), both ports (link colours),
+      MapML-MapLibre (a `<map-span>`'s inline `style`).
 - [ ] **3. Keyboard, crosshair, map focus ring.** Into core/reticle,
       core/kbdAttribution, new core/mapFocusRing. OL `keyboard`; MapLibre
       `crosshair`.
@@ -131,9 +141,10 @@ test as the port's own (`kept`, with the reason).
       (MapML.js shows "Feature"); the hover tooltip hides while a popup is
       open; a feature with neither properties nor a link is a focus stop;
       Escape after a mouse-opened popup focuses the map, not the feature.
-      Settled in batch 1: MapML-MapLibre brought to MapML.js (and
-      MapML-OpenLayers, which also made such features stops), tested in
-      layers/featureLayer and core/popupTabNavigation.
+      Settled in batch 1: MapML-MapLibre brought to MapML.js, tested in
+      layers/featureLayer and core/popupTabNavigation. (Batch 1 also took
+      such features' stops away in both ports; batch 2 found MapML.js makes
+      every feature a stop, and put them back.)
 - [ ] MapML-OpenLayers draws a `rel=features` response's tiles under all its
       features, whatever their order (`templated-tiles.test.js` L46);
       MapML.js and CONTRACT.md "Drawing order" use DOM order.
