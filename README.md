@@ -63,6 +63,25 @@ node scripts/run.mjs all --converted -- test/e2e/api/locateApi.test.js
 
 It lists the specs it picked before running them.
 
+### Running one projection
+
+Most specs run their tests twice, in CBMTILE and again in OSMTILE (see
+[docs/PLAN.md](docs/PLAN.md), D3). `--one-projection` is a quicker, less
+thorough run: in the spec files that have tests in both, it runs only one
+projection's (CBMTILE by default), so every file still runs, and specs that
+are about one projection run as usual. It takes about 1100 of the 1879 tests.
+Like any filtered run, it doesn't update `porting.json`.
+
+```bash
+node scripts/run.mjs all --one-projection           # CBMTILE where both
+node scripts/run.mjs ol --no-copy --one-projection=OSMTILE
+node scripts/run.mjs all --one-projection -- test/e2e/core
+```
+
+It works by listing the tests first and passing Playwright a
+`--grep-invert` for the other projection's tags in those files (combined
+with any `--grep-invert` of your own).
+
 For each implementation, [scripts/run.mjs](scripts/run.mjs):
 
 1. builds it in its sibling checkout,

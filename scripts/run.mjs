@@ -14,11 +14,17 @@
 //                  committed. Any spec files after -- are run as well.
 //   --siblings DIR Where the sibling checkouts live (default: this repo's
 //                  parent; or set MAPML_SIBLINGS).
+//   --one-projection[=CBMTILE|OSMTILE]
+//                  Quicker, less thorough: in spec files that run in both
+//                  CBMTILE and OSMTILE, run only the given projection's tests
+//                  (default CBMTILE); every file still runs. Like any filtered
+//                  run, it doesn't update porting.json.
 //
 // Examples:
 //   node scripts/run.mjs ol -- test/e2e/core/mapElement.test.js
 //   node scripts/run.mjs all --no-build -- --workers=2
 //   node scripts/run.mjs all --converted
+//   node scripts/run.mjs all --no-copy --one-projection=OSMTILE
 //   node scripts/run.mjs maplibre --build-only
 import { spawnSync } from 'node:child_process';
 import {
@@ -35,6 +41,7 @@ import { IMPLEMENTATIONS, findImpl, siblingDir } from '../implementations.js';
 import { updateStatus } from '../tools/status.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const OTHER_PROJECTION = { CBMTILE: 'OSMTILE', OSMTILE: 'CBMTILE' };
 
 function parseArgs(argv) {
   const dashdash = argv.indexOf('--');
@@ -45,6 +52,7 @@ function parseArgs(argv) {
     copy: true,
     test: true,
     converted: false,
+    oneProjection: null,
     siblings: process.env.MAPML_SIBLINGS || resolve(ROOT, '..'),
     playwrightArgs: dashdash === -1 ? [] : argv.slice(dashdash + 1)
   };
@@ -54,6 +62,12 @@ function parseArgs(argv) {
     else if (a === '--no-copy') opts.build = opts.copy = false;
     else if (a === '--build-only') opts.test = false;
     else if (a === '--converted') opts.converted = true;
+    else if (a === '--one-projection' || a.startsWith('--one-projection=')) {
+      opts.oneProjection = a.split('=')[1] ?? 'CBMTILE';
+      if (!(opts.oneProjection in OTHER_PROJECTION)) {
+        usage(1, `--one-projection: expected CBMTILE or OSMTILE`);
+      }
+    }
     else if (a === '--siblings') opts.siblings = resolve(own[++i]);
     else if (a === '-h' || a === '--help') usage(0);
     else if (a.startsWith('-')) usage(1, `Unknown option ${a}`);
@@ -80,7 +94,8 @@ function usage(code, msg) {
 }
 
 function run(cmd, args, { cwd, env } = {}) {
-  console.log(`\n$ ${[cmd, ...args].join(' ')}${cwd ? `   (in ${cwd})` : ''}`);
+  const shown = args.map((x) => (x.length > 120 ? `${x.slice(0, 117)}...` : x));
+  console.log(`\n$ ${[cmd, ...shown].join(' ')}${cwd ? `   (in ${cwd})` : ''}`);
   const r = spawnSync(cmd, args, {
     cwd,
     env: { ...process.env, ...env },
@@ -109,6 +124,63 @@ function convertedSpecs() {
     throw new Error('--converted: no spec is marked converted at HEAD.');
   }
   return specs;
+}
+
+// The Playwright args for --one-projection: `args` with a --grep-invert that
+// leaves out the other projection's tests in the spec files that have tests
+// tagged with both (Playwright matches --grep-invert against the test file's
+// path, its titles and its tags). Which those are is read from a --list run.
+function oneProjectionArgs(impl, keep, args) {
+  const drop = OTHER_PROJECTION[keep];
+  const listFile = join(ROOT, 'reports', `${impl.name}.list.json`);
+  mkdirSync(dirname(listFile), { recursive: true });
+  const listArgs = args.filter(
+    (a, i) => !a.startsWith('--reporter') && args[i - 1] !== '--reporter'
+  );
+  const r = spawnSync(
+    'npx',
+    ['playwright', 'test', '--list', '--reporter=json', ...listArgs],
+    {
+      cwd: ROOT,
+      env: {
+        ...process.env,
+        MAPML_IMPL: impl.name,
+        PLAYWRIGHT_JSON_OUTPUT_FILE: listFile
+      },
+      encoding: 'utf8'
+    }
+  );
+  if (r.status !== 0 || !existsSync(listFile)) {
+    throw new Error(`--one-projection: listing the tests failed.\n${r.stderr}`);
+  }
+  const tags = (suite, out = new Set()) => {
+    for (const spec of suite.specs ?? []) spec.tags.forEach((t) => out.add(t));
+    for (const child of suite.suites ?? []) tags(child, out);
+    return out;
+  };
+  const files = JSON.parse(readFileSync(listFile, 'utf8'))
+    .suites.filter((file) => {
+      const t = tags(file);
+      return t.has(keep) && t.has(drop);
+    })
+    .map((file) => file.title);
+  rmSync(listFile, { force: true });
+  console.log(
+    `--one-projection: ${files.length} spec files run in ${keep} only.`
+  );
+  if (!files.length) return args;
+  const escape = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  let invert = `(?:^|\\s)(?:${files.map(escape).join('|')})\\s.*@${drop}(?:\\s|$)`;
+  // An invert of the caller's own is kept: a test either one matches is out.
+  const rest = [];
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a === '--grep-invert') invert = `(?:${args[++i]})|${invert}`;
+    else if (a.startsWith('--grep-invert=')) {
+      invert = `(?:${a.slice('--grep-invert='.length)})|${invert}`;
+    } else rest.push(a);
+  }
+  return [...rest, '--grep-invert', invert];
 }
 
 function build(impl, src) {
@@ -184,12 +256,14 @@ if (opts.converted) {
 }
 // Only a run of whole files may update porting.json: a filtered run's counts
 // would overwrite a file's full results with a subset.
-const filtered = opts.playwrightArgs.some(
-  (a) =>
-    /^(-g|--grep|--grep-invert|--last-failed|--only-changed|--repeat-each|--shard)\b/.test(
-      a
-    ) || /\.test\.js:\d+/.test(a)
-);
+const filtered =
+  opts.oneProjection !== null ||
+  opts.playwrightArgs.some(
+    (a) =>
+      /^(-g|--grep|--grep-invert|--last-failed|--only-changed|--repeat-each|--shard)\b/.test(
+        a
+      ) || /\.test\.js:\d+/.test(a)
+  );
 const results = {};
 let worst = 0;
 
@@ -208,9 +282,12 @@ for (const impl of opts.impls) {
         );
       }
       rmSync(join(ROOT, 'reports', `${impl.name}.json`), { force: true });
+      const args = opts.oneProjection
+        ? oneProjectionArgs(impl, opts.oneProjection, opts.playwrightArgs)
+        : opts.playwrightArgs;
       const status = run(
         'npx',
-        ['playwright', 'test', ...opts.playwrightArgs],
+        ['playwright', 'test', ...args],
         {
           cwd: ROOT,
           env: { MAPML_IMPL: impl.name }
