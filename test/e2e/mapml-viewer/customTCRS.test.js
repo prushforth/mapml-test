@@ -33,9 +33,9 @@
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
 import {
+  boxOfColour,
   differingPixels,
   mapPixels,
-  pixelsOfColour,
   settledMapPixels,
   trackRequests
 } from '../../helpers/render.js';
@@ -233,8 +233,11 @@ test.describe(
           const capture = await mapPixels(page, MAP2, SIZE2);
           const out = {};
           for (const [name, { colour, box }] of Object.entries(FEATURES)) {
-            const painted = boxOf(
-              await pixelsOfColour(page, capture, colour, COLOUR_TOLERANCE)
+            const painted = await boxOfColour(
+              page,
+              capture,
+              colour,
+              COLOUR_TOLERANCE
             );
             out[name] =
               painted && isNear(painted, box) ? 'as upstream' : painted;

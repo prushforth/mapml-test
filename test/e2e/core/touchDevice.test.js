@@ -107,6 +107,10 @@ test.describe('Touch devices', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('layerContextMenu.html', { waitUntil: 'networkidle' });
     await page.waitForLoadState('load');
+    // The remote layer can still be loading after networkidle on a slow
+    // machine; once it is ready, the layer control rebuilds its list,
+    // replacing the elements a test may have just found.
+    await viewer(page).evaluate((v) => v.whenLayersReady());
   });
 
   test("A tap opens the layer control with its layers' settings closed, and a tap on the map closes it", async ({

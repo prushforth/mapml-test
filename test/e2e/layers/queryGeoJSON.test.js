@@ -40,6 +40,7 @@
 // EPSG:3978 (CBMTILE's pcrs) as its `crs` member says, is in Vermont.
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
+import { clickWhenStill } from '../../helpers/viewer.js';
 import { trackRequests } from '../../helpers/render.js';
 
 const QUERIES = /\/data\/query\/geojson/;
@@ -113,7 +114,9 @@ async function answerFirstLink(page, body) {
 }
 
 async function followZoomToHere(page, place) {
-  await dialog(page).getByRole('link', { name: 'Zoom to here' }).click();
+  await clickWhenStill(
+    dialog(page).getByRole('link', { name: 'Zoom to here' })
+  );
   await expect
     .poll(() =>
       viewer(page).evaluate((v) => ({
@@ -175,7 +178,7 @@ for (const [projection, { file, places }] of Object.entries(PROJECTIONS)) {
         await viewer(page).click({ position: CLICK });
         await expectResult(page, 1);
         for (let n = 2; n <= RESULTS.length; n++) {
-          await dialog(page).getByTitle('Next Feature').click();
+          await clickWhenStill(dialog(page).getByTitle('Next Feature'));
           await expectResult(page, n);
         }
 
@@ -197,7 +200,7 @@ for (const [projection, { file, places }] of Object.entries(PROJECTIONS)) {
           await viewer(page).click({ position: CLICK });
           await expectResult(page, 1);
           for (let n = 2; n <= i + 1; n++) {
-            await dialog(page).getByTitle('Next Feature').click();
+            await clickWhenStill(dialog(page).getByTitle('Next Feature'));
             await expectResult(page, n);
           }
           await followZoomToHere(page, place);

@@ -41,6 +41,7 @@
 // data/tiles/osmtile/us_map_query_osmtile.mapml.
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
+import { clickWhenStill } from '../../helpers/viewer.js';
 import {
   differingPixels,
   mapPixels,
@@ -174,7 +175,7 @@ async function expectResult(page, n) {
 // Page from the first result to result `n`.
 async function pageTo(page, n) {
   for (let i = 1; i < n; i++) {
-    await dialog(page).getByTitle('Next Feature').click();
+    await clickWhenStill(dialog(page).getByTitle('Next Feature'));
     await pointerOff(page);
     await expectResult(page, i + 1);
   }
@@ -285,7 +286,7 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
           const requests = trackRequests(page, QUERIES);
           await query(page);
           await expectResult(page, 1);
-          await dialog(page).getByTitle('Next Feature').click();
+          await clickWhenStill(dialog(page).getByTitle('Next Feature'));
           await expectResult(page, 2);
 
           // the popup stays where it was opened, off the map
@@ -373,7 +374,7 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
           await query(page);
           await pageTo(page, 2);
           await expectDrawn(page, blank, config.drawn[1]);
-          await dialog(page).getByTitle('Previous Feature').click();
+          await clickWhenStill(dialog(page).getByTitle('Previous Feature'));
           await pointerOff(page);
           await expectResult(page, 1);
           await expectDrawn(page, blank, config.drawn[0]);
@@ -384,10 +385,10 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
         test('Paging stops at the first and last feature', async ({ page }) => {
           await query(page);
           await expectResult(page, 1);
-          await dialog(page).getByTitle('Previous Feature').click();
+          await clickWhenStill(dialog(page).getByTitle('Previous Feature'));
           await expectResult(page, 1);
           await pageTo(page, RESULTS.length);
-          await dialog(page).getByTitle('Next Feature').click();
+          await clickWhenStill(dialog(page).getByTitle('Next Feature'));
           await expectResult(page, RESULTS.length);
         });
 
@@ -422,9 +423,9 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
             await query(page);
             await expectResult(page, 1);
             await pageTo(page, result);
-            await dialog(page)
-              .getByRole('link', { name: 'Zoom to here' })
-              .click();
+            await clickWhenStill(
+              dialog(page).getByRole('link', { name: 'Zoom to here' })
+            );
             // zoom to here link closes popup
             await expect(popups(page)).toHaveCount(0);
             await expect

@@ -111,3 +111,24 @@ export async function expectControls(page, expected, scope = page) {
     .poll(() => controlState(page, Object.keys(expected), scope))
     .toEqual(expected);
 }
+
+/**
+ * Click `target` once it has stopped moving (two reads of its box a beat
+ * apart agree). For what is in a popup: it opens while the map pans to fit
+ * it, and Playwright retries a click on a moving element, scrolling the map's
+ * overflow:hidden container to bring it into view; MapML.js (Leaflet) scrolls
+ * that container straight back, and on a slow machine the click then lands
+ * where the element was, missing it.
+ */
+export async function clickWhenStill(target, options) {
+  let previous = null;
+  await expect
+    .poll(async () => {
+      const box = JSON.stringify(await target.boundingBox());
+      const still = box !== 'null' && box === previous;
+      previous = box;
+      return still;
+    })
+    .toBe(true);
+  await target.click(options);
+}

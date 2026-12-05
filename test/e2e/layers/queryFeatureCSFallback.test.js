@@ -30,6 +30,7 @@
 // same features reprojected.
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
+import { clickWhenStill } from '../../helpers/viewer.js';
 import { trackRequests } from '../../helpers/render.js';
 
 const QUERIES = /\/data\/query-response-fallback-cs-/;
@@ -127,10 +128,12 @@ async function zoomToResult(page, n, place) {
   await viewer(page).click();
   await expectResult(page, 1);
   if (n > 1) {
-    await dialog(page).getByTitle('Next Feature').click();
+    await clickWhenStill(dialog(page).getByTitle('Next Feature'));
     await expectResult(page, n);
   }
-  await dialog(page).getByRole('link', { name: 'Zoom to here' }).click();
+  await clickWhenStill(
+    dialog(page).getByRole('link', { name: 'Zoom to here' })
+  );
   await expect
     .poll(() =>
       viewer(page).evaluate((v) => ({ lat: +v.lat, lon: +v.lon, zoom: +v.zoom }))
@@ -168,7 +171,7 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
 
         await viewer(page).click();
         await expectResult(page, 1);
-        await dialog(page).getByTitle('Next Feature').click();
+        await clickWhenStill(dialog(page).getByTitle('Next Feature'));
         await expectResult(page, 2);
 
         await expect(

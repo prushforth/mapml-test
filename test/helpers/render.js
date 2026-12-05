@@ -140,6 +140,16 @@ export function countPixelsOfColour(page, capture, colour, tolerance = 0) {
 }
 
 /**
+ * The box of the pixels pixelsOfColour would return, [[left, right], [top,
+ * bottom]] in CSS px, or null when there are none. Use it when the box is all
+ * that's needed, as inside a poll: it is computed in the page, so it's quick
+ * however much of a large capture is that colour.
+ */
+export function boxOfColour(page, capture, colour, tolerance = 0) {
+  return pixelPositions(page, [capture], { colour, tolerance, box: true });
+}
+
+/**
  * How many pixels of `blended` aren't `over` drawn at `alpha` on `under`
  * (alpha * over + (1 - alpha) * under), to within `tolerance` in every
  * channel: 0 when a layer drawn at opacity `alpha` blends as CSS opacity
@@ -187,10 +197,15 @@ export function countUnblendedPixels(
 
 // The positions of the pixels of captures[0] that differ from captures[1] by
 // more than `tolerance` in some channel, or, given a colour, that are within
-// `tolerance` of it in every channel; or, with `count`, how many there are.
-function pixelPositions(page, captures, { colour, tolerance, count = false }) {
+// `tolerance` of it in every channel; or, with `count`, how many there are;
+// or, with `box`, their [[left, right], [top, bottom]] (null if none).
+function pixelPositions(
+  page,
+  captures,
+  { colour, tolerance, count = false, box = false }
+) {
   return page.evaluate(
-    async ({ captures, colour, tolerance, count }) => {
+    async ({ captures, colour, tolerance, count, box }) => {
       const decode = async (b64) => {
         const blob = await (await fetch(`data:image/png;base64,${b64}`)).blob();
         const image = await createImageBitmap(blob);
@@ -216,6 +231,30 @@ function pixelPositions(page, captures, { colour, tolerance, count = false }) {
         for (let i = 0; i < first.data.length; i += 4) if (selected(i)) n++;
         return n;
       }
+      if (box) {
+        let [left, right, top, bottom] = [
+          Infinity,
+          -Infinity,
+          Infinity,
+          -Infinity
+        ];
+        for (let i = 0; i < first.data.length; i += 4) {
+          if (selected(i)) {
+            const p = i / 4;
+            const x = p % first.width;
+            const y = Math.floor(p / first.width);
+            left = Math.min(left, x);
+            right = Math.max(right, x);
+            top = Math.min(top, y);
+            bottom = Math.max(bottom, y);
+          }
+        }
+        if (left === Infinity) return null;
+        return [
+          [left / devicePixelRatio, right / devicePixelRatio],
+          [top / devicePixelRatio, bottom / devicePixelRatio]
+        ];
+      }
       const out = [];
       for (let i = 0; i < first.data.length; i += 4) {
         if (selected(i)) {
@@ -232,7 +271,8 @@ function pixelPositions(page, captures, { colour, tolerance, count = false }) {
       captures: captures.map((c) => c.toString('base64')),
       colour,
       tolerance,
-      count
+      count,
+      box
     }
   );
 }

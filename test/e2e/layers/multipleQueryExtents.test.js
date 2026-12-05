@@ -23,6 +23,7 @@
 // without one) is layers/queryLink's subject.
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
+import { clickWhenStill } from '../../helpers/viewer.js';
 import { trackRequests } from '../../helpers/render.js';
 
 const LAYER = 'Multiple Query Extents';
@@ -114,7 +115,7 @@ async function expectResult(page, n, total, text) {
 // them with Next Feature.
 async function expectResults(page, expected) {
   for (let i = 0; i < expected.length; i++) {
-    if (i > 0) await dialog(page).getByTitle('Next Feature').click();
+    if (i > 0) await clickWhenStill(dialog(page).getByTitle('Next Feature'));
     await expectResult(page, i + 1, expected.length, expected[i]);
   }
 }
@@ -149,10 +150,10 @@ for (const [projection, places] of Object.entries(PROJECTIONS)) {
         await query(page, places.overlap);
         await expectResult(page, 1, 12, RESULTS[0]);
         for (let i = 0; i < 6; i++) {
-          await dialog(page).getByTitle('Next Feature').click();
+          await clickWhenStill(dialog(page).getByTitle('Next Feature'));
         }
         await expectResult(page, 7, 12, 'Alabama');
-        await dialog(page).getByTitle('Previous Feature').click();
+        await clickWhenStill(dialog(page).getByTitle('Previous Feature'));
         await expectResult(page, 6, 12, 'No Geometry');
       });
 
