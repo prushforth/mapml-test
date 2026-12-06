@@ -1352,31 +1352,31 @@
     },
     "core/reticle.test.js": {
       "status": "converted",
-      "notes": "Upstream ran in one headed persistent context (slowMo 500) where each test started from the focus and map position the previous one left, slept after each arrow key, and read the crosshair's computed display through Leaflet's DOM (div > div.mapml-crosshair). Now each test loads its own page (D4) and does what it needs to get there, waiting for each move; upstream's scenario runs in CBMTILE (@CBMTILE, upstream's fixture) and again in OSMTILE (D3) on a new counterpart, reticleOSMTILE.html (a queryable Fire layer drawn from the local OSMTILE tiles, a feature with a popup around Arizona, the unchecked states). The Fire layer's remote WMS tiles and query are aborted; no test needs them. The crosshair is read through the contract (CONTRACT.md, new 'Query crosshair' section, MapML.js's Crosshair.js semantics) and judged by visibility. The assertions are upstream's. Added (moved in from MapML-MapLibre tests/crosshair.spec.ts): the crosshair marks the map centre (in place of its check that the crosshair is mounted beside the canvas), unchecking and re-checking the query extent rather than its layer, and a mouse press on the map hiding it. MapML-OpenLayers had no crosshair: Crosshair.js ported from MapML.js (src/mapml/layers/Crosshair.js, crosshair.css.js), in the OL viewport, following keydown/keyup/pointerdown and popup opening on the viewer, the layer tree's changes, mapml:layerschanged and moveend, and the viewer's :focus-within in place of MapML.js's .leaflet-container:not(:focus-within) rule (a web-map's focus rests on the <map>, outside the shadow host). Checked by hand on <map is=\"web-map\"> in all three (Tab in shows it, Tab to a feature hides it, Shift+Tab back shows it). Added: focus the map gains other than by a mouse press (here a feature's blur() returning it) shows the crosshair, as MapML-MapLibre did; MapML.js and MapML-OpenLayers waited for a key, and now show it on such focus too (cross-port: contract — crosshair shows when the map gains focus; the test fails on both without it). MapML.js's keyboard focus outline (.mapml-outline) still waits for a key: drawing it on such focus too broke its own templatedPMTilesMVTLayer screenshot after reload(). Added (moved in from MapML-MapLibre tests/crosshair.spec.ts): Space and Enter, with the map focused by Tab, query the map at its centre (the request's i and j) and show the response in a popup, Space without scrolling the page, and neither queries without a queryable layer; and, as in MapML.js (_popupClosed), the Enter that closes the popup doesn't query again (the GetFeatureInfo is answered with a stub). MapML-OpenLayers fix: Space and Enter were only heard on the OL viewport, while Tab leaves focus on the viewer element, so they never queried a map focused by Tab, and Space scrolled the page; reported by hand with a GeoServer WMS layer (rel=image + rel=query, application/json GetFeatureInfo), whose mouse-click query worked. Added: after a keyboard query's popup closes (Escape, or Enter on its close button), Tab from the map goes to the first control (the Arizona layer unchecked, so no feature stop comes first). MapML-OpenLayers fix: its feature index indexes the query layer, but only rebuilt its stops on a move or a layer change, so the result's stop (named 'Layer') outlived the popup and Tab from the map went to it, or, when the stop was dropped while focused, out of the map; reported by hand with the same WMS layer. The query handler now schedules an index refresh when it shows or clears a result.",
+      "notes": "Upstream ran in one headed persistent context (slowMo 500) where each test started from the focus and map position the previous one left, slept after each arrow key, and read the crosshair's computed display through Leaflet's DOM (div > div.mapml-crosshair). Now each test loads its own page (D4) and does what it needs to get there, waiting for each move; upstream's scenario runs in CBMTILE (@CBMTILE, upstream's fixture) and again in OSMTILE (D3) on a new counterpart, reticleOSMTILE.html (a queryable Fire layer drawn from the local OSMTILE tiles, a feature with a popup around Arizona, the unchecked states). The Fire layer's remote WMS tiles and query are aborted; no test needs them. The crosshair is read through the contract (CONTRACT.md, new 'Query crosshair' section, MapML.js's Crosshair.js semantics) and judged by visibility. The assertions are upstream's. Added (moved in from MapML-MapLibre tests/crosshair.spec.ts): the crosshair marks the map centre (in place of its check that the crosshair is mounted beside the canvas), unchecking and re-checking the query extent rather than its layer, and a mouse press on the map hiding it. MapML-OpenLayers had no crosshair: Crosshair.js ported from MapML.js (src/mapml/layers/Crosshair.js, crosshair.css.js), in the OL viewport, following keydown/keyup/pointerdown and popup opening on the viewer, the layer tree's changes, mapml:layerschanged and moveend, and the viewer's :focus-within in place of MapML.js's .leaflet-container:not(:focus-within) rule (a web-map's focus rests on the <map>, outside the shadow host). Checked by hand on <map is=\"web-map\"> in all three (Tab in shows it, Tab to a feature hides it, Shift+Tab back shows it). Added: focus the map gains other than by a mouse press (here a feature's blur() returning it) shows the crosshair, as MapML-MapLibre did; MapML.js and MapML-OpenLayers waited for a key, and now show it on such focus too (cross-port: contract — crosshair shows when the map gains focus; the test fails on both without it). MapML.js's keyboard focus outline (.mapml-outline) still waits for a key: drawing it on such focus too broke its own templatedPMTilesMVTLayer screenshot after reload(). Added (moved in from MapML-MapLibre tests/crosshair.spec.ts): Space and Enter, with the map focused by Tab, query the map at its centre (the request's i and j) and show the response in a popup, Space without scrolling the page, and neither queries without a queryable layer; and, as in MapML.js (_popupClosed), the Enter that closes the popup doesn't query again (the GetFeatureInfo is answered with a stub). MapML-OpenLayers fix: Space and Enter were only heard on the OL viewport, while Tab leaves focus on the viewer element, so they never queried a map focused by Tab, and Space scrolled the page; reported by hand with a GeoServer WMS layer (rel=image + rel=query, application/json GetFeatureInfo), whose mouse-click query worked. Added: after a keyboard query's popup closes (Escape, or Enter on its close button), Tab from the map goes to the first control (the Arizona layer unchecked, so no feature stop comes first). MapML-OpenLayers fix: its feature index indexes the query layer, but only rebuilt its stops on a move or a layer change, so the result's stop (named 'Layer') outlived the popup and Tab from the map went to it, or, when the stop was dropped while focused, out of the map; reported by hand with the same WMS layer. The query handler now schedules an index refresh when it shows or clears a result. Port tests batch 4 moved in from MapML-MapLibre tests/wms-query.spec.ts: after a click opened the query popup, Escape, or Enter on Zoom to here (which goes to the click), focuses the map and shows the crosshair.",
       "results": {
         "MapML.js": {
-          "passed": 26,
+          "passed": 30,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@043e34c",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@b2d35f8",
+          "date": "2026-12-06"
         },
         "MapML-OpenLayers": {
-          "passed": 26,
+          "passed": 30,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@658041b",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@d770306",
+          "date": "2026-12-06"
         },
         "MapML-MapLibre": {
-          "passed": 26,
+          "passed": 30,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@208a58f",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@03651df",
+          "date": "2026-12-06"
         }
       }
     },
@@ -2254,31 +2254,31 @@
       "status": "converted",
       "results": {
         "MapML.js": {
-          "passed": 13,
+          "passed": 16,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@4655072",
-          "date": "2026-11-27"
+          "build": "cross-port-tests@b2d35f8",
+          "date": "2026-12-06"
         },
         "MapML-OpenLayers": {
-          "passed": 13,
+          "passed": 16,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@896ad3d",
-          "date": "2026-11-27"
+          "build": "cross-port-tests@d770306",
+          "date": "2026-12-06"
         },
         "MapML-MapLibre": {
-          "passed": 13,
+          "passed": 16,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@3d50cd7",
-          "date": "2026-11-27"
+          "build": "cross-port-tests@03651df",
+          "date": "2026-12-06"
         }
       },
-      "notes": "Licenses and legends, now in the contract (\"Licenses and legends\"), and the scheme checks on followed <map-a> links (\"Feature focus stops\") and pasted URLs (\"Context menus\"). Upstream read Leaflet's attribution control and the layer's _legendUrl, and called M.Util._pasteLayer and M.Util._handleLink; the attribution-control's links are now clicked, the layer control's names read (by role), the clipboard pasted with the map menu, and <map-a> links followed with Enter on their focus stop (the fixture gained a \"JS links\" layer with javascript: _top and _blank links). Upstream's pan-only link (#zoom,lon,lat) test is core/linkTypes.test.js's. Upstream's three describes shared a page each and ended with a final sentinel test; each test now loads its own page and checks the sentinel itself (D4). OSMTILE only: nothing here depends on the projection. The fixture's license layers now draw the baseline tiles: the ports show a license only for a layer drawn by a tile, image or features link, MapML.js for any checked layer (left for an attribution spec). Moved in from MapML-MapLibre tests/xss-security.spec.ts: a javascript: license href shows its title as text. From MapML-OpenLayers test/legend.test.js and MapML-MapLibre tests/legend-link.spec.ts: a legend link, inline or in a <map-layer src> document (new map-link-security.mapml), makes the layer's name a link, and a layer without one has a plain name. MapML-OpenLayers rendered a javascript: license href as a live javascript: link (fixed, reproduced with a license beside a tile link); both ports' license links lacked title (and OL's noreferrer)."
+      "notes": "Licenses and legends, now in the contract (\"Licenses and legends\"), and the scheme checks on followed <map-a> links (\"Feature focus stops\") and pasted URLs (\"Context menus\"). Upstream read Leaflet's attribution control and the layer's _legendUrl, and called M.Util._pasteLayer and M.Util._handleLink; the attribution-control's links are now clicked, the layer control's names read (by role), the clipboard pasted with the map menu, and <map-a> links followed with Enter on their focus stop (the fixture gained a \"JS links\" layer with javascript: _top and _blank links). Upstream's pan-only link (#zoom,lon,lat) test is core/linkTypes.test.js's. Upstream's three describes shared a page each and ended with a final sentinel test; each test now loads its own page and checks the sentinel itself (D4). OSMTILE only: nothing here depends on the projection. The fixture's license layers now draw the baseline tiles: the ports show a license only for a layer drawn by a tile, image or features link, MapML.js for any checked layer (left for an attribution spec). Moved in from MapML-MapLibre tests/xss-security.spec.ts: a javascript: license href shows its title as text. From MapML-OpenLayers test/legend.test.js and MapML-MapLibre tests/legend-link.spec.ts: a legend link, inline or in a <map-layer src> document (new map-link-security.mapml), makes the layer's name a link, and a layer without one has a plain name. MapML-OpenLayers rendered a javascript: license href as a live javascript: link (fixed, reproduced with a license beside a tile link); both ports' license links lacked title (and OL's noreferrer). Port tests batch 4 moved in from MapML-MapLibre tests/wms-query.spec.ts: a checked layer's license shows whatever it draws (a query link only, inline features only) and goes when it is unchecked; decided (CONTRACT.md Licenses and legends): MapML.js's rule, any checked layer. Fixed MapML-OpenLayers (only licenses on a source drawn in the frame showed) and MapML-MapLibre (only source-backed or query-link layers, and an unchecked query-only layer kept its license). And a query response's scripts don't run: MapML.js and MapML-OpenLayers ran an <img onerror> in an HTML response in the page, because the result shown is grafted into its <map-link>'s shadow root with its <map-properties> (MapML.js's MapFeatureLayer also parsed them into a live div); both now keep that content in a <template> and read the iframe's srcdoc from it (CONTRACT.md Queries). Reproduced on a probe page: the img onerror ran from the MAP-LINK shadow root; <script> never ran; MapML-MapLibre was safe."
     },
     "elements/map-link/map-link-stylesheet-media.test.js": {
       "status": "converted",
@@ -2949,31 +2949,31 @@
       "status": "converted",
       "results": {
         "MapML.js": {
-          "passed": 12,
+          "passed": 20,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@fd27052",
-          "date": "2026-11-30"
+          "build": "cross-port-tests@b2d35f8",
+          "date": "2026-12-06"
         },
         "MapML-OpenLayers": {
-          "passed": 12,
+          "passed": 20,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@d0e8b2b",
-          "date": "2026-11-30"
+          "build": "cross-port-tests@d770306",
+          "date": "2026-12-06"
         },
         "MapML-MapLibre": {
-          "passed": 12,
+          "passed": 20,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@cc435f0",
-          "date": "2026-11-30"
+          "build": "cross-port-tests@03651df",
+          "date": "2026-12-06"
         }
       },
-      "notes": "A layer with a tile extent and two query extents, answered with text/html and text/mapml (six features). Upstream opened one page in a persistent context (slowMo 250) where each test went on from the previous one, checked only the first result (and, after the drag, the last), and read Leaflet DOM: the layer control fieldsets by position and the overlay and popup panes (the last two tests were quarantined as Leaflet-only). Now each test loads its own page (D4), in CBMTILE on upstream fixture and in OSMTILE (D3) on a new counterpart, multipleHeterogeneousQueryExtentsOSMTILE.html, whose MapML response is a new data/tiles/osmtile/us_map_query_osmtile.mapml (upstream us_map_query.mapml in OSMTILE, its pcrs/tcrs/tilematrix shapes redrawn over the US). Every result is read in order from the popup iframe, paging with Next Feature; the layer control is used by role and name (extents dragged by their names, as core/drag); that nothing was queried is judged by the requests made and no popup opening. Upstream third test is split in three: an unchecked layer, an unchecked extent and a removed extent (its Remove Sub-layer button) are not queried. Added: an extent checked again is queried again (moved in from MapML-MapLibre tests/wms-query.spec.ts), and only the top queryable layer is queried, the one below once it is unchecked. CONTRACT.md: new Queries section (the top queryable layer, which links, results in link DOM order, .mapml-feature-count); Extent elements: the extent remove button. Fixed MapML-MapLibre: a click queried the query links of every checked layer instead of only the top queryable layer (observed in a probe page with a second queryable layer on top: MapML.js and MapML-OpenLayers 1/6 and one request, MapML-MapLibre 1/13 and three requests; the new test failed against a build without the fix with 1/8). Fixed MapML-MapLibre: paging a query popup with Next Feature left its close button named \"×\" instead of \"Close popup\" (MapLibre GL labels the button only when the popup is first shown, and setDOMContent rebuilds it; observed in the failure snapshot of the moved-in re-check test, at 6/6); CONTRACT.md Feature popups records it. Each query goes back to the fixture's view first: opening a popup may pan the map, and each implementation pans its own way (MapML-MapLibre's moved the centre out of the query extents, which went unnoticed while it fetched the query links in view; fixed in layers/multipleQueryExtents, whose conversion added the re-centring)."
+      "notes": "A layer with a tile extent and two query extents, answered with text/html and text/mapml (six features). Upstream opened one page in a persistent context (slowMo 250) where each test went on from the previous one, checked only the first result (and, after the drag, the last), and read Leaflet DOM: the layer control fieldsets by position and the overlay and popup panes (the last two tests were quarantined as Leaflet-only). Now each test loads its own page (D4), in CBMTILE on upstream fixture and in OSMTILE (D3) on a new counterpart, multipleHeterogeneousQueryExtentsOSMTILE.html, whose MapML response is a new data/tiles/osmtile/us_map_query_osmtile.mapml (upstream us_map_query.mapml in OSMTILE, its pcrs/tcrs/tilematrix shapes redrawn over the US). Every result is read in order from the popup iframe, paging with Next Feature; the layer control is used by role and name (extents dragged by their names, as core/drag); that nothing was queried is judged by the requests made and no popup opening. Upstream third test is split in three: an unchecked layer, an unchecked extent and a removed extent (its Remove Sub-layer button) are not queried. Added: an extent checked again is queried again (moved in from MapML-MapLibre tests/wms-query.spec.ts), and only the top queryable layer is queried, the one below once it is unchecked. CONTRACT.md: new Queries section (the top queryable layer, which links, results in link DOM order, .mapml-feature-count); Extent elements: the extent remove button. Fixed MapML-MapLibre: a click queried the query links of every checked layer instead of only the top queryable layer (observed in a probe page with a second queryable layer on top: MapML.js and MapML-OpenLayers 1/6 and one request, MapML-MapLibre 1/13 and three requests; the new test failed against a build without the fix with 1/8). Fixed MapML-MapLibre: paging a query popup with Next Feature left its close button named \"×\" instead of \"Close popup\" (MapLibre GL labels the button only when the popup is first shown, and setDOMContent rebuilds it; observed in the failure snapshot of the moved-in re-check test, at 6/6); CONTRACT.md Feature popups records it. Each query goes back to the fixture's view first: opening a popup may pan the map, and each implementation pans its own way (MapML-MapLibre's moved the centre out of the query extents, which went unnoticed while it fetched the query links in view; fixed in layers/multipleQueryExtents, whose conversion added the re-centring). Port tests batch 4 moved in from MapML-MapLibre tests/wms-query.spec.ts: a text/plain response is one result showing its text, an HTML or plain-text result's Zoom to here goes to the click at zoom 3 (as MapML.js measured it, in both projections), and a removed layer is not queried."
     },
     "layers/multipleQueryExtents.test.js": {
       "status": "converted",
@@ -3067,61 +3067,61 @@
     },
     "layers/queryGeoJSON.test.js": {
       "status": "converted",
-      "notes": "One layer with five query extents answered with GeoJSON (geojson2mapml: one result per feature, its properties a table): a CRS:84 polygon, a projected point with a crs member, the same point without one (coordinates past CRS:84's range), a null geometry (put at the click), and a point served as application/geojson. Upstream opened one page in a persistent context, checked the popup's 1/5 count, and read each result's cs meta and geometry from Leaflet's _mapmlFeatures (fixme'd for the ports). Now each test loads its own page (D4) and reads what a user sees: every result's properties table in the popup iframe, paging with Next Feature, that all five links were fetched, and where each result's 'Zoom to here' goes (its feature's zoomTo(), CONTRACT.md Queries), as MapML.js measured it: which cs its geometry was read in, or that a null geometry is at the click. The map is clicked off its centre so the click is not where the map already is. Runs in OSMTILE on upstream's fixture and in CBMTILE (D3) on a new counterpart, queryGeoJSONCBMTILE.html, whose location inputs are pcrs without min/max (whole-world gcrs bounds make no extent in a conic projection). Added (moved from MapML-MapLibre's wms-query.spec.ts, the responses edited in flight): an empty FeatureCollection adds no result, and JSON that isn't GeoJSON is one result showing its text in the iframe, at the click. Fixed MapML-MapLibre: a query result's lone point, or a result without geometry (at the click), had the point's empty extent instead of MapML.js's tile centred on it, so its 'Zoom to here' kept the map's zoom (CBMTILE: 11 instead of 12; on a map over 512px wide and high, OSMTILE too); the four CBMTILE point tests failed against a build without the fix, and its own wms-query tests of geometryless results now expect zoom 5 from 4 on their full-window map (MapML.js, probed on a 600px map, likewise zooms one level in). Fixed MapML-MapLibre: a response that was neither MapML, GeoJSON nor HTML (text/plain, unknown types, JSON that isn't GeoJSON) showed as an escaped <pre> outside the sandboxed iframe the contract requires; it now goes in the iframe read as HTML, as MapML.js. MapML.js and MapML-OpenLayers already conformed.",
+      "notes": "One layer with five query extents answered with GeoJSON (geojson2mapml: one result per feature, its properties a table): a CRS:84 polygon, a projected point with a crs member, the same point without one (coordinates past CRS:84's range), a null geometry (put at the click), and a point served as application/geojson. Upstream opened one page in a persistent context, checked the popup's 1/5 count, and read each result's cs meta and geometry from Leaflet's _mapmlFeatures (fixme'd for the ports). Now each test loads its own page (D4) and reads what a user sees: every result's properties table in the popup iframe, paging with Next Feature, that all five links were fetched, and where each result's 'Zoom to here' goes (its feature's zoomTo(), CONTRACT.md Queries), as MapML.js measured it: which cs its geometry was read in, or that a null geometry is at the click. The map is clicked off its centre so the click is not where the map already is. Runs in OSMTILE on upstream's fixture and in CBMTILE (D3) on a new counterpart, queryGeoJSONCBMTILE.html, whose location inputs are pcrs without min/max (whole-world gcrs bounds make no extent in a conic projection). Added (moved from MapML-MapLibre's wms-query.spec.ts, the responses edited in flight): an empty FeatureCollection adds no result, and JSON that isn't GeoJSON is one result showing its text in the iframe, at the click. Fixed MapML-MapLibre: a query result's lone point, or a result without geometry (at the click), had the point's empty extent instead of MapML.js's tile centred on it, so its 'Zoom to here' kept the map's zoom (CBMTILE: 11 instead of 12; on a map over 512px wide and high, OSMTILE too); the four CBMTILE point tests failed against a build without the fix, and its own wms-query tests of geometryless results now expect zoom 5 from 4 on their full-window map (MapML.js, probed on a 600px map, likewise zooms one level in). Fixed MapML-MapLibre: a response that was neither MapML, GeoJSON nor HTML (text/plain, unknown types, JSON that isn't GeoJSON) showed as an escaped <pre> outside the sandboxed iframe the contract requires; it now goes in the iframe read as HTML, as MapML.js. MapML.js and MapML-OpenLayers already conformed. Port tests batch 4 moved in from MapML-MapLibre tests/wms-query.spec.ts: a GeoJSON result is drawn where it is (pixels: the polygon, centred on the map two zooms out from its Zoom to here, after going back there since MapML-MapLibre's popup pans it off the map), a failed link adds no result (1/4), and every link empty opens no popup. Fixed MapML.js: a failed link's request (fetchFeatures resolves to undefined) threw in the allSettled handler, so no popup opened at all.",
       "results": {
         "MapML.js": {
-          "passed": 16,
+          "passed": 22,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@5705a37",
-          "date": "2026-12-01"
+          "build": "cross-port-tests@b2d35f8",
+          "date": "2026-12-06"
         },
         "MapML-OpenLayers": {
-          "passed": 16,
+          "passed": 22,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@0de0c83",
-          "date": "2026-12-01"
+          "build": "cross-port-tests@d770306",
+          "date": "2026-12-06"
         },
         "MapML-MapLibre": {
-          "passed": 16,
+          "passed": 22,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@22724c5",
-          "date": "2026-12-01"
+          "build": "cross-port-tests@03651df",
+          "date": "2026-12-06"
         }
       }
     },
     "layers/queryLink.test.js": {
       "status": "converted",
-      "notes": "Was quarantined as queryLink-leaflet.test.js: it counted the children of Leaflet's popup pane, read the popup's heading, its \"Zoom to here\" href and each result's SVG path (d) through Leaflet's DOM, counted the query link's shadow root's children, checked \"Zoom to here\" against Leaflet's exact extent, clicked the map by the label 'Interactive map' (no longer its name) and the reload button by Leaflet's classes (a history workaround), and ran in one persistent context with each test building on the last. Now each test loads its own page (D4), in CBMTILE on upstream's fixture at upstream's places and in OSMTILE on a counterpart, queryLinkOSMTILE.html, answered with data/tiles/osmtile/us_map_query_osmtile.mapml (D3). Popups are counted by .mapml-popup-content, read through their iframe and paged by their buttons' titles; whether a query was made is also told by the requests. \"Zoom to here\" is checked by where the map goes: Alabama in both projections, and Arizona (its zoom attribute, 0) in CBMTILE only, since in OSMTILE a 500px map at zoom 0 shows the world smaller than itself, which MapML-MapLibre doesn't allow (it stops at 1; checked: at 250px tall it reaches 0). The SVG paths became pixel assertions (D5): the map draws nothing else, so with the controls off and the popup hidden for the capture, the pixels that differ from the map before the query are the result shown; their box must be MapML.js's (measured; in CBMTILE upstream's paths give or take the stroke), moved by however far the popup panned the map, and cut to the capture. That checks each result is drawn, alone, where its cs puts it. A result without geometry need only be drawn near the click (MapML.js draws a pin above it, the ports a circle on it); the drawing is polled, since MapML-OpenLayers draws it only once the popup's pan animation ends. The second query moves far enough that the first popup is off the map: MapML-MapLibre puts a popup below its point when there's no room above, so at upstream's OSMTILE-equivalent move it covered the centre (CONTRACT.md, \"Queries\"). The popup is closed with Enter on its close button: hiding it for the capture blurs it, so Escape no longer reaches it, and MapML.js's close button can be above the map, where it can't be clicked. Dropped: the shadow root's children (renderer internals; the #961 mechanism they checked is layers/queryFeatureCSFallback's subject). Added: paging stops at the first and last result; the result drawn goes when the popup closes (from MapML-OpenLayers test/query.test.js and MapML-MapLibre tests/wms-query.spec.ts); a click beyond the link's zoom range fetches nothing (from MapML-OpenLayers test/query.test.js; a layer reaching zoom 10 is added first, the map's zoom range being its layers'). CONTRACT.md \"Queries\" now says the result shown is drawn, alone, until the popup closes, that tcrs and tilematrix are read at the result's zoom, that paging stops at either end, and that where a popup sits about its point is the implementation's. Fixed MapML-OpenLayers: Previous Feature on the first result went to the last and Next Feature on the last to the first (observed in a probe page on queryLinkOSMTILE.html against a build without the fix: Previous at 1/6 showed 6/6; MapML.js, whose _previousFeature/_nextFeature do nothing at either end, stayed at 1/6). Fixed MapML-OpenLayers: the pointer over the popup showed the caption tooltip ('Feature') of a result beneath it, which stayed on the map after the popup had closed (probe: the tooltip still visible after closing; none in MapML.js); OL relays pointer moves over its stop-event overlay container, and FeatureInteraction now treats them as over no feature. Fixed MapML-MapLibre: a query result in tcrs or tilematrix was read in its response's cs (parseGeometryCS knows only gcrs and pcrs) and without its zoom, so it wasn't drawn in view and its \"Zoom to here\" went elsewhere (probe on queryLinkOSMTILE.html: the TCRS and TILEMATRIX results drew nothing and zoomed to 0,0, where MapML.js went to 39.37,-99.14 and 40.98,-135); queryResponse now reads them with parseFeatureCS at the result's native zoom. Fixed MapML-MapLibre: a result without geometry drew no marker (MapML.js draws the point it synthesises at the click); it now highlights that point. Supersedes MapML-OpenLayers test/query.test.js (removed with its fixtures) and four tests of MapML-MapLibre tests/wms-query.spec.ts.",
+      "notes": "Was quarantined as queryLink-leaflet.test.js: it counted the children of Leaflet's popup pane, read the popup's heading, its \"Zoom to here\" href and each result's SVG path (d) through Leaflet's DOM, counted the query link's shadow root's children, checked \"Zoom to here\" against Leaflet's exact extent, clicked the map by the label 'Interactive map' (no longer its name) and the reload button by Leaflet's classes (a history workaround), and ran in one persistent context with each test building on the last. Now each test loads its own page (D4), in CBMTILE on upstream's fixture at upstream's places and in OSMTILE on a counterpart, queryLinkOSMTILE.html, answered with data/tiles/osmtile/us_map_query_osmtile.mapml (D3). Popups are counted by .mapml-popup-content, read through their iframe and paged by their buttons' titles; whether a query was made is also told by the requests. \"Zoom to here\" is checked by where the map goes: Alabama in both projections, and Arizona (its zoom attribute, 0) in CBMTILE only, since in OSMTILE a 500px map at zoom 0 shows the world smaller than itself, which MapML-MapLibre doesn't allow (it stops at 1; checked: at 250px tall it reaches 0). The SVG paths became pixel assertions (D5): the map draws nothing else, so with the controls off and the popup hidden for the capture, the pixels that differ from the map before the query are the result shown; their box must be MapML.js's (measured; in CBMTILE upstream's paths give or take the stroke), moved by however far the popup panned the map, and cut to the capture. That checks each result is drawn, alone, where its cs puts it. A result without geometry need only be drawn near the click (MapML.js draws a pin above it, the ports a circle on it); the drawing is polled, since MapML-OpenLayers draws it only once the popup's pan animation ends. The second query moves far enough that the first popup is off the map: MapML-MapLibre puts a popup below its point when there's no room above, so at upstream's OSMTILE-equivalent move it covered the centre (CONTRACT.md, \"Queries\"). The popup is closed with Enter on its close button: hiding it for the capture blurs it, so Escape no longer reaches it, and MapML.js's close button can be above the map, where it can't be clicked. Dropped: the shadow root's children (renderer internals; the #961 mechanism they checked is layers/queryFeatureCSFallback's subject). Added: paging stops at the first and last result; the result drawn goes when the popup closes (from MapML-OpenLayers test/query.test.js and MapML-MapLibre tests/wms-query.spec.ts); a click beyond the link's zoom range fetches nothing (from MapML-OpenLayers test/query.test.js; a layer reaching zoom 10 is added first, the map's zoom range being its layers'). CONTRACT.md \"Queries\" now says the result shown is drawn, alone, until the popup closes, that tcrs and tilematrix are read at the result's zoom, that paging stops at either end, and that where a popup sits about its point is the implementation's. Fixed MapML-OpenLayers: Previous Feature on the first result went to the last and Next Feature on the last to the first (observed in a probe page on queryLinkOSMTILE.html against a build without the fix: Previous at 1/6 showed 6/6; MapML.js, whose _previousFeature/_nextFeature do nothing at either end, stayed at 1/6). Fixed MapML-OpenLayers: the pointer over the popup showed the caption tooltip ('Feature') of a result beneath it, which stayed on the map after the popup had closed (probe: the tooltip still visible after closing; none in MapML.js); OL relays pointer moves over its stop-event overlay container, and FeatureInteraction now treats them as over no feature. Fixed MapML-MapLibre: a query result in tcrs or tilematrix was read in its response's cs (parseGeometryCS knows only gcrs and pcrs) and without its zoom, so it wasn't drawn in view and its \"Zoom to here\" went elsewhere (probe on queryLinkOSMTILE.html: the TCRS and TILEMATRIX results drew nothing and zoomed to 0,0, where MapML.js went to 39.37,-99.14 and 40.98,-135); queryResponse now reads them with parseFeatureCS at the result's native zoom. Fixed MapML-MapLibre: a result without geometry drew no marker (MapML.js draws the point it synthesises at the click); it now highlights that point. Supersedes MapML-OpenLayers test/query.test.js (removed with its fixtures) and four tests of MapML-MapLibre tests/wms-query.spec.ts. Port tests batch 4 (docs/triage/wms-query.txt, docs/triage/maplibre-templated.txt) moved in from MapML-MapLibre tests/wms-query.spec.ts: the popup closes when its layer is unchecked or removed, a single result reads 1/1 with its four buttons enabled, a text/mapml response with no features (or empty) opens no popup, the popup focuses its content when a click opens it, Enter on Next Feature pages and keeps focus there (enabled, doing nothing, at the last), and the No Geometry result's Zoom to here goes to the click at its zoom attribute (2); and, with tests/wms-tile-query.spec.ts and the query rows of link-tile-mapml, wms-tile-mapml and spearfish-wms-mapml-tile, what a query sends for each kind of input (new queryLinkInputs.html and queryLinkInputsOSMTILE.html, a 600x400 map clicked off centre): the map around the click (MapML.js centres the box on the click with the centre i/j, MapML-MapLibre sends the view and the click pixel; both put (i, j) on the click), the clicked location (longitude/latitude, checked by centring the map there; easting/northing), and the clicked tile (zoom, column/row, tile i/j, rel=tile corners). Fixed MapML.js: removing a layer left its query popup open (layer.js _onRemove called off() before removeLayer, dropping the remove listener bindPopup adds; unchecking closed it). Fixed MapML-OpenLayers: paging moved focus from Previous/Next Feature to the popup content (its popup is rebuilt per result).",
       "results": {
         "MapML.js": {
-          "passed": 37,
+          "passed": 59,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@7e03ce9",
-          "date": "2026-12-01"
+          "build": "cross-port-tests@b2d35f8",
+          "date": "2026-12-06"
         },
         "MapML-OpenLayers": {
-          "passed": 37,
+          "passed": 59,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@a725d0b",
-          "date": "2026-12-01"
+          "build": "cross-port-tests@d770306",
+          "date": "2026-12-06"
         },
         "MapML-MapLibre": {
-          "passed": 37,
+          "passed": 59,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@54c18bf",
-          "date": "2026-12-01"
+          "build": "cross-port-tests@03651df",
+          "date": "2026-12-06"
         }
       }
     },
@@ -4542,7 +4542,7 @@
       },
       "tests/link-tile-mapml.spec.ts": {
         "status": "pending",
-        "notes": "Its 'hides <map-span class=\"bbox\"> tile-clip polygon boundaries' test was removed, superseded by core/mapSpan.test.js; the rest is still pending. Triage 2026-12-04 (docs/triage/maplibre-templated.txt): 1 superseded, 1 uncovered, 2 partly. Verdict: Move then delete."
+        "notes": "Its 'hides <map-span class=\"bbox\"> tile-clip polygon boundaries' test was removed, superseded by core/mapSpan.test.js; the rest is still pending. Triage 2026-12-04 (docs/triage/maplibre-templated.txt): 1 superseded, 1 uncovered, 2 partly. Verdict: Move then delete. Port tests batch 4 moved its query row (tile-local i/j, column/row/zoom, the clicked tile's box) into layers/queryLink.test.js ('A query sends the clicked tile'); the rest waits for batch 5."
       },
       "tests/locate-api.spec.ts": {
         "status": "deleted",
@@ -4695,7 +4695,7 @@
       },
       "tests/spearfish-wms-mapml-tile.spec.ts": {
         "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/maplibre-templated.txt): 1 partly. Verdict: Move then delete."
+        "notes": "Triage 2026-12-04 (docs/triage/maplibre-templated.txt): 1 partly. Verdict: Move then delete. Port tests batch 4 moved its query row (tile-local i/j, column/row/zoom, the clicked tile's box) into layers/queryLink.test.js ('A query sends the clicked tile'); the rest waits for batch 5."
       },
       "tests/static-attribute.spec.ts": {
         "status": "deleted",
@@ -4735,16 +4735,17 @@
         "notes": "Its 'globe view clamps image-source latitudes to the Web Mercator limit' test was deleted, superseded by mapml-viewer/viewAttribute.test.js. Its 'initial request fires with viewport bbox + CSS-pixel WIDTH/HEIGHT', 'PCRS variant sends BBOX in Web Mercator metres', 'moveend triggers a fresh request with a new bbox' and 'removing a <map-layer> tears down the image source' were removed, superseded by layers/templatedImageLayer.test.js. Left: the GCRS variant (MapML.js sends PCRS metres for units=\"gcrs\" location inputs on an image link: docs/OPEN-ISSUES.md, issue 1), the MapLibre image source (internals), the license in the attribution, and MapML-MapLibre's warnings for unsupported inputs and a missing tref. Triage 2026-12-04 (docs/triage/maplibre-templated.txt): 1 blocked, 1 kept, 1 superseded, 2 port-only. Verdict: Split: keep L113 (internals), L164, L205 (port-only warnings); keep L79 until issue 1 is decided, then move it to the issue-1 spec; delete L127."
       },
       "tests/wms-query.spec.ts": {
-        "status": "pending",
-        "notes": "Its 'Focus Controls button after query closes the popup and focuses the zoom-in control' test (a parity port of upstream's) was deleted, superseded by core/focusControls.test.js. Its 'globe view: WMS I/J stays consistent with the Mercator BBOX' test was deleted, superseded by mapml-viewer/viewAttribute.test.js (which clicks the map centre rather than a projected point). Its tests two overlapping rel=\"query\" links fire independent requests on one click, two overlapping queryable links → popup aggregates features from BOTH into a single 1/N counter, unchecked <map-extent> → its query links do NOT fire on click, and unchecked parent <map-layer> → its query links do NOT fire were deleted, superseded by layers/multipleHeterogeneousQueryExtents.test.js (the re-check of the extent moved in). Its fixture, demo/wms-query.html, now has one layer (lyr-query) holding the two query extents (ext-mapij, ext-gcrs): only the top queryable layer is queried, as in MapML.js, so its aggregation tests need the links in one layer. Its tests MapML response with <map-meta name=\"cs\" content=\"pcrs\"> at body level, MapML response with explicit cs=\"gcrs\" on <map-geometry> beats a body-level pcrs meta and MapML response without any cs declaration defaults to gcrs were deleted, superseded by layers/queryFeatureCSFallback.test.js (the last two moved in). Its tests application/geo+json response opens a popup with one entry per feature and cycling nav, GeoJSON response derives a centroid → \"Zoom to here\" link is present and jumps to the feature, and projected GeoJSON (crs=EPSG:3857) → zoom-link jumps to the correct GCRS lng/lat were deleted, superseded by layers/queryGeoJSON.test.js, and its tests empty GeoJSON FeatureCollection suppresses the popup and non-GeoJSON JSON response still falls through to a plain-text popup were moved into it. Its plain-text response test now reads the text from the sandboxed iframe, and its two geometryless 'Zoom to here' tests expect zoom 5 (the click tile at zoom 4 fits its full-window map at 5, as in MapML.js). Its tests text/mapml response with 3 <map-feature>s opens a popup with `1/3` and cycling nav, MapML response with geometry produces a \"Zoom to here\" link that pans the map to the feature centroid, MapML response with geometry paints a transient highlight overlay that clears on popup close and multi-feature query highlights one feature at a time, tracking the popup nav bar were deleted, superseded by layers/queryLink.test.js (paging, stopping at either end, \"Zoom to here\", and the result shown drawn alone until the popup closes, judged by pixels). Triage 2026-12-04 (docs/triage/wms-query.txt): 15 partly, 6 uncovered, 2 port-only, 1 superseded. Verdict: Split: keep L370 and L398 (port-only diagnostic warnings); move the gaps for L107, L146, L194, L236, L256, L282, L329, L436, L488, L513, L550, L585, L669, L725, L824, L927, L1041, L1064, L1100, L1166 and L1202 into the specs named, then delete them; delete L763 now."
+        "status": "kept",
+        "notes": "Its 'Focus Controls button after query closes the popup and focuses the zoom-in control' test (a parity port of upstream's) was deleted, superseded by core/focusControls.test.js. Its 'globe view: WMS I/J stays consistent with the Mercator BBOX' test was deleted, superseded by mapml-viewer/viewAttribute.test.js (which clicks the map centre rather than a projected point). Its tests two overlapping rel=\"query\" links fire independent requests on one click, two overlapping queryable links → popup aggregates features from BOTH into a single 1/N counter, unchecked <map-extent> → its query links do NOT fire on click, and unchecked parent <map-layer> → its query links do NOT fire were deleted, superseded by layers/multipleHeterogeneousQueryExtents.test.js (the re-check of the extent moved in). Its fixture, demo/wms-query.html, now has one layer (lyr-query) holding the two query extents (ext-mapij, ext-gcrs): only the top queryable layer is queried, as in MapML.js, so its aggregation tests need the links in one layer. Its tests MapML response with <map-meta name=\"cs\" content=\"pcrs\"> at body level, MapML response with explicit cs=\"gcrs\" on <map-geometry> beats a body-level pcrs meta and MapML response without any cs declaration defaults to gcrs were deleted, superseded by layers/queryFeatureCSFallback.test.js (the last two moved in). Its tests application/geo+json response opens a popup with one entry per feature and cycling nav, GeoJSON response derives a centroid → \"Zoom to here\" link is present and jumps to the feature, and projected GeoJSON (crs=EPSG:3857) → zoom-link jumps to the correct GCRS lng/lat were deleted, superseded by layers/queryGeoJSON.test.js, and its tests empty GeoJSON FeatureCollection suppresses the popup and non-GeoJSON JSON response still falls through to a plain-text popup were moved into it. Its plain-text response test now reads the text from the sandboxed iframe, and its two geometryless 'Zoom to here' tests expect zoom 5 (the click tile at zoom 4 fits its full-window map at 5, as in MapML.js). Its tests text/mapml response with 3 <map-feature>s opens a popup with `1/3` and cycling nav, MapML response with geometry produces a \"Zoom to here\" link that pans the map to the feature centroid, MapML response with geometry paints a transient highlight overlay that clears on popup close and multi-feature query highlights one feature at a time, tracking the popup nav bar were deleted, superseded by layers/queryLink.test.js (paging, stopping at either end, \"Zoom to here\", and the result shown drawn alone until the popup closes, judged by pixels). Port tests batch 4 (docs/triage/wms-query.txt) trimmed it to its two port-only tests, the console warnings for a query link without a tref and for an unrecognised <map-input> shape (MapML.js ignores both silently), kept as the port's own diagnostics. Moved: cursor i/j, bbox, width and height and cursor longitude/latitude into layers/queryLink.test.js (Query link inputs); the sandboxed iframe into elements/map-link/map-link-security.test.js (a query response's scripts don't run); plain text, a removed layer, and HTML/plain Zoom to here into layers/multipleHeterogeneousQueryExtents.test.js; the popup closing with its layer unchecked or removed, the single-result 1/1, the empty response, the geometryless Zoom to here (and its zoom attribute), focus on open and keyboard paging into layers/queryLink.test.js; the GeoJSON result drawn, a failing link and all links empty into layers/queryGeoJSON.test.js; the query-only layer's license into elements/map-link/map-link-security.test.js; Escape and keyboard Zoom to here after a clicked popup into core/reticle.test.js. Deleted as superseded: one link empty, the other with features (layers/queryGeoJSON.test.js)."
       },
       "tests/wms-tile-mapml.spec.ts": {
         "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/maplibre-templated.txt): 2 partly, 1 superseded, 1 uncovered. Verdict: Move then delete."
+        "notes": "Triage 2026-12-04 (docs/triage/maplibre-templated.txt): 2 partly, 1 superseded, 1 uncovered. Verdict: Move then delete. Port tests batch 4 moved its query row (tile-local i/j, column/row/zoom, the clicked tile's box) into layers/queryLink.test.js ('A query sends the clicked tile'); the rest waits for batch 5."
       },
       "tests/wms-tile-query.spec.ts": {
-        "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/maplibre-templated.txt): 1 uncovered, 1 superseded. Verdict: Move then delete."
+        "status": "deleted",
+        "supersededBy": "layers/queryLink.test.js",
+        "notes": "Port tests batch 4 (docs/triage/maplibre-templated.txt): its tile-scoped query (rel=tile corner inputs giving the clicked tile's box, units=tile i/j within it) moved into layers/queryLink.test.js ('A query sends the clicked tile', with column/row and zoom); its popup test was superseded by layers/queryLink.test.js 'Query link shows when within bounds'."
       },
       "tests/wms-tile.spec.ts": {
         "status": "pending",

@@ -150,6 +150,15 @@ export function boxOfColour(page, capture, colour, tolerance = 0) {
 }
 
 /**
+ * The box of the pixels differingPixels would return, [[left, right], [top,
+ * bottom]] in CSS px, or null when there are none; computed in the page, as
+ * boxOfColour.
+ */
+export function boxOfDifference(page, a, b, tolerance = 0) {
+  return pixelPositions(page, [a, b], { tolerance, box: true });
+}
+
+/**
  * How many pixels of `blended` aren't `over` drawn at `alpha` on `under`
  * (alpha * over + (1 - alpha) * under), to within `tolerance` in every
  * channel: 0 when a layer drawn at opacity `alpha` blends as CSS opacity

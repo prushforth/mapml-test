@@ -28,7 +28,9 @@
 // test/legend.test.js and MapML-MapLibre tests/legend-link.spec.ts: a
 // legend link, inline or in a <map-layer src> document, makes the layer's
 // name in the layer control a link to it, and a layer without one has a
-// plain name.
+// plain name. From MapML-MapLibre tests/wms-query.spec.ts: a checked
+// layer's license shows whatever it draws (here a query link or inline
+// features), and a query response's scripts don't run.
 import { test, expect } from '@playwright/test';
 
 const VIEWER = '[data-testid="viewer"]';
@@ -54,6 +56,36 @@ async function open(page) {
 // <img onerror>, a javascript: navigation), so a check that nothing ran
 // gives it time to.
 const settle = (page) => page.waitForTimeout(300);
+
+// Add, on top, a layer with `content` and the license "Layer license".
+async function addLicensedLayer(page, content) {
+  await viewer(page).evaluate(async (v, content) => {
+    const layer = document.createElement('map-layer');
+    layer.setAttribute('label', 'Licensed');
+    layer.setAttribute('data-testid', 'licensed');
+    layer.setAttribute('checked', '');
+    layer.innerHTML = `
+      <map-link rel="license" href="https://example.com/layer"
+        title="Layer license"></map-link>${content}`;
+    v.appendChild(layer);
+    await layer.whenReady();
+  }, content);
+  return page.getByTestId('licensed');
+}
+
+// Add, on top, a layer whose only content is a query link, answered with
+// `body` as text/html.
+async function addQueryLayer(page, body) {
+  await page.route('**/query/security*', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/html', body })
+  );
+  await addLicensedLayer(
+    page,
+    `<map-extent units="OSMTILE" checked hidden>
+      <map-link rel="query" tref="query/security"></map-link>
+    </map-extent>`
+  );
+}
 
 test.describe('map-link security: XSS via <map-link rel=license|legend>', () => {
   test.beforeEach(async ({ page }) => {
@@ -166,6 +198,69 @@ test.describe('map-link security: XSS via <map-link rel=license|legend>', () => 
     await expect(group.getByRole('link', { includeHidden: true })).toHaveCount(
       0
     );
+  });
+
+  // Added (moved from MapML-MapLibre tests/wms-query.spec.ts): as in
+  // MapML.js, a checked layer's license shows whatever the layer draws: here
+  // nothing, its only content a query link, or only inline features.
+  for (const [what, content] of [
+    [
+      'a query link',
+      `<map-extent units="OSMTILE" checked hidden>
+        <map-link rel="query" tref="query/security"></map-link>
+      </map-extent>`
+    ],
+    [
+      'inline features',
+      `<map-feature>
+        <map-featurecaption>Ottawa</map-featurecaption>
+        <map-geometry><map-point><map-coordinates>-75.7 45.4</map-coordinates></map-point></map-geometry>
+      </map-feature>`
+    ]
+  ]) {
+    test(`a layer's license shows while it is checked, its only content ${what}`, async ({
+      page
+    }) => {
+      const layer = await addLicensedLayer(page, content);
+      const link = attribution(page).getByRole('link', {
+        name: 'Layer license',
+        exact: true,
+        includeHidden: true
+      });
+      await expect(link).toHaveAttribute('href', 'https://example.com/layer');
+      await layer.evaluate((l) => (l.checked = false));
+      await expect(link).toHaveCount(0);
+      await layer.evaluate((l) => (l.checked = true));
+      await expect(link).toHaveCount(1);
+    });
+  }
+});
+
+// Added (moved from MapML-MapLibre tests/wms-query.spec.ts): a query
+// response is shown in a sandboxed <iframe> (CONTRACT.md, "Feature popups"),
+// where its scripts don't run.
+test.describe('query security: scripts in a query response', () => {
+  test.beforeEach(async ({ page }) => {
+    await open(page);
+  });
+
+  test("a query response's scripts don't run", async ({ page }) => {
+    await addQueryLayer(
+      page,
+      '<p id="text">Queried</p>' +
+        '<script>parent.__mark(); document.getElementById("text").textContent = "ran";</script>' +
+        '<img src="x" onerror="parent.__mark()">'
+    );
+    await viewer(page).click();
+    const body = viewer(page)
+      .locator('.mapml-popup-content')
+      .filter({ visible: true })
+      .locator('iframe')
+      .contentFrame()
+      .locator('body');
+    await expect(body).toHaveText('Queried', { useInnerText: true });
+    await settle(page);
+    expect(await pwned(page)).toBe(0);
   });
 });
 

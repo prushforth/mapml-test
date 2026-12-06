@@ -35,6 +35,16 @@
 // when the popup closes (from MapML-OpenLayers test/query.test.js and
 // MapML-MapLibre tests/wms-query.spec.ts); and a click outside the link's
 // zoom range fetches nothing (from MapML-OpenLayers test/query.test.js).
+// From MapML-MapLibre tests/wms-query.spec.ts: the popup closes with its
+// layer unchecked or removed, a single result reads 1/1 with its buttons
+// enabled, a text/mapml response without features opens no popup, the popup
+// focuses its content, Enter on Next Feature pages with focus kept there,
+// and the result without geometry's "Zoom to here" goes to the click at its
+// zoom attribute. From it and its tests/wms-tile-query.spec.ts,
+// link-tile-mapml.spec.ts, wms-tile-mapml.spec.ts and
+// spearfish-wms-mapml-tile.spec.ts: what a query sends for each kind of
+// input (queryLinkInputs.html), the map around the click, the clicked
+// location and the clicked tile.
 //
 // It runs in CBMTILE on upstream's fixture, at upstream's places, and in
 // OSMTILE (D3) on a counterpart, queryLinkOSMTILE.html, whose results are
@@ -98,7 +108,10 @@ const PROJECTIONS = {
       { result: 1, lat: 32.625, lon: -86.759, zoom: 6, digits: 2 },
       // its zoom attribute; at zoom 0 the implementations' centres differ
       // by a fraction of a pixel, a tenth of a degree or so
-      { result: 2, lat: 34.2, lon: -112.2, zoom: 0, digits: 0 }
+      { result: 2, lat: 34.2, lon: -112.2, zoom: 0, digits: 0 },
+      // without geometry: the click, at its zoom attribute (where a pixel
+      // is about a tenth of a degree)
+      { result: 6, lat: 45, lon: -90, zoom: 2, digits: 0 }
     ],
     tooClose: { lat: 45, lon: -90, zoom: 7 },
     tile: { zoom: 0, row: 3, col: 3, src: 'data/cbmt/0/c3_r3.png' }
@@ -122,7 +135,11 @@ const PROJECTIONS = {
     },
     // not Arizona: at its zoom attribute, 0, the world (256px) is smaller
     // than the map, which MapML-MapLibre doesn't allow (it stops at 1)
-    zoomToHere: [{ result: 1, lat: 32.656, lon: -86.68, zoom: 6, digits: 2 }],
+    zoomToHere: [
+      { result: 1, lat: 32.656, lon: -86.68, zoom: 6, digits: 2 },
+      // without geometry: the click, at its zoom attribute
+      { result: 6, lat: 35, lon: -100, zoom: 2, digits: 1 }
+    ],
     tooClose: { lat: 35, lon: -100, zoom: 7 },
     tile: { zoom: 2, row: 1, col: 0, src: 'data/osmtile/2/0/1.png' }
   }
@@ -342,6 +359,80 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
           expect(requests.urls).toEqual([]);
           await expect(popups(page)).toHaveCount(0);
         });
+        // Added (moved from MapML-MapLibre tests/wms-query.spec.ts): as
+        // Leaflet's bindPopup does, taking the queried layer off the map
+        // closes its popup.
+        for (const [how, takeOff] of [
+          ['unchecked', (l) => (l.checked = false)],
+          ['removed', (l) => l.remove()]
+        ]) {
+          test(`The query popup closes when its layer is ${how}`, async ({
+            page
+          }) => {
+            await query(page);
+            await expectResult(page, 1);
+            await page.locator('map-layer').evaluate(takeOff);
+            await expect(popups(page)).toHaveCount(0);
+          });
+        }
+
+        // Added (moved from MapML-MapLibre tests/wms-query.spec.ts).
+        test('A single result reads 1/1, its buttons enabled', async ({
+          page
+        }) => {
+          await page.route(QUERIES, (route) =>
+            route.fulfill({
+              status: 200,
+              contentType: 'text/html',
+              body: '<p>solo</p>'
+            })
+          );
+          await query(page);
+          await expect(popups(page)).toHaveCount(1);
+          await expect(dialog(page).locator('.mapml-feature-count')).toHaveText(
+            '1/1',
+            { useInnerText: true }
+          );
+          for (const title of [
+            'Focus Map',
+            'Previous Feature',
+            'Next Feature',
+            'Focus Controls'
+          ]) {
+            await expect(dialog(page).getByTitle(title)).toBeEnabled();
+          }
+        });
+
+        // Added (moved from MapML-MapLibre tests/wms-query.spec.ts): a MapML
+        // response without features gives no result, so no popup.
+        for (const [what, body] of [
+          ['no features', '<mapml-><map-body></map-body></mapml->'],
+          ['nothing', '']
+        ]) {
+          test(`A text/mapml response of ${what} opens no popup`, async ({
+            page
+          }) => {
+            const requests = trackRequests(page, QUERIES);
+            await page.route(QUERIES, (route) =>
+              route.fulfill({ status: 200, contentType: 'text/mapml', body })
+            );
+            await query(page);
+            await expect.poll(() => requests.urls.length).toBe(1);
+            // a popup would have opened by now
+            await page.waitForTimeout(1000);
+            await expect(popups(page)).toHaveCount(0);
+          });
+        }
+
+        // Added (moved from MapML-MapLibre tests/wms-query.spec.ts): the
+        // popup takes focus, on its content, when a click opens it.
+        test('The query popup focuses its content when it opens', async ({
+          page
+        }) => {
+          await query(page);
+          await expectResult(page, 1);
+          await expect(popups(page)).toBeFocused();
+        });
       });
 
       test.describe('Queried Feature Tests', () => {
@@ -390,6 +481,28 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
           await pageTo(page, RESULTS.length);
           await clickWhenStill(dialog(page).getByTitle('Next Feature'));
           await expectResult(page, RESULTS.length);
+        });
+
+        // Added (moved from MapML-MapLibre tests/wms-query.spec.ts): Enter on
+        // Next Feature pages, and focus stays on it, at the last result too,
+        // where it stays enabled and Enter does nothing.
+        test('Paging with Enter keeps focus on Next Feature', async ({
+          page
+        }) => {
+          await query(page);
+          await expectResult(page, 1);
+          const next = dialog(page).getByTitle('Next Feature');
+          await next.focus();
+          for (let n = 2; n <= RESULTS.length; n++) {
+            await page.keyboard.press('Enter');
+            await expectResult(page, n);
+            await expect(next).toBeFocused();
+          }
+          await page.keyboard.press('Enter');
+          await page.waitForTimeout(300);
+          await expectResult(page, RESULTS.length);
+          await expect(next).toBeFocused();
+          await expect(next).toBeEnabled();
         });
 
         // Added (from MapML-OpenLayers test/query.test.js and MapML-MapLibre
@@ -471,6 +584,130 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
           await expectResult(page, 1);
           expect(requests.urls).toHaveLength(2);
         });
+      });
+    }
+  );
+}
+
+// Added (moved from MapML-MapLibre tests/wms-query.spec.ts,
+// wms-tile-query.spec.ts, link-tile-mapml.spec.ts, wms-tile-mapml.spec.ts
+// and spearfish-wms-mapml-tile.spec.ts): what a query sends, read from its
+// request. One link names a variable of each kind (queryLinkInputs.html),
+// and the map is clicked off its centre. As in MapML.js (QueryHandler), the
+// map's i and j and its corners are a map-sized box in which (i, j) is the
+// click (MapML.js centres the box on the click; another implementation may
+// send the view and the click's pixel), the location inputs are the click's,
+// and the tile inputs are the tile at the map's zoom holding the click, and
+// where in it the click is. Each is compared with the click's pcrs location,
+// from the view's extent, to within a pixel.
+const INPUTS = {
+  CBMTILE: { file: 'queryLinkInputs.html', origin: [-34655800, 39310000] },
+  OSMTILE: {
+    file: 'queryLinkInputsOSMTILE.html',
+    origin: [-20037508.342787, 20037508.342787]
+  }
+};
+const INPUT_CLICK = { x: 150, y: 300 };
+const TILE = 256;
+
+// Click the inputs fixture's map off its centre and return the variables
+// its query sent (as numbers), the view before the click, its zoom, and the
+// click's pcrs location.
+async function queryInputs(page, file) {
+  const sent = [];
+  await page.route('**/data/query/inputs?*', (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    sent.push(Object.fromEntries([...params].map(([k, v]) => [k, +v])));
+    return route.fulfill({
+      status: 200,
+      contentType: 'text/html',
+      body: '<p>inputs</p>'
+    });
+  });
+  await open(page, file);
+  const view = await viewOf(page);
+  const zoom = await viewer(page).evaluate((v) => +v.zoom);
+  await viewer(page).click({ position: INPUT_CLICK });
+  await expect(popups(page)).toHaveCount(1);
+  expect(sent).toHaveLength(1);
+  const click = {
+    x: view.left + INPUT_CLICK.x * view.res,
+    y: view.top - INPUT_CLICK.y * view.res
+  };
+  return { sent: sent[0], view, zoom, click };
+}
+
+// `a` and `b`, pcrs, are within a pixel (`res` pcrs units) of each other.
+function expectNear(a, b, res, what) {
+  expect(Math.abs(a - b) / res, what).toBeLessThanOrEqual(1);
+}
+
+for (const [projection, { file, origin }] of Object.entries(INPUTS)) {
+  test.describe(
+    `Query link inputs (${projection})`,
+    { tag: `@${projection}` },
+    () => {
+      requires(test, projection);
+
+      test('A query sends the map around the click', async ({ page }) => {
+        const { sent, view, click } = await queryInputs(page, file);
+        expect(sent.w).toBe(600);
+        expect(sent.h).toBe(400);
+        const rx = (sent.xmax - sent.xmin) / sent.w;
+        const ry = (sent.ymax - sent.ymin) / sent.h;
+        expect(rx / view.res).toBeCloseTo(1, 3);
+        expect(ry / view.res).toBeCloseTo(1, 3);
+        // (i, j) in the box is where the map was clicked
+        expectNear(sent.xmin + sent.i * rx, click.x, view.res, 'i');
+        expectNear(sent.ymax - sent.j * ry, click.y, view.res, 'j');
+      });
+
+      test('A query sends the clicked location', async ({ page }) => {
+        const { sent, view, zoom, click } = await queryInputs(page, file);
+        expectNear(sent.e, click.x, view.res, 'easting');
+        expectNear(sent.n, click.y, view.res, 'northing');
+
+        // the longitude and latitude are where the map was clicked: centred
+        // there, the map's centre is the click's pcrs location
+        await page.keyboard.press('Escape');
+        await expect(popups(page)).toHaveCount(0);
+        await viewer(page).evaluate(
+          (v, { lat, lon, zoom }) => v.zoomTo(lat, lon, zoom),
+          { lat: sent.lat, lon: sent.lon, zoom }
+        );
+        await expect
+          .poll(async () => {
+            const { left, top, res } = await viewOf(page);
+            return [
+              Math.round((left + 300 * res - click.x) / view.res),
+              Math.round((top - 200 * res - click.y) / view.res)
+            ].map((px) => (Math.abs(px) <= 1 ? 0 : px));
+          })
+          .toEqual([0, 0]);
+      });
+
+      test('A query sends the clicked tile', async ({ page }) => {
+        const { sent, view, zoom, click } = await queryInputs(page, file);
+        expect(sent.z).toBe(zoom);
+        const span = TILE * view.res;
+        expect((sent.txmax - sent.txmin) / span).toBeCloseTo(1, 3);
+        expect((sent.tymax - sent.tymin) / span).toBeCloseTo(1, 3);
+        expect(sent.txmin).toBeLessThanOrEqual(click.x);
+        expect(sent.txmax).toBeGreaterThan(click.x);
+        expect(sent.tymin).toBeLessThan(click.y);
+        expect(sent.tymax).toBeGreaterThanOrEqual(click.y);
+        expect(sent.col).toBe(Math.round((sent.txmin - origin[0]) / span));
+        expect(sent.row).toBe(Math.round((origin[1] - sent.tymax) / span));
+        for (const [name, offset] of [
+          ['ti', sent.ti],
+          ['tj', sent.tj]
+        ]) {
+          expect(Number.isInteger(offset), name).toBe(true);
+          expect(offset, name).toBeGreaterThanOrEqual(0);
+          expect(offset, name).toBeLessThan(TILE);
+        }
+        expectNear(sent.txmin + sent.ti * view.res, click.x, view.res, 'ti');
+        expectNear(sent.tymax - sent.tj * view.res, click.y, view.res, 'tj');
       });
     }
   );

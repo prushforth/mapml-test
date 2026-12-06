@@ -31,7 +31,9 @@
 // Added (moved from MapML-MapLibre's wms-query.spec.ts): edited in flight
 // (page.route), the first link's response is an empty FeatureCollection,
 // which adds no result, or JSON that isn't GeoJSON, which is one result
-// showing its text, put at the click like any response without geometry.
+// showing its text, put at the click like any response without geometry; or
+// a failed request, which adds no result; every link's response empty opens
+// no popup; and the result shown is drawn where it is (judged by pixels).
 //
 // It runs in OSMTILE on upstream's fixture and in CBMTILE (D3) on a
 // counterpart, queryGeoJSONCBMTILE.html, the same but for the projection and
@@ -41,9 +43,16 @@
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
 import { clickWhenStill } from '../../helpers/viewer.js';
-import { trackRequests } from '../../helpers/render.js';
+import {
+  boxOfDifference,
+  mapPixels,
+  settledMapPixels,
+  trackRequests
+} from '../../helpers/render.js';
 
+const VIEWER = 'mapml-viewer';
 const QUERIES = /\/data\/query\/geojson/;
+const ALL_LINKS = '**/data/query/geojson*';
 const FIRST_LINK = '**/data/query/geojsonFeature?*';
 const CLICK = { x: 150, y: 350 };
 
@@ -102,9 +111,9 @@ const popups = (page) =>
   viewer(page).locator('.mapml-popup-content').filter({ visible: true });
 const dialog = (page) => viewer(page).getByRole('dialog');
 
-// Answer the first link with `body`, as GeoJSON.
-async function answerFirstLink(page, body) {
-  await page.route(FIRST_LINK, (route) =>
+// Answer the first link (or those `links` match) with `body`, as GeoJSON.
+async function answerFirstLink(page, body, links = FIRST_LINK) {
+  await page.route(links, (route) =>
     route.fulfill({
       status: 200,
       contentType: 'application/geo+json',
@@ -130,6 +139,29 @@ async function followZoomToHere(page, place) {
       lon: expect.closeTo(place.lon, 3),
       zoom: place.zoom
     });
+}
+
+// The view's top left in pcrs and its resolution (pcrs units per px).
+const viewOf = (page) =>
+  viewer(page).evaluate((v) => {
+    const { topLeft, bottomRight } = v.extent;
+    return {
+      left: topLeft.pcrs.horizontal,
+      top: topLeft.pcrs.vertical,
+      res: (bottomRight.pcrs.horizontal - topLeft.pcrs.horizontal) / v.width
+    };
+  });
+
+// Move the map to `place`, if it isn't there, and wait for it to get there.
+async function goTo(page, place) {
+  await viewer(page).evaluate((v, { lat, lon, zoom }) => {
+    const near = (a, b) => Math.abs(+a - b) < 1e-4;
+    if (near(v.lat, lat) && near(v.lon, lon) && +v.zoom === zoom) return;
+    return new Promise((resolve) => {
+      v.addEventListener('map-moveend', () => resolve(), { once: true });
+      v.zoomTo(lat, lon, zoom);
+    });
+  }, place);
 }
 
 async function open(page, file) {
@@ -206,6 +238,90 @@ for (const [projection, { file, places }] of Object.entries(PROJECTIONS)) {
           await followZoomToHere(page, place);
         });
       }
+
+      // Added (moved from MapML-MapLibre tests/wms-query.spec.ts): while the
+      // popup shows a GeoJSON result, the map draws it where it is. Centred
+      // on the polygon (where its "Zoom to here" goes, two zooms out), with
+      // the controls off, the map draws nothing else, so what differs from
+      // the map before the query is the polygon, centred on the map.
+      test('A GeoJSON result is drawn where it is', async ({ page }) => {
+        const SIZE = 470;
+        // two zooms out, so that it is small enough to measure
+        const place = { ...places[0], zoom: places[0].zoom - 2 };
+        await open(page, file);
+        await viewer(page).evaluate((v) => v.removeAttribute('controls'));
+        await goTo(page, place);
+        await page.mouse.move(1200, 700);
+        const blank = await settledMapPixels(page, VIEWER, SIZE);
+        await viewer(page).click({ position: CLICK });
+        await expectResult(page, 1);
+        await page.mouse.move(1200, 700);
+        // back to the polygon, however opening the popup panned the map
+        await expect
+          .poll(async () => {
+            await goTo(page, place);
+            const before = await viewOf(page);
+            await page.waitForTimeout(200);
+            const after = await viewOf(page);
+            return before.left === after.left && before.top === after.top;
+          })
+          .toBe(true);
+        const popup = await dialog(page).elementHandle();
+        await popup.evaluate((el) => (el.style.visibility = 'hidden'));
+        await expect
+          .poll(
+            async () => {
+              const capture = await mapPixels(page, VIEWER, SIZE);
+              const box = await boxOfDifference(page, blank, capture, 8);
+              if (!box) return 'nothing drawn';
+              const [[left, right], [top, bottom]] = box;
+              return [(left + right) / 2, (top + bottom) / 2].map((c) => {
+                const off = Math.round(c - SIZE / 2);
+                return Math.abs(off) <= 3 ? 0 : off;
+              });
+            },
+            { timeout: 10000 }
+          )
+          .toEqual([0, 0]);
+      });
+
+      // Added (moved from MapML-MapLibre tests/wms-query.spec.ts): a link
+      // whose request fails adds no result; the others' still show.
+      test('A failing link adds no result', async ({ page }) => {
+        await page.route(FIRST_LINK, (route) =>
+          route.fulfill({ status: 500, body: 'Internal Server Error' })
+        );
+        await open(page, file);
+        await viewer(page).click({ position: CLICK });
+        await expect(popups(page)).toHaveCount(1);
+        await expect(dialog(page).locator('.mapml-feature-count')).toHaveText(
+          '1/4',
+          { useInnerText: true }
+        );
+        const table = popups(page)
+          .locator('iframe')
+          .contentFrame()
+          .locator('table');
+        await expect(table.locator('tbody td')).toHaveText(RESULTS[1].td);
+      });
+
+      // Added (moved from MapML-MapLibre tests/wms-query.spec.ts).
+      test('No popup opens when every link answers with no features', async ({
+        page
+      }) => {
+        await answerFirstLink(
+          page,
+          { type: 'FeatureCollection', features: [] },
+          ALL_LINKS
+        );
+        await open(page, file);
+        const requests = trackRequests(page, QUERIES);
+        await viewer(page).click({ position: CLICK });
+        await expect.poll(() => requests.urls.length).toBe(5);
+        // a popup would have opened by now
+        await page.waitForTimeout(1000);
+        await expect(popups(page)).toHaveCount(0);
+      });
 
       // Added (moved from MapML-MapLibre).
       test('An empty FeatureCollection adds no result', async ({ page }) => {

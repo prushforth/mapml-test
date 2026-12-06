@@ -24,21 +24,28 @@
 //
 // Added: an extent checked again is queried again (moved in from
 // MapML-MapLibre tests/wms-query.spec.ts), and only the top queryable layer
-// is queried, the one below it once it is unchecked.
+// is queried, the one below it once it is unchecked. Also from
+// MapML-MapLibre tests/wms-query.spec.ts: a text/plain response is one
+// result showing its text, an HTML or plain-text result's "Zoom to here"
+// goes to the click, and a removed layer isn't queried.
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
 import { trackRequests } from '../../helpers/render.js';
 
-// Each fixture, and its view, where both query extents are in the middle.
+// Each fixture, and its view, where both query extents are in the middle;
+// and the zoom an HTML result's "Zoom to here" goes to, the greatest showing
+// whole a tile at the view's zoom (as MapML.js measured it).
 const CENTRE = { lat: 40.59994213516742, lon: -102.62078167264747 };
 const PROJECTIONS = {
   CBMTILE: {
     file: 'multipleHeterogeneousQueryExtents.html',
-    view: { ...CENTRE, zoom: 2 }
+    view: { ...CENTRE, zoom: 2 },
+    zoomToHere: 3
   },
   OSMTILE: {
     file: 'multipleHeterogeneousQueryExtentsOSMTILE.html',
-    view: { ...CENTRE, zoom: 3 }
+    view: { ...CENTRE, zoom: 3 },
+    zoomToHere: 3
   }
 };
 
@@ -50,6 +57,7 @@ const QUERIES = /html_query_response|us_map_query/;
 
 // The results of each query extent, as the popup shows them.
 const HTML_RESULTS = ['This is an HTML document response for a MapML query.'];
+const PLAIN_RESULT = 'name: Ottawa';
 const MAPML_RESULTS = [
   'Alabama',
   'Arizona',
@@ -161,7 +169,9 @@ async function dragDown(page, name) {
   await page.mouse.up();
 }
 
-for (const [projection, { file, view }] of Object.entries(PROJECTIONS)) {
+for (const [projection, { file, view, zoomToHere }] of Object.entries(
+  PROJECTIONS
+)) {
   test.describe(
     `Multiple Extent Queries with heterogeneous response content types (${projection})`,
     { tag: `@${projection}` },
@@ -248,6 +258,76 @@ for (const [projection, { file, view }] of Object.entries(PROJECTIONS)) {
         await query(page, view);
         await expectResults(page, MAPML_RESULTS);
         expect(requests.count(/html_query_response/)).toBe(0);
+      });
+
+      // Added (moved from MapML-MapLibre tests/wms-query.spec.ts): a
+      // text/plain response is one result showing its text.
+      test('A text/plain response is one result showing its text', async ({
+        page
+      }) => {
+        await page.route(/html_query_response/, (route) =>
+          route.fulfill({
+            status: 200,
+            contentType: 'text/plain',
+            body: PLAIN_RESULT
+          })
+        );
+        await query(page, view);
+        await expectResults(page, [PLAIN_RESULT, ...MAPML_RESULTS]);
+      });
+
+      // Added (moved from MapML-MapLibre tests/wms-query.spec.ts): an HTML or
+      // plain-text result has no geometry, so it is a point where the map
+      // was clicked, and its "Zoom to here" goes there, at the greatest
+      // zoom showing whole the tile centred there (CONTRACT.md, "Queries").
+      for (const type of ['text/html', 'text/plain']) {
+        test(`Zoom to here goes to the click for a ${type} result`, async ({
+          page
+        }) => {
+          await page.route(/html_query_response/, (route) =>
+            route.fulfill({
+              status: 200,
+              contentType: type,
+              body: PLAIN_RESULT
+            })
+          );
+          await query(page, view);
+          await expect(
+            viewer(page).getByRole('dialog').locator('.mapml-feature-count')
+          ).toHaveText('1/7', { useInnerText: true });
+          await expect(
+            popups(page).locator('iframe').contentFrame().locator('body')
+          ).toHaveText(PLAIN_RESULT, { useInnerText: true });
+          await viewer(page)
+            .getByRole('dialog')
+            .getByRole('link', { name: 'Zoom to here' })
+            .click();
+          await expect(popups(page)).toHaveCount(0);
+          await expect
+            .poll(() =>
+              viewer(page).evaluate((v) => ({
+                lat: +v.lat,
+                lon: +v.lon,
+                zoom: +v.zoom
+              }))
+            )
+            .toEqual({
+              lat: expect.closeTo(view.lat, 1),
+              lon: expect.closeTo(view.lon, 1),
+              zoom: zoomToHere
+            });
+        });
+      }
+
+      // Added (moved from MapML-MapLibre tests/wms-query.spec.ts).
+      test('A removed layer is not queried', async ({ page }) => {
+        const requests = trackRequests(page, QUERIES);
+        await layerEl(page).evaluate((l) => l.remove());
+        await query(page, view);
+        // a query would have been fetched by now
+        await page.waitForTimeout(1000);
+        expect(requests.urls).toEqual([]);
+        await expect(popups(page)).toHaveCount(0);
       });
 
       test('Only the top queryable layer is queried', async ({ page }) => {

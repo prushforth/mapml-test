@@ -78,11 +78,24 @@ best after open issue 2 (section 3) is decided.
       (the ring stayed while a feature or control had focus and showed after a
       mouse press, and a web-map had none), MapML-MapLibre (the ring showed
       after a mouse press on the map).
-- [ ] **4. Queries.** Into layers/queryLink, layers/queryGeoJSON,
-      layers/multipleHeterogeneousQueryExtents, core/reticle (tile-local
-      i/j and tile boxes need a new fixture). MapLibre `wms-query`,
-      `wms-tile-query`, and the query rows of `link-tile-mapml`,
-      `wms-tile-mapml`.
+- [x] **4. Queries.** Into layers/queryLink, layers/queryGeoJSON,
+      layers/multipleHeterogeneousQueryExtents, core/reticle and
+      elements/map-link/map-link-security; what a query sends for each kind
+      of input (map box, clicked location, clicked tile) on a new fixture,
+      queryLinkInputs. MapLibre `wms-tile-query` deleted, `wms-query` kept,
+      trimmed to its two console-warning tests; the query rows of
+      `link-tile-mapml`, `wms-tile-mapml` and `spearfish-wms-mapml-tile`
+      moved (the files wait for batch 5). Decided, and recorded in
+      CONTRACT.md: MapML.js's license rule (a checked layer's license shows
+      whatever it draws), what a query fills its inputs with, and that a
+      query response never runs script. Fixed: MapML.js and
+      MapML-OpenLayers (an `<img onerror>` in an HTML query response ran in
+      the page, from the result grafted into the `<map-link>`'s shadow
+      root), MapML.js (removing a layer left its query popup open; one
+      failed query link discarded every link's results), MapML-OpenLayers
+      (paging a query popup lost focus; a license showed only on a source
+      drawn in view), MapML-MapLibre (licenses only for source-backed or
+      query layers, and kept after unchecking).
 - [ ] **5. Templated features and text/mapml tiles.** Into
       layers/templatedFeaturesOrTilesLayer, layers/templatedFeatures,
       layers/templatedMapMLTileLayer, core/styleParsing (a tile image drawn

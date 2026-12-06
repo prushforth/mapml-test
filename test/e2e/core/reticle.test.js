@@ -226,6 +226,59 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
         });
       }
 
+      // Added (moved from MapML-MapLibre tests/wms-query.spec.ts): after a
+      // mouse press opened the query popup, the key that leaves it for the
+      // map shows the crosshair: Escape, or Enter on "Zoom to here", which
+      // also goes to the click.
+      for (const leave of ['Escape', 'Enter on Zoom to here']) {
+        test(`Crosshair shows on the map after a clicked query popup (${leave})`, async ({
+          page
+        }) => {
+          const viewer = page.locator('mapml-viewer');
+          const crosshair = page.locator(CROSSHAIR);
+          await stubQuery(page);
+          // no feature where the map is clicked
+          await page
+            .locator('map-layer[label="Arizona"]')
+            .evaluate((l) => (l.checked = false));
+          await viewer.click();
+          await expect(queryResponse(page)).toHaveText('Fire danger: low');
+          await expect(crosshair).toBeHidden();
+          const start = await viewer.evaluate((v) => ({
+            lat: +v.lat,
+            lon: +v.lon,
+            zoom: +v.zoom
+          }));
+          if (leave === 'Escape') {
+            await page.keyboard.press('Escape');
+          } else {
+            // it goes to the click, the map's centre (to within a few px),
+            // however opening the popup panned the map
+            await page.getByRole('link', { name: 'Zoom to here' }).focus();
+            await page.keyboard.press('Enter');
+            await expect
+              .poll(async () => {
+                const { lat, lon, zoom } = await viewer.evaluate((v) => ({
+                  lat: +v.lat,
+                  lon: +v.lon,
+                  zoom: +v.zoom
+                }));
+                return { lat, lon, zoomedIn: zoom >= start.zoom };
+              })
+              .toEqual({
+                lat: expect.closeTo(start.lat, 0),
+                lon: expect.closeTo(start.lon, 0),
+                zoomedIn: true
+              });
+          }
+          await expect(
+            page.locator('.mapml-popup-content').filter({ visible: true })
+          ).toHaveCount(0);
+          await expect(viewer).toBeFocused();
+          await expect(crosshair).toBeVisible();
+        });
+      }
+
       // Added: as in MapML.js (_popupClosed), the Enter that closes the
       // popup doesn't query the map again.
       test('Enter on the popup close button does not query again', async ({
