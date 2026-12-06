@@ -824,14 +824,16 @@ features drawn: unchecking a layer takes its features' stops away.
 The feature (or sub-part) whose stop has focus is drawn with a focus
 indicator, which goes once focus leaves it. How it looks is the
 implementation's (MapML.js strokes it in `LinkText` inside the UA focus
-outline, `mapml.css`), so specs only check that the map changes, and
-changes back.
+outline, `mapml.css`), so specs check that the map changes, and changes
+back, and where: on and around what the feature draws, within a ring's
+width or so of it (MapML.js's outline is around the drawn `<g>`), not around
+its `extent`, which for a lone point is a tile (see "Feature elements").
 
-| Implementation   | Conforms?                                                                                                                                                                                                                                                                    |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference); a linked sub-part's stop is a link since its `cross-port: port tests — batch 2` commit (its path had no role)                                                                                                                                           |
-| MapML-OpenLayers | yes; its stop for a feature with neither `<map-properties>` nor a link is neither a button nor a link since its `cross-port: port tests — batch 2` commit (it was a button, and its `cross-port: port tests — batch 1` commit, misreading MapML.js, had taken the stop away) |
-| MapML-MapLibre   | yes; likewise since its `cross-port: port tests — batch 2` commit                                                                                                                                                                                                            |
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference); a linked sub-part's stop is a link since its `cross-port: port tests — batch 2` commit (its path had no role)                                                                                                                                                                       |
+| MapML-OpenLayers | yes; its stop for a feature with neither `<map-properties>` nor a link is neither a button nor a link since its `cross-port: port tests — batch 2` commit (it was a button, and its `cross-port: port tests — batch 1` commit, misreading MapML.js, had taken the stop away)                             |
+| MapML-MapLibre   | yes; likewise since its `cross-port: port tests — batch 2` commit; its focus indicator frames the feature since its `cross-port: core/featureNavigation — focus indicator` commit (it framed the feature's `extent`, a 256px tile around a point at its zoom, since a lone point's extent became a tile) |
 
 While a feature's stop has focus, the viewer's shadow root shows one visible
 `role="tooltip"` element whose text is the stop's name (MapML.js: the

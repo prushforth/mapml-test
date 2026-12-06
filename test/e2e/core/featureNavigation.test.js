@@ -16,6 +16,7 @@
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
 import {
+  boxOfDifference,
   countDifferingPixels,
   settledMapPixels
 } from '../../helpers/render.js';
@@ -315,6 +316,55 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
               )
             )
             .toBe(0);
+        });
+
+        // Added: the indicator is drawn on and around the feature, not its
+        // `extent`. A lone point's extent is a tile at its zoom (256px
+        // here), which MapML-MapLibre's ring framed. The point is at the
+        // map centre, so it is the nearest stop and the capture's centre.
+        test('The focus indicator frames the feature, not its extent', async ({
+          page
+        }) => {
+          await open(page, config.features);
+          await viewer(page).evaluate(async (v) => {
+            const style = document.createElement('style');
+            style.textContent =
+              '[role="tooltip"] { visibility: hidden !important; }';
+            v.shadowRoot.append(style);
+            v.insertAdjacentHTML(
+              'beforeend',
+              `<map-layer label="Point" checked>
+                <map-feature zoom="${v.zoom}">
+                  <map-featurecaption>Centre point</map-featurecaption>
+                  <map-properties><p>Centre point</p></map-properties>
+                  <map-geometry cs="gcrs"><map-point>
+                    <map-coordinates>${v.lon} ${v.lat}</map-coordinates>
+                  </map-point></map-geometry>
+                </map-feature>
+              </map-layer>`
+            );
+            await v.lastElementChild.whenReady();
+          });
+          const size = 300;
+          const unfocused = await settledMapPixels(page, 'mapml-viewer', size);
+
+          await tabToFeatures(page, 'Centre point');
+          await expect.poll(() => focusedName(page)).toEqual('Centre point');
+          const box = await boxOfDifference(
+            page,
+            unfocused,
+            await settledMapPixels(page, 'mapml-viewer', size),
+            2
+          );
+          expect(box).not.toBeNull();
+          const [[left, right], [top, bottom]] = box;
+          // around the point, a marker's size and a ring's width or so
+          expect(right - left).toBeLessThan(64);
+          expect(bottom - top).toBeLessThan(64);
+          expect(left).toBeLessThan(size / 2);
+          expect(right).toBeGreaterThan(size / 2);
+          expect(top).toBeLessThan(size / 2);
+          expect(bottom).toBeGreaterThan(size / 2);
         });
 
         test('Center feature is always refocused', async ({ page }) => {
