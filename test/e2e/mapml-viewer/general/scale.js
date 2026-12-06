@@ -103,16 +103,16 @@ export default function scale(viewerKind, projections) {
       .toBe('as long as announced');
   }
 
-  // Runs `act` and waits for the map-moveend it causes.
+  // Runs `act` and waits for the map-moveend it causes. The listener is in
+  // place before `act` starts, or a quick move could end before it is.
   async function moved(page, act) {
-    const moveend = viewer(page).evaluate(
-      (v) =>
-        new Promise((resolve) =>
-          v.addEventListener('map-moveend', resolve, { once: true })
-        )
-    );
+    await viewer(page).evaluate((v) => {
+      window.moved = new Promise((resolve) =>
+        v.addEventListener('map-moveend', resolve, { once: true })
+      );
+    });
     await act();
-    await moveend;
+    await page.evaluate(() => window.moved);
   }
 
   const zoomTo = (page, lat, lon, zoom) =>

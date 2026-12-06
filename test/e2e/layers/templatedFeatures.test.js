@@ -34,8 +34,8 @@
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
 import {
+  boxOfColour,
   mapPixels,
-  pixelsOfColour,
   settledMapPixels,
   trackRequests
 } from '../../helpers/render.js';
@@ -223,19 +223,12 @@ async function paintedBox(page, name) {
   await expect
     .poll(async () => {
       const capture = await mapPixels(page, MAP1, SIZE);
-      const pixels = await pixelsOfColour(
+      box = await boxOfColour(
         page,
         capture,
         FEATURES[name].colour,
         TOLERANCE
       );
-      if (pixels.length === 0) return null;
-      const xs = pixels.map(([x]) => x);
-      const ys = pixels.map(([, y]) => y);
-      box = [
-        [Math.min(...xs), Math.max(...xs)],
-        [Math.min(...ys), Math.max(...ys)]
-      ];
       return box;
     }, `${name} feature painted`)
     .not.toBeNull();
