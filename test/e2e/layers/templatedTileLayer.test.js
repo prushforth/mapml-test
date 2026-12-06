@@ -25,7 +25,8 @@
 // images/toporama_en.jpg, which serves the same picture whatever the BBOX.
 // It fetches every tile in view, at the map's zoom, each request's BBOX
 // that tile's box, and draws them, also after zooming in
-// (docs/CONTRACT.md, "Tile zooms"). From
+// (docs/CONTRACT.md, "Tile zooms"). A second, unchecked layer has the same
+// inputs on a text/mapml link, whose documents are asked for in the same way. From
 // MapML-MapLibre tests/wms-tile.spec.ts (per-tile BBOX, new BBOXes after a
 // move) and MapML-OpenLayers test/templated-tiles-bbox.test.js (BBOX corners
 // resolved, distinct for distinct tiles).
@@ -69,10 +70,10 @@ const SIZE = 200;
 // MapML-MapLibre's GPU compositing can be a level off between captures.
 const TOLERANCE = 2;
 
-// How many pixels of the middle of the map the first layer draws: hiding it
-// changes them.
-async function drawn(page) {
-  const layer = viewer(page).locator(':scope > map-layer').first();
+// How many pixels of the middle of the map a layer (by default the first)
+// draws: hiding it changes them.
+async function drawn(page, index = 0) {
+  const layer = viewer(page).locator(':scope > map-layer').nth(index);
   const shown = await settledMapPixels(page, undefined, SIZE);
   await layer.evaluate((l) => (l.checked = false));
   const hidden = await settledMapPixels(page, undefined, SIZE);
@@ -147,6 +148,7 @@ test.describe(
 );
 
 const TILE_IMAGE = /\/images\/toporama_en\.jpg\?/;
+const BOX_DOCUMENT = /\/tiles\/box-tile\.mapml\?/;
 const PROJECTIONS = {
   CBMTILE: { file: 'templatedTileLayerCBMTILE.html', crs: 'EPSG:3978' },
   OSMTILE: { file: 'templatedTileLayerOSMTILE.html', crs: 'EPSG:3857' }
@@ -221,18 +223,21 @@ for (const [projection, { file, crs }] of Object.entries(PROJECTIONS)) {
     () => {
       requires(test, projection);
 
-      let requests;
+      let requests, documents;
       test.beforeEach(async ({ page }) => {
         requests = trackRequests(page, TILE_IMAGE);
+        // from the start: MapML-OpenLayers fetches the documents of the
+        // unchecked text/mapml layer as soon as it connects
+        documents = trackRequests(page, BOX_DOCUMENT);
         await open(page, file);
       });
 
       test("Fetches each tile in view, the tile's box in its BBOX, and draws them", async ({
         page
       }) => {
-        await expect(viewer(page).locator('map-layer')).not.toHaveAttribute(
-          'disabled'
-        );
+        await expect(
+          viewer(page).locator('map-layer').first()
+        ).not.toHaveAttribute('disabled');
         await expectTilesOfView(page, requests, crs);
         expect(await drawn(page)).toBeGreaterThan(1000);
       });
@@ -248,6 +253,21 @@ for (const [projection, { file, crs }] of Object.entries(PROJECTIONS)) {
         await expect(viewer(page)).toHaveAttribute('zoom', String(zoom + 1));
         await expectTilesOfView(page, requests, crs);
         expect(await drawn(page)).toBeGreaterThan(1000);
+      });
+
+      // Added: the same on a text/mapml link, whose tiles are documents
+      // (from MapML-MapLibre tests/wms-tile-mapml.spec.ts). Every tile is
+      // given the same document, a polygon over the view.
+      test("A text/mapml link fetches each tile's document with the tile's box in its BBOX, and draws them", async ({
+        page
+      }) => {
+        await viewer(page).evaluate((v) => {
+          const [image, mapml] = v.querySelectorAll(':scope > map-layer');
+          image.checked = false;
+          mapml.checked = true;
+        });
+        await expectTilesOfView(page, documents, crs);
+        expect(await drawn(page, 1)).toBeGreaterThan(1000);
       });
     }
   );

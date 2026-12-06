@@ -20,10 +20,12 @@
 // - The same fixtures (added with the port tests, batch 1): the MapML
 //   content takes no room on the page; a square whose coordinates are edited
 //   is drawn in its new shape; and the squares (min="2" max="2") aren't drawn,
-//   nor focus stops, at zoom 3.
+//   nor focus stops, at zoom 3. And (batch 5) a point's marker is the same
+//   size with a CSS `r` as without.
 import { test, expect } from '@playwright/test';
 import { requires } from '../../../helpers/capabilities.js';
 import {
+  boxOfColour,
   countDifferingPixels,
   differingPixels,
   mapPixels,
@@ -335,6 +337,48 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
         await zoomTo(2);
         await expect(stop).toBeAttached();
         await expect.poll(async () => differing(filled, await middle())).toBe(0);
+      });
+
+      // Added, from MapML-OpenLayers test/spearfish.test.js: a CSS `r`
+      // doesn't size a point's marker (MapML.js draws it as an SVG path,
+      // which has no `r`; GeoServer's stylesheets give points one).
+      test("A point's marker is the same size whatever its CSS r", async ({
+        page
+      }) => {
+        const viewer = page.getByTestId('viewer');
+        await viewer.evaluate(async (v) => {
+          v.insertAdjacentHTML(
+            'beforeend',
+            `<map-layer label="Point" checked>
+              <map-style>.marker { fill: #ff0000; fill-opacity: 1;
+                stroke: #ff0000; stroke-opacity: 1; }</map-style>
+              <map-feature class="marker"><map-geometry cs="gcrs"><map-point>
+                <map-coordinates>${v.lon} ${v.lat}</map-coordinates>
+              </map-point></map-geometry></map-feature>
+            </map-layer>`
+          );
+          await v.lastElementChild.whenReady();
+        });
+        const MIDDLE = 200;
+        const markerBox = async (colour) =>
+          boxOfColour(
+            page,
+            await settledMapPixels(page, '[data-testid=viewer]', MIDDLE),
+            colour,
+            8
+          );
+        await expect.poll(() => markerBox([255, 0, 0])).not.toBeNull();
+        const plain = await markerBox([255, 0, 0]);
+
+        // and green, to know when the style applies
+        await viewer.evaluate((v) => {
+          const style = document.createElement('map-style');
+          style.textContent =
+            '.marker { r: 48px; fill: #00ff00; stroke: #00ff00; }';
+          v.lastElementChild.append(style);
+        });
+        await expect.poll(() => markerBox([0, 255, 0])).not.toBeNull();
+        expect(await markerBox([0, 255, 0])).toEqual(plain);
       });
     }
   );

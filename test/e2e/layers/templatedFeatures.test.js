@@ -31,10 +31,17 @@
 //
 // Fixture: alabama_feature.mapml's three features carry a class naming their
 // coordinate system (tilematrix, pcrs, tcrs), for the colours.
+//
+// Added with the port tests, batch 5, from MapML-MapLibre
+// tests/link-features.spec.ts, map1's response replaced (page.route) by a
+// point, a line and a polygon: unchecking the layer leaves none of them on
+// the map, and checking it draws them again; a failed response (HTTP 500)
+// leaves the layer enabled, and the next move fetches and draws.
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
 import {
   boxOfColour,
+  countPixelsOfColour,
   mapPixels,
   settledMapPixels,
   trackRequests
@@ -354,6 +361,142 @@ test.describe(
         await expect.poll(() => requests.count(/./)).toBeGreaterThan(0);
         await expect.poll(() => featureCount(page)).toBe(8);
       });
+    });
+  }
+);
+
+// Added, from MapML-MapLibre tests/link-features.spec.ts: map1's features
+// response is replaced by a point, a line and a polygon, each in a colour
+// nothing else on the map has (its controls and other layer are hidden).
+const SHAPES = {
+  point: { colour: [255, 0, 0], hex: '#ff0000' },
+  line: { colour: [0, 160, 0], hex: '#00a000' },
+  polygon: { colour: [0, 0, 255], hex: '#0000ff' }
+};
+const SHAPES_RESPONSE = `<mapml- xmlns="http://www.w3.org/1999/xhtml">
+  <map-head><map-meta name="projection" content="CBMTILE"></map-meta></map-head>
+  <map-body>
+    <map-feature class="point"><map-geometry cs="gcrs"><map-point>
+      <map-coordinates>-75.2202344 45.505204</map-coordinates>
+    </map-point></map-geometry></map-feature>
+    <map-feature class="line"><map-geometry cs="gcrs"><map-linestring>
+      <map-coordinates>-82 49 -68 49</map-coordinates>
+    </map-linestring></map-geometry></map-feature>
+    <map-feature class="polygon"><map-geometry cs="gcrs"><map-polygon>
+      <map-coordinates>-86 38 -80 38 -80 42 -86 42 -86 38</map-coordinates>
+    </map-polygon></map-geometry></map-feature>
+  </map-body>
+</mapml->`;
+const ALABAMA_RESPONSE = '**/data/alabama_feature.mapml*';
+
+test.describe(
+  "A features link's response, its failure and its layer unchecked",
+  { tag: '@CBMTILE' },
+  () => {
+    requires(test, 'CBMTILE');
+
+    const alabama = (page) =>
+      page.locator(MAP1).locator(':scope > map-layer[label="Alabama"]');
+    const alabamaLink = (page) => alabama(page).locator('map-link');
+
+    // map1 with its controls and static tiles hidden, and the shapes in
+    // their colours.
+    async function openShapes(page) {
+      await open(page);
+      await page.locator(MAP1).evaluate((map, shapes) => {
+        map.controls = false;
+        map.querySelector(
+          ':scope > map-layer[label="Static MapML with tiles"]'
+        ).checked = false;
+        const style = document.createElement('map-style');
+        style.textContent = Object.entries(shapes)
+          .map(
+            ([name, { hex }]) => `.${name} { fill: ${hex}; fill-opacity: 1;
+              stroke: ${hex}; stroke-opacity: 1; stroke-width: 4; }`
+          )
+          .join('\n');
+        map.querySelector(':scope > map-layer[label="Alabama"]').append(style);
+      }, SHAPES);
+    }
+
+    // How many pixels of map1 each shape's colour is painted on.
+    async function painted(page) {
+      const capture = await settledMapPixels(page, MAP1, SIZE);
+      const counts = {};
+      for (const [name, { colour }] of Object.entries(SHAPES)) {
+        counts[name] = await countPixelsOfColour(
+          page,
+          capture,
+          colour,
+          TOLERANCE
+        );
+      }
+      return counts;
+    }
+
+    test('Unchecking the layer leaves nothing it drew on the map, and checking it draws it again', async ({
+      page
+    }) => {
+      await page.route(ALABAMA_RESPONSE, (route) =>
+        route.fulfill({ contentType: 'text/mapml', body: SHAPES_RESPONSE })
+      );
+      await openShapes(page);
+      await expect
+        .poll(async () =>
+          Object.values(await painted(page)).every((n) => n > 20)
+        )
+        .toBe(true);
+
+      await alabama(page).evaluate((l) => (l.checked = false));
+      await expect
+        .poll(() => painted(page))
+        .toEqual({ point: 0, line: 0, polygon: 0 });
+
+      await alabama(page).evaluate((l) => (l.checked = true));
+      await expect
+        .poll(async () =>
+          Object.values(await painted(page)).every((n) => n > 20)
+        )
+        .toBe(true);
+    });
+
+    test('A failed response leaves the layer working: the next move fetches again', async ({
+      page
+    }) => {
+      const errors = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      let failed = 0;
+      await page.route(ALABAMA_RESPONSE, (route) => {
+        if (failed === 0) {
+          failed++;
+          return route.fulfill({
+            status: 500,
+            contentType: 'text/plain',
+            body: 'Internal Server Error'
+          });
+        }
+        return route.fulfill({
+          contentType: 'text/mapml',
+          body: SHAPES_RESPONSE
+        });
+      });
+      await openShapes(page);
+      await expect.poll(() => failed).toBe(1);
+      await expect(alabama(page)).not.toHaveAttribute('disabled');
+      expect(
+        await alabamaLink(page).evaluate(
+          (l) => l.shadowRoot?.querySelectorAll('map-feature').length ?? 0
+        )
+      ).toBe(0);
+
+      // a move fetches again, and the response is drawn
+      await page.locator(MAP1).evaluate((map) => map.zoomTo(45.6, -75.3, 3));
+      await expect
+        .poll(async () =>
+          Object.values(await painted(page)).every((n) => n > 20)
+        )
+        .toBe(true);
+      expect(errors).toEqual([]);
     });
   }
 );

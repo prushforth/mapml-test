@@ -14,13 +14,19 @@
 // deepest zoom showing the whole link, even below the link's zoom range
 // (inline-link2, added). The tests of MapML-MapLibre's
 // tests/extent-derivation.spec.ts "<map-link>.zoomTo()" are moved in: a
-// link without an extent (rel=license) doesn't move the map.
+// link without an extent (rel=license) doesn't move the map. Added with the
+// port tests, batch 5: a features link without a tref draws nothing, its
+// <map-feature> children included (MapML-MapLibre drew them).
 //
 // Upstream's tests built on each other's page; here each test loads its own
 // page (D4), in OSMTILE on upstream's fixture and in CBMTILE on a
 // counterpart (D3).
 import { test, expect } from '@playwright/test';
 import { requires } from '../../../helpers/capabilities.js';
+import {
+  countPixelsOfColour,
+  settledMapPixels
+} from '../../../helpers/render.js';
 
 const PROJECTIONS = {
   OSMTILE: { file: 'map-link-api.html', zoomToZoom: 5 },
@@ -152,6 +158,54 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
         const before = await mapView(viewer);
         await licenseLink.evaluate((l) => l.zoomTo());
         expect(await mapView(viewer)).toEqual(before);
+      });
+
+      // Added, from MapML-MapLibre tests/link-features.spec.ts, which drew
+      // them (MapML-MapLibre now doesn't): a features link without a tref
+      // draws nothing, its <map-feature> children included (MapML.js gives
+      // it a blank template, which fetches nothing). The same feature as
+      // the layer's own is drawn, so the style would show it.
+      test('A features link without a tref draws nothing, its <map-feature> children included', async ({
+        page
+      }) => {
+        await viewer.evaluate(async (v) => {
+          const square = `<map-feature class="red"><map-geometry cs="gcrs">
+            <map-polygon><map-coordinates>${v.lon - 5} ${v.lat - 5}
+              ${v.lon + 5} ${v.lat - 5} ${v.lon + 5} ${v.lat + 5}
+              ${v.lon - 5} ${v.lat + 5} ${v.lon - 5} ${v.lat - 5}
+            </map-coordinates></map-polygon></map-geometry></map-feature>`;
+          v.insertAdjacentHTML(
+            'beforeend',
+            `<map-layer data-testid="tref-less" label="No tref" checked>
+              <map-style>.red { fill: #ff0000; fill-opacity: 1;
+                stroke: #ff0000; stroke-opacity: 1; }</map-style>
+              ${square}
+              <map-extent units="${v.projection}" checked>
+                <map-input name="z" type="zoom" min="0" max="18"></map-input>
+                <map-link rel="features">${square}</map-link>
+              </map-extent>
+            </map-layer>`
+          );
+          await v.lastElementChild.whenReady();
+        });
+        const layer = page.getByTestId('tref-less');
+        const red = async () =>
+          countPixelsOfColour(
+            page,
+            await settledMapPixels(page, '[data-testid=viewer]', 100),
+            [255, 0, 0],
+            8
+          );
+        await expect.poll(red).toBeGreaterThan(100);
+        await layer.evaluate((l) =>
+          l.querySelector(':scope > map-feature').remove()
+        );
+        await expect.poll(red).toBe(0);
+        // it is still a template, as MapML.js's blank one: in view
+        expect(
+          await layer.locator('map-link').evaluate((l) => l.extent !== null)
+        ).toBe(true);
+        await expect(layer).not.toHaveAttribute('disabled');
       });
 
       // zoomTo() centres the map on the link's extent at the deepest zoom

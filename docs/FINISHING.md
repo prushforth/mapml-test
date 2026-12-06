@@ -96,13 +96,33 @@ best after open issue 2 (section 3) is decided.
       (paging a query popup lost focus; a license showed only on a source
       drawn in view), MapML-MapLibre (licenses only for source-backed or
       query layers, and kept after unchecking).
-- [ ] **5. Templated features and text/mapml tiles.** Into
-      layers/templatedFeaturesOrTilesLayer, layers/templatedFeatures,
-      layers/templatedMapMLTileLayer, core/styleParsing (a tile image drawn
-      under the features over it serves five files). OL `templated-tiles`,
-      `text-mapml-tiles`, `spearfish`; MapLibre `link-features`,
-      `link-features-tiles`, `link-tile-mapml`, `spearfish-wms-mapml-tile`,
-      `wms-tile-mapml`.
+- [x] **5. Templated features and text/mapml tiles.** Into
+      layers/templatedFeaturesOrTilesLayer (a feature, a `<map-tile>`,
+      another feature, as a `features` response and as a `text/mapml` tile:
+      drawn in DOM order, the tile in its cell only; removing the layer;
+      a remote layer added by script; a response's tiles replaced after a
+      move), layers/templatedFeatures (a failed response; unchecking a
+      layer of points, lines and polygons), layers/templatedTileLayer (a
+      `text/mapml` link asking for each tile's box), map-feature-rendering
+      (a CSS `r` doesn't size a point) and map-link-api (a `features` link
+      without a `tref` draws nothing). OL `templated-tiles`,
+      `text-mapml-tiles` and `spearfish` kept, trimmed to their internals and
+      port-only tests (spearfish's fractional-zoom tile grid level stays:
+      no public API reaches a fractional zoom); MapLibre `link-features` kept
+      for its issue-1 test; `link-features-tiles`, `link-tile-mapml`,
+      `spearfish-wms-mapml-tile`, `wms-tile-mapml` and `map-link-disabled`
+      deleted. The style rows of core/styleParsing went into
+      templatedFeaturesOrTilesLayer, with the same fixtures. Decided, and
+      recorded in CONTRACT.md: "Drawing order" in a `features` response and
+      a `text/mapml` tile is DOM order, as MapML.js; a `features` link
+      without a `tref` draws nothing (it has an `extent`, as MapML.js's). Fixed:
+      MapML.js (a response's features drew over its tiles whatever their
+      order), MapML-OpenLayers (a response's tiles, and a tile document's,
+      drew under its features; a tref-less `features` link had no
+      `extent`), MapML-MapLibre (likewise for tiles; a tref-less `features`
+      link drew its `<map-feature>` children). Found, not fixed:
+      MapML-OpenLayers fetches the tiles of a `text/mapml` link whose layer
+      is unchecked (MapML.js and MapML-MapLibre wait until it's checked).
 - [ ] **6. Tile and image links, `<map-select>`.** Into
       layers/templatedTileLayer, layers/templatedImageLayer,
       layers/templatedFeaturesFilter, layers/staticTileLayer,
@@ -167,14 +187,17 @@ test as the port's own (`kept`, with the reason).
       layers/featureLayer and core/popupTabNavigation. (Batch 1 also took
       such features' stops away in both ports; batch 2 found MapML.js makes
       every feature a stop, and put them back.)
-- [ ] MapML-OpenLayers draws a `rel=features` response's tiles under all its
+- [x] MapML-OpenLayers draws a `rel=features` response's tiles under all its
       features, whatever their order (`templated-tiles.test.js` L46);
-      MapML.js and CONTRACT.md "Drawing order" use DOM order.
+      MapML.js and CONTRACT.md "Drawing order" use DOM order. Settled in
+      batch 5: DOM order, in both ports and in MapML.js (which had the same
+      result through Leaflet's CSS), and for `text/mapml` tiles.
 - [ ] MapML-MapLibre reads `<map-meta name="extent">`/`"zoom"` as children
       of the viewer (`smoke.spec.ts`, `extent-derivation.spec.ts`); MapML.js
       doesn't.
-- [ ] MapML-MapLibre draws `<map-feature>` children of a `rel=features` link
+- [x] MapML-MapLibre draws `<map-feature>` children of a `rel=features` link
       with no `tref` (`link-features.spec.ts` L172); MapML.js doesn't.
+      Settled in batch 5: MapML-MapLibre brought to MapML.js.
 - [ ] MapML-MapLibre makes `<area>`s keyboard focus stops
       (`map-area.spec.ts` L132, L158); MapML.js doesn't (an accessibility
       gain the contract could adopt).
