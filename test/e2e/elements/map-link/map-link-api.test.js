@@ -16,7 +16,10 @@
 // tests/extent-derivation.spec.ts "<map-link>.zoomTo()" are moved in: a
 // link without an extent (rel=license) doesn't move the map. Added with the
 // port tests, batch 5: a features link without a tref draws nothing, its
-// <map-feature> children included (MapML-MapLibre drew them).
+// <map-feature> children included (MapML-MapLibre drew them). Added with
+// the port tests, batch 6, from MapML-MapLibre tests/raster-tiles.spec.ts:
+// type is the type attribute, else image/* (a tile link without one draws
+// image tiles: layers/templatedTileLayer).
 //
 // Upstream's tests built on each other's page; here each test loads its own
 // page (D4), in OSMTILE on upstream's fixture and in CBMTILE on a
@@ -158,6 +161,20 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
         const before = await mapView(viewer);
         await licenseLink.evaluate((l) => l.zoomTo());
         expect(await mapView(viewer)).toEqual(before);
+      });
+
+      test('type is the type attribute, else image/*', async ({ page }) => {
+        await appendFromTemplate(page, 'viewer', '[data-testid=inline-tiles]');
+        await page.getByTestId('inline-tiles').evaluate((l) => l.whenReady());
+        const tileLink = page.locator('#extent-via-map-input > map-link');
+        expect(await tileLink.evaluate((l) => l.type)).toBe('image/*');
+        expect(
+          await page.evaluate(() => {
+            const link = document.createElement('map-link');
+            link.setAttribute('type', 'text/mapml');
+            return link.type;
+          })
+        ).toBe('text/mapml');
       });
 
       // Added, from MapML-MapLibre tests/link-features.spec.ts, which drew

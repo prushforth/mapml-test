@@ -26,7 +26,11 @@
 // Added, from MapML-OpenLayers test/templated-image.test.js and MapML-MapLibre
 // tests/wms-image.spec.ts: the image fetched is of the view, the map's size,
 // with the tref's other parameters as they are; removing the layer takes its
-// image off the map.
+// image off the map. Added with the port tests, batch 6, from
+// MapML-OpenLayers test/templated-image-select.test.js: the link's
+// <map-select name="style"> fills the STYLES of the request, and choosing
+// another option in the layer control fetches the image of the view again
+// with it (docs/CONTRACT.md, "Select elements").
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
 import {
@@ -34,6 +38,7 @@ import {
   mapPixels,
   countDifferingPixels
 } from '../../helpers/render.js';
+import { openSelect } from '../../helpers/viewer.js';
 import { open, viewer } from './general/open.js';
 
 import isVisible from './general/isVisible.js';
@@ -203,6 +208,27 @@ for (const [projection, { file, crs }] of Object.entries(PROJECTIONS)) {
         const request = await expectFetchedForView(page, requests);
         expect(request.CRS).toBe(crs);
         expect(request.m4h).toBe('t');
+      });
+
+      test('A <map-select> fills its variable in the image request, and choosing another option fetches the image again', async ({
+        page
+      }) => {
+        await steady(page);
+        expect((await expectFetchedForView(page, requests)).STYLES).toBe(
+          'colour'
+        );
+
+        const next = trackRequests(
+          page,
+          /\/images\/toporama_en\.jpg\?.*STYLES=grey/
+        );
+        const style = await openSelect(viewer(page), {
+          layer: 'Toporama',
+          extent: 'Toporama image',
+          name: 'style'
+        });
+        await style.selectOption('grey');
+        expect((await expectFetchedForView(page, next)).STYLES).toBe('grey');
       });
 
       test('Templated image layer position when turn it off then on', async ({

@@ -123,13 +123,26 @@ best after open issue 2 (section 3) is decided.
       link drew its `<map-feature>` children). Found, not fixed:
       MapML-OpenLayers fetches the tiles of a `text/mapml` link whose layer
       is unchecked (MapML.js and MapML-MapLibre wait until it's checked).
-- [ ] **6. Tile and image links, `<map-select>`.** Into
-      layers/templatedTileLayer, layers/templatedImageLayer,
-      layers/templatedFeaturesFilter, layers/staticTileLayer,
-      elements/map-tile, elements/map-link/map-link-api. OL `static-tiles`,
-      `templated-tiles-bbox`, `templated-image-select`,
-      `remote-extent-layer-control`; MapLibre `raster-tiles`, `wms-image`,
-      `wms-tile` (their gcrs rows wait on open issue 1).
+- [x] **6. Tile and image links, `<map-select>`.** Into
+      layers/templatedTileLayer and layers/templatedImageLayer (a
+      `<map-select>`'s value in a `tile` link's every tile request and in an
+      `image` link's request, and the link fetched again with the option
+      chosen in the layer control), layers/templatedFeaturesFilter (the
+      whole spec again with the layer remote), elements/map-tile
+      (`<map-tile>.extent`, its cell at its zoom) and
+      elements/map-link/map-link-api (`type` defaults to `image/*`); the
+      layer control's select is opened by a shared `openSelect` helper.
+      layers/staticTileLayer needed nothing. OL `templated-tiles-bbox`,
+      `templated-image-select` and `remote-extent-layer-control` deleted,
+      `static-tiles` kept, trimmed to its `_layerRegistry` test; MapLibre
+      `raster-tiles`, `wms-image` (trimmed) and `wms-tile` kept, for their
+      internals, port-only warnings and gcrs tests (open issue 1). Recorded
+      in CONTRACT.md: `<map-tile>.extent` ("Tile elements"), `type`
+      ("Link elements"), a remote extent's `<map-select>` ("Select
+      elements"). Fixed: MapML-MapLibre (no `<map-tile>.extent`). Found, not
+      fixed: in all three, a `<map-select>` without an `id` gets a
+      `<label for="null">`, so its select has no accessible name (CONTRACT.md
+      "Select elements" says so; the fixtures give theirs an `id`).
 - [ ] **7. Projections in the viewer and layers.** WGS84 and APSTILE added to
       the PROJECTIONS of mapml-viewer, templatedTileLayer, templatedImageLayer,
       templatedMapMLTileLayer and the scale spec; new

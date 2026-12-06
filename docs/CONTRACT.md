@@ -1107,7 +1107,8 @@ As in MapML.js (`map-input.js`), for an inline `<map-input>` and for one in a
 ## Select elements: `<map-select>`
 
 As in MapML.js (`map-select.js`, `createLayerControlForExtent.js`), for a
-`<map-select>` in a `<map-extent>`:
+`<map-select>` in a `<map-extent>`, inline or in a `<map-layer src>`'s
+shadow root:
 
 - The layer control shows it in the extent's settings, after its opacity, as
   a `<details>` whose `<summary>` is a `<label>` with the `<map-select>`'s
@@ -1115,9 +1116,11 @@ As in MapML.js (`map-select.js`, `createLayerControlForExtent.js`), for a
   `name`. The `<select>` has the `<map-select>`'s attributes and an
   `<option>` for each `<map-option>`, with its attributes and its text, so an
   option's `label` and `value` are the `<map-option>`'s, or its text where it
-  has none, and the `selected` one is selected.
-- The extent's links put the select's value in place of the `name` in their
-  `tref`, from their first fetch.
+  has none, and the `selected` one is selected. (The `<label>`'s `for` is
+  the `<map-select>`'s `id`: without one, it is `null` in all three
+  implementations, and the select has no name. Open.)
+- The extent's links (`tile`, `image`, `features`) put the select's value
+  in place of the `name` in their `tref`, from their first fetch.
 - Choosing an option, with the pointer or the keyboard, draws the extent's
   links again with the new value (a `features` link fetches its `tref`
   again, and draws only that response). The select stays open, with focus,
@@ -1145,6 +1148,7 @@ As in MapML.js (`map-link.js`):
   extent's first `<map-input type="zoom">` (MapML.js `_initTemplateVars`
   links that one to every template). A link draws only within that zoom
   range.
+- `type` returns the `type` attribute, else `image/*`.
 - `zoomTo()` centres the map on the centre of the link's `extent`, at the
   same zoom as `<map-extent>.zoomTo()` (`Util.getMaxZoom` for the link's
   `zoom`), so a link that fits only below its `minZoom` is shown whole. A
@@ -1435,11 +1439,16 @@ A `<map-tile>` is drawn only while the map's zoom, rounded, equals its
 `zoom`; at any other zoom it draws nothing, not even scaled (MapML.js
 `MapTileLayer`, a Leaflet `GridLayer` that looks tiles up at its tile zoom).
 
+Its `extent` is MapML.js's extent object (as for `<map-feature>`) of its
+cell of the viewer's tile matrix, at its `zoom`, and its `zoom` range is
+that zoom alone: `minZoom`, `maxZoom`, `minNativeZoom` and `maxNativeZoom`
+all equal it (MapML.js `map-tile.js` `_calculateExtent`).
+
 | Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                           |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | MapML.js         | yes (the reference); a relative `src` since its `cross-port: layers/templatedFeaturesOrTilesLayer` commit (it was resolved against the page wherever the tile was, so a fetched document's tile was looked for beside the page)                                                                                                                                                                     |
 | MapML-OpenLayers | yes, since its `cross-port: elements/map-tile/map-tile-row-col-zoom-immutable` commit (a changed `src` wasn't drawn) and its `cross-port: layers/staticTileLayer` commit (a run of `<map-tile>`s was drawn at every zoom, the nearest zoom's tiles scaled) and its `cross-port: layers/templatedFeaturesOrTilesLayer` commit (a relative `src` was resolved against the page wherever the tile was) |
-| MapML-MapLibre   | yes, since its `cross-port: layers/templatedFeaturesOrTilesLayer` commit (a relative `src` in a `features` response was resolved against the link's document, not the response)                                                                                                                                                                                                                     |
+| MapML-MapLibre   | yes, since its `cross-port: layers/templatedFeaturesOrTilesLayer` commit (a relative `src` in a `features` response was resolved against the link's document, not the response) and its `cross-port: port tests — batch 6` commit (no `extent`)                                                                                                                                                     |
 
 ## Vector tile stylesheets
 

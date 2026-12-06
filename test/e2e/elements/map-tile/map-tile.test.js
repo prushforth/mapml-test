@@ -12,6 +12,10 @@
 // capture says which tiles are drawn. Upstream's "changing src attribute
 // updates tile image" is elements/map-tile/map-tile-row-col-zoom-immutable's
 // "src attribute can still be changed after initialization".
+//
+// Added with the port tests, batch 6, from MapML-OpenLayers
+// test/static-tiles.test.js: a <map-tile>'s extent is its cell of the tile
+// matrix, and its zoom range is its zoom alone.
 import { test, expect } from '@playwright/test';
 import { requires } from '../../../helpers/capabilities.js';
 import {
@@ -100,6 +104,32 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
         // the fixture draws green tiles all over the map
         await expectShown(page, { green: true });
         await expectShown(page, { green: true }, CENTRE);
+      });
+
+      test("extent is the tile's cell at its zoom", async ({ page }) => {
+        const { zoom, col, row } = await centreTile(page);
+        const extent = await page
+          .locator(`map-tile[zoom="${zoom}"][col="${col}"][row="${row}"]`)
+          .evaluate((tile) => {
+            const { projection, zoom, topLeft, bottomRight } = tile.extent;
+            return {
+              projection,
+              zoom,
+              topLeft: topLeft.tilematrix[tile.zoom],
+              bottomRight: bottomRight.tilematrix[tile.zoom]
+            };
+          });
+        expect(extent.projection).toBe(projection);
+        expect(extent.zoom).toEqual({
+          minZoom: zoom,
+          maxZoom: zoom,
+          minNativeZoom: zoom,
+          maxNativeZoom: zoom
+        });
+        expect(extent.topLeft.horizontal).toBeCloseTo(col, 6);
+        expect(extent.topLeft.vertical).toBeCloseTo(row, 6);
+        expect(extent.bottomRight.horizontal).toBeCloseTo(col + 1, 6);
+        expect(extent.bottomRight.vertical).toBeCloseTo(row + 1, 6);
       });
 
       test('removing map-tile from DOM removes it from map rendering', async ({

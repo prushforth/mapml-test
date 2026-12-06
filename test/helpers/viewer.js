@@ -132,3 +132,56 @@ export async function clickWhenStill(target, options) {
     .toBe(true);
   await target.click(options);
 }
+
+// Move the pointer off `viewer`, to its right.
+async function pointerOff(viewer) {
+  const box = await viewer.boundingBox();
+  await viewer
+    .page()
+    .mouse.move(box.x + box.width + 100, box.y + box.height / 2);
+}
+
+/**
+ * Open the `<select>` of the `<map-select>` named `name` in `viewer`'s layer
+ * control as a user does (docs/CONTRACT.md, "Select elements"): hover the
+ * control, open the settings of the layer named `layer` and of its extent
+ * named `extent`, then the select's details. Settings buttons are found by
+ * their aria-expanded, not their (localized) titles. Returns the select.
+ */
+export async function openSelect(viewer, { layer, extent, name }) {
+  const control = viewer.getByTestId('layer-control');
+  const layerGroup = control.getByRole('group', { name: layer, exact: true });
+  const extentGroup = layerGroup.getByRole('group', {
+    name: extent,
+    exact: true
+  });
+  const select = extentGroup.getByRole('combobox', { name, exact: true });
+  if (!(await layerGroup.isVisible())) {
+    await pointerOff(viewer);
+    await control.hover();
+  }
+  await expect(layerGroup).toBeVisible();
+  if (!(await extentGroup.isVisible())) {
+    await layerGroup.getByRole('button', { expanded: false }).first().click();
+  }
+  await expect(extentGroup).toBeVisible();
+  if (!(await select.isVisible())) {
+    const settings = extentGroup.getByRole('button', { expanded: false });
+    if (await settings.count()) await settings.click();
+    await extentGroup.locator('summary').filter({ hasText: name }).click();
+  }
+  await expect(select).toBeVisible();
+  return select;
+}
+
+/**
+ * Close `viewer`'s layer control, which covers part of the map when open:
+ * move focus off it and the pointer off the map.
+ */
+export async function closeLayerControl(viewer) {
+  await viewer.page().evaluate(() => document.activeElement?.blur());
+  await pointerOff(viewer);
+  await expect(
+    viewer.getByTestId('layer-control').getByRole('group').first()
+  ).toBeHidden();
+}

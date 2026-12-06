@@ -24,7 +24,13 @@
 // the selected option's value, and choosing another fetches with that one;
 // choosing one leaves the select open. From MapML-OpenLayers
 // test/templated-image-select.test.js: the arrow keys on the select choose an
-// option, and don't pan the map.
+// option, and don't pan the map. From MapML-OpenLayers
+// test/remote-extent-layer-control.test.js: all of it again with the layer
+// remote (<map-layer src>), its <map-extent> and <map-select> in the layer's
+// shadow root, on templatedFeaturesFilterRemote.html and
+// templatedFeaturesFilterRemoteOSMTILE.html, whose documents
+// (templatedFeaturesFilter.mapml, templatedFeaturesFilterOSMTILE.mapml) have
+// the inline fixtures' layer content.
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
 import {
@@ -32,29 +38,40 @@ import {
   settledMapPixels,
   trackRequests
 } from '../../helpers/render.js';
+import { closeLayerControl, openSelect } from '../../helpers/viewer.js';
 
-const PROJECTIONS = {
-  CBMTILE: 'templatedFeaturesFilter.html',
-  OSMTILE: 'templatedFeaturesFilterOSMTILE.html'
-};
+const FIXTURES = [
+  { projection: 'CBMTILE', file: 'templatedFeaturesFilter.html' },
+  { projection: 'OSMTILE', file: 'templatedFeaturesFilterOSMTILE.html' },
+  {
+    projection: 'CBMTILE',
+    file: 'templatedFeaturesFilterRemote.html',
+    remote: true
+  },
+  {
+    projection: 'OSMTILE',
+    file: 'templatedFeaturesFilterRemoteOSMTILE.html',
+    remote: true
+  }
+];
 
 const VIEWER = 'mapml-viewer';
 // Captures take the whole map (500px square), with the layer control closed.
 const SIZE = 500;
 
 const viewer = (page) => page.locator(VIEWER);
+// in the layer's shadow root when it is remote
 const link = (page) => page.locator('map-extent > map-link');
 const featureCount = (page) =>
   link(page).evaluate(
     (l) => l.shadowRoot?.querySelectorAll('map-feature').length ?? 0
   );
-const layerControl = (page) => viewer(page).getByTestId('layer-control');
-const layerGroup = (page) =>
-  layerControl(page).getByRole('group', { name: 'Restaurants', exact: true });
-const extentGroup = (page) =>
-  layerGroup(page).getByRole('group', { name: 'Sub-layer', exact: true });
-const select = (page) =>
-  extentGroup(page).getByRole('combobox', { name: 'cuisine', exact: true });
+const openCuisine = (page) =>
+  openSelect(viewer(page), {
+    layer: 'Restaurants',
+    extent: 'Sub-layer',
+    name: 'cuisine'
+  });
 
 async function open(page, fixture) {
   await page.goto(fixture, { waitUntil: 'networkidle' });
@@ -62,50 +79,9 @@ async function open(page, fixture) {
   await viewer(page).evaluate((v) => v.whenLayersReady());
 }
 
-async function pointerOff(page) {
-  const box = await viewer(page).boundingBox();
-  await page.mouse.move(box.x + box.width + 100, box.y + box.height / 2);
-}
-
-// Open the layer control (by hovering it), the layer's settings, the
-// extent's settings and the select's details, as a user would. Settings
-// buttons are found by their aria-expanded, not their (localized) titles.
-async function openSelect(page) {
-  if (!(await layerGroup(page).isVisible())) {
-    await pointerOff(page);
-    await layerControl(page).hover();
-  }
-  await expect(layerGroup(page)).toBeVisible();
-  if (!(await extentGroup(page).isVisible())) {
-    await layerGroup(page)
-      .getByRole('button', { expanded: false })
-      .first()
-      .click();
-  }
-  await expect(extentGroup(page)).toBeVisible();
-  if (!(await select(page).isVisible())) {
-    const settings = extentGroup(page).getByRole('button', { expanded: false });
-    if (await settings.count()) await settings.click();
-    await extentGroup(page)
-      .locator('summary')
-      .filter({ hasText: 'cuisine' })
-      .click();
-  }
-  await expect(select(page)).toBeVisible();
-  return select(page);
-}
-
-// The layer control covers part of the map when open: move the pointer off
-// the map, and focus off the control, to close it.
-async function closeControl(page) {
-  await page.evaluate(() => document.activeElement?.blur());
-  await pointerOff(page);
-  await expect(layerGroup(page)).toBeHidden();
-}
-
-for (const [projection, fixture] of Object.entries(PROJECTIONS)) {
+for (const { projection, file: fixture, remote } of FIXTURES) {
   test.describe(
-    `Simple query by select values without map extent filter tests (${projection})`,
+    `Simple query by select values without map extent filter tests (${projection}${remote ? ', remote' : ''})`,
     { tag: `@${projection}` },
     () => {
       requires(test, projection);
@@ -128,7 +104,7 @@ for (const [projection, fixture] of Object.entries(PROJECTIONS)) {
         await expect.poll(() => featureCount(page)).toBe(8);
         const all = await settledMapPixels(page, VIEWER, SIZE);
 
-        const cuisine = await openSelect(page);
+        const cuisine = await openCuisine(page);
         await cuisine.selectOption('italian');
         await expect.poll(() => featureCount(page)).toBe(1);
         expect(new URL(requests.urls.at(-1)).pathname).toBe(
@@ -139,16 +115,16 @@ for (const [projection, fixture] of Object.entries(PROJECTIONS)) {
         await expect(cuisine).toHaveValue('italian');
 
         // The map draws the one restaurant instead of the eight...
-        await closeControl(page);
+        await closeLayerControl(viewer(page));
         const italian = await settledMapPixels(page, VIEWER, SIZE);
         expect(await countDifferingPixels(page, all, italian)).toBeGreaterThan(
           0
         );
 
         // ...and the eight again when they are chosen again.
-        await (await openSelect(page)).selectOption('restaurants');
+        await (await openCuisine(page)).selectOption('restaurants');
         await expect.poll(() => featureCount(page)).toBe(8);
-        await closeControl(page);
+        await closeLayerControl(viewer(page));
         await expect
           .poll(async () =>
             countDifferingPixels(
@@ -168,7 +144,7 @@ for (const [projection, fixture] of Object.entries(PROJECTIONS)) {
         const centre = () =>
           viewer(page).evaluate((v) => [v.lat, v.lon, v.zoom]);
         const before = await centre();
-        const cuisine = await openSelect(page);
+        const cuisine = await openCuisine(page);
         await cuisine.focus();
         await page.keyboard.press('ArrowDown');
         await expect(cuisine).toHaveValue('italian');
@@ -182,7 +158,7 @@ for (const [projection, fixture] of Object.entries(PROJECTIONS)) {
         page
       }) => {
         await open(page, fixture);
-        const cuisine = await openSelect(page);
+        const cuisine = await openCuisine(page);
         const options = cuisine.locator('option');
         await expect(options).toHaveCount(7);
         const first = await options

@@ -29,7 +29,11 @@
 // inputs on a text/mapml link, whose documents are asked for in the same way. From
 // MapML-MapLibre tests/wms-tile.spec.ts (per-tile BBOX, new BBOXes after a
 // move) and MapML-OpenLayers test/templated-tiles-bbox.test.js (BBOX corners
-// resolved, distinct for distinct tiles).
+// resolved, distinct for distinct tiles). Added with the port tests, batch 6,
+// from the latter: the link's <map-select name="time"> fills the TIME of
+// every tile's request, and choosing another option in the layer control
+// fetches the tiles of the view again with it (docs/CONTRACT.md, "Select
+// elements").
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
 import { move } from '../../helpers/featureIndex.js';
@@ -38,6 +42,7 @@ import {
   settledMapPixels,
   trackRequests
 } from '../../helpers/render.js';
+import { openSelect } from '../../helpers/viewer.js';
 import { open, viewer } from './general/open.js';
 
 import isVisible from './general/isVisible.js';
@@ -253,6 +258,31 @@ for (const [projection, { file, crs }] of Object.entries(PROJECTIONS)) {
         await expect(viewer(page)).toHaveAttribute('zoom', String(zoom + 1));
         await expectTilesOfView(page, requests, crs);
         expect(await drawn(page)).toBeGreaterThan(1000);
+      });
+
+      test('A <map-select> fills its variable in every tile request, and choosing another option fetches the tiles again', async ({
+        page
+      }) => {
+        await expectTilesOfView(page, requests, crs);
+        const times = (tracked) => [
+          ...new Set(
+            tracked.urls.map((url) => new URL(url).searchParams.get('TIME'))
+          )
+        ];
+        expect(times(requests)).toEqual(['2000-08-15']);
+
+        const next = trackRequests(
+          page,
+          /\/images\/toporama_en\.jpg\?.*TIME=2001/
+        );
+        const time = await openSelect(viewer(page), {
+          layer: 'Templated Tile Layer for Zoom',
+          extent: 'Toporama tiles',
+          name: 'time'
+        });
+        await time.selectOption('2001-08-15');
+        await expectTilesOfView(page, next, crs);
+        expect(times(next)).toEqual(['2001-08-15']);
       });
 
       // Added: the same on a text/mapml link, whose tiles are documents

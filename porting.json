@@ -2132,10 +2132,10 @@
     },
     "elements/map-link/map-link-api.test.js": {
       "status": "converted",
-      "notes": "The <map-link> extent and zoomTo(), now in the contract (\"Link elements\"). Upstream imported Leaflet from the test server to unproject the link's centre (M.OSMTILE.unproject(L.point(...))) and compared it with the viewer's lat/lon; the centres are now compared in pcrs, the map's from its own extent, to within a pixel. Upstream compared the two links' extents with each other; the values they share (tilematrix corners 3,3 to 5,5 at zoom 3, zooms 0 to 3) and the native zooms they don't (0 to 3 and 0 to 17, from the zoom <map-input>) are now asserted, and extent is awaited rather than read as soon as its <map-extent> is appended. zoomTo() now also asserts its zoom, MapML.js's Util.getMaxZoom as for <map-extent>.zoomTo() (5, where the link's box is 1,222,993 m tall and a 500 px map at zoom 6 spans 1,222,992.45 m); a new test with inline-link2 (added to the fixture: the same box, zoom input min 8) checks the link is shown whole below its zoom range. MapML-MapLibre's tests/extent-derivation.spec.ts '<map-link>.zoomTo()' describe is moved in (a link without an extent, rel=license, leaves the map where it is) and deleted; its other test asserted the clamp to the zoom range MapML.js doesn't do. MapML-OpenLayers' test/static-tiles.test.js 'map-link.extent returns the template bounds + zoom' (finite zooms, projection) is superseded by the first test and deleted. Each test loads its own page (D4), in OSMTILE on upstream's fixture and in CBMTILE on a counterpart, map-link-apiCBMTILE.html (D3). Upstream's two test.skip 'future work' placeholders are kept, once. Fixed MapML-OpenLayers: <map-link> had no zoomTo(); ported from MapML.js through Util.zoomToBounds, as its <map-extent>.zoomTo(). Fixed MapML-MapLibre: a link's zoom range came only from a zoom input its tref names, while MapML.js's _initTemplateVars links the extent's first zoom input to every template. Probe (image link whose zoom input has min=8 and isn't in its tref, a second layer widening the map's range, viewed at zoom 5): MapML.js and MapML-OpenLayers disable the layer and draw nothing; MapLibre drew the image over the whole map. Now both the link's extent and its source's zoom range (#extentSpec) fall back to the extent's first zoom input, and extent.zoom carries the native zooms; its tests/extent-derivation.spec.ts link zoom expectations gained them. MapLibre's zoomTo() fitted the box with MapLibre within the link's zoom range (zoom 6 above, where the box doesn't fit); it now uses renderer.getMaxZoom, as its <map-extent>.zoomTo(). Not fixed (separate): MapML-MapLibre's image source still fetches the image once when added out of its zoom range (it doesn't draw it), with or without {z} in the tref. MapML-MapLibre tests/smoke.spec.ts 'MapML.js projections ... accepted without warning' fails before and after this change (expects WGS84, gets OSMTILE).",
+      "notes": "The <map-link> extent and zoomTo(), now in the contract (\"Link elements\"). Upstream imported Leaflet from the test server to unproject the link's centre (M.OSMTILE.unproject(L.point(...))) and compared it with the viewer's lat/lon; the centres are now compared in pcrs, the map's from its own extent, to within a pixel. Upstream compared the two links' extents with each other; the values they share (tilematrix corners 3,3 to 5,5 at zoom 3, zooms 0 to 3) and the native zooms they don't (0 to 3 and 0 to 17, from the zoom <map-input>) are now asserted, and extent is awaited rather than read as soon as its <map-extent> is appended. zoomTo() now also asserts its zoom, MapML.js's Util.getMaxZoom as for <map-extent>.zoomTo() (5, where the link's box is 1,222,993 m tall and a 500 px map at zoom 6 spans 1,222,992.45 m); a new test with inline-link2 (added to the fixture: the same box, zoom input min 8) checks the link is shown whole below its zoom range. MapML-MapLibre's tests/extent-derivation.spec.ts '<map-link>.zoomTo()' describe is moved in (a link without an extent, rel=license, leaves the map where it is) and deleted; its other test asserted the clamp to the zoom range MapML.js doesn't do. MapML-OpenLayers' test/static-tiles.test.js 'map-link.extent returns the template bounds + zoom' (finite zooms, projection) is superseded by the first test and deleted. Each test loads its own page (D4), in OSMTILE on upstream's fixture and in CBMTILE on a counterpart, map-link-apiCBMTILE.html (D3). Upstream's two test.skip 'future work' placeholders are kept, once. Fixed MapML-OpenLayers: <map-link> had no zoomTo(); ported from MapML.js through Util.zoomToBounds, as its <map-extent>.zoomTo(). Fixed MapML-MapLibre: a link's zoom range came only from a zoom input its tref names, while MapML.js's _initTemplateVars links the extent's first zoom input to every template. Probe (image link whose zoom input has min=8 and isn't in its tref, a second layer widening the map's range, viewed at zoom 5): MapML.js and MapML-OpenLayers disable the layer and draw nothing; MapLibre drew the image over the whole map. Now both the link's extent and its source's zoom range (#extentSpec) fall back to the extent's first zoom input, and extent.zoom carries the native zooms; its tests/extent-derivation.spec.ts link zoom expectations gained them. MapLibre's zoomTo() fitted the box with MapLibre within the link's zoom range (zoom 6 above, where the box doesn't fit); it now uses renderer.getMaxZoom, as its <map-extent>.zoomTo(). Not fixed (separate): MapML-MapLibre's image source still fetches the image once when added out of its zoom range (it doesn't draw it), with or without {z} in the tref. MapML-MapLibre tests/smoke.spec.ts 'MapML.js projections ... accepted without warning' fails before and after this change (expects WGS84, gets OSMTILE). Port tests batch 6: from MapML-MapLibre tests/raster-tiles.spec.ts, type is the type attribute, else image/* (new in CONTRACT.md 'Link elements'). All three conformed.",
       "results": {
         "MapML.js": {
-          "passed": 10,
+          "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 2,
@@ -2143,19 +2143,19 @@
           "date": "2026-12-06"
         },
         "MapML-OpenLayers": {
-          "passed": 10,
+          "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 2,
-          "build": "cross-port-tests@03dbac4",
+          "build": "cross-port-tests@aa1107a",
           "date": "2026-12-06"
         },
         "MapML-MapLibre": {
-          "passed": 10,
+          "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 2,
-          "build": "cross-port-tests@ca7f286",
+          "build": "cross-port-tests@4f5c356",
           "date": "2026-12-06"
         }
       }
@@ -2462,31 +2462,31 @@
     },
     "elements/map-tile/map-tile.test.js": {
       "status": "converted",
-      "notes": "Upstream compared whole-page Leaflet screenshots (golden images, now deleted with both snapshot folders) and read MapML.js internals (_tileDiv, _tileLayer._container, the shadow root's <img>s), after fixed sleeps, in one persistent context; three of its seven tests were quarantined as Leaflet-only. Now each test loads its own page (D4), in CBMTILE on upstream's fixture and in OSMTILE on a new counterpart, map-tile-testOSMTILE.html (D3), and what is drawn is judged by pixels (D5): the tile images are the real data/tiles red/green/blue-tile.png (D8), each mostly a colour nothing else on the map has, so a capture says which tiles are drawn. The tile under the map centre is found from the viewer's extent. Removing that tile empties its place while the others stay drawn (upstream's removal test and its 'bidirectional links are cleaned up'); removing every tile leaves nothing drawn (upstream's 'removes the MapTileLayer container'); a tile added at the map's zoom is drawn; of two tiles added at one position the last is drawn; and tiles replaced while the layer is unchecked draw nothing until it is checked, then only the new ones. Upstream's 'changing src attribute updates tile image' is elements/map-tile/map-tile-row-col-zoom-immutable's src test, not repeated. Fixed MapML-OpenLayers: its MapTileLayer gave a run of <map-tile>s a one-level tile grid at the FIRST tile's zoom, so a run of several zooms (this fixture: z0, z1, z2) drew only the first zoom's tiles, scaled (probe screenshot at z2: MapML.js draws the z2 tiles and leaves a blank strip where three are removed; MapML-OpenLayers drew the z0 tile magnified and the removal changed nothing). The grid now has one level per zoom the run's tiles have, rebuilt when that set changes. This doesn't settle the divergence noted for layers/staticTileLayer (at a zoom the run has no tiles for, MapML-OpenLayers still scales the nearest zoom's tiles, where MapML.js draws none). MapML-OpenLayers test/static-tiles-toggle.test.js is superseded and deleted; test/static-tiles.test.js now asks the URL function for grid level 0 (the run's only zoom) instead of zoom 3.",
+      "notes": "Upstream compared whole-page Leaflet screenshots (golden images, now deleted with both snapshot folders) and read MapML.js internals (_tileDiv, _tileLayer._container, the shadow root's <img>s), after fixed sleeps, in one persistent context; three of its seven tests were quarantined as Leaflet-only. Now each test loads its own page (D4), in CBMTILE on upstream's fixture and in OSMTILE on a new counterpart, map-tile-testOSMTILE.html (D3), and what is drawn is judged by pixels (D5): the tile images are the real data/tiles red/green/blue-tile.png (D8), each mostly a colour nothing else on the map has, so a capture says which tiles are drawn. The tile under the map centre is found from the viewer's extent. Removing that tile empties its place while the others stay drawn (upstream's removal test and its 'bidirectional links are cleaned up'); removing every tile leaves nothing drawn (upstream's 'removes the MapTileLayer container'); a tile added at the map's zoom is drawn; of two tiles added at one position the last is drawn; and tiles replaced while the layer is unchecked draw nothing until it is checked, then only the new ones. Upstream's 'changing src attribute updates tile image' is elements/map-tile/map-tile-row-col-zoom-immutable's src test, not repeated. Fixed MapML-OpenLayers: its MapTileLayer gave a run of <map-tile>s a one-level tile grid at the FIRST tile's zoom, so a run of several zooms (this fixture: z0, z1, z2) drew only the first zoom's tiles, scaled (probe screenshot at z2: MapML.js draws the z2 tiles and leaves a blank strip where three are removed; MapML-OpenLayers drew the z0 tile magnified and the removal changed nothing). The grid now has one level per zoom the run's tiles have, rebuilt when that set changes. This doesn't settle the divergence noted for layers/staticTileLayer (at a zoom the run has no tiles for, MapML-OpenLayers still scales the nearest zoom's tiles, where MapML.js draws none). MapML-OpenLayers test/static-tiles-toggle.test.js is superseded and deleted; test/static-tiles.test.js now asks the URL function for grid level 0 (the run's only zoom) instead of zoom 3. Port tests batch 6: from MapML-OpenLayers test/static-tiles.test.js, a <map-tile>'s extent is its cell of the tile matrix at its zoom, its zoom range that zoom alone (new in CONTRACT.md 'Tile elements'). MapML-MapLibre had no <map-tile>.extent; added.",
       "results": {
         "MapML.js": {
-          "passed": 10,
+          "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@f25b90b",
-          "date": "2026-11-28"
+          "build": "cross-port-tests@a60ed56",
+          "date": "2026-12-06"
         },
         "MapML-OpenLayers": {
-          "passed": 10,
+          "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@9c956a8",
-          "date": "2026-11-28"
+          "build": "cross-port-tests@aa1107a",
+          "date": "2026-12-06"
         },
         "MapML-MapLibre": {
-          "passed": 10,
+          "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@230d88c",
-          "date": "2026-11-28"
+          "build": "cross-port-tests@4f5c356",
+          "date": "2026-12-06"
         }
       }
     },
@@ -3307,31 +3307,31 @@
     },
     "layers/templatedFeaturesFilter.test.js": {
       "status": "converted",
-      "notes": "Upstream ran in one persistent context: its first test's toHaveCount wasn't awaited (it asserted nothing), and its third read the layer control's select, relying on the quarantined second (which opened the control through .leaflet-top.leaflet-right) to have opened it. Each test now loads the page itself (D4), in CBMTILE on upstream's fixture and again in OSMTILE (D3) on templatedFeaturesFilterOSMTILE.html (added by core/featureNavigation), and opens the select as a user does, through the layer control's roles; the select is found by its accessible name, the <map-select>'s name (CONTRACT.md, new section Select elements). Features are counted in the link's shadow root; that the map draws the choice is judged by pixels (the map differs with only the Italian restaurant, and is as at load when all are chosen again). Moved in from MapML-MapLibre tests/map-select.spec.ts (trimmed, kept): the link fetches once at load, with the selected option's value, and again with the value chosen; the select stays open after a choice. Added, from MapML-OpenLayers test/templated-image-select.test.js (which stays, for rel=image): ArrowDown on the focused select chooses the next option, keeping focus, without panning the map. MapML-OpenLayers fix: a features link fetched its tref twice when added, because OpenLayers' first moveend comes on the map's second frame with nothing moved (the second fetch replaced the first response, or discarded it when it hadn't arrived yet); TemplatedFeaturesOrTilesLayer now skips a moveend that leaves the view as it was loaded for.",
+      "notes": "Upstream ran in one persistent context: its first test's toHaveCount wasn't awaited (it asserted nothing), and its third read the layer control's select, relying on the quarantined second (which opened the control through .leaflet-top.leaflet-right) to have opened it. Each test now loads the page itself (D4), in CBMTILE on upstream's fixture and again in OSMTILE (D3) on templatedFeaturesFilterOSMTILE.html (added by core/featureNavigation), and opens the select as a user does, through the layer control's roles; the select is found by its accessible name, the <map-select>'s name (CONTRACT.md, new section Select elements). Features are counted in the link's shadow root; that the map draws the choice is judged by pixels (the map differs with only the Italian restaurant, and is as at load when all are chosen again). Moved in from MapML-MapLibre tests/map-select.spec.ts (trimmed, kept): the link fetches once at load, with the selected option's value, and again with the value chosen; the select stays open after a choice. Added, from MapML-OpenLayers test/templated-image-select.test.js (which stays, for rel=image): ArrowDown on the focused select chooses the next option, keeping focus, without panning the map. MapML-OpenLayers fix: a features link fetched its tref twice when added, because OpenLayers' first moveend comes on the map's second frame with nothing moved (the second fetch replaced the first response, or discarded it when it hadn't arrived yet); TemplatedFeaturesOrTilesLayer now skips a moveend that leaves the view as it was loaded for. Port tests batch 6: the whole spec runs again with the layer remote, on templatedFeaturesFilterRemote{,OSMTILE}.html and their documents templatedFeaturesFilter{,OSMTILE}.mapml (from MapML-OpenLayers test/remote-extent-layer-control.test.js, deleted). Opening the select is now the shared openSelect of test/helpers/viewer.js. All three conformed.",
       "results": {
         "MapML.js": {
-          "passed": 8,
+          "passed": 16,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@ea65a6d",
-          "date": "2026-12-01"
+          "build": "cross-port-tests@a60ed56",
+          "date": "2026-12-06"
         },
         "MapML-OpenLayers": {
-          "passed": 8,
+          "passed": 16,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@0c03c1e",
-          "date": "2026-12-01"
+          "build": "cross-port-tests@aa1107a",
+          "date": "2026-12-06"
         },
         "MapML-MapLibre": {
-          "passed": 8,
+          "passed": 16,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@500efd1",
-          "date": "2026-12-01"
+          "build": "cross-port-tests@4f5c356",
+          "date": "2026-12-06"
         }
       }
     },
@@ -3367,31 +3367,31 @@
     },
     "layers/templatedImageLayer.test.js": {
       "status": "converted",
-      "notes": "Upstream ran the shared isVisible and zoomLimit suites (commented out here until the zoom buttons had data-testids) and extentProperty, then, in one persistent context with slowMo where each test went on from the previous one's state, read Leaflet's `_location` of the image after a keyboard pan and the layer unchecked and checked again (quarantined), and counted Leaflet's loaded images after four keyboard moves (quarantined). Each test now loads its own page (D4); isVisible and zoomLimit re-enabled. In CBMTILE on upstream's fixture and again in OSMTILE (D3) on a new counterpart, templatedImageLayerOSMTILE.html (location inputs without min/max). The image is judged by pixels (D5): the fixture serves the same picture for every BBOX, covering the view, so after the pan and the toggle the map must look as it did before the toggle, and the image fetched must be of the view. An opaque picture hides any image left beneath it, so the removal test serves the real picture made half transparent (in the page, at test time): after moves that end where the map started (upstream's keys reordered up, left, down, right, so every move is to a new view, and fetches), the map must look as it did at load; checked by stopping MapML.js's dist removing the previous overlay, which fails it on every pixel. New in CONTRACT.md 'Link elements': an image link fetches the image of the view, the map's size, also where the view reaches beyond its extent, and draws only it. Moved in, from MapML-OpenLayers test/templated-image.test.js and MapML-MapLibre tests/wms-image.spec.ts: the request's WIDTH/HEIGHT are the map's size and its BBOX the view to within a pixel, the tref's other parameters (CRS, m4h) kept; every move fetches; removing the layer takes its image off the map. Not moved: MapML-MapLibre's GCRS variant: MapML.js's TemplatedImageLayer substitutes PCRS metres for location inputs with units=\"gcrs\" (MapML-MapLibre sends degrees), a divergence to resolve before merging: docs/OPEN-ISSUES.md, issue 1. Fixed MapML-OpenLayers: an image link's ol/layer/Image had the link's extent as its `extent`, so OpenLayers clipped the request to it; after upstream's five pans up the view reached 52 km past the extent's top, and the map's top 10px were drawn without the image (reproduced in a probe page: MapML.js fetched the 720px view, MapML-OpenLayers 710px). Checked: the off-then-on test fails on the build without the fix.",
+      "notes": "Upstream ran the shared isVisible and zoomLimit suites (commented out here until the zoom buttons had data-testids) and extentProperty, then, in one persistent context with slowMo where each test went on from the previous one's state, read Leaflet's `_location` of the image after a keyboard pan and the layer unchecked and checked again (quarantined), and counted Leaflet's loaded images after four keyboard moves (quarantined). Each test now loads its own page (D4); isVisible and zoomLimit re-enabled. In CBMTILE on upstream's fixture and again in OSMTILE (D3) on a new counterpart, templatedImageLayerOSMTILE.html (location inputs without min/max). The image is judged by pixels (D5): the fixture serves the same picture for every BBOX, covering the view, so after the pan and the toggle the map must look as it did before the toggle, and the image fetched must be of the view. An opaque picture hides any image left beneath it, so the removal test serves the real picture made half transparent (in the page, at test time): after moves that end where the map started (upstream's keys reordered up, left, down, right, so every move is to a new view, and fetches), the map must look as it did at load; checked by stopping MapML.js's dist removing the previous overlay, which fails it on every pixel. New in CONTRACT.md 'Link elements': an image link fetches the image of the view, the map's size, also where the view reaches beyond its extent, and draws only it. Moved in, from MapML-OpenLayers test/templated-image.test.js and MapML-MapLibre tests/wms-image.spec.ts: the request's WIDTH/HEIGHT are the map's size and its BBOX the view to within a pixel, the tref's other parameters (CRS, m4h) kept; every move fetches; removing the layer takes its image off the map. Not moved: MapML-MapLibre's GCRS variant: MapML.js's TemplatedImageLayer substitutes PCRS metres for location inputs with units=\"gcrs\" (MapML-MapLibre sends degrees), a divergence to resolve before merging: docs/OPEN-ISSUES.md, issue 1. Fixed MapML-OpenLayers: an image link's ol/layer/Image had the link's extent as its `extent`, so OpenLayers clipped the request to it; after upstream's five pans up the view reached 52 km past the extent's top, and the map's top 10px were drawn without the image (reproduced in a probe page: MapML.js fetched the 720px view, MapML-OpenLayers 710px). Checked: the off-then-on test fails on the build without the fix. Port tests batch 6: from MapML-OpenLayers test/templated-image-select.test.js (deleted), a <map-select name=\"style\"> (added, with an id, to templatedImageLayer{,OSMTILE}.html, whose extent is now shown and labelled) fills the STYLES of the image request, and choosing another option in the layer control fetches the image of the view again with it. All three conformed.",
       "results": {
         "MapML.js": {
-          "passed": 17,
+          "passed": 19,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@f7f4a71",
-          "date": "2026-12-04"
+          "build": "cross-port-tests@a60ed56",
+          "date": "2026-12-06"
         },
         "MapML-OpenLayers": {
-          "passed": 17,
+          "passed": 19,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@d71bf01",
-          "date": "2026-12-04"
+          "build": "cross-port-tests@aa1107a",
+          "date": "2026-12-06"
         },
         "MapML-MapLibre": {
-          "passed": 17,
+          "passed": 19,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@7e41d24",
-          "date": "2026-12-04"
+          "build": "cross-port-tests@4f5c356",
+          "date": "2026-12-06"
         }
       }
     },
@@ -3457,10 +3457,10 @@
     },
     "layers/templatedTileLayer.test.js": {
       "status": "converted",
-      "notes": "Upstream counted the <svg>s in Leaflet's .mapml-extentlayer-container (8) and the overlays of Leaflet's layer control (3), in one persistent context; its shared isVisible and zoomLimit suites had been commented out here because they clicked Leaflet's zoom buttons, and run again now that they're converted. Each test loads its own page (D4). The tiles: exactly the eight zoom 1 documents (1/r{0,1}_c{0..3}.mapml) are fetched, none fails, the layer draws (D5: hiding it changes the middle of the map), and the projection-mismatched CBMTILE layer fetches nothing. Issue 669: the layer control lists all three layers, each a group holding its checked checkbox, by name. WGS84 only: the fixture and its tile documents are WGS84's (D3). Added, with fixtures templatedTileLayerCBMTILE.html and templatedTileLayerOSMTILE.html (D3): issue 669's tile link with no zoom input, in its own projection, fetches every tile in view at the map's zoom, each request's BBOX that tile's pcrs box (read from the viewer's extent), and draws them, at load and after zooming in. All three implementations conformed; no implementation changes. CONTRACT.md \"Tile zooms\": a link with no zoom input has its zooms as native zooms (map-meta, else the projection's), and tile URLs fill tilematrix location inputs with the tile's column/row or corner in pcrs.",
+      "notes": "Upstream counted the <svg>s in Leaflet's .mapml-extentlayer-container (8) and the overlays of Leaflet's layer control (3), in one persistent context; its shared isVisible and zoomLimit suites had been commented out here because they clicked Leaflet's zoom buttons, and run again now that they're converted. Each test loads its own page (D4). The tiles: exactly the eight zoom 1 documents (1/r{0,1}_c{0..3}.mapml) are fetched, none fails, the layer draws (D5: hiding it changes the middle of the map), and the projection-mismatched CBMTILE layer fetches nothing. Issue 669: the layer control lists all three layers, each a group holding its checked checkbox, by name. WGS84 only: the fixture and its tile documents are WGS84's (D3). Added, with fixtures templatedTileLayerCBMTILE.html and templatedTileLayerOSMTILE.html (D3): issue 669's tile link with no zoom input, in its own projection, fetches every tile in view at the map's zoom, each request's BBOX that tile's pcrs box (read from the viewer's extent), and draws them, at load and after zooming in. All three implementations conformed; no implementation changes. CONTRACT.md \"Tile zooms\": a link with no zoom input has its zooms as native zooms (map-meta, else the projection's), and tile URLs fill tilematrix location inputs with the tile's column/row or corner in pcrs. Port tests batch 6: from MapML-OpenLayers test/templated-tiles-bbox.test.js (deleted), a <map-select name=\"time\"> (added, with an id, to the image tile link of templatedTileLayer{CBMTILE,OSMTILE}.html, whose extent is now shown and labelled) fills the TIME of every tile request, and choosing another option in the layer control fetches the tiles of the view again with it. All three conformed.",
       "results": {
         "MapML.js": {
-          "passed": 17,
+          "passed": 19,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
@@ -3468,19 +3468,19 @@
           "date": "2026-12-06"
         },
         "MapML-OpenLayers": {
-          "passed": 17,
+          "passed": 19,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@03dbac4",
+          "build": "cross-port-tests@aa1107a",
           "date": "2026-12-06"
         },
         "MapML-MapLibre": {
-          "passed": 17,
+          "passed": 19,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@ca7f286",
+          "build": "cross-port-tests@4f5c356",
           "date": "2026-12-06"
         }
       }
@@ -4369,8 +4369,9 @@
         "supersededBy": "layers/queryLink.test.js"
       },
       "test/remote-extent-layer-control.test.js": {
-        "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/remote.txt): 1 superseded, 2 partly. Verdict: Move then delete."
+        "status": "deleted",
+        "notes": "Port tests batch 6: the spec runs again with its layer remote (templatedFeaturesFilterRemote{,OSMTILE}.html), so a <map-layer src> extent's <map-select> is in the layer control and choosing an option fetches the link again (L42, L55; the rel=image refetch is in layers/templatedImageLayer.test.js); L32 was superseded by elements/map-extent/map-extent-checked-ordering.test.js. Its fixtures went with it. Triage 2026-12-04 (docs/triage/remote.txt): 1 superseded, 2 partly. Verdict: Move then delete.",
+        "supersededBy": "layers/templatedFeaturesFilter.test.js"
       },
       "test/remote-layer.test.js": {
         "status": "pending",
@@ -4399,8 +4400,8 @@
         "notes": "Deleted with its fixture test/fixtures/static-tiles-toggle.html: the spec's 'tile content replaced while a layer is unchecked' test is the same scenario, judged by pixels."
       },
       "test/static-tiles.test.js": {
-        "status": "pending",
-        "notes": "Its 'map-link.extent returns the template bounds + zoom for a rel=tile link' test was deleted: superseded by elements/map-link/map-link-api.test.js. Its 'each run becomes one sub-layer, z-ordered by document position' test was deleted: superseded by layers/mixedLayer-zindex-rendering.test.js. The rest is still pending (its registry test now expects the <map-feature> run registered too). Its isVisibleTests (a port of upstream's isVisible.test('staticTileLayer.html', 3, 3)) were deleted: superseded by layers/staticTileLayer.test.js, whose shared isVisible suite took in their 'enabled again back in range' check. Its URL-function test now reads grid level 3 (the tiles' zoom), the grid being the projection's. Triage 2026-12-04 (docs/triage/tiles.txt): 1 kept, 4 superseded, 1 uncovered. Verdict: Split: keep L25 (KEPT), move L79 into elements/map-tile/map-tile.test.js, delete the rest."
+        "status": "kept",
+        "notes": "Only its registry test remains (L25): it reads the port's _layerRegistry (internals). Port tests batch 6: map-tile.extent, one tilematrix cell at the tile's zoom (L79), moved into elements/map-tile/map-tile.test.js; the cells drawn (L37) are superseded by layers/staticTileLayer.test.js and elements/map-tile/map-tile.test.js, the layer's extent (L68) by layers/general/extentProperty.js, map-extent.extent (L101) by elements/map-extent/map-extent.test.js and viewer.extent (L115) by mapml-viewer/general/mapml-viewer.js. Its 'map-link.extent returns the template bounds + zoom for a rel=tile link' test was deleted: superseded by elements/map-link/map-link-api.test.js. Its 'each run becomes one sub-layer, z-ordered by document position' test was deleted: superseded by layers/mixedLayer-zindex-rendering.test.js. The rest is still pending (its registry test now expects the <map-feature> run registered too). Its isVisibleTests (a port of upstream's isVisible.test('staticTileLayer.html', 3, 3)) were deleted: superseded by layers/staticTileLayer.test.js, whose shared isVisible suite took in their 'enabled again back in range' check. Its URL-function test now reads grid level 3 (the tiles' zoom), the grid being the projection's. Triage 2026-12-04 (docs/triage/tiles.txt): 1 kept, 4 superseded, 1 uncovered. Verdict: Split: keep L25 (KEPT), move L79 into elements/map-tile/map-tile.test.js, delete the rest."
       },
       "test/static.test.js": {
         "status": "kept",
@@ -4412,8 +4413,9 @@
         "notes": "Deleted with its fixtures test/fixtures/templated-features.html and .mapml. Its shadow-root graft, out-of-bounds disabled and isVisible tests are the spec's; its 'render into the extent feature layer' and 'hit-testable' tests read OpenLayers internals, now judged by pixels (the features are drawn); its 'panning outside clears; returning re-fetches' moved into the spec as 'enabled and fetched again when panned back in bounds'."
       },
       "test/templated-image-select.test.js": {
-        "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/tiles.txt): 4 superseded, 2 partly. Verdict: Move then delete (L45 and L102 into layers/templatedImageLayer.test.js; porting.json's \"stays, for rel=image\" then no longer applies)"
+        "status": "deleted",
+        "notes": "Port tests batch 6: a <map-select>'s value in a rel=image request, and the image fetched again with the option chosen (L45, L102), moved into the spec (with a <map-select> added to templatedImageLayer{,OSMTILE}.html); the rest was superseded by layers/templatedFeaturesFilter.test.js. Its fixture went with it. Triage 2026-12-04 (docs/triage/tiles.txt): 4 superseded, 2 partly. Verdict: Move then delete (L45 and L102 into layers/templatedImageLayer.test.js; porting.json's \"stays, for rel=image\" then no longer applies)",
+        "supersededBy": "layers/templatedImageLayer.test.js"
       },
       "test/templated-image.test.js": {
         "status": "deleted",
@@ -4421,8 +4423,9 @@
         "notes": "Deleted with its fixture test/fixtures/templated-image.html. Its request test (WIDTH/HEIGHT, an ordered BBOX, CRS and m4h kept) is the spec's, now checked against the view; its isVisibleTests is the spec's isVisible suite; its check that the link builds an ol/layer/Image in the extent's group read OpenLayers internals, now judged by pixels (the image is drawn)."
       },
       "test/templated-tiles-bbox.test.js": {
-        "status": "pending",
-        "notes": "Its 'the tile source uses a tileUrlFunction' and 'the tileUrlFunction returns distinct BBOXes for distinct tiles' tests were deleted, and its BBOX checks dropped from 'each tile URL resolves the selected TIME': superseded by layers/templatedTileLayer.test.js (each tile's request carries that tile's box). Left: the <map-select> TIME substitution, still pending. Triage 2026-12-04 (docs/triage/tiles.txt): 2 partly. Verdict: Move then delete."
+        "status": "deleted",
+        "notes": "Port tests batch 6: a <map-select>'s value in every tile request of a rel=tile link, and the tiles fetched again with the option chosen (L42, L51), moved into the spec (with a <map-select> added to templatedTileLayer{CBMTILE,OSMTILE}.html); its fixture went with it. Its 'the tile source uses a tileUrlFunction' and 'the tileUrlFunction returns distinct BBOXes for distinct tiles' tests were deleted, and its BBOX checks dropped from 'each tile URL resolves the selected TIME': superseded by layers/templatedTileLayer.test.js (each tile's request carries that tile's box). Left: the <map-select> TIME substitution, still pending. Triage 2026-12-04 (docs/triage/tiles.txt): 2 partly. Verdict: Move then delete.",
+        "supersededBy": "layers/templatedTileLayer.test.js"
       },
       "test/templated-tiles.test.js": {
         "status": "kept",
@@ -4666,8 +4669,8 @@
         "notes": "Deleted in MapML-MapLibre 21bbb21 (2026-11-07), before the cross-port work: once CBMTILE was drawn it no longer degraded to OSMTILE, and the test was reversed into tests/projection-sibling-extent.spec.ts, which is tracked separately."
       },
       "tests/raster-tiles.spec.ts": {
-        "status": "pending",
-        "notes": "Its two tms tests (OSMTILE row inversion, and the zoom 1 upstream-parity request set) were removed, superseded by core/tms.test.js; the rest is still pending. Triage 2026-12-04 (docs/triage/tiles.txt): 3 superseded, 1 kept, 1 port-only, 1 blocked, 1 partly. Verdict: Split: keep L97 (KEPT), L127 (PORT-ONLY) and L201 (BLOCKED, issue 1); move L234's type-getter check into elements/map-link/map-link-api.test.js; delete L70, L170, L286."
+        "status": "kept",
+        "notes": "Only three tests remain: each tile link's own MapLibre source/layer (L97, internals); the warning for a tile type the port can't draw (L127, port-only: MapML.js fetches it as images); and gcrs location inputs (L201), waiting on docs/OPEN-ISSUES.md issue 1, then to move to that issue's spec. Port tests batch 6: type defaulting to image/* (L234) moved into elements/map-link/map-link-api.test.js; author-named variables (L70) are superseded by core/tms.test.js, a link without a tref (L170) by layers/clientTemplatedTileLayer.test.js, one without a zoom input (L286) by layers/templatedTileLayer.test.js. Their <template>s in demo/raster-tiles.html went with them. Its two tms tests (OSMTILE row inversion, and the zoom 1 upstream-parity request set) were removed, superseded by core/tms.test.js; the rest is still pending. Triage 2026-12-04 (docs/triage/tiles.txt): 3 superseded, 1 kept, 1 port-only, 1 blocked, 1 partly. Verdict: Split: keep L97 (KEPT), L127 (PORT-ONLY) and L201 (BLOCKED, issue 1); move L234's type-getter check into elements/map-link/map-link-api.test.js; delete L70, L170, L286."
       },
       "tests/remote-alternate.spec.ts": {
         "status": "pending",
@@ -4735,8 +4738,8 @@
         "notes": "Its 'mirrors <map-caption> into aria-label' test was deleted: superseded by web-map/mapCaption.test.js. Its 'installs controls in the render root' test was deleted: superseded by web-map/mapControls.test.js and api/domApi-web-map.test.js. Its 'applies the 300x150 default object size' and 'honours width / height attributes' tests were deleted: superseded by web-map/mapHeightAndWidthAttributes.test.js. The rest is still pending. Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 3 superseded, 1 partly, 1 uncovered. Verdict: Split: delete L29, L69, L98; move L37 and L90, then delete them."
       },
       "tests/wms-image.spec.ts": {
-        "status": "pending",
-        "notes": "Its 'globe view clamps image-source latitudes to the Web Mercator limit' test was deleted, superseded by mapml-viewer/viewAttribute.test.js. Its 'initial request fires with viewport bbox + CSS-pixel WIDTH/HEIGHT', 'PCRS variant sends BBOX in Web Mercator metres', 'moveend triggers a fresh request with a new bbox' and 'removing a <map-layer> tears down the image source' were removed, superseded by layers/templatedImageLayer.test.js. Left: the GCRS variant (MapML.js sends PCRS metres for units=\"gcrs\" location inputs on an image link: docs/OPEN-ISSUES.md, issue 1), the MapLibre image source (internals), the license in the attribution, and MapML-MapLibre's warnings for unsupported inputs and a missing tref. Triage 2026-12-04 (docs/triage/maplibre-templated.txt): 1 blocked, 1 kept, 1 superseded, 2 port-only. Verdict: Split: keep L113 (internals), L164, L205 (port-only warnings); keep L79 until issue 1 is decided, then move it to the issue-1 spec; delete L127."
+        "status": "kept",
+        "notes": "Only four tests remain: the gcrs request (L79), waiting on docs/OPEN-ISSUES.md issue 1, then to move to that issue's spec; the MapLibre image source (L113, internals); and the port's warnings for an unsupported input and a missing tref (L164, L205, port-only). Port tests batch 6: the license in the attribution (L127) was superseded by elements/map-link/map-link-security.test.js and deleted. Its 'globe view clamps image-source latitudes to the Web Mercator limit' test was deleted, superseded by mapml-viewer/viewAttribute.test.js. Its 'initial request fires with viewport bbox + CSS-pixel WIDTH/HEIGHT', 'PCRS variant sends BBOX in Web Mercator metres', 'moveend triggers a fresh request with a new bbox' and 'removing a <map-layer> tears down the image source' were removed, superseded by layers/templatedImageLayer.test.js. Left: the GCRS variant (MapML.js sends PCRS metres for units=\"gcrs\" location inputs on an image link: docs/OPEN-ISSUES.md, issue 1), the MapLibre image source (internals), the license in the attribution, and MapML-MapLibre's warnings for unsupported inputs and a missing tref. Triage 2026-12-04 (docs/triage/maplibre-templated.txt): 1 blocked, 1 kept, 1 superseded, 2 port-only. Verdict: Split: keep L113 (internals), L164, L205 (port-only warnings); keep L79 until issue 1 is decided, then move it to the issue-1 spec; delete L127."
       },
       "tests/wms-query.spec.ts": {
         "status": "kept",
@@ -4753,8 +4756,8 @@
         "notes": "Port tests batch 4 (docs/triage/maplibre-templated.txt): its tile-scoped query (rel=tile corner inputs giving the clicked tile's box, units=tile i/j within it) moved into layers/queryLink.test.js ('A query sends the clicked tile', with column/row and zoom); its popup test was superseded by layers/queryLink.test.js 'Query link shows when within bounds'."
       },
       "tests/wms-tile.spec.ts": {
-        "status": "pending",
-        "notes": "Its 'initial tile requests fire with per-tile BBOX in Web Mercator metres' and 'moveend triggers fresh tile requests with new bboxes' tests were deleted: superseded by layers/templatedTileLayer.test.js (each tile in view fetched with its pcrs box, at load and after zooming, in OSMTILE and CBMTILE). Left: the GCRS-units variant (MapML.js fills gcrs tile corners with pcrs values: docs/OPEN-ISSUES.md, issue 1), the raster source type and the unsupported-input warning, still pending. Triage 2026-12-04 (docs/triage/maplibre-templated.txt): 1 blocked, 1 kept, 1 port-only. Verdict: Keep (L108 internals, L123 port-only warning); move L75 to the issue-1 spec once that is decided."
+        "status": "kept",
+        "notes": "Kept whole: the gcrs per-tile request (L75), waiting on docs/OPEN-ISSUES.md issue 1, then to move to that issue's spec; the MapLibre raster source (L108, internals); and the port's warning for an unsupported input (L123, port-only). Port tests batch 6. Its 'initial tile requests fire with per-tile BBOX in Web Mercator metres' and 'moveend triggers fresh tile requests with new bboxes' tests were deleted: superseded by layers/templatedTileLayer.test.js (each tile in view fetched with its pcrs box, at load and after zooming, in OSMTILE and CBMTILE). Left: the GCRS-units variant (MapML.js fills gcrs tile corners with pcrs values: docs/OPEN-ISSUES.md, issue 1), the raster source type and the unsupported-input warning, still pending. Triage 2026-12-04 (docs/triage/maplibre-templated.txt): 1 blocked, 1 kept, 1 port-only. Verdict: Keep (L108 internals, L123 port-only warning); move L75 to the issue-1 spec once that is decided."
       },
       "tests/xss-security.spec.ts": {
         "status": "deleted",
