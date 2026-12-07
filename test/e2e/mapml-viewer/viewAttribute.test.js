@@ -465,6 +465,65 @@ test.describe('zoom levels', () => {
     }
   });
 
+  // Added with the port tests, batch 7, from MapML-MapLibre
+  // tests/projection-viewer.spec.ts: on a flat map, a wheel notch ends on
+  // a whole level, in one move, so one history entry. How many levels a
+  // notch is isn't the contract's: MapML.js (Leaflet) goes two for a 100px
+  // notch, MapML-OpenLayers one.
+  for (const [projection, lat, tref] of [
+    ['OSMTILE', 45, '/data/osmtile/{z}/{x}/{y}.png'],
+    ['CBMTILE', 60, '/data/cbmt/{z}/c{x}_r{y}.png']
+  ]) {
+    test(`${projection}: a wheel notch in ends on a whole level, one history entry`, async ({
+      page
+    }) => {
+      await openViewer(page, {
+        style: 'width: 500px; height: 400px;',
+        projection,
+        lat: `${lat}`,
+        lon: '-90',
+        zoom: '3'
+      });
+      await viewer(page).evaluate(
+        async (v, { projection, tref }) => {
+          const layer = document.createElement('map-layer');
+          layer.setAttribute('label', `${projection} tiles`);
+          layer.setAttribute('checked', '');
+          layer.innerHTML = `<map-meta name="zoom" content="min=0,max=10"></map-meta>
+            <map-extent units="${projection}" checked hidden>
+            <map-input name="z" type="zoom" min="0" max="10"></map-input>
+            <map-input name="y" type="location" axis="row" units="tilematrix"></map-input>
+            <map-input name="x" type="location" axis="column" units="tilematrix"></map-input>
+            <map-link rel="tile" tref="${tref}"></map-link>
+          </map-extent>`;
+          v.appendChild(layer);
+          await layer.whenReady();
+        },
+        { projection, tref }
+      );
+      await settle(page);
+
+      const box = await viewer(page).boundingBox();
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.wheel(0, -100);
+      await settle(page);
+      const zoom = await viewer(page).evaluate((v) => +v.zoom);
+      expect(zoom).toBeGreaterThan(3);
+      // a pixel is the size of a pixel of that level's tiles
+      const ratio = await viewer(page).evaluate((v) => {
+        const { topLeft: tl, bottomRight: br } = v.extent;
+        const [tlm, brm] = [tl.tilematrix[+v.zoom], br.tilematrix[+v.zoom]];
+        const span = br.pcrs.horizontal - tl.pcrs.horizontal;
+        const tile = span / (brm.horizontal - tlm.horizontal);
+        return span / v.clientWidth / (tile / 256);
+      });
+      expect(ratio).toBeCloseTo(1, 6);
+
+      await act(page, 'back');
+      await expect(viewer(page)).toHaveAttribute('zoom', '3');
+    });
+  }
+
   test.describe('on a globe', { tag: '@view' }, () => {
     requires(test, 'view');
 

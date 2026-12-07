@@ -150,11 +150,17 @@ not on where focus is: MapML.js moves focus to the map, while MapML-OpenLayers
 leaves it on the button, because its key handler is on the viewer. A button
 activated from the keyboard keeps focus.
 
-| Implementation   | Conforms?                                                                                                                                                      |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference)                                                                                                                                            |
-| MapML-OpenLayers | yes                                                                                                                                                            |
-| MapML-MapLibre   | yes, since its `cross-port: layers/templatedFeaturesCleanup` commit (focus stayed on the button, and the arrow keys did nothing until the map had focus again) |
+As Leaflet's map (`zoomSnap: 1`), the map ends every zoom on a whole level:
+a zoom button or key (`=`, `+`, `-`) moves one level, to that level's scale,
+and a wheel notch zooms in or out to a whole level in one move, so one
+history entry (how many levels a notch is isn't specified: MapML.js goes up
+two for a 100px notch).
+
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                          |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                                                                                                                                                                                                |
+| MapML-OpenLayers | yes, since its `cross-port: port tests — batch 7` commit (a wheel notch zoomed a third of a level)                                                                                                                                                                                                 |
+| MapML-MapLibre   | yes, since its `cross-port: layers/templatedFeaturesCleanup` commit (focus stayed on the button, and the arrow keys did nothing until the map had focus again) and its `cross-port: port tests — batch 7` commit (a key zoom right after the map was focused announced the previous level's scale) |
 
 ### Layer control
 
@@ -1286,7 +1292,8 @@ tiles") draws, at each map zoom, the tiles of one tile zoom:
   `axis` of `column` or `row` with the tile's, and an `axis` of `easting`
   or `northing` with a `position` with that corner of the tile, in pcrs
   (e.g. a WMS GetMap `BBOX` per tile; MapML.js
-  `TemplatedTileLayer.getTileUrl`).
+  `TemplatedTileLayer.getTileUrl`), and the zoom input with the tile zoom,
+  whichever location inputs the link has.
 - An image tile that its `extent` spans at the tile zoom is drawn whole,
   even where it reaches beyond the `extent`: the `extent` decides which
   tiles are drawn, it doesn't clip them (MapML.js
@@ -1295,11 +1302,11 @@ tiles") draws, at each map zoom, the tiles of one tile zoom:
 So with `min="0" max="4" step="3"`, zooms 0 to 2 draw the zoom 0 tiles,
 zooms 3 and 4 the zoom 3 tiles, and every zoom past 4 the zoom 4 tiles.
 
-| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| MapML-OpenLayers | yes, since its `cross-port: layers/step/tileStep` commit (`step` was ignored, and image tiles were fetched at the map's zoom beyond the native zooms) and its `cross-port: layers/templatedMapMLTileLayer` commit (likewise `text/mapml` documents, so beyond the native zooms nothing was drawn) and its `cross-port: web-map/mapCssNoDomination` commit (image tiles were clipped to the link's `extent`, cutting off the tiles along its edges); a zoom input without `max` has the link's maximum zoom as its native max |
-| MapML-MapLibre   | yes, since its `cross-port: layers/step/tileStep` commit (`step` was ignored, and image tiles were fetched at the map's zoom beyond the native zooms) and its `cross-port: layers/templatedMapMLTileLayer` commit (likewise `text/mapml` documents, also outside the link's extent, so beyond the native zooms nothing was drawn); a zoom input without `max` has the link's maximum zoom as its native max                                                                                                                  |
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| MapML-OpenLayers | yes, since its `cross-port: layers/step/tileStep` commit (`step` was ignored, and image tiles were fetched at the map's zoom beyond the native zooms) and its `cross-port: layers/templatedMapMLTileLayer` commit (likewise `text/mapml` documents, so beyond the native zooms nothing was drawn) and its `cross-port: web-map/mapCssNoDomination` commit (image tiles were clipped to the link's `extent`, cutting off the tiles along its edges); a zoom input without `max` has the link's maximum zoom as its native max                               |
+| MapML-MapLibre   | yes, since its `cross-port: layers/step/tileStep` commit (`step` was ignored, and image tiles were fetched at the map's zoom beyond the native zooms) and its `cross-port: layers/templatedMapMLTileLayer` commit (likewise `text/mapml` documents, also outside the link's extent, so beyond the native zooms nothing was drawn) and its `cross-port: port tests — batch 7` commit (a link with a box per tile and a zoom input asked for each tile with `{z}` left in its URL); a zoom input without `max` has the link's maximum zoom as its native max |
 
 ## Feature and image zooms: `<map-input type="zoom" step>`
 

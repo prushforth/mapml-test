@@ -143,12 +143,26 @@ best after open issue 2 (section 3) is decided.
       fixed: in all three, a `<map-select>` without an `id` gets a
       `<label for="null">`, so its select has no accessible name (CONTRACT.md
       "Select elements" says so; the fixtures give theirs an `id`).
-- [ ] **7. Projections in the viewer and layers.** WGS84 and APSTILE added to
-      the PROJECTIONS of mapml-viewer, templatedTileLayer, templatedImageLayer,
-      templatedMapMLTileLayer and the scale spec; new
-      layers/templatedLayerProjections; a wheel zoom ends on a whole level
-      (mapml-viewer/viewAttribute). MapLibre `projection-layers`,
-      `projection-viewer`, `maplibre-projection` (kept).
+- [x] **7. Projections in the viewer and layers.** New
+      layers/templatedLayerProjections, in OSMTILE, CBMTILE, WGS84 and
+      APSTILE: the viewer draws in its projection without a warning, its
+      extent its view; z/x/y tiles, tile boxes and `text/mapml` tiles are the
+      view's tiles at the map's zoom, also after zooming in (CBMTILE 2 to 3);
+      the image and features are the view's, the features drawn where they
+      are; a query's box has the click at (I, J); a feature's `zoomTo()`.
+      One spec with a fixture per projection, rather than WGS84 and APSTILE
+      fixtures added to templatedTileLayer, templatedImageLayer and
+      templatedMapMLTileLayer. Into the scale spec: WGS84, and a key zoom
+      steps one level to its scale; into mapml-viewer/viewAttribute: a wheel
+      notch on a flat map ends on a whole level, one history entry. MapLibre
+      `projection-layers` deleted, `projection-viewer` kept (its fallback,
+      `GLOBE` alias and `zoomSnap` tests), `maplibre-projection` kept.
+      Recorded in CONTRACT.md: every zoom ends on a whole level ("Zoom
+      buttons and the keyboard"), a tile link fills its zoom input whatever
+      its location inputs ("Tile zooms"). Fixed: MapML-OpenLayers (a wheel
+      notch zoomed a third of a level), MapML-MapLibre (a tile-box link with
+      a zoom input left `{z}` in its URLs; focusing the map re-announced the
+      previous scale over a key zoom's).
 - [ ] **8. Alternate projections.** New
       elements/map-layer/map-layer-alternate, per projection, remote and
       inline layers. OL `alternate-projection`; MapLibre `inline-alternate`,

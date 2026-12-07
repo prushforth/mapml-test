@@ -23,7 +23,9 @@
 // imperial units of M.options.announceScale, the live region's role, and the
 // scale announced again when the map is focused, from MapML-OpenLayers
 // test/scale.test.js and MapML-MapLibre tests/scale.spec.ts and
-// tests/viewer-scale-values.spec.ts.
+// tests/viewer-scale-values.spec.ts. Added with the port tests, batch 7,
+// from MapML-MapLibre tests/projection-viewer.spec.ts: a key zoom in steps
+// one level, to its scale, and (mapml-viewer) a WGS84 map's scale.
 import { test, expect } from '@playwright/test';
 import { requires } from '../../../helpers/capabilities.js';
 import { VIEWERS } from '../../../helpers/viewer.js';
@@ -159,6 +161,19 @@ export default function scale(viewerKind, projections) {
             );
             await expectScale(page, p.metric.at(-1));
           }
+        });
+
+        // Added, from MapML-MapLibre tests/projection-viewer.spec.ts: a
+        // keyboard zoom steps one level, to that level's scale.
+        test('A key zoom in gives the next level and its scale', async ({
+          page
+        }) => {
+          await expectScale(page, p.metric[0]);
+          // the first Tab focuses the map
+          await page.keyboard.press('Tab');
+          await moved(page, () => page.keyboard.press('Equal'));
+          await expect(viewer(page)).toHaveAttribute('zoom', `${start + 1}`);
+          await expectScale(page, p.metric[1]);
         });
 
         test('Output values are correct during zoom out', async ({ page }) => {

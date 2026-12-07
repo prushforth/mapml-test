@@ -45,5 +45,26 @@ scale('mapml-viewer', {
     ],
     atMax: false,
     moved: { lat: -32, lon: 10, text: '2.4 centimeters to 3000 kilometers' }
+  },
+  // Added with the port tests, batch 7: measured on MapML.js.
+  WGS84: {
+    file: 'mapml-viewerScaleWGS84.html',
+    lat: 0,
+    lon: 10,
+    // zooms 2 to 5
+    metric: [
+      '1.3 centimeters to 1000 kilometers',
+      '1.3 centimeters to 500 kilometers',
+      '1.6 centimeters to 300 kilometers',
+      '2.2 centimeters to 200 kilometers'
+    ],
+    imperial: [
+      '0.9 inches to 1000 miles',
+      '0.9 inches to 500 miles',
+      '1 inches to 300 miles',
+      '0.7 inches to 100 miles'
+    ],
+    atMax: false,
+    moved: { lat: 30, lon: 10, text: '1.6 centimeters to 1000 kilometers' }
   }
 });
