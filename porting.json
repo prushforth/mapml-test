@@ -1772,30 +1772,30 @@
     },
     "elements/map-area/map-area.test.js": {
       "status": "converted",
-      "notes": "No upstream original (port tests batch 11; MapML.js ships map-area.js without a spec), from MapML-OpenLayers test/map-area.test.js and MapML-MapLibre tests/map-area.spec.ts: an HTMLAreaElement with shape defaulting to default; web-map.areas; the poster hidden; each shape drawn over the layers on the pixels its coords name, the default one the whole map; stroke and fill from CSS; a click opening the href, a no-href area inert; removal erasing only its shape (CONTRACT.md \"Area elements\"). Judged by colour, in OSMTILE and CBMTILE. MapML.js fixed: rect, default and circle areas were lat/lng or metric shapes, off their pixels in CBMTILE. MapML-MapLibre fixed: shape was empty without the attribute; the default area was skewed in CBMTILE.",
+      "notes": "No upstream original (port tests batch 11; MapML.js ships map-area.js without a spec), from MapML-OpenLayers test/map-area.test.js and MapML-MapLibre tests/map-area.spec.ts: an HTMLAreaElement with shape defaulting to default; web-map.areas; the poster hidden; each shape drawn over the layers on the pixels its coords name, the default one the whole map; stroke and fill from CSS; a click opening the href, a no-href area inert; removal erasing only its shape (CONTRACT.md \"Area elements\"). Judged by colour, in OSMTILE and CBMTILE. MapML.js fixed: rect, default and circle areas were lat/lng or metric shapes, off their pixels in CBMTILE. MapML-MapLibre fixed: shape was empty without the attribute; the default area was skewed in CBMTILE. Port tests decisions (FINISHING.md 1d): an area with an href is a feature focus stop, a link named by its alt, nearest the centre first and wrapping on the arrow keys; Enter opens its href; Escape focuses the map; it shows no tooltip; the feature index overlay lists it by its alt and its key focuses it; an area without an href is no stop. Moved in from MapML-MapLibre tests/map-area.spec.ts and adopted into CONTRACT.md \"Area elements\". MapML.js and MapML-OpenLayers implemented it; MapML-MapLibre fixed: an area without an href was a stop, its stop showed a tooltip, and the overlay tested its longitude and latitude box, skewed in CBMTILE, not its PCRS box.",
       "results": {
         "MapML.js": {
-          "passed": 16,
+          "passed": 24,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@432ea76",
+          "build": "cross-port-tests@f5aa09f",
           "date": "2026-12-07"
         },
         "MapML-OpenLayers": {
-          "passed": 16,
+          "passed": 24,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@0b61c85",
+          "build": "cross-port-tests@4155ce7",
           "date": "2026-12-07"
         },
         "MapML-MapLibre": {
-          "passed": 16,
+          "passed": 24,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@da3debf",
+          "build": "cross-port-tests@42937ae",
           "date": "2026-12-07"
         }
       }
@@ -2522,30 +2522,30 @@
     },
     "elements/map-meta/map-meta-api.test.js": {
       "status": "converted",
-      "notes": "No upstream original (port tests batch 9), from MapML-OpenLayers test/meta.test.js: <map-meta> is a defined element; name and content return their attributes; the name setter takes only projection, extent, cs and zoom, and the content setter on a cs meta only a coordinate system (MapML.js map-meta.js, registered with this batch; CONTRACT.md \"Meta elements\").",
+      "notes": "No upstream original (port tests batch 9), from MapML-OpenLayers test/meta.test.js: <map-meta> is a defined element; name and content return their attributes; the name setter takes only projection, extent, cs and zoom, and the content setter on a cs meta only a coordinate system (MapML.js map-meta.js, registered with this batch; CONTRACT.md \"Meta elements\"). Port tests decisions (FINISHING.md 1d): a <map-meta> child of the viewer sets neither its view nor its zoom range (CONTRACT.md \"Meta elements\"), from MapML-MapLibre tests/smoke.spec.ts, which tested the opposite; MapML-MapLibre fixed.",
       "results": {
         "MapML.js": {
-          "passed": 4,
+          "passed": 5,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@50e731d",
+          "build": "cross-port-tests@f5aa09f",
           "date": "2026-12-07"
         },
         "MapML-OpenLayers": {
-          "passed": 4,
+          "passed": 5,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@896ca93",
+          "build": "cross-port-tests@4155ce7",
           "date": "2026-12-07"
         },
         "MapML-MapLibre": {
-          "passed": 4,
+          "passed": 5,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@3096abc",
+          "build": "cross-port-tests@42937ae",
           "date": "2026-12-07"
         }
       }
@@ -4709,7 +4709,7 @@
       },
       "tests/extent-derivation.spec.ts": {
         "status": "kept",
-        "notes": "Port-only, as MapML-MapLibre's own (mapml-test docs/FINISHING.md 1d): a viewer-level <map-meta name=\"zoom\"> setting viewer.extent.zoom (L470; MapML.js reads no viewer <map-meta>) and a link outside a <map-extent> with a null extent (L552; MapML.js throws). Port tests batch 9: the extent envelope from gcrs inputs, for <map-extent> and <map-link> (L40, L647), into elements/map-extent/map-extent.test.js; a layer's two extents unioned (L253) into elements/map-layer/layer-extent.test.js; the viewer's zoom range spanning its layers' (L412) into mapml-viewer/general/mapml-viewer.js; an extent's zoomTo() ignoring a differing layer extent meta (L502) into elements/map-extent/map-extent-api.test.js; the rest was deleted, superseded. Triage 2026-12-04 (docs/triage/remote.txt): split: keep L470 and L552 (port-only), move L40, L253, L412, L502 and L647, delete the rest."
+        "notes": "Port-only, as MapML-MapLibre's own (mapml-test docs/FINISHING.md 1d): a link outside a <map-extent> with a null extent (L552; MapML.js throws). Its viewer-level <map-meta name=\"zoom\"> test (L470) was deleted when MapML-MapLibre stopped reading viewer-level <map-meta>, as MapML.js doesn't (1d). Port tests batch 9: the extent envelope from gcrs inputs, for <map-extent> and <map-link> (L40, L647), into elements/map-extent/map-extent.test.js; a layer's two extents unioned (L253) into elements/map-layer/layer-extent.test.js; the viewer's zoom range spanning its layers' (L412) into mapml-viewer/general/mapml-viewer.js; an extent's zoomTo() ignoring a differing layer extent meta (L502) into elements/map-extent/map-extent-api.test.js; the rest was deleted, superseded. Triage 2026-12-04 (docs/triage/remote.txt): split: keep L470 and L552 (port-only), move L40, L253, L412, L502 and L647, delete the rest. Decided 2026-12-07 (docs/FINISHING.md 1d): the null extent is kept as MapML-MapLibre's own error handling; the contract doesn't cover a link outside a <map-extent>."
       },
       "tests/feature-index-control.spec.ts": {
         "status": "deleted",
@@ -4782,8 +4782,9 @@
         "notes": "Trimmed to 'emits linkHref / linkTarget / linkType into the aggregated GeoJSON source', which reads MapLibre's sources and style layers (renderer internals, D1). Port tests batch 2 (docs/triage/features.txt) moved the rest: attribute reflection into the new elements/map-a/map-a-api.test.js (CONTRACT.md 'Anchor elements: <map-a>'), sub-part stop names and roles and the zoom to the layer a sub-part link adds into core/featureLinks.test.js; Enter on a non-linked feature (core/popupTabNavigation, core/mapFeature) and on an inplace sub-part (core/featureLinks) were superseded. Earlier batches had moved its link target tests to core/linkTypes.test.js."
       },
       "tests/map-area.spec.ts": {
-        "status": "kept",
-        "notes": "Trimmed (port tests batch 11) to L132 and L158: an area as a keyboard focus stop, and Enter following its href, which MapML.js does not do (docs/FINISHING.md 1d). The rest moved to elements/map-area/map-area.test.js: shapes covering their coords (L78, L91), drawn over the layers (L144), styled by CSS (L107), a click following the href (L102), removal (L169). Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 6 uncovered, 2 port-only. Verdict: Split: keep L132, L158 (PORT-ONLY keyboard access), move the rest then delete."
+        "status": "deleted",
+        "supersededBy": "elements/map-area/map-area.test.js",
+        "notes": "Its keyboard tests (an area a focus stop, Enter following its href) moved into elements/map-area/map-area.test.js once the contract adopted area focus stops (docs/FINISHING.md 1d). Its other tests had moved there in port tests batch 11. demo/map-area.html stays as a demo."
       },
       "tests/map-caption.spec.ts": {
         "status": "deleted",
@@ -4894,11 +4895,11 @@
       },
       "tests/raster-tiles.spec.ts": {
         "status": "kept",
-        "notes": "Only three tests remain: each tile link's own MapLibre source/layer (L97, internals); the warning for a tile type the port can't draw (L127, port-only: MapML.js fetches it as images); and gcrs location inputs (L201), waiting on docs/OPEN-ISSUES.md issue 1, then to move to that issue's spec. Port tests batch 6: type defaulting to image/* (L234) moved into elements/map-link/map-link-api.test.js; author-named variables (L70) are superseded by core/tms.test.js, a link without a tref (L170) by layers/clientTemplatedTileLayer.test.js, one without a zoom input (L286) by layers/templatedTileLayer.test.js. Their <template>s in demo/raster-tiles.html went with them. Its two tms tests (OSMTILE row inversion, and the zoom 1 upstream-parity request set) were removed, superseded by core/tms.test.js; the rest is still pending. Triage 2026-12-04 (docs/triage/tiles.txt): 3 superseded, 1 kept, 1 port-only, 1 blocked, 1 partly. Verdict: Split: keep L97 (KEPT), L127 (PORT-ONLY) and L201 (BLOCKED, issue 1); move L234's type-getter check into elements/map-link/map-link-api.test.js; delete L70, L170, L286."
+        "notes": "Only three tests remain: each tile link's own MapLibre source/layer (L97, internals); the warning for a tile type the port can't draw (L127, port-only: MapML.js fetches it as images); and gcrs location inputs (L201), waiting on docs/OPEN-ISSUES.md issue 1, then to move to that issue's spec. Port tests batch 6: type defaulting to image/* (L234) moved into elements/map-link/map-link-api.test.js; author-named variables (L70) are superseded by core/tms.test.js, a link without a tref (L170) by layers/clientTemplatedTileLayer.test.js, one without a zoom input (L286) by layers/templatedTileLayer.test.js. Their <template>s in demo/raster-tiles.html went with them. Its two tms tests (OSMTILE row inversion, and the zoom 1 upstream-parity request set) were removed, superseded by core/tms.test.js; the rest is still pending. Triage 2026-12-04 (docs/triage/tiles.txt): 3 superseded, 1 kept, 1 port-only, 1 blocked, 1 partly. Verdict: Split: keep L97 (KEPT), L127 (PORT-ONLY) and L201 (BLOCKED, issue 1); move L234's type-getter check into elements/map-link/map-link-api.test.js; delete L70, L170, L286. Decided 2026-12-07 (docs/FINISHING.md 1d): skipping a tile link of an unknown type, with a warning, is kept as MapML-MapLibre's own (MapML.js fetches it as images)."
       },
       "tests/remote-alternate.spec.ts": {
         "status": "kept",
-        "notes": "Only its loop guard (L124) remains, port-only: MapML.js has no limit on alternates. Port tests batch 8: following the alternate when src is set later (L61), and a remote document's relative query and tile trefs resolving against it (L151, L224: the alternates are in folders of their own), moved into elements/map-layer/map-layer-alternate.test.js. Triage 2026-12-04 (docs/triage/projections.txt): 2 partly, 1 port-only, 1 uncovered. Verdict: Split: keep L124 (PORT-ONLY loop guard); move L61 to new elements/map-layer/map-layer-alternate.test.js, and L151 and L224 to layers/templatedFeaturesOrTilesLayer.test.js."
+        "notes": "Only its loop guard (L124) remains, port-only: MapML.js has no limit on alternates. Port tests batch 8: following the alternate when src is set later (L61), and a remote document's relative query and tile trefs resolving against it (L151, L224: the alternates are in folders of their own), moved into elements/map-layer/map-layer-alternate.test.js. Triage 2026-12-04 (docs/triage/projections.txt): 2 partly, 1 port-only, 1 uncovered. Verdict: Split: keep L124 (PORT-ONLY loop guard); move L61 to new elements/map-layer/map-layer-alternate.test.js, and L151 and L224 to layers/templatedFeaturesOrTilesLayer.test.js. Decided 2026-12-07 (docs/FINISHING.md 1d): the loop guard is kept as MapML-MapLibre's own defence against malformed alternates."
       },
       "tests/remote-layer.spec.ts": {
         "status": "deleted",
@@ -4922,7 +4923,7 @@
       },
       "tests/smoke.spec.ts": {
         "status": "kept",
-        "notes": "Five tests remain: the viewer-level <map-meta>s (L284, L348, L401, L457), which MapML.js doesn't read (FINISHING.md 1d), and a MapLibre moveend that doesn't change the view adding no history (L213: MapLibre fires one for a no-op jump, driven through renderer.map.jumpTo; MapML.js's _addToHistory has no such check, and core/history.test.js covers the zoom out at the minimum). Port tests batch 10: no console warnings (L25) moved into api/general/domApi.js; the layer remove button (L122) into layers/layerControl.test.js; the attribution starting collapsed (L182) into mapml-viewer/general/mapml-viewer.js; the controls' corners (L190) into mapml-viewer/general/heightAndWidth.js; the APSTILE switch without a warning (L257) into core/projectionChange.test.js; a layer of <map-meta>s (L518) into elements/map-layer/layer-extent.test.js; L10, L16, L39, L55, L76, L100, L157 and L589 were superseded. Earlier deletions: its reload/back/forward tests (core/history.test.js), its two layerAttributes ports (core/layerAttributes.test.js), the unknown projection warning (elements/mapml-viewer/mapml-viewer-unknown-projection.test.js), the layer and extent checkboxes (layers/layerControl.test.js), the default layer label (layers/layerLabel.test.js), zoomTo() and the attribution role (mapml-viewer/mapml-viewer.test.js), and width and height (mapml-viewer/mapml-viewerHeightAndWidthAttributes.test.js). Triage 2026-12-04 (docs/triage/controls.txt): 9 superseded, 3 uncovered, 3 partly, 4 port-only. Verdict: Split: keep L284, L348, L401, L457; move L25 (api/general/domApi.js), L122 (layers/layerControl.test.js), L182 (mapml-viewer/general/mapml-viewer.js), L190 (mapml-viewer/general/heightAndWidth.js), L257 (core/projectionChange.test.js) and L518 (elements/map-layer/layer-extent.test.js); delete the rest."
+        "notes": "One test remains: a MapLibre moveend that doesn't change the view adding no history (L213: MapLibre fires one for a no-op jump, driven through renderer.map.jumpTo; MapML.js's _addToHistory has no such check, and core/history.test.js covers the zoom out at the minimum). Port tests batch 10: no console warnings (L25) moved into api/general/domApi.js; the layer remove button (L122) into layers/layerControl.test.js; the attribution starting collapsed (L182) into mapml-viewer/general/mapml-viewer.js; the controls' corners (L190) into mapml-viewer/general/heightAndWidth.js; the APSTILE switch without a warning (L257) into core/projectionChange.test.js; a layer of <map-meta>s (L518) into elements/map-layer/layer-extent.test.js; L10, L16, L39, L55, L76, L100, L157 and L589 were superseded. Earlier deletions: its reload/back/forward tests (core/history.test.js), its two layerAttributes ports (core/layerAttributes.test.js), the unknown projection warning (elements/mapml-viewer/mapml-viewer-unknown-projection.test.js), the layer and extent checkboxes (layers/layerControl.test.js), the default layer label (layers/layerLabel.test.js), zoomTo() and the attribution role (mapml-viewer/mapml-viewer.test.js), and width and height (mapml-viewer/mapml-viewerHeightAndWidthAttributes.test.js). Triage 2026-12-04 (docs/triage/controls.txt): 9 superseded, 3 uncovered, 3 partly, 4 port-only. Verdict: Split: keep L284, L348, L401, L457; move L25 (api/general/domApi.js), L122 (layers/layerControl.test.js), L182 (mapml-viewer/general/mapml-viewer.js), L190 (mapml-viewer/general/heightAndWidth.js), L257 (core/projectionChange.test.js) and L518 (elements/map-layer/layer-extent.test.js); delete the rest. Decided 2026-12-07 (docs/FINISHING.md 1d): MapML-MapLibre no longer reads viewer-level <map-meta name=\"extent\"> or \"zoom\" (MapML.js doesn't, and web-map-doc allows <map-meta> only in <map-layer> or <map-head>), so its four tests of them were deleted."
       },
       "tests/spearfish-wms-mapml-tile.spec.ts": {
         "status": "deleted",
@@ -5016,7 +5017,7 @@
       },
       "tests/projection-viewer.spec.ts": {
         "status": "kept",
-        "notes": "Only three tests remain: an unknown projection falling back to OSMTILE (L118) and the projection=\"GLOBE\" alias (L129), both port-only, and MapLibre's zoomSnap (L140, internals). Port tests batch 7: each projection drawn without a warning and the WGS84 extent (L96, L108) moved into layers/templatedLayerProjections.test.js, the key zoom's scale (L168) into mapml-viewer/general/scale.js, the WGS84 scale (L209) into mapml-viewer/mapml-viewerScale.test.js, the wheel zoom (L179) into mapml-viewer/viewAttribute.test.js; L153 and L218 were superseded by mapml-viewer/general/scale.js. Its view=\"globe\" is OSMTILE only describe was deleted, superseded by mapml-viewer/viewAttribute.test.js. It took in view-modes.spec.ts's projection=\"GLOBE\" alias test. Triage 2026-12-04 (docs/triage/projections.txt): 2 partly, 3 uncovered, 2 port-only, 1 kept, 2 superseded. Verdict: Split: keep L118 and L129 (PORT-ONLY) and L140 (KEPT); move L96, L108, L168, L179 and L209; L153 and L218 are superseded."
+        "notes": "Only three tests remain: an unknown projection falling back to OSMTILE (L118) and the projection=\"GLOBE\" alias (L129), both port-only, and MapLibre's zoomSnap (L140, internals). Port tests batch 7: each projection drawn without a warning and the WGS84 extent (L96, L108) moved into layers/templatedLayerProjections.test.js, the key zoom's scale (L168) into mapml-viewer/general/scale.js, the WGS84 scale (L209) into mapml-viewer/mapml-viewerScale.test.js, the wheel zoom (L179) into mapml-viewer/viewAttribute.test.js; L153 and L218 were superseded by mapml-viewer/general/scale.js. Its view=\"globe\" is OSMTILE only describe was deleted, superseded by mapml-viewer/viewAttribute.test.js. It took in view-modes.spec.ts's projection=\"GLOBE\" alias test. Triage 2026-12-04 (docs/triage/projections.txt): 2 partly, 3 uncovered, 2 port-only, 1 kept, 2 superseded. Verdict: Split: keep L118 and L129 (PORT-ONLY) and L140 (KEPT); move L96, L108, L168, L179 and L209; L153 and L218 are superseded. Decided 2026-12-07 (docs/FINISHING.md 1d): the OSMTILE fallback for an unknown projection at load (MapML.js throws and draws nothing) and the GLOBE alias are kept as MapML-MapLibre's own."
       }
     }
   }

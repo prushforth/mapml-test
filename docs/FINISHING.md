@@ -269,6 +269,9 @@ best after open issue 2 (section 3) is decided.
       `deleted`; it became `projection-sibling-extent.spec.ts` in
       MapML-MapLibre `21bbb21`, before the cross-port work.
 - [ ] No `pending` entries left in porting.json; PORTING.md regenerated.
+      Checked 2026-12-07: the only `pending` entry is OL `legend.test.js`,
+      waiting on `legendLinks` (1d), to be settled when Aliyan's open legend
+      PR is brought into the cross-port work.
 
 ### 1d. Decisions the triage raised
 
@@ -291,15 +294,25 @@ test as the port's own (`kept`, with the reason).
       MapML.js and CONTRACT.md "Drawing order" use DOM order. Settled in
       batch 5: DOM order, in both ports and in MapML.js (which had the same
       result through Leaflet's CSS), and for `text/mapml` tiles.
-- [ ] MapML-MapLibre reads `<map-meta name="extent">`/`"zoom"` as children
+- [x] MapML-MapLibre reads `<map-meta name="extent">`/`"zoom"` as children
       of the viewer (`smoke.spec.ts`, `extent-derivation.spec.ts`); MapML.js
-      doesn't.
+      doesn't. Settled 2026-12-07: MapML-MapLibre brought to MapML.js (and
+      web-map-doc, which permits `<map-meta>` only in `<map-layer>` or
+      `<map-head>`); its five tests deleted; CONTRACT.md "Meta elements"
+      says so, tested in elements/map-meta/map-meta-api.
 - [x] MapML-MapLibre draws `<map-feature>` children of a `rel=features` link
       with no `tref` (`link-features.spec.ts` L172); MapML.js doesn't.
       Settled in batch 5: MapML-MapLibre brought to MapML.js.
-- [ ] MapML-MapLibre makes `<area>`s keyboard focus stops
+- [x] MapML-MapLibre makes `<area>`s keyboard focus stops
       (`map-area.spec.ts` L132, L158); MapML.js doesn't (an accessibility
-      gain the contract could adopt).
+      gain the contract could adopt). Settled 2026-12-07: adopted.
+      CONTRACT.md "Area elements": an area with an `href` is a feature focus
+      stop, a link named by its `alt`, Enter opening its `href`, listed in
+      the feature index overlay; one without an `href` is no stop.
+      Implemented in MapML.js and MapML-OpenLayers; MapML-MapLibre fixed (an
+      area without an `href` was a stop, its stop showed a tooltip, and the
+      overlay tested its longitude and latitude box). Tested in
+      elements/map-area/map-area; `map-area.spec.ts` deleted.
 - [x] MapML-MapLibre's user-location dot is a tab stop (`i18n.spec.ts` L66):
       CONTRACT "Tab order" first, if adopted. Settled in batch 10: MapML.js's
       marker (leaflet.locatecontrol's, a keyboard Leaflet marker) is a stop
@@ -311,9 +324,11 @@ test as the port's own (`kept`, with the reason).
       of a link outside a `<map-extent>`, where MapML.js throws
       (`extent-derivation.spec.ts` L552); skips a tile link of an unknown
       `type`, which MapML.js fetches as images (`raster-tiles.spec.ts`
-      L127).
+      L127). Settled 2026-12-07: all four kept as MapML-MapLibre's own
+      handling of input the contract doesn't cover (reasons in porting.json).
 - [ ] `legendLinks` on `<map-layer>` (OL `legend.test.js`): add it to
-      CONTRACT.md and a spec, or delete the test.
+      CONTRACT.md and a spec, or delete the test. Deferred: decided when
+      Aliyan's open legend PR is integrated into the cross-port work.
 
 The remaining port-only rows are MapML-MapLibre's console warnings for
 malformed links and its `projection="GLOBE"` alias: keep them as the port's

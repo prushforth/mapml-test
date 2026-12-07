@@ -843,7 +843,8 @@ The stops are, in order of distance from the map centre:
   member whose parent is a `<map-a>`. A sub-part's link is its innermost
   `<map-a>`;
 - each `<map-span>` run inside `<map-coordinates>` with a `tabindex`,
-  located at the centre of its own bounds.
+  located at the centre of its own bounds;
+- each `<area is="map-area">` with an `href` (see "Area elements").
 
 A stop is in view when its location is inside the map's extent. A feature's
 stop has an `aria-label` that is its `<map-featurecaption>`, or the locale's
@@ -1024,12 +1025,15 @@ As in MapML.js (`map-meta.js`), `<map-meta>` is a defined element whose
 absent). Setting `name` sets the attribute only to `projection`, `extent`,
 `cs` or `zoom`, and setting `content` on a `cs` meta only to `tcrs`,
 `tilematrix`, `pcrs`, `gcrs`, `map` or `tile`; any other value is ignored.
+A `<map-meta>` is read where web-map-doc permits it, in a `<map-layer>` (or
+a MapML document's `<map-head>`); as in MapML.js, one that is a child of the
+viewer sets neither its view nor its zoom range.
 
-| Implementation   | Conforms?                                                                                                                                  |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| MapML.js         | yes, since its `cross-port: port tests — batch 9` commit (`map-meta.js` was never registered, and its `define()` named an undefined class) |
-| MapML-OpenLayers | yes                                                                                                                                        |
-| MapML-MapLibre   | yes, since its `cross-port: port tests — batch 9` commit (`name` returned `null` for any other name, and the setters took any value)       |
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                              |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes, since its `cross-port: port tests — batch 9` commit (`map-meta.js` was never registered, and its `define()` named an undefined class)                                                                                                                                             |
+| MapML-OpenLayers | yes                                                                                                                                                                                                                                                                                    |
+| MapML-MapLibre   | yes, since its `cross-port: port tests — batch 9` commit (`name` returned `null` for any other name, and the setters took any value) and its `cross-port: port tests — decisions` commit (a viewer's `<map-meta name="extent">` set its initial view, and its `"zoom"` its zoom range) |
 
 ## Area elements: `<area is="map-area">`
 
@@ -1050,15 +1054,25 @@ children are drawn on it.
   `fill-opacity`, `stroke`, `stroke-width`, ...), read when it is drawn.
 - Clicking an area with an `href` opens it in a new browsing context (as
   MapML.js's `window.open`); an area without one is inert.
+- An area with an `href` is one of the map's feature focus stops (see
+  "Feature focus stops"), located at the centre of its shape's bounds: a
+  link (`role="link"`) whose `aria-label` is its `alt`. Enter on it opens
+  its `href`, as a click does; the arrow keys and Escape work as on a
+  feature's stop, and it shows no tooltip. In the feature index overlay it
+  is listed by its `alt`, and its key focuses it. An area without an `href`
+  is not a stop, as an `<area>` without one is not focusable in an HTML
+  image map. MapML-MapLibre made areas focus stops, and the contract took
+  it up: an image map's links are keyboard links, and MapML.js's areas
+  weren't.
 - Removing an area erases its shape, and leaves the others drawn.
 - The web map's `areas` lists its `<area>` children; its poster is hidden
   once the map is up.
 
-| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                       |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference), since its `cross-port: port tests — batch 11` commit (in a projection like CBMTILE, a `rect` or `default` area was its corners' latitude and longitude box, skewed off the pixels its `coords` name, and a `circle` a circle of that radius in metres on the ground, a few pixels smaller) |
-| MapML-OpenLayers | yes                                                                                                                                                                                                                                                                                                             |
-| MapML-MapLibre   | yes, since its `cross-port: port tests — batch 11` commit (`shape` was `''` without the attribute; a `default` area was the map's latitude and longitude box, skewed in a projection like CBMTILE)                                                                                                              |
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference), since its `cross-port: port tests — batch 11` commit (in a projection like CBMTILE, a `rect` or `default` area was its corners' latitude and longitude box, skewed off the pixels its `coords` name, and a `circle` a circle of that radius in metres on the ground, a few pixels smaller); its areas are focus stops since its `cross-port: port tests — decisions` commit                 |
+| MapML-OpenLayers | yes; its areas are focus stops since its `cross-port: port tests — decisions` commit                                                                                                                                                                                                                                                                                                                             |
+| MapML-MapLibre   | yes, since its `cross-port: port tests — batch 11` commit (`shape` was `''` without the attribute; a `default` area was the map's latitude and longitude box, skewed in a projection like CBMTILE) and its `cross-port: port tests — decisions` commit (an area without an `href` was a stop, its stop showed a tooltip, and the feature index overlay tested its latitude and longitude box, skewed in CBMTILE) |
 
 ## Layer extents: `<map-layer>.extent`, `<map-extent>.extent`
 

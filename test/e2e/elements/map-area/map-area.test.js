@@ -13,8 +13,13 @@
 // tests/map-area.spec.ts, which read the areas' features from the renderer;
 // and MapML-MapLibre tests/web-map.spec.ts's `areas`. Run in OSMTILE and
 // CBMTILE (D3).
+//
+// An area with an `href` is a keyboard focus stop among the features, a link
+// named by its `alt` (MapML-MapLibre tests/map-area.spec.ts, which the
+// contract took up).
 import { test, expect } from '@playwright/test';
 import { requires } from '../../../helpers/capabilities.js';
+import { results } from '../../../helpers/featureIndex.js';
 import {
   boxOfColour,
   countPixelsOfColour,
@@ -96,6 +101,32 @@ async function clickMap(page, [x, y]) {
   await page.mouse.click(box.x + left + x, box.y + top + y);
 }
 
+// The name and role of the element with focus, through the shadow roots.
+const focused = (page) =>
+  page.evaluate(() => {
+    let el = document.activeElement;
+    while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+    return {
+      name: el?.getAttribute('aria-label') ?? null,
+      role: el?.getAttribute('role') ?? null
+    };
+  });
+
+// Tab onto the map, then onto the stop nearest its centre: the circle, then
+// the polygon (their boxes' centres are 113px and 118px from the map's
+// centre), then the rectangle.
+async function tabToAreas(page) {
+  await expect(
+    viewer(page).getByRole('link', { name: 'Circle', exact: true })
+  ).toBeAttached();
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.keyboard.press('Tab'); // the map
+  await page.keyboard.press('Tab'); // the nearest stop
+  await expect.poll(() => focused(page)).toEqual({
+    name: 'Circle',
+    role: 'link'
+  });
+}
 for (const [projection, file] of Object.entries(PROJECTIONS)) {
   test.describe(
     `<area is="map-area"> (${projection})`,
@@ -203,6 +234,70 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
             )
           )
           .toBe(SIZE * SIZE);
+      });
+
+      test('An area with an href is a link focus stop; one without is not', async ({
+        page
+      }) => {
+        await tabToAreas(page);
+        // the arrow keys go round the areas with an href, nearest first
+        for (const [key, name] of [
+          ['ArrowDown', 'Polygon'],
+          ['ArrowRight', 'Rectangle'],
+          ['ArrowDown', 'Circle'],
+          ['ArrowUp', 'Rectangle']
+        ]) {
+          await page.keyboard.press(key);
+          await expect.poll(() => focused(page)).toEqual({ name, role: 'link' });
+        }
+        await expect(
+          viewer(page).getByRole('link', { name: 'Inert' })
+        ).toHaveCount(0);
+        // a stop shows no tooltip
+        await expect(
+          viewer(page).locator('[role="tooltip"]').filter({ visible: true })
+        ).toHaveCount(0);
+      });
+
+      test('Enter on an area stop opens its href', async ({ page }) => {
+        await tabToAreas(page);
+        const popup = page.context().waitForEvent('page');
+        await page.keyboard.press('Enter');
+        await expect.poll(async () => (await popup).url()).toMatch(
+          /\/empty\.html#circle$/
+        );
+      });
+
+      test('Escape on an area stop focuses the map', async ({ page }) => {
+        await tabToAreas(page);
+        await page.keyboard.press('Escape');
+        await expect
+          .poll(async () => {
+            const { role } = await focused(page);
+            const inMap = await page.evaluate(() => {
+              const map = document.querySelector('map[is="web-map"]');
+              return map.contains(document.activeElement);
+            });
+            return inMap && role !== 'link';
+          })
+          .toBe(true);
+      });
+
+      test('The feature index overlay lists areas by their alt', async ({
+        page
+      }) => {
+        await viewer(page).evaluate((v) => (v.featureIndex = true));
+        await page.evaluate(() => document.activeElement?.blur());
+        await page.keyboard.press('Tab'); // the map
+        // the circle and the polygon overlap the reticle, a 96px square at
+        // the map's centre; the rectangle doesn't
+        const rows = results(viewer(page));
+        await expect(rows).toHaveText([/^1 Circle\b/, /^2 Polygon\b/]);
+        await page.keyboard.press('2');
+        await expect.poll(() => focused(page)).toEqual({
+          name: 'Polygon',
+          role: 'link'
+        });
       });
     }
   );
