@@ -318,7 +318,7 @@ test as the port's own (`kept`, with the reason).
       marker (leaflet.locatecontrol's, a keyboard Leaflet marker) is a stop
       too, so CONTRACT.md "Tab order" adopts it; all three conform, tested
       in mapml-viewer/locateButton.
-- [ ] MapML-MapLibre falls back to OSMTILE for an unknown projection, where
+- [x] MapML-MapLibre falls back to OSMTILE for an unknown projection, where
       MapML.js throws (`projection-viewer.spec.ts` L118); stops alternate
       loops (`remote-alternate.spec.ts` L124); returns `null` for the extent
       of a link outside a `<map-extent>`, where MapML.js throws
@@ -338,19 +338,30 @@ own.
 
 Each is either fixed (and the fixme removed) or recorded with a linked issue.
 
-- [ ] MapML.js and MapML-OpenLayers: `mapml2geojson()` reads every coordinate
+- [x] MapML.js and MapML-OpenLayers: `mapml2geojson()` reads every coordinate
       as pcrs, whatever the feature's `cs`, and on an OSMTILE map transforms
       nothing
       ([core/mapFeature.test.js](../test/e2e/core/mapFeature.test.js),
-      [geojson/mapml2geojson.test.js](../test/e2e/geojson/mapml2geojson.test.js)). File
-      the MapML.js issue and replace the `TODO(cross-port)` with its link.
-- [ ] MapML.js closes a feature's popup when a `rel=features` link re-fetches
+      [geojson/mapml2geojson.test.js](../test/e2e/geojson/mapml2geojson.test.js)).
+      Fixed 2026-12-07 in both: each feature's coordinates are transformed
+      from its `cs` (`tcrs` and `tilematrix` at its native zoom) through the
+      map's (OpenLayers: the layer's) CRS; the fixmes removed.
+- [x] MapML.js closes a feature's popup when a `rel=features` link re-fetches
       ([core/popupTabNavigation.test.js](../test/e2e/core/popupTabNavigation.test.js)).
-- [ ] MapML-MapLibre fades a feature's fill and outline separately, with no
+      Fixed 2026-12-07: the feature's group lets go of its popup before the
+      response is replaced, and "Zoom to here" goes where `zoomTo()` went
+      when the popup opened; the fixme removed.
+- [x] MapML-MapLibre fades a feature's fill and outline separately, with no
       group opacity
       ([layers/multipleExtents.test.js](../test/e2e/layers/multipleExtents.test.js)).
-- [ ] MapML-MapLibre's lng/lat camera can't centre the map past the CBMTILE
+      Recorded 2026-12-07 as a MapLibre limitation:
+      [prushforth/MapML-MapLibre#1](https://github.com/prushforth/MapML-MapLibre/issues/1),
+      linked from the fixme.
+- [x] MapML-MapLibre's lng/lat camera can't centre the map past the CBMTILE
       pole ([core/history.test.js](../test/e2e/core/history.test.js)).
+      Recorded 2026-12-07 as a MapLibre limitation:
+      [prushforth/MapML-MapLibre#2](https://github.com/prushforth/MapML-MapLibre/issues/2),
+      linked from the fixme.
 
 ## 3. Open issues
 

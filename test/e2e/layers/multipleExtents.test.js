@@ -442,6 +442,7 @@ for (const [projection, fixture] of Object.entries(PROJECTIONS)) {
       test('A features extent at opacity 0.5 is drawn half over what is under it', async ({
         page
       }) => {
+        // https://github.com/prushforth/MapML-MapLibre/issues/1
         test.fixme(
           impl.name === 'MapML-MapLibre',
           "MapML-MapLibre fades a feature's fill and outline separately (MapLibre has no group opacity), so where an outline overlaps its fill the fill shows through"

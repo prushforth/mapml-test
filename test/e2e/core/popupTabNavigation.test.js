@@ -528,10 +528,6 @@ for (const [projection, file] of Object.entries(RESTAURANTS)) {
     { tag: `@${projection}` },
     () => {
       requires(test, projection);
-      test.fixme(
-        impl.name === 'MapML.js',
-        'MapML.js closes the popup: Leaflet closes the popup of a layer it removes, as the re-fetch does'
-      );
 
       const map = (page) => page.locator('mapml-viewer');
       const view = (page) =>

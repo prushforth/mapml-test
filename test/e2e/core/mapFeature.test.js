@@ -13,7 +13,7 @@
 // stops", "Feature popups", "Feature elements"). Remote tiles are not
 // requested.
 import { test, expect } from '@playwright/test';
-import { impl, requires } from '../../helpers/capabilities.js';
+import { requires } from '../../helpers/capabilities.js';
 import data from './mapFeature.data.js';
 
 // GeoJSON coordinates are produced by proj4's inverse projection, whose
@@ -338,21 +338,14 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
 
 // The extents, zoomTo() and GeoJSON of upstream's CBMTILE features.
 
-// MapML.js's Util.mapml2geojson unprojects every coordinate from the map's
-// CRS as if it were pcrs, whatever the feature's cs (and on an OSMTILE or
-// WGS84 map transforms nothing, so pcrs, tcrs and tilematrix come out as they
-// are), and MapML-OpenLayers ported it as it is. Upstream's expected GeoJSON
-// recorded that: its tilematrix and tcrs features came out a few metres from
-// CBMTILE's origin (-95, 49), e.g. tilematrix 11 11 at zoom 2 as
-// [-94.99985, 49.0001] instead of [-45.04355, 57.93724]. mapFeature.data.js
-// now holds the coordinates transformed from their cs at the features' zoom
-// (CONTRACT.md, "Feature elements"). TODO(cross-port): link the MapML.js
-// issue once it is filed.
-const mapml2geojsonIgnoresCs = () =>
-  test.fixme(
-    ['MapML.js', 'MapML-OpenLayers'].includes(impl.name),
-    `${impl.name}: mapml2geojson() transforms coordinates as pcrs, whatever their cs`
-  );
+// Upstream's expected GeoJSON recorded a MapML.js bug: Util.mapml2geojson
+// unprojected every coordinate from the map's CRS as if it were pcrs,
+// whatever the feature's cs, so its tilematrix and tcrs features came out a
+// few metres from CBMTILE's origin (-95, 49), e.g. tilematrix 11 11 at zoom 2
+// as [-94.99985, 49.0001] instead of [-45.04355, 57.93724]. mapFeature.data.js
+// holds the coordinates transformed from their cs at the features' zoom
+// (CONTRACT.md, "Feature elements"); MapML.js and MapML-OpenLayers were fixed
+// in their `cross-port: port tests — quarantined bugs` commits.
 
 test.describe(
   'Playwright MapFeature Custom Element Tests: extent, zoomTo, mapml2geojson (CBMTILE)',
@@ -396,7 +389,6 @@ test.describe(
     });
 
     test('Get geojson representation of <map-geometry> with single geometry', async () => {
-      mapml2geojsonIgnoresCs();
       // options = {propertyFunction: null, transform: true} (default)
       let geojson = await viewer.evaluate((map) =>
         map.querySelector('map-feature').mapml2geojson()
@@ -439,7 +431,6 @@ test.describe(
     });
 
     test('Get geojson representation of <map-geometry> with multiple geometries', async () => {
-      mapml2geojsonIgnoresCs();
       // multiple geometries (<map-geometrycollection>)
       let geojson = await viewer.evaluate((map) =>
         map.querySelector('.link').mapml2geojson()

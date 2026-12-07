@@ -41,7 +41,8 @@ const PROJECTIONS = {
 // camera centre is a lng/lat, and the positions past the CBMTILE pole have
 // none (proj4's inverse there doesn't map back to them), so MapLibre stops the
 // map at the nearest one that does, (913,875), with the longitude at the 85E
-// cut. Fixable only once MapLibre takes a centre in projected coordinates.
+// cut. Fixable only once MapLibre takes a centre in projected coordinates:
+// https://github.com/prushforth/MapML-MapLibre/issues/2
 const LNGLAT_CAMERA =
   "MapML-MapLibre: MapLibre's lng/lat camera can't centre the map past the CBMTILE pole";
 const fixmeOutOfProjection = (outOfProjection) =>

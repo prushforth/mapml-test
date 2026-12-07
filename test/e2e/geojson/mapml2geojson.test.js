@@ -18,7 +18,7 @@
 // MapML.js then did for <map-coordinates> that wrap across lines; it now
 // pairs them as written.
 import { test, expect } from '@playwright/test';
-import { impl, requires } from '../../helpers/capabilities.js';
+import { requires } from '../../helpers/capabilities.js';
 
 // Upstream's tests, by the index of the layer they convert (#json<i>,
 // expected in #exp<i>).
@@ -70,14 +70,6 @@ test.describe('GeoJSON API - mapml2geojson', { tag: '@OSMTILE' }, () => {
   });
 
   test('pcrs coordinates become longitude and latitude', async ({ page }) => {
-    // MapML.js's Util.mapml2geojson ignores the cs: on an OSMTILE map it
-    // transforms nothing, so pcrs comes out in metres (core/mapFeature has
-    // the same bug from CBMTILE). TODO(cross-port): link the MapML.js issue
-    // once it is filed.
-    test.fixme(
-      ['MapML.js', 'MapML-OpenLayers'].includes(impl.name),
-      `${impl.name}: mapml2geojson() ignores the cs, so OSMTILE pcrs is not transformed`
-    );
     const json = await page.evaluate(() =>
       document.querySelector('[data-testid=pcrs]').mapml2geojson()
     );
