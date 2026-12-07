@@ -163,11 +163,18 @@ best after open issue 2 (section 3) is decided.
       notch zoomed a third of a level), MapML-MapLibre (a tile-box link with
       a zoom input left `{z}` in its URLs; focusing the map re-announced the
       previous scale over a key zoom's).
-- [ ] **8. Alternate projections.** New
-      elements/map-layer/map-layer-alternate, per projection, remote and
-      inline layers. OL `alternate-projection`; MapLibre `inline-alternate`,
-      `remote-alternate`, `projection-alternate`,
-      `projection-sibling-extent`.
+- [x] **8. Alternate projections.** New
+      elements/map-layer/map-layer-alternate, in each projection, remote and
+      inline layers: a map's only layer in another projection follows its
+      `rel=alternate` in the map's (its `src`, label, extent; the map keeps
+      its projection), fetches it once without following its back-link,
+      draws its tiles and queries it, its relative `tref`s resolved against
+      it, also when `src` is set later. Into core/projectionChange: a map's
+      only layer with an extent in the map's projection keeps it. OL
+      `alternate-projection` and MapLibre `inline-alternate`,
+      `projection-alternate`, `projection-sibling-extent` deleted; MapLibre
+      `remote-alternate` kept for its loop guard (port-only). Recorded in
+      CONTRACT.md "Projection change". All three conformed.
 - [ ] **9. Extents, metadata, remote layers.** Into
       elements/map-layer/layer-extent, elements/map-extent/\*,
       elements/map-layer/layer-src, elements/map-link/map-link, a new

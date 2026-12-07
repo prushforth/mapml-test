@@ -27,7 +27,9 @@
 // The second describe covers setting `projection` (moved in from
 // MapML-OpenLayers test/projection-switch.test.js): the centre and the scale
 // are kept, the layers' disabled state follows, and a map's only layer in
-// another projection switches the map to it.
+// another projection switches the map to it, but not one with an extent in
+// the map's projection (from MapML-MapLibre
+// tests/projection-sibling-extent.spec.ts, port tests batch 8).
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
 import { differingPixels, trackRequests } from '../../helpers/render.js';
@@ -392,6 +394,38 @@ for (const [is, { selector }] of Object.entries(VIEWERS)) {
         await expect
           .poll(() => layers(viewer))
           .toEqual([{ label: 'OpenStreetMap', checked: true, disabled: false }]);
+      });
+
+      // Added with the port tests, batch 8, from MapML-MapLibre
+      // tests/projection-sibling-extent.spec.ts: a map's only layer with an
+      // extent in the map's projection doesn't switch it, whatever its
+      // other extents are in.
+      test("A map's only layer with an extent in the map's projection keeps it", async ({
+        page
+      }) => {
+        const both = CBMTILE_LAYER.replace(
+          '</map-layer>',
+          OSMTILE_LAYER.match(/<map-extent[\s\S]*<\/map-extent>/)[0] +
+            '</map-layer>'
+        );
+        const viewer = await open(page, 'CBMTILE', both);
+        await expect
+          .poll(() =>
+            viewer.evaluate((v) =>
+              [...v.querySelectorAll('map-extent')].map((e) => [
+                e.getAttribute('units'),
+                e.disabled
+              ])
+            )
+          )
+          .toEqual([
+            ['CBMTILE', false],
+            ['OSMTILE', true]
+          ]);
+        expect(await viewer.evaluate((v) => v.projection)).toBe('CBMTILE');
+        expect(await layers(viewer)).toEqual([
+          { label: 'CBMT', checked: true, disabled: false }
+        ]);
       });
     }
   );

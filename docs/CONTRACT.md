@@ -1612,6 +1612,18 @@ the one in use (the coarser of two equally near; a degree counts as
 move the map: OSMTILE zoom 3 is 19568 m/px and CBMTILE zoom 3 is 7938 m/px,
 so the map lands on CBMTILE zoom 1 (22490 m/px).
 
+A `<map-layer>`, inline or remote, whose content is in another projection
+than its map's, and that has a `<map-link rel="alternate">` with the map's
+`projection`, follows it (MapML.js `selectAlternateOrChangeProjection`):
+its `src` becomes the link's `href`, resolved against the document the link
+is in, and it loads that document as when `src` is set, whether it is the
+map's only layer or not, also when `src` is set later. The document is
+fetched once; its own alternates (e.g. one back to the document the layer
+came from) aren't followed. Its relative `tref`s resolve against it, its
+`<map-title>` is the layer's `label`, and the layer isn't `disabled`. A map's
+only layer with an extent in the map's projection doesn't switch the map,
+whatever its other extents are in.
+
 A layer whose content is in another projection than its map's, and that has
 no `<map-link rel="alternate">` in the map's projection, switches the map to
 its own projection when it is the map's only layer (MapML.js

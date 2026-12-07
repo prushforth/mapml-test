@@ -1292,31 +1292,31 @@
     },
     "core/projectionChange.test.js": {
       "status": "converted",
-      "notes": "Upstream ran in one persistent context, reached the _parent feature with 11 Tabs counted from where its first test left focus (its assertions then read the first map again), slept after every key, linked to a layer drawn from a remote tile server, and judged debug mode by Leaflet's tile grid DOM. Now each test loads its own page (D4) and Tabs into its own map, the features link to data/osmtile/osmtile-nw.mapml (local tiles, D8; the north-west quarter, which every implementation can zoom to at zoom 1), and each test waits for map-projectionchange. Runs on upstream's <map is=\"web-map\"> fixture and on a new <mapml-viewer> counterpart, projectionChangeMapmlViewer.html. Tagged @CBMTILE. Besides upstream's 'the new layer is checked and enabled': the map is in the layer's projection, fetched its tiles and is zoomed to it, and the other map is untouched. Upstream's debug test expected lat/lon unchanged and the grid at zoom 0: MapML.js had zoomed to the (whole world) layer but left the lat/lon attributes stale; its intent, that debug mode is redrawn in the new projection, is judged by pixels (D5). Added (moved in from MapML-OpenLayers test/projection-switch.test.js): setting projection keeps the centre and the scale, a WGS84 round trip returns to the same zoom, layers' disabled follows the projection and back (with a <map-style> layer, no page errors), and a map's only inline layer in another projection switches the map. CONTRACT.md gains 'Projection change'. The scale rule was MapML-OpenLayers' own (89beff3); at the user's request MapML.js and MapML-MapLibre adopted it (they kept the zoom number), and MapML-OpenLayers was fixed to compare metres per pixel (it compared WGS84's degrees with metres: OSMTILE z3 went to WGS84 z0, and back to OSMTILE z18). Fixed MapML.js: after a _self link to a layer in another projection, the switch's view restore undid the zoom to the new layer in about 1 run in 8 (two 200ms whenReady polls racing); _handleLink now waits for map-projectionchange whenever the projection changed while the new layer loaded, not only for _parent (which also drops the unconditional 5s wait before a same-projection _parent link zoomed). Fixed MapML-OpenLayers: likewise, always (Path B resolved the layer's whenReady before the switch); same _handleLink change. Fixed MapML-MapLibre: a map's only layer in another projection was disabled instead of switching the map (MapML.js selectAlternateOrChangeProjection 'Path B' was not ported), and a layer with <map-extent>s in two projections now declares none, as in MapML.js (it took the first one's, which with Path B bounced api/events/map-projectionchange's switches back); same _handleLink change. Not asserted: MapML-MapLibre can't zoom out past the level at which the world fills the map's height (zoom 1 in a 500px OSMTILE map), so a whole-world layer is zoomed to at 1 where the others use 0 (recorded in CONTRACT.md).",
+      "notes": "Upstream ran in one persistent context, reached the _parent feature with 11 Tabs counted from where its first test left focus (its assertions then read the first map again), slept after every key, linked to a layer drawn from a remote tile server, and judged debug mode by Leaflet's tile grid DOM. Now each test loads its own page (D4) and Tabs into its own map, the features link to data/osmtile/osmtile-nw.mapml (local tiles, D8; the north-west quarter, which every implementation can zoom to at zoom 1), and each test waits for map-projectionchange. Runs on upstream's <map is=\"web-map\"> fixture and on a new <mapml-viewer> counterpart, projectionChangeMapmlViewer.html. Tagged @CBMTILE. Besides upstream's 'the new layer is checked and enabled': the map is in the layer's projection, fetched its tiles and is zoomed to it, and the other map is untouched. Upstream's debug test expected lat/lon unchanged and the grid at zoom 0: MapML.js had zoomed to the (whole world) layer but left the lat/lon attributes stale; its intent, that debug mode is redrawn in the new projection, is judged by pixels (D5). Added (moved in from MapML-OpenLayers test/projection-switch.test.js): setting projection keeps the centre and the scale, a WGS84 round trip returns to the same zoom, layers' disabled follows the projection and back (with a <map-style> layer, no page errors), and a map's only inline layer in another projection switches the map. CONTRACT.md gains 'Projection change'. The scale rule was MapML-OpenLayers' own (89beff3); at the user's request MapML.js and MapML-MapLibre adopted it (they kept the zoom number), and MapML-OpenLayers was fixed to compare metres per pixel (it compared WGS84's degrees with metres: OSMTILE z3 went to WGS84 z0, and back to OSMTILE z18). Fixed MapML.js: after a _self link to a layer in another projection, the switch's view restore undid the zoom to the new layer in about 1 run in 8 (two 200ms whenReady polls racing); _handleLink now waits for map-projectionchange whenever the projection changed while the new layer loaded, not only for _parent (which also drops the unconditional 5s wait before a same-projection _parent link zoomed). Fixed MapML-OpenLayers: likewise, always (Path B resolved the layer's whenReady before the switch); same _handleLink change. Fixed MapML-MapLibre: a map's only layer in another projection was disabled instead of switching the map (MapML.js selectAlternateOrChangeProjection 'Path B' was not ported), and a layer with <map-extent>s in two projections now declares none, as in MapML.js (it took the first one's, which with Path B bounced api/events/map-projectionchange's switches back); same _handleLink change. Not asserted: MapML-MapLibre can't zoom out past the level at which the world fills the map's height (zoom 1 in a 500px OSMTILE map), so a whole-world layer is zoomed to at 1 where the others use 0 (recorded in CONTRACT.md). Port tests batch 8: a map's only layer with an extent in the map's projection keeps the map's projection (from MapML-MapLibre tests/projection-sibling-extent.spec.ts). All three conformed.",
       "results": {
         "MapML.js": {
-          "passed": 14,
+          "passed": 16,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@043e34c",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@a60ed56",
+          "date": "2026-12-07"
         },
         "MapML-OpenLayers": {
-          "passed": 14,
+          "passed": 16,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@658041b",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@2b2d836",
+          "date": "2026-12-07"
         },
         "MapML-MapLibre": {
-          "passed": 14,
+          "passed": 16,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@208a58f",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@d085b30",
+          "date": "2026-12-07"
         }
       }
     },
@@ -2101,8 +2101,34 @@
       }
     },
     "elements/map-layer/map-layer-alternate.test.js": {
-      "status": "not-started",
-      "missing": true
+      "status": "converted",
+      "notes": "No upstream original (port tests batch 8): MapML.js selectAlternateOrChangeProjection Path A, from MapML-OpenLayers test/alternate-projection.test.js and MapML-MapLibre tests/inline-alternate.spec.ts, remote-alternate.spec.ts and projection-alternate.spec.ts. On map-layer-alternate{,CBMTILE,WGS84,APSTILE}.html (D3): a map's only layer, remote (?remote) or inline (?inline), in another projection, with a rel=alternate in the map's: it follows it (src, label from its map-title, its extent in the map's projection, nothing disabled, the map's projection kept), fetches it once without following its back-link, draws its tiles (the view's, at the map's zoom, none from the first document; by pixels, D5) and queries it, its relative trefs resolved against it (the alternates are in folders of their own under alternate/); and for a remote layer, also when src is set later. New in CONTRACT.md 'Projection change'. All three conformed; no implementation changes.",
+      "results": {
+        "MapML.js": {
+          "passed": 20,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@a60ed56",
+          "date": "2026-12-07"
+        },
+        "MapML-OpenLayers": {
+          "passed": 20,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@2b2d836",
+          "date": "2026-12-07"
+        },
+        "MapML-MapLibre": {
+          "passed": 20,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@d085b30",
+          "date": "2026-12-07"
+        }
+      }
     },
     "elements/map-layer/map-layer-media.test.js": {
       "status": "converted",
@@ -4144,9 +4170,9 @@
   "portTests": {
     "MapML-OpenLayers": {
       "test/alternate-projection.test.js": {
-        "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/projections.txt): 3 partly, 1 superseded. Verdict: Move then delete.",
-        "missing": true
+        "status": "deleted",
+        "notes": "Port tests batch 8: the src swapped to the alternate, the map keeping its projection with the layer its only one, and the alternate's tiles drawn (L38, L47, L68) moved into the new spec; the label (L59) is checked there too (it was superseded by core/linkTypes). Its fixtures went with it. Triage 2026-12-04 (docs/triage/projections.txt): 3 partly, 1 superseded. Verdict: Move then delete.",
+        "supersededBy": "elements/map-layer/map-layer-alternate.test.js"
       },
       "test/announce-movement.test.js": {
         "status": "deleted",
@@ -4553,9 +4579,9 @@
         "notes": "Deleted with its fixture demo/in-shadow-root.html. Its <map-extent>, <map-feature> and <map-input> tests had already gone to elements/map-extent/map-extent-in-shadow-root.test.js, elements/map-feature/feature-in-shadow-root.test.js and elements/map-input/map-input-in-shadow-root.test.js; its <map-link> tests (an inline link's getMapEl()/getLayerEl()) are in the spec's inline layer."
       },
       "tests/inline-alternate.spec.ts": {
-        "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/projections.txt): 1 partly, 1 superseded. Verdict: Move then delete.",
-        "missing": true
+        "status": "deleted",
+        "notes": "Port tests batch 8: an inline layer following its alternate (L38) moved into the new spec (?inline); L78 was superseded by core/mismatchedLayerWithMap.test.js. Its demo went with it. Triage 2026-12-04 (docs/triage/projections.txt): 1 partly, 1 superseded. Verdict: Move then delete.",
+        "supersededBy": "elements/map-layer/map-layer-alternate.test.js"
       },
       "tests/layer-context-menu.spec.ts": {
         "status": "pending",
@@ -4709,8 +4735,8 @@
         "notes": "Only three tests remain: each tile link's own MapLibre source/layer (L97, internals); the warning for a tile type the port can't draw (L127, port-only: MapML.js fetches it as images); and gcrs location inputs (L201), waiting on docs/OPEN-ISSUES.md issue 1, then to move to that issue's spec. Port tests batch 6: type defaulting to image/* (L234) moved into elements/map-link/map-link-api.test.js; author-named variables (L70) are superseded by core/tms.test.js, a link without a tref (L170) by layers/clientTemplatedTileLayer.test.js, one without a zoom input (L286) by layers/templatedTileLayer.test.js. Their <template>s in demo/raster-tiles.html went with them. Its two tms tests (OSMTILE row inversion, and the zoom 1 upstream-parity request set) were removed, superseded by core/tms.test.js; the rest is still pending. Triage 2026-12-04 (docs/triage/tiles.txt): 3 superseded, 1 kept, 1 port-only, 1 blocked, 1 partly. Verdict: Split: keep L97 (KEPT), L127 (PORT-ONLY) and L201 (BLOCKED, issue 1); move L234's type-getter check into elements/map-link/map-link-api.test.js; delete L70, L170, L286."
       },
       "tests/remote-alternate.spec.ts": {
-        "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/projections.txt): 2 partly, 1 port-only, 1 uncovered. Verdict: Split: keep L124 (PORT-ONLY loop guard); move L61 to new elements/map-layer/map-layer-alternate.test.js, and L151 and L224 to layers/templatedFeaturesOrTilesLayer.test.js."
+        "status": "kept",
+        "notes": "Only its loop guard (L124) remains, port-only: MapML.js has no limit on alternates. Port tests batch 8: following the alternate when src is set later (L61), and a remote document's relative query and tile trefs resolving against it (L151, L224: the alternates are in folders of their own), moved into elements/map-layer/map-layer-alternate.test.js. Triage 2026-12-04 (docs/triage/projections.txt): 2 partly, 1 port-only, 1 uncovered. Verdict: Split: keep L124 (PORT-ONLY loop guard); move L61 to new elements/map-layer/map-layer-alternate.test.js, and L151 and L224 to layers/templatedFeaturesOrTilesLayer.test.js."
       },
       "tests/remote-layer.spec.ts": {
         "status": "pending",
@@ -4810,9 +4836,9 @@
         "notes": "Kept: it registers MapLibre projections and checks its workers (renderer internals). Port tests batch 7. Triage 2026-12-04 (docs/triage/projections.txt): 1 kept. Verdict: Keep (MapLibre projection registration and worker internals)"
       },
       "tests/projection-alternate.spec.ts": {
-        "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/projections.txt): 1 partly. Verdict: Move then delete.",
-        "missing": true
+        "status": "deleted",
+        "notes": "Port tests batch 8: moved into the new spec, run in every projection (the alternate fetched once, its back-link not followed, its tiles the view's, none from the first document, nothing disabled). Its demo went with it. Triage 2026-12-04 (docs/triage/projections.txt): 1 partly. Verdict: Move then delete.",
+        "supersededBy": "elements/map-layer/map-layer-alternate.test.js"
       },
       "tests/projection-layers.spec.ts": {
         "status": "deleted",
@@ -4820,9 +4846,9 @@
         "supersededBy": "layers/templatedLayerProjections.test.js"
       },
       "tests/projection-sibling-extent.spec.ts": {
-        "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/projections.txt): 1 partly, 3 superseded. Verdict: Move then delete.",
-        "missing": true
+        "status": "deleted",
+        "notes": "Port tests batch 8: a map's only layer with an extent in the map's projection keeping it (L41) moved into core/projectionChange.test.js; L49, L54, L59 were superseded by core/mismatchedLayerWithMap.test.js. Its demo went with it. Triage 2026-12-04 (docs/triage/projections.txt): 1 partly, 3 superseded. Verdict: Move then delete.",
+        "supersededBy": "core/projectionChange.test.js"
       },
       "tests/projection-viewer.spec.ts": {
         "status": "kept",
