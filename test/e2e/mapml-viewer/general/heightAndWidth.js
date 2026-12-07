@@ -88,14 +88,25 @@ export default function heightAndWidth(viewerKind, fixtures, blank) {
 
   // The layer control is in the box's top right corner and the attribution
   // in its bottom right one: the map's chrome follows its size.
+  // From MapML-MapLibre tests/smoke.spec.ts (port tests, batch 10): zoom,
+  // reload and fullscreen down the top left, the layer control top right,
+  // the scale bottom left, the attribution bottom right. A map created at
+  // the default object size has no fullscreen control (CONTRACT.md "Control
+  // lifecycle").
   async function expectControlsInCorners(page) {
     const host = await page.locator(viewer).boundingBox();
     const right = host.x + host.width;
     const bottom = host.y + host.height;
-    const layer = await page.getByTestId(CONTROLS.layer).boundingBox();
-    const attribution = await page
-      .getByTestId(CONTROLS.attribution)
-      .boundingBox();
+    const box = async (name) => {
+      const control = page.getByTestId(CONTROLS[name]);
+      return (await control.count()) ? control.boundingBox() : null;
+    };
+    const [layer, attribution, zoom, reload, fullscreen, scale] =
+      await Promise.all(
+        ['layer', 'attribution', 'zoom', 'reload', 'fullscreen', 'scale'].map(
+          box
+        )
+      );
     for (const [name, box] of [
       ['layer control', layer],
       ['attribution', attribution]
@@ -103,9 +114,29 @@ export default function heightAndWidth(viewerKind, fixtures, blank) {
       expect(box.x + box.width, name).toBeLessThanOrEqual(right);
       expect(box.x + box.width, name).toBeGreaterThan(right - 20);
     }
+    const left = [
+      ['zoom', zoom],
+      ['reload', reload],
+      ['fullscreen', fullscreen],
+      ['scale', scale]
+    ].filter(([, box]) => box);
+    for (const [name, box] of left) {
+      expect(box.x, name).toBeGreaterThanOrEqual(host.x);
+      expect(box.x, name).toBeLessThan(host.x + 20);
+    }
     expect(layer.y).toBeLessThan(host.y + 20);
-    expect(attribution.y + attribution.height).toBeLessThanOrEqual(bottom);
-    expect(attribution.y + attribution.height).toBeGreaterThan(bottom - 20);
+    expect(zoom.y).toBeLessThan(host.y + 20);
+    expect(reload.y).toBeGreaterThanOrEqual(zoom.y + zoom.height);
+    if (fullscreen) {
+      expect(fullscreen.y).toBeGreaterThanOrEqual(reload.y + reload.height);
+    }
+    for (const [name, box] of [
+      ['attribution', attribution],
+      ['scale', scale]
+    ]) {
+      expect(box.y + box.height, name).toBeLessThanOrEqual(bottom);
+      expect(box.y + box.height, name).toBeGreaterThan(bottom - 20);
+    }
   }
 
   for (const [projection, files] of Object.entries(fixtures)) {

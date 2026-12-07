@@ -93,8 +93,12 @@ As in MapML.js (`_createControls`, `_toggleControls`):
 ### Tab order
 
 As in MapML.js, Tab from the map goes to the features (one stop; see
-"Feature focus stops"), then to the controls, corner by corner: top left,
-top right, bottom left, bottom right. A control button that can't act
+"Feature focus stops"), then, while the locate control shows the location's
+marker (see "Locate control"), to that marker (leaflet.locatecontrol's
+marker is a keyboard-focusable Leaflet marker, a `role="button"` described
+by its tooltip; how the marker is exposed is the implementation's), then to
+the controls, corner by corner: top left, top right, bottom left, bottom
+right. A control button that can't act
 (reload, with nothing to go back to) is `aria-disabled="true"`, not natively
 `disabled`, so it stays a focus stop. With the controls off, the attribution
 is the only control left: its toggle, named with the locale's
@@ -105,6 +109,26 @@ is the only control left: its toggle, named with the locale's
 | MapML.js         | yes (the reference)                                                                                                        |
 | MapML-OpenLayers | yes, since its `cross-port: core/popupTabNavigation` commit (a disabled reload was natively `disabled`, so Tab skipped it) |
 | MapML-MapLibre   | yes, since its `cross-port: core/popupTabNavigation` commit (likewise)                                                     |
+
+### Attribution
+
+As in MapML.js (`AttributionButton`), the `attribution-control` is always
+there, whatever `controls` and `controlslist` say. It starts collapsed: its
+disclosure toggle, named with the locale's `btnAttribution`, is shown and
+its contents are not. Opened, it shows, after its keyboard shortcuts button
+(see "Keyboard shortcuts dialog"), the W3C Community and Business Groups
+logo (`alt` "W3C Community and Business Groups logo"; see
+[OPEN-ISSUES.md](OPEN-ISSUES.md), issue 4) and a "Maps for HTML Community
+Group" link to `https://www.w3.org/community/maps4html/`, then the
+implementation's own credit (MapML.js credits Leaflet), then the licenses
+of the checked layers (see "Licenses and legends"), those of layers added
+one after another in that order.
+
+| Implementation   | Conforms?           |
+| ---------------- | ------------------- |
+| MapML.js         | yes (the reference) |
+| MapML-OpenLayers | yes                 |
+| MapML-MapLibre   | yes                 |
 
 ### Fullscreen
 
@@ -183,6 +207,9 @@ As in MapML.js (`LayerControl.js`, `createLayerControlForLayer.js`):
 - Checking or unchecking a layer's or an extent's checkbox, with the
   keyboard too, sets the element's `checked`, and leaves focus on the
   checkbox and the layer's settings open.
+- A layer's remove button (named with the locale's `lmRemoveLayer`)
+  removes the `<map-layer>` from the document: its group leaves the list,
+  and the map stops drawing it.
 - A layer's opacity slider shows its `opacity` (1 without an `opacity`
   attribute). Moving the slider sets `opacity` (MapML.js leaves the
   attribute as it is); setting the attribute or the property moves the
@@ -1015,7 +1042,10 @@ As for `<map-feature>`, `extent` is MapML.js's object, and its `zoom` is
   that extent's content, which its `<map-input>`s already bound; they don't
   widen the layer.
 - What nothing sets: the projection's bounds, zoom `0` to its maximum
-  zoom, and native zooms equal to `minZoom`/`maxZoom`.
+  zoom, and native zooms equal to `minZoom`/`maxZoom`. A `<map-layer>`
+  whose content gives no native zoom (only `<map-meta>`s, the zoom one
+  without a `value`, or nothing at all) has none: MapML.js leaves
+  `minNativeZoom` and `maxNativeZoom` out, so specs don't read them there.
 
 A `<map-tile>` without a `zoom` attribute is at the map's zoom when it
 connected (MapML.js `map-tile.js`).
@@ -1751,6 +1781,13 @@ layer; nothing is put in its shadow root, its `whenReady()` rejects, and the
 other layers draw on (MapML.js `layer.js`; MapML-OpenLayers since its
 `cross-port: port tests — batch 9` commit, which didn't dispatch it, and
 MapML-MapLibre since the same commit, whose `detail` had no `target`).
+
+As in MapML.js, a viewer's `lat`, `lon` and `zoom` are numbers read from
+its attributes. The map writes the attributes only when it moves, so an
+author's stay as written until then. Setting the properties, or the
+attributes, writes the attributes and doesn't move the map (`zoomTo()` does
+that); the `zoom` setter keeps the whole part of a value from 0 to 25 and
+ignores anything else.
 
 As in MapML.js, a `<map-layer src>`'s content (from its `<map-head>` and
 `<map-body>`) is in the layer's open shadow root once it has loaded, and the

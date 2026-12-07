@@ -39,6 +39,15 @@
 // can't scroll. For web-map, every test of mapml-viewer's that its upstream
 // lacked (the attribution, the extent, the zoom, reload, fullscreen and
 // layer controls).
+//
+// Added in port tests batch 10 (from MapML-OpenLayers test/attribution.test.js
+// and MapML-MapLibre tests/attribution.spec.ts, tests/smoke.spec.ts,
+// tests/view-attrs-reflect.spec.ts and tests/web-map.spec.ts): the
+// attribution starts collapsed and, opened, credits the Maps for HTML
+// Community Group, with its logo, before the layers' licenses, in order
+// (CONTRACT.md "Attribution"); the viewer's projection and layers; the
+// author's lat, lon and zoom kept until the map moves, and the attributes
+// written once it has; the viewer's MapML children not displayed.
 import { test, expect } from '@playwright/test';
 import { requires } from '../../../helpers/capabilities.js';
 import { expectControls, VIEWERS } from '../../../helpers/viewer.js';
@@ -175,14 +184,17 @@ export default function mapmlViewer(viewerKind, PROJECTIONS) {
 
   // The map is centred on `lat`, `lon` to within `pixel` metres (a degree of
   // latitude is 111 km, one of longitude that times the cosine of the
-  // latitude), at `zoom`.
+  // latitude), at `zoom`. The properties are the attributes, which the move
+  // wrote.
   async function expectCentre(page, { zoom, pixel, lat, lon }) {
     const at = await viewer(page).evaluate((v) => ({
       zoom: +v.zoom,
       lat: +v.lat,
-      lon: +v.lon
+      lon: +v.lon,
+      attributes: [+v.getAttribute('lat'), +v.getAttribute('lon')]
     }));
     expect(at.zoom).toBe(zoom);
+    expect(at.attributes).toEqual([at.lat, at.lon]);
     const degree = 111320;
     expect(Math.abs(at.lat - lat), `lat ${at.lat}`).toBeLessThanOrEqual(
       pixel / degree
@@ -279,6 +291,126 @@ export default function mapmlViewer(viewerKind, PROJECTIONS) {
 
         test('Initial map element extent', async ({ page }) => {
           await expectExtent(page, projection, p.start);
+          // each fixture has one layer
+          expect(
+            await viewer(page).evaluate((v) => [v.projection, v.layers.length])
+          ).toEqual([projection, 1]);
+        });
+
+        // From MapML-MapLibre tests/view-attrs-reflect.spec.ts (port tests,
+        // batch 10): as in MapML.js, the map writes its centre and zoom only
+        // once it moves, so the author's stay as written.
+        test('The lat, lon and zoom attributes are kept as written on load', async ({
+          page
+        }) => {
+          const ATTRIBUTES = ['lat', 'lon', 'zoom'];
+          const written = await page.evaluate(
+            async ({ selector, ATTRIBUTES }) => {
+              const html = await (await fetch(location.href)).text();
+              const doc = new DOMParser().parseFromString(html, 'text/html');
+              const v = doc.querySelector(selector);
+              return ATTRIBUTES.map((a) => v.getAttribute(a));
+            },
+            { selector: VIEWERS[viewerKind].selector, ATTRIBUTES }
+          );
+          expect(
+            await viewer(page).evaluate(
+              (v, ATTRIBUTES) => ATTRIBUTES.map((a) => v.getAttribute(a)),
+              ATTRIBUTES
+            )
+          ).toEqual(written);
+        });
+
+        // From MapML-MapLibre tests/web-map.spec.ts (port tests, batch 10):
+        // the viewer's MapML children are content, not drawn as page
+        // elements (MapML.js hides a web-map's with CSS). Children with text,
+        // which would otherwise show.
+        test("The viewer's MapML children aren't displayed", async ({
+          page
+        }) => {
+          await viewer(page).evaluate((v) => {
+            v.insertAdjacentHTML(
+              'beforeend',
+              `<map-caption>A caption</map-caption>
+              <map-layer label="Text" checked>
+                <map-feature>
+                  <map-properties><p>Some properties</p></map-properties>
+                  <map-geometry><map-point><map-coordinates>-75 45</map-coordinates></map-point></map-geometry>
+                </map-feature>
+              </map-layer>`
+            );
+          });
+          await expect(viewer(page).getByText('A caption')).toBeHidden();
+          await expect(viewer(page).getByText('Some properties')).toBeHidden();
+          await expect(viewer(page).locator(':scope > map-layer')).toHaveCount(
+            2
+          );
+          for (const layer of await viewer(page)
+            .locator(':scope > map-layer')
+            .all()) {
+            await expect(layer).toBeHidden();
+          }
+        });
+
+        // From MapML-OpenLayers test/attribution.test.js and MapML-MapLibre
+        // tests/attribution.spec.ts and tests/smoke.spec.ts (port tests,
+        // batch 10); CONTRACT.md "Attribution".
+        test('The attribution starts collapsed and credits the Community Group before the licenses', async ({
+          page
+        }) => {
+          const LICENSES = ['one', 'two'].map((name) => ({
+            name,
+            href: `https://example.com/${name}/license`
+          }));
+          await viewer(page).evaluate(async (v, LICENSES) => {
+            const layers = LICENSES.map(({ name, href }) => {
+              const l = document.createElement('map-layer');
+              l.setAttribute('label', name);
+              l.setAttribute('checked', '');
+              l.innerHTML = `<map-link rel="license" href="${href}" title="Layer ${name}"></map-link>`;
+              v.appendChild(l);
+              return l;
+            });
+            await Promise.all(layers.map((l) => l.whenReady()));
+          }, LICENSES);
+          const attribution = control(page, 'attribution-control');
+          const group = attribution.getByRole('link', {
+            name: 'Maps for HTML Community Group',
+            includeHidden: true
+          });
+          const logo = attribution.getByAltText(
+            'W3C Community and Business Groups logo'
+          );
+          // collapsed: its contents are there but not shown
+          await expect(group).toHaveCount(1);
+          await expect(group).toBeHidden();
+          await expect(logo).toBeHidden();
+
+          await attribution.getByLabel(ATTRIBUTION, { exact: true }).click();
+          await expect(group).toBeVisible();
+          await expect(group).toHaveAttribute(
+            'href',
+            'https://www.w3.org/community/maps4html/'
+          );
+          await expect(logo).toBeVisible();
+          expect(await logo.evaluate((img) => img.naturalWidth)).toBeGreaterThan(
+            0
+          );
+          // the Community Group, then the licenses, in document order
+          await expect(
+            attribution.getByRole('link', { name: 'Layer two' })
+          ).toBeVisible();
+          const hrefs = await attribution
+            .locator('a')
+            .evaluateAll((links) => links.map((a) => a.href));
+          const at = (href) => hrefs.indexOf(href);
+          expect(at('https://www.w3.org/community/maps4html/')).toBeGreaterThan(
+            -1
+          );
+          expect(at(LICENSES[0].href)).toBeGreaterThan(
+            at('https://www.w3.org/community/maps4html/')
+          );
+          expect(at(LICENSES[1].href)).toBeGreaterThan(at(LICENSES[0].href));
         });
 
         // From MapML-MapLibre tests/extent-derivation.spec.ts (port tests,

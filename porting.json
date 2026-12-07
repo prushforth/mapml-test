@@ -49,31 +49,31 @@
       "status": "converted",
       "results": {
         "MapML.js": {
-          "passed": 35,
+          "passed": 39,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@043e34c",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@50e731d",
+          "date": "2026-12-07"
         },
         "MapML-OpenLayers": {
-          "passed": 35,
+          "passed": 39,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@658041b",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@17c5ad0",
+          "date": "2026-12-07"
         },
         "MapML-MapLibre": {
-          "passed": 35,
+          "passed": 39,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@208a58f",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@a0b4932",
+          "date": "2026-12-07"
         }
       },
-      "notes": "Runs in OSMTILE and CBMTILE (@CBMTILE) plus a @custom-projection test, which MapML-MapLibre runs since it has custom projections (layers/CustomProjectionLayers); its CBMTILE run passes since it drew CBMTILE (MapML-MapLibre custom-projections, Phase 5), once the 'no failed requests' check excused tiles outside the view (helper failedInView): its CBMTILE re-gridding prefetches a ring of tiles around the view, which the test data lacks. MapML-MapLibre was changed to create controls once and hide/show them, with MapML.js size budget and default 300x150 object size (CONTRACT.md). Scenarios shared with domApi-web-map.test.js via test/e2e/api/general/domApi.js.",
+      "notes": "Runs in OSMTILE and CBMTILE (@CBMTILE) plus a @custom-projection test, which MapML-MapLibre runs since it has custom projections (layers/CustomProjectionLayers); its CBMTILE run passes since it drew CBMTILE (MapML-MapLibre custom-projections, Phase 5), once the 'no failed requests' check excused tiles outside the view (helper failedInView): its CBMTILE re-gridding prefetches a ring of tiles around the view, which the test data lacks. MapML-MapLibre was changed to create controls once and hide/show them, with MapML.js size budget and default 300x150 object size (CONTRACT.md). Scenarios shared with domApi-web-map.test.js via test/e2e/api/general/domApi.js. Port tests batch 10 (in general/domApi.js): from MapML-MapLibre tests/smoke.spec.ts, a layer draws without a console warning (the GPU driver's messages and warnings about tiles the test data lacks aside); from tests/attribution.spec.ts, the attribution stays without controls and with every no* token; from tests/view-attrs-reflect.spec.ts, the lat, lon and zoom properties are numbers, and setting them or their attributes writes the attributes without moving the map, the zoom setter keeping a whole level from 0 to 25 (CONTRACT.md 'Public API that specs may use'). Not moved: APSTILE (MapML-OpenLayers test/smoke.test.js): the only APSTILE tiles at hand are Esri's, which may not be committed, and layers/templatedLayerProjections draws APSTILE tiles. All three conformed.",
       "supersedes": {
         "MapML-MapLibre": [
           "tests/controls-list.spec.ts"
@@ -82,31 +82,31 @@
     },
     "api/domApi-web-map.test.js": {
       "status": "converted",
-      "notes": "The <map is=\"web-map\"> run of the domApi-mapml-viewer scenarios: both specs call test/e2e/api/general/domApi.js with their element, so they run the same tests (OSMTILE, @CBMTILE, @custom-projection). Upstream asserted the map's childElementCount (an implementation detail); this checks the element upgraded instead. MapML-OpenLayers test/web-map.test.js and MapML-MapLibre tests/web-map.spec.ts stay pending: they also cover sizing, map-caption and light-DOM hiding, which belong to the web-map/ specs.",
+      "notes": "The <map is=\"web-map\"> run of the domApi-mapml-viewer scenarios: both specs call test/e2e/api/general/domApi.js with their element, so they run the same tests (OSMTILE, @CBMTILE, @custom-projection). Upstream asserted the map's childElementCount (an implementation detail); this checks the element upgraded instead. MapML-OpenLayers test/web-map.test.js and MapML-MapLibre tests/web-map.spec.ts stay pending: they also cover sizing, map-caption and light-DOM hiding, which belong to the web-map/ specs. Port tests batch 10 (in general/domApi.js): from MapML-MapLibre tests/smoke.spec.ts, a layer draws without a console warning (the GPU driver's messages and warnings about tiles the test data lacks aside); from tests/attribution.spec.ts, the attribution stays without controls and with every no* token; from tests/view-attrs-reflect.spec.ts, the lat, lon and zoom properties are numbers, and setting them or their attributes writes the attributes without moving the map, the zoom setter keeping a whole level from 0 to 25 (CONTRACT.md 'Public API that specs may use'). Not moved: APSTILE (MapML-OpenLayers test/smoke.test.js): the only APSTILE tiles at hand are Esri's, which may not be committed, and layers/templatedLayerProjections draws APSTILE tiles. All three conformed.",
       "results": {
         "MapML.js": {
-          "passed": 35,
+          "passed": 39,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@043e34c",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@50e731d",
+          "date": "2026-12-07"
         },
         "MapML-OpenLayers": {
-          "passed": 35,
+          "passed": 39,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@658041b",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@17c5ad0",
+          "date": "2026-12-07"
         },
         "MapML-MapLibre": {
-          "passed": 35,
+          "passed": 39,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@208a58f",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@a0b4932",
+          "date": "2026-12-07"
         }
       }
     },
@@ -1292,30 +1292,30 @@
     },
     "core/projectionChange.test.js": {
       "status": "converted",
-      "notes": "Upstream ran in one persistent context, reached the _parent feature with 11 Tabs counted from where its first test left focus (its assertions then read the first map again), slept after every key, linked to a layer drawn from a remote tile server, and judged debug mode by Leaflet's tile grid DOM. Now each test loads its own page (D4) and Tabs into its own map, the features link to data/osmtile/osmtile-nw.mapml (local tiles, D8; the north-west quarter, which every implementation can zoom to at zoom 1), and each test waits for map-projectionchange. Runs on upstream's <map is=\"web-map\"> fixture and on a new <mapml-viewer> counterpart, projectionChangeMapmlViewer.html. Tagged @CBMTILE. Besides upstream's 'the new layer is checked and enabled': the map is in the layer's projection, fetched its tiles and is zoomed to it, and the other map is untouched. Upstream's debug test expected lat/lon unchanged and the grid at zoom 0: MapML.js had zoomed to the (whole world) layer but left the lat/lon attributes stale; its intent, that debug mode is redrawn in the new projection, is judged by pixels (D5). Added (moved in from MapML-OpenLayers test/projection-switch.test.js): setting projection keeps the centre and the scale, a WGS84 round trip returns to the same zoom, layers' disabled follows the projection and back (with a <map-style> layer, no page errors), and a map's only inline layer in another projection switches the map. CONTRACT.md gains 'Projection change'. The scale rule was MapML-OpenLayers' own (89beff3); at the user's request MapML.js and MapML-MapLibre adopted it (they kept the zoom number), and MapML-OpenLayers was fixed to compare metres per pixel (it compared WGS84's degrees with metres: OSMTILE z3 went to WGS84 z0, and back to OSMTILE z18). Fixed MapML.js: after a _self link to a layer in another projection, the switch's view restore undid the zoom to the new layer in about 1 run in 8 (two 200ms whenReady polls racing); _handleLink now waits for map-projectionchange whenever the projection changed while the new layer loaded, not only for _parent (which also drops the unconditional 5s wait before a same-projection _parent link zoomed). Fixed MapML-OpenLayers: likewise, always (Path B resolved the layer's whenReady before the switch); same _handleLink change. Fixed MapML-MapLibre: a map's only layer in another projection was disabled instead of switching the map (MapML.js selectAlternateOrChangeProjection 'Path B' was not ported), and a layer with <map-extent>s in two projections now declares none, as in MapML.js (it took the first one's, which with Path B bounced api/events/map-projectionchange's switches back); same _handleLink change. Not asserted: MapML-MapLibre can't zoom out past the level at which the world fills the map's height (zoom 1 in a 500px OSMTILE map), so a whole-world layer is zoomed to at 1 where the others use 0 (recorded in CONTRACT.md). Port tests batch 8: a map's only layer with an extent in the map's projection keeps the map's projection (from MapML-MapLibre tests/projection-sibling-extent.spec.ts). All three conformed.",
+      "notes": "Upstream ran in one persistent context, reached the _parent feature with 11 Tabs counted from where its first test left focus (its assertions then read the first map again), slept after every key, linked to a layer drawn from a remote tile server, and judged debug mode by Leaflet's tile grid DOM. Now each test loads its own page (D4) and Tabs into its own map, the features link to data/osmtile/osmtile-nw.mapml (local tiles, D8; the north-west quarter, which every implementation can zoom to at zoom 1), and each test waits for map-projectionchange. Runs on upstream's <map is=\"web-map\"> fixture and on a new <mapml-viewer> counterpart, projectionChangeMapmlViewer.html. Tagged @CBMTILE. Besides upstream's 'the new layer is checked and enabled': the map is in the layer's projection, fetched its tiles and is zoomed to it, and the other map is untouched. Upstream's debug test expected lat/lon unchanged and the grid at zoom 0: MapML.js had zoomed to the (whole world) layer but left the lat/lon attributes stale; its intent, that debug mode is redrawn in the new projection, is judged by pixels (D5). Added (moved in from MapML-OpenLayers test/projection-switch.test.js): setting projection keeps the centre and the scale, a WGS84 round trip returns to the same zoom, layers' disabled follows the projection and back (with a <map-style> layer, no page errors), and a map's only inline layer in another projection switches the map. CONTRACT.md gains 'Projection change'. The scale rule was MapML-OpenLayers' own (89beff3); at the user's request MapML.js and MapML-MapLibre adopted it (they kept the zoom number), and MapML-OpenLayers was fixed to compare metres per pixel (it compared WGS84's degrees with metres: OSMTILE z3 went to WGS84 z0, and back to OSMTILE z18). Fixed MapML.js: after a _self link to a layer in another projection, the switch's view restore undid the zoom to the new layer in about 1 run in 8 (two 200ms whenReady polls racing); _handleLink now waits for map-projectionchange whenever the projection changed while the new layer loaded, not only for _parent (which also drops the unconditional 5s wait before a same-projection _parent link zoomed). Fixed MapML-OpenLayers: likewise, always (Path B resolved the layer's whenReady before the switch); same _handleLink change. Fixed MapML-MapLibre: a map's only layer in another projection was disabled instead of switching the map (MapML.js selectAlternateOrChangeProjection 'Path B' was not ported), and a layer with <map-extent>s in two projections now declares none, as in MapML.js (it took the first one's, which with Path B bounced api/events/map-projectionchange's switches back); same _handleLink change. Not asserted: MapML-MapLibre can't zoom out past the level at which the world fills the map's height (zoom 1 in a 500px OSMTILE map), so a whole-world layer is zoomed to at 1 where the others use 0 (recorded in CONTRACT.md). Port tests batch 8: a map's only layer with an extent in the map's projection keeps the map's projection (from MapML-MapLibre tests/projection-sibling-extent.spec.ts). All three conformed. Port tests batch 10, from MapML-MapLibre tests/smoke.spec.ts: the map switches to APSTILE and back keeping its centre, without a warning or a page error. All three conformed.",
       "results": {
         "MapML.js": {
-          "passed": 16,
+          "passed": 18,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@a60ed56",
+          "build": "cross-port-tests@50e731d",
           "date": "2026-12-07"
         },
         "MapML-OpenLayers": {
-          "passed": 16,
+          "passed": 18,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@2b2d836",
+          "build": "cross-port-tests@17c5ad0",
           "date": "2026-12-07"
         },
         "MapML-MapLibre": {
-          "passed": 16,
+          "passed": 18,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@d085b30",
+          "build": "cross-port-tests@a0b4932",
           "date": "2026-12-07"
         }
       }
@@ -2072,10 +2072,10 @@
     },
     "elements/map-layer/layer-extent.test.js": {
       "status": "converted",
-      "notes": "Quarantined as layer-extent-leaflet.test.js because upstream compared bounds with Leaflet L.bounds imported from the test server; renamed back to upstream's name and the comparisons rewritten as plain numbers. Each test loads its own page and waits for whenLayersReady() (D4); the spec stays in CBMTILE (@CBMTILE), upstream's fixture. Fix: MapML.js. A <map-meta name=zoom> added to a <map-layer> after load left its <map-extent>s' cached bounds stale: the layer's MutationObserver recalculated only the layer's own bounds. A layer's zoom meta is the fallback for its extents' links (map-extent.getMeta, map-link._getZoomBounds), so the same document gave display zooms 5-21 when loaded with the meta and 3-21 when it was added later (extent 3-17, link 5-21). Upstream's test 4 asserted the stale 3. The observer now recalculates the layer's direct-child extents (:scope > for inline layers, :host > for remote ones) before the layer. A probe gave 5-21 both ways, for an inline and a remote layer. Test 4 now expects 5, here, in the <layer-> twin elements/layer-/layer-dash-extent, and in MapML.js's own copies of both; MapML.js's own suite passed (706 passed, 6 skipped). MapML-OpenLayers and MapML-MapLibre already recomputed live. No port-specific test is superseded: MapML-OpenLayers test/meta.test.js and MapML-MapLibre tests/extent-derivation.spec.ts cover metas present at load, in OSMTILE. Port tests batch 9: a remote layer's extent projection (from MapML-OpenLayers test/remote-layer.test.js), a remote <map-head>'s extent and zoom metas giving the layer's extent (MapML-MapLibre tests/remote-layer.spec.ts Rm.7b, new remote-meta-layer-extent.mapml), and a layer's two extents unioned, leaving each extent's own zoom (MapML-MapLibre tests/extent-derivation.spec.ts; MapML.js and MapML-OpenLayers fixed: the layer reported zoom 0 to 25 and changed its first extent's).",
+      "notes": "Quarantined as layer-extent-leaflet.test.js because upstream compared bounds with Leaflet L.bounds imported from the test server; renamed back to upstream's name and the comparisons rewritten as plain numbers. Each test loads its own page and waits for whenLayersReady() (D4); the spec stays in CBMTILE (@CBMTILE), upstream's fixture. Fix: MapML.js. A <map-meta name=zoom> added to a <map-layer> after load left its <map-extent>s' cached bounds stale: the layer's MutationObserver recalculated only the layer's own bounds. A layer's zoom meta is the fallback for its extents' links (map-extent.getMeta, map-link._getZoomBounds), so the same document gave display zooms 5-21 when loaded with the meta and 3-21 when it was added later (extent 3-17, link 5-21). Upstream's test 4 asserted the stale 3. The observer now recalculates the layer's direct-child extents (:scope > for inline layers, :host > for remote ones) before the layer. A probe gave 5-21 both ways, for an inline and a remote layer. Test 4 now expects 5, here, in the <layer-> twin elements/layer-/layer-dash-extent, and in MapML.js's own copies of both; MapML.js's own suite passed (706 passed, 6 skipped). MapML-OpenLayers and MapML-MapLibre already recomputed live. No port-specific test is superseded: MapML-OpenLayers test/meta.test.js and MapML-MapLibre tests/extent-derivation.spec.ts cover metas present at load, in OSMTILE. Port tests batch 9: a remote layer's extent projection (from MapML-OpenLayers test/remote-layer.test.js), a remote <map-head>'s extent and zoom metas giving the layer's extent (MapML-MapLibre tests/remote-layer.spec.ts Rm.7b, new remote-meta-layer-extent.mapml), and a layer's two extents unioned, leaving each extent's own zoom (MapML-MapLibre tests/extent-derivation.spec.ts; MapML.js and MapML-OpenLayers fixed: the layer reported zoom 0 to 25 and changed its first extent's). Port tests batch 10, from MapML-MapLibre tests/smoke.spec.ts (OSMTILE): a layer whose only content is its extent and zoom <map-meta>s has their gcrs box and zooms, and an empty layer the whole projection and zooms 0 to 24. MapML.js gives such layers no native zooms (its zoom meta has no value), MapML-MapLibre gives them equal to min/max; only minZoom and maxZoom are asserted, and CONTRACT.md 'Layer extents' now says so.",
       "results": {
         "MapML.js": {
-          "passed": 7,
+          "passed": 8,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
@@ -2083,19 +2083,19 @@
           "date": "2026-12-07"
         },
         "MapML-OpenLayers": {
-          "passed": 7,
+          "passed": 8,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@896ca93",
+          "build": "cross-port-tests@17c5ad0",
           "date": "2026-12-07"
         },
         "MapML-MapLibre": {
-          "passed": 7,
+          "passed": 8,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@3096abc",
+          "build": "cross-port-tests@a0b4932",
           "date": "2026-12-07"
         }
       }
@@ -2857,31 +2857,31 @@
     },
     "layers/layerControl.test.js": {
       "status": "converted",
-      "notes": "The layer control while its only layer is hidden, and keyboard toggling of a layer's and an extent's checkbox, which must leave focus on the checkbox. Upstream ran each describe in one persistent context (the second with slowMo 250) where each test went on from the state the previous one left, judged the control hidden by a Leaflet container's hidden attribute (quarantined as Leaflet-only), and pressed a fixed run of Tabs and Enters without checking where focus went. Now each test loads its own page (D4), in OSMTILE on upstream's fixture and again in CBMTILE (D3) on a new counterpart, layerControlCBMTILE.html; the fixture's tiles were tile.openstreetmap.org at z14, now the local OSMTILE tiles at z2 (D8). The control is judged by visibility; the keyboard walk is upstream's keys from the layer control's toggle (reached by Tab, not a fixed count of controls), with focus checked at each step. The slowMo hid that MapML.js focuses the first layer's checkbox a task after Enter (LayerControl _focusFirstLayer's setTimeout); the ports do it at once, and the check waits. New in CONTRACT.md: 'Layer control' (layers listed unless hidden, the order of a layer's buttons and settings, Enter focuses the first checkbox, toggling keeps focus and the settings open); all three conform. Moved in: MapML-OpenLayers test/hidden-toggle.test.js's remaining case (a hidden layer is listed only once unhidden, and unlisted when hidden again; deleted with its fixture), MapML-OpenLayers test/layer-control.test.js 'unchecking a layer hides its group' and MapML-MapLibre tests/smoke.spec.ts 'Clicking the layer checkbox hides and re-shows the raster layer' (now judged by pixels, D5), and MapML-MapLibre tests/smoke.spec.ts 'Toggling the extent checkbox does not collapse the open settings panel'; all deleted. No implementation changes.",
+      "notes": "The layer control while its only layer is hidden, and keyboard toggling of a layer's and an extent's checkbox, which must leave focus on the checkbox. Upstream ran each describe in one persistent context (the second with slowMo 250) where each test went on from the state the previous one left, judged the control hidden by a Leaflet container's hidden attribute (quarantined as Leaflet-only), and pressed a fixed run of Tabs and Enters without checking where focus went. Now each test loads its own page (D4), in OSMTILE on upstream's fixture and again in CBMTILE (D3) on a new counterpart, layerControlCBMTILE.html; the fixture's tiles were tile.openstreetmap.org at z14, now the local OSMTILE tiles at z2 (D8). The control is judged by visibility; the keyboard walk is upstream's keys from the layer control's toggle (reached by Tab, not a fixed count of controls), with focus checked at each step. The slowMo hid that MapML.js focuses the first layer's checkbox a task after Enter (LayerControl _focusFirstLayer's setTimeout); the ports do it at once, and the check waits. New in CONTRACT.md: 'Layer control' (layers listed unless hidden, the order of a layer's buttons and settings, Enter focuses the first checkbox, toggling keeps focus and the settings open); all three conform. Moved in: MapML-OpenLayers test/hidden-toggle.test.js's remaining case (a hidden layer is listed only once unhidden, and unlisted when hidden again; deleted with its fixture), MapML-OpenLayers test/layer-control.test.js 'unchecking a layer hides its group' and MapML-MapLibre tests/smoke.spec.ts 'Clicking the layer checkbox hides and re-shows the raster layer' (now judged by pixels, D5), and MapML-MapLibre tests/smoke.spec.ts 'Toggling the extent checkbox does not collapse the open settings panel'; all deleted. No implementation changes. Port tests batch 10, from MapML-MapLibre tests/smoke.spec.ts: a layer's remove button removes the <map-layer>, its group and its drawing (by pixels); CONTRACT.md 'Layer control' gains it. All three conformed.",
       "results": {
         "MapML.js": {
-          "passed": 10,
+          "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@d25d95b",
-          "date": "2026-11-29"
+          "build": "cross-port-tests@50e731d",
+          "date": "2026-12-07"
         },
         "MapML-OpenLayers": {
-          "passed": 10,
+          "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@ac8ebaf",
-          "date": "2026-11-29"
+          "build": "cross-port-tests@17c5ad0",
+          "date": "2026-12-07"
         },
         "MapML-MapLibre": {
-          "passed": 10,
+          "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@61a0bd3",
-          "date": "2026-11-29"
+          "build": "cross-port-tests@a0b4932",
+          "date": "2026-12-07"
         }
       }
     },
@@ -3697,7 +3697,7 @@
     },
     "mapml-viewer/locateButton.test.js": {
       "status": "converted",
-      "notes": "Upstream opened one page in a persistent context, and its second test (a test.fixme: it read Leaflet's control container) started from the state the first left; the first read the marker's Leaflet tooltip. Each test now builds its own viewer (D4), in OSMTILE (tiles/osmtile/osmtile-z18.mapml, whose zoom range reaches 16) and CBMTILE (D3); the button is found through the locate-control testid and the marker's labels by text or title, and the view is polled for (MapML-MapLibre flies there in about 4.5s). New contract section \"Locate control\" (leaflet.locatecontrol's defaults, as MapML.js uses them). Added: the button fits the location at zoom 16 (left over from mapml-viewer/localization: MapML-OpenLayers stayed at the map's zoom, MapML-MapLibre went to 17 in CBMTILE); a zoom stops following, as a drag does (it didn't in MapML-OpenLayers); pressed with the last known location on the map it stops, and off the map it goes back to it and follows (both ports always went back); from MapML-OpenLayers test/locate.test.js, the control is in the bottom-right corner. Fixed in both ports. Not moved from MapML-MapLibre tests/locate-button.spec.ts: the dot's aria-label, role and tab stop (MapML.js's marker is a Leaflet Marker, role button, with no accessible name; the ports' dots are role img with an aria-label; MapML-MapLibre's tests/i18n.spec.ts keeps the tab stop) and the tooltip having no close button (MapLibre popup internals).",
+      "notes": "Upstream opened one page in a persistent context, and its second test (a test.fixme: it read Leaflet's control container) started from the state the first left; the first read the marker's Leaflet tooltip. Each test now builds its own viewer (D4), in OSMTILE (tiles/osmtile/osmtile-z18.mapml, whose zoom range reaches 16) and CBMTILE (D3); the button is found through the locate-control testid and the marker's labels by text or title, and the view is polled for (MapML-MapLibre flies there in about 4.5s). New contract section \"Locate control\" (leaflet.locatecontrol's defaults, as MapML.js uses them). Added: the button fits the location at zoom 16 (left over from mapml-viewer/localization: MapML-OpenLayers stayed at the map's zoom, MapML-MapLibre went to 17 in CBMTILE); a zoom stops following, as a drag does (it didn't in MapML-OpenLayers); pressed with the last known location on the map it stops, and off the map it goes back to it and follows (both ports always went back); from MapML-OpenLayers test/locate.test.js, the control is in the bottom-right corner. Fixed in both ports. Not moved from MapML-MapLibre tests/locate-button.spec.ts: the dot's aria-label, role and tab stop (MapML.js's marker is a Leaflet Marker, role button, with no accessible name; the ports' dots are role img with an aria-label; MapML-MapLibre's tests/i18n.spec.ts keeps the tab stop) and the tooltip having no close button (MapLibre popup internals). Port tests batch 10, from MapML-MapLibre tests/i18n.spec.ts: the location marker is the tab stop after the map and before the controls while it is shown (Tab from the map goes to the zoom control when it isn't). MapML.js's marker (leaflet.locatecontrol's, a keyboard Leaflet marker) is an unnamed role=button described by its tooltip, the ports' a role=img named with the same text; the test asserts the stop and where it is, not its role. CONTRACT.md 'Tab order' gains it (FINISHING.md 1d). All three conformed.",
       "supersedes": {
         "MapML-OpenLayers": [
           "test/locate.test.js"
@@ -3708,37 +3708,7 @@
       },
       "results": {
         "MapML.js": {
-          "passed": 12,
-          "failed": 0,
-          "flaky": 0,
-          "skipped": 0,
-          "build": "cross-port-tests@6f49f19",
-          "date": "2026-12-03"
-        },
-        "MapML-OpenLayers": {
-          "passed": 12,
-          "failed": 0,
-          "flaky": 0,
-          "skipped": 0,
-          "build": "cross-port-tests@ce60da6",
-          "date": "2026-12-03"
-        },
-        "MapML-MapLibre": {
-          "passed": 12,
-          "failed": 0,
-          "flaky": 0,
-          "skipped": 0,
-          "build": "cross-port-tests@bf8e9f6",
-          "date": "2026-12-03"
-        }
-      }
-    },
-    "mapml-viewer/mapml-viewer.test.js": {
-      "status": "converted",
-      "notes": "Upstream ran in one persistent context where each test went on from the state the previous one left (map position, controlslist, the layers pasted so far), slept after loading and moving, compared the extent exactly, read the attribution control through the private _map, found controls by Leaflet control markup and menu items by position (the attribution tests, Toggle Controls keeping controlslist hidden, the search control between zoom and reload, and zoomToExtent were quarantined as Leaflet-only). Now each test loads its own page (D4), in CBMTILE on upstream fixture and in OSMTILE on core/historyOSMTILE.html (D3); moves are awaited on map-moveend. The extent is checked as in core/mapElement (to within a pixel; gcrs in OSMTILE only). zoomToExtent is checked against MapML.js (Leaflet fitBounds): zoom exactly, centre to within a pixel; added an OSMTILE box clamped to the layer max zoom. Controls are contract testids judged by visibility, Toggle Controls is the toggle-controls item, and the search control place is judged by its drawn box. Pastes write the clipboard directly; https://example.com is routed to an HTML page. Upstream only counted layers, which a URL wrongly taken for MapML passes for a moment (the layer is added, fails and is removed): now each paste is judged by the layer it adds once ready (src, or GeoJSON map-features). That exposed a harness deviation: test/server.js sent mocked routes through res.type(), which appends \"; charset=utf-8\" to application/json, so Util._pasteLayer (exact Content-Type match, in MapML.js and MapML-OpenLayers) took /data/query/geojsonPoint for MapML; upstream sends the bare type, and the harness now does too (mocked routes only; no change in the 130 tests of core/layerContextMenu, core/mapContextMenu, layers/queryGeoJSON, queryFeatureCSFallback, queryableMapExtent). Space is checked on a page made scrollable, with a control that it scrolls without map focus. Contract additions: zoomToExtent and Ctrl+V paste (both missing in MapML-OpenLayers and MapML-MapLibre), and Space never scrolling from the map (MapML-MapLibre scrolled the page 630px when no layer was queryable). Added a paste of a link served as application/json; charset=utf-8 without a .json extension (route /data/query/geojsonPointCharset), as most servers send JSON: MapML.js and MapML-OpenLayers Util._pasteLayer compared the whole Content-Type with ===, took it for MapML and pasted nothing; both now match with startsWith, as MapML.js QueryHandler does (MapML-MapLibre already dropped the parameters). The scenarios moved to mapml-viewer/general/mapml-viewer.js, shared with web-map/map.test.js, which added a test for both: zoomToExtent right after whenLayersReady() keeps to the layers' zoom range (MapML.js's whenLayersReady() could end before the map had the range; fixed in its cross-port: web-map/map commit). Port tests batch 9 (in general/mapml-viewer.js), from MapML-MapLibre tests/extent-derivation.spec.ts: the map's extent's zoom range spans its layers'.",
-      "results": {
-        "MapML.js": {
-          "passed": 60,
+          "passed": 14,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
@@ -3746,19 +3716,49 @@
           "date": "2026-12-07"
         },
         "MapML-OpenLayers": {
-          "passed": 60,
+          "passed": 14,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@896ca93",
+          "build": "cross-port-tests@17c5ad0",
           "date": "2026-12-07"
         },
         "MapML-MapLibre": {
-          "passed": 60,
+          "passed": 14,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@3096abc",
+          "build": "cross-port-tests@a0b4932",
+          "date": "2026-12-07"
+        }
+      }
+    },
+    "mapml-viewer/mapml-viewer.test.js": {
+      "status": "converted",
+      "notes": "Upstream ran in one persistent context where each test went on from the state the previous one left (map position, controlslist, the layers pasted so far), slept after loading and moving, compared the extent exactly, read the attribution control through the private _map, found controls by Leaflet control markup and menu items by position (the attribution tests, Toggle Controls keeping controlslist hidden, the search control between zoom and reload, and zoomToExtent were quarantined as Leaflet-only). Now each test loads its own page (D4), in CBMTILE on upstream fixture and in OSMTILE on core/historyOSMTILE.html (D3); moves are awaited on map-moveend. The extent is checked as in core/mapElement (to within a pixel; gcrs in OSMTILE only). zoomToExtent is checked against MapML.js (Leaflet fitBounds): zoom exactly, centre to within a pixel; added an OSMTILE box clamped to the layer max zoom. Controls are contract testids judged by visibility, Toggle Controls is the toggle-controls item, and the search control place is judged by its drawn box. Pastes write the clipboard directly; https://example.com is routed to an HTML page. Upstream only counted layers, which a URL wrongly taken for MapML passes for a moment (the layer is added, fails and is removed): now each paste is judged by the layer it adds once ready (src, or GeoJSON map-features). That exposed a harness deviation: test/server.js sent mocked routes through res.type(), which appends \"; charset=utf-8\" to application/json, so Util._pasteLayer (exact Content-Type match, in MapML.js and MapML-OpenLayers) took /data/query/geojsonPoint for MapML; upstream sends the bare type, and the harness now does too (mocked routes only; no change in the 130 tests of core/layerContextMenu, core/mapContextMenu, layers/queryGeoJSON, queryFeatureCSFallback, queryableMapExtent). Space is checked on a page made scrollable, with a control that it scrolls without map focus. Contract additions: zoomToExtent and Ctrl+V paste (both missing in MapML-OpenLayers and MapML-MapLibre), and Space never scrolling from the map (MapML-MapLibre scrolled the page 630px when no layer was queryable). Added a paste of a link served as application/json; charset=utf-8 without a .json extension (route /data/query/geojsonPointCharset), as most servers send JSON: MapML.js and MapML-OpenLayers Util._pasteLayer compared the whole Content-Type with ===, took it for MapML and pasted nothing; both now match with startsWith, as MapML.js QueryHandler does (MapML-MapLibre already dropped the parameters). The scenarios moved to mapml-viewer/general/mapml-viewer.js, shared with web-map/map.test.js, which added a test for both: zoomToExtent right after whenLayersReady() keeps to the layers' zoom range (MapML.js's whenLayersReady() could end before the map had the range; fixed in its cross-port: web-map/map commit). Port tests batch 9 (in general/mapml-viewer.js), from MapML-MapLibre tests/extent-derivation.spec.ts: the map's extent's zoom range spans its layers'. Port tests batch 10 (in general/mapml-viewer.js), from MapML-OpenLayers test/attribution.test.js and MapML-MapLibre tests/attribution.spec.ts and tests/smoke.spec.ts: the attribution starts collapsed and, opened, shows the W3C logo (decoded) and the Maps for HTML Community Group link before the layers' licenses, in the order the layers were added (new CONTRACT.md 'Attribution'); from tests/web-map.spec.ts, the viewer's projection and layers, and its MapML children, a <map-caption> and a layer's feature properties with text, not displayed (checked meaningful: with MapML.js's web-map hiding rule removed, the caption shows, in all three); from tests/view-attrs-reflect.spec.ts, the author's lat, lon and zoom kept as written on load, and the lat and lon attributes written by a move. All three conformed.",
+      "results": {
+        "MapML.js": {
+          "passed": 66,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@50e731d",
+          "date": "2026-12-07"
+        },
+        "MapML-OpenLayers": {
+          "passed": 66,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@17c5ad0",
+          "date": "2026-12-07"
+        },
+        "MapML-MapLibre": {
+          "passed": 66,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@a0b4932",
           "date": "2026-12-07"
         }
       }
@@ -3833,31 +3833,31 @@
     },
     "mapml-viewer/mapml-viewerHeightAndWidthAttributes.test.js": {
       "status": "converted",
-      "notes": "Upstream shared one persistent context, its second test reading the sizes its first had set; each test now loads its page (D4), in CBMTILE on upstream's fixtures and in OSMTILE on new counterparts (mapml-viewerHeightAndWidthAttributesOSMTILE.html, windowSizeChangeOSMTILE.html, noWidthAndHeightOSMTILE.html) (D3). \"Testing Validity of Width and Height Attributes\" read the private viewer._container.style (D2): the size is now judged by the properties, computed style, box and extent together. Upstream's two \"Only ... Added\" tests checked only hasAttribute, each setting the other dimension than its title names; they now set the one named and check it sizes the map while the other keeps the default object size (300x150). Added: the extent and the controls (layer control top right, attribution bottom right) follow the attributes and a window resize, and the width/height properties set the attributes. The scenarios now live in general/heightAndWidth.js, shared with web-map/mapHeightAndWidthAttributes.test.js, which added the default border test (see its notes; it needed a MapML-OpenLayers fix).",
+      "notes": "Upstream shared one persistent context, its second test reading the sizes its first had set; each test now loads its page (D4), in CBMTILE on upstream's fixtures and in OSMTILE on new counterparts (mapml-viewerHeightAndWidthAttributesOSMTILE.html, windowSizeChangeOSMTILE.html, noWidthAndHeightOSMTILE.html) (D3). \"Testing Validity of Width and Height Attributes\" read the private viewer._container.style (D2): the size is now judged by the properties, computed style, box and extent together. Upstream's two \"Only ... Added\" tests checked only hasAttribute, each setting the other dimension than its title names; they now set the one named and check it sizes the map while the other keeps the default object size (300x150). Added: the extent and the controls (layer control top right, attribution bottom right) follow the attributes and a window resize, and the width/height properties set the attributes. The scenarios now live in general/heightAndWidth.js, shared with web-map/mapHeightAndWidthAttributes.test.js, which added the default border test (see its notes; it needed a MapML-OpenLayers fix). Port tests batch 10 (in general/heightAndWidth.js), from MapML-MapLibre tests/smoke.spec.ts: zoom, reload and fullscreen down the top left and the scale bottom left, besides the layer control and attribution (fullscreen absent from a map created at the default size). All three conformed.",
       "results": {
         "MapML.js": {
           "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@f291c2c",
-          "date": "2026-12-04"
+          "build": "cross-port-tests@50e731d",
+          "date": "2026-12-07"
         },
         "MapML-OpenLayers": {
           "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@06954ac",
-          "date": "2026-12-04"
+          "build": "cross-port-tests@17c5ad0",
+          "date": "2026-12-07"
         },
         "MapML-MapLibre": {
           "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@02fddce",
-          "date": "2026-12-04"
+          "build": "cross-port-tests@a0b4932",
+          "date": "2026-12-07"
         }
       }
     },
@@ -4018,10 +4018,10 @@
     },
     "web-map/map.test.js": {
       "status": "converted",
-      "notes": "Upstream: mapml-viewer/mapml-viewer.test.js on <map is=\"web-map\">, with fewer tests (the pastes, Space, zoomToExtent and the search control). The scenarios are in mapml-viewer/general/mapml-viewer.js, shared by mapml-viewer/mapml-viewer.test.js (<mapml-viewer>) and web-map/map.test.js (<map is=\"web-map\">), so web-map also gets the tests its upstream lacked (the attribution, the extent, the zoom, reload, fullscreen and layer controls); its notes say what changed from upstream. Each test loads its own page (D4), in CBMTILE on upstream's fixture and in OSMTILE on the new mapOSMTILE.html, core/historyOSMTILE.html with web-map (D3); the extent and zoomToExtent figures are MapML.js's on those fixtures. Upstream's zoomToExtent only checked that the zoom went up and the centre was within half a degree; now the zoom and the centre (to within a pixel) are MapML.js's, and since upstream's CBMTILE box is clamped to the layer's maximum zoom (4), a box that fits at zoom 1 is added. Added, for both elements: zoomToExtent right after whenLayersReady() keeps to the layers' zoom range, called from a page script at ten delays across 200ms. Fixed MapML.js: each whenReady() polls on its own 200ms timer and the viewer set the map's zoom range in its own whenLayersReady().then(), so about half the time a page's whenLayersReady() ended first and zoomToExtent() went past the layers' zooms (to 5 for a layer stopping at 4; with announceMovement, the map was then sent back where it started). That made mapml-viewer's OSMTILE zoomToExtent test fail under load. whenLayersReady() now sets the range before it resolves. No port-specific tests to delete: MapML-OpenLayers test/web-map.test.js and MapML-MapLibre tests/web-map.spec.ts belong to api/domApi-web-map and the other web-map specs. Port tests batch 9 (in general/mapml-viewer.js), from MapML-MapLibre tests/extent-derivation.spec.ts: the map's extent's zoom range spans its layers'.",
+      "notes": "Upstream: mapml-viewer/mapml-viewer.test.js on <map is=\"web-map\">, with fewer tests (the pastes, Space, zoomToExtent and the search control). The scenarios are in mapml-viewer/general/mapml-viewer.js, shared by mapml-viewer/mapml-viewer.test.js (<mapml-viewer>) and web-map/map.test.js (<map is=\"web-map\">), so web-map also gets the tests its upstream lacked (the attribution, the extent, the zoom, reload, fullscreen and layer controls); its notes say what changed from upstream. Each test loads its own page (D4), in CBMTILE on upstream's fixture and in OSMTILE on the new mapOSMTILE.html, core/historyOSMTILE.html with web-map (D3); the extent and zoomToExtent figures are MapML.js's on those fixtures. Upstream's zoomToExtent only checked that the zoom went up and the centre was within half a degree; now the zoom and the centre (to within a pixel) are MapML.js's, and since upstream's CBMTILE box is clamped to the layer's maximum zoom (4), a box that fits at zoom 1 is added. Added, for both elements: zoomToExtent right after whenLayersReady() keeps to the layers' zoom range, called from a page script at ten delays across 200ms. Fixed MapML.js: each whenReady() polls on its own 200ms timer and the viewer set the map's zoom range in its own whenLayersReady().then(), so about half the time a page's whenLayersReady() ended first and zoomToExtent() went past the layers' zooms (to 5 for a layer stopping at 4; with announceMovement, the map was then sent back where it started). That made mapml-viewer's OSMTILE zoomToExtent test fail under load. whenLayersReady() now sets the range before it resolves. No port-specific tests to delete: MapML-OpenLayers test/web-map.test.js and MapML-MapLibre tests/web-map.spec.ts belong to api/domApi-web-map and the other web-map specs. Port tests batch 9 (in general/mapml-viewer.js), from MapML-MapLibre tests/extent-derivation.spec.ts: the map's extent's zoom range spans its layers'. Port tests batch 10 (in general/mapml-viewer.js), from MapML-OpenLayers test/attribution.test.js and MapML-MapLibre tests/attribution.spec.ts and tests/smoke.spec.ts: the attribution starts collapsed and, opened, shows the W3C logo (decoded) and the Maps for HTML Community Group link before the layers' licenses, in the order the layers were added (new CONTRACT.md 'Attribution'); from tests/web-map.spec.ts, the viewer's projection and layers, and its MapML children, a <map-caption> and a layer's feature properties with text, not displayed (checked meaningful: with MapML.js's web-map hiding rule removed, the caption shows, in all three); from tests/view-attrs-reflect.spec.ts, the author's lat, lon and zoom kept as written on load, and the lat and lon attributes written by a move. All three conformed.",
       "results": {
         "MapML.js": {
-          "passed": 62,
+          "passed": 68,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
@@ -4029,19 +4029,19 @@
           "date": "2026-12-07"
         },
         "MapML-OpenLayers": {
-          "passed": 62,
+          "passed": 68,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@896ca93",
+          "build": "cross-port-tests@17c5ad0",
           "date": "2026-12-07"
         },
         "MapML-MapLibre": {
-          "passed": 62,
+          "passed": 68,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@3096abc",
+          "build": "cross-port-tests@a0b4932",
           "date": "2026-12-07"
         }
       }
@@ -4138,31 +4138,31 @@
     },
     "web-map/mapHeightAndWidthAttributes.test.js": {
       "status": "converted",
-      "notes": "mapml-viewer/mapml-viewerHeightAndWidthAttributes.test.js with <map is=\"web-map\">. The scenarios of both specs now live in mapml-viewer/general/heightAndWidth.js, so this spec gets that conversion: each test loads its own page (D4), in CBMTILE on upstream's fixtures and in OSMTILE on new counterparts (mapHeightAndWidthAttributesOSMTILE.html, mapWindowSizeChangeOSMTILE.html, mapNoWidthAndHeightOSMTILE.html) (D3); the size is judged by the properties, computed style, box and extent together, not the private _container.style (D2); the two \"Only ... Added\" tests set the dimension their title names and check it sizes the map. Upstream's first test set 800x800 on a map already 800x800; it now sets 700x700. Added, for both elements, from MapML-MapLibre tests/web-map.spec.ts: a viewer with no size has a 2px inset border around its 300x150 default object size, which frameborder=\"0\" removes. Fixed MapML.js: a web-map without width/height attributes wrote its first computed size into its inline style, so it stopped following author CSS (probe on mapWindowSizeChange.html: style=\"width: 1280px; height: 720px\"; after resizing the window to 300x300 the map was 300x720, its width brought down only by max-width: 100%). Upstream's window test compared the height property with the computed height, which agreed at 720. _changeWidth/_changeHeight now write the inline style only for an attribute (an author's own inline style is left alone). Fixed MapML-OpenLayers: a <mapml-viewer> had no default border (its web-map had one); its :host size rule now has MapML.js's 2px inset border and frameborder=\"0\" rule (CONTRACT.md \"Default object size\"). That moved core/mapSpan.test.js's tile-boundary helper 2px: it offset the centred capture by the viewer's border box; it now uses the map inside the border (clientWidth/clientHeight). Removed (superseded): MapML-OpenLayers test/web-map.test.js 'sizes the <map> element from its width/height attributes' and MapML-MapLibre tests/web-map.spec.ts 'applies the 300x150 default object size' and 'honours width / height attributes'.",
+      "notes": "mapml-viewer/mapml-viewerHeightAndWidthAttributes.test.js with <map is=\"web-map\">. The scenarios of both specs now live in mapml-viewer/general/heightAndWidth.js, so this spec gets that conversion: each test loads its own page (D4), in CBMTILE on upstream's fixtures and in OSMTILE on new counterparts (mapHeightAndWidthAttributesOSMTILE.html, mapWindowSizeChangeOSMTILE.html, mapNoWidthAndHeightOSMTILE.html) (D3); the size is judged by the properties, computed style, box and extent together, not the private _container.style (D2); the two \"Only ... Added\" tests set the dimension their title names and check it sizes the map. Upstream's first test set 800x800 on a map already 800x800; it now sets 700x700. Added, for both elements, from MapML-MapLibre tests/web-map.spec.ts: a viewer with no size has a 2px inset border around its 300x150 default object size, which frameborder=\"0\" removes. Fixed MapML.js: a web-map without width/height attributes wrote its first computed size into its inline style, so it stopped following author CSS (probe on mapWindowSizeChange.html: style=\"width: 1280px; height: 720px\"; after resizing the window to 300x300 the map was 300x720, its width brought down only by max-width: 100%). Upstream's window test compared the height property with the computed height, which agreed at 720. _changeWidth/_changeHeight now write the inline style only for an attribute (an author's own inline style is left alone). Fixed MapML-OpenLayers: a <mapml-viewer> had no default border (its web-map had one); its :host size rule now has MapML.js's 2px inset border and frameborder=\"0\" rule (CONTRACT.md \"Default object size\"). That moved core/mapSpan.test.js's tile-boundary helper 2px: it offset the centred capture by the viewer's border box; it now uses the map inside the border (clientWidth/clientHeight). Removed (superseded): MapML-OpenLayers test/web-map.test.js 'sizes the <map> element from its width/height attributes' and MapML-MapLibre tests/web-map.spec.ts 'applies the 300x150 default object size' and 'honours width / height attributes'. Port tests batch 10 (in general/heightAndWidth.js), from MapML-MapLibre tests/smoke.spec.ts: zoom, reload and fullscreen down the top left and the scale bottom left, besides the layer control and attribution (fullscreen absent from a map created at the default size). All three conformed.",
       "results": {
         "MapML.js": {
           "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@f291c2c",
-          "date": "2026-12-04"
+          "build": "cross-port-tests@50e731d",
+          "date": "2026-12-07"
         },
         "MapML-OpenLayers": {
           "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@06954ac",
-          "date": "2026-12-04"
+          "build": "cross-port-tests@17c5ad0",
+          "date": "2026-12-07"
         },
         "MapML-MapLibre": {
           "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@02fddce",
-          "date": "2026-12-04"
+          "build": "cross-port-tests@a0b4932",
+          "date": "2026-12-07"
         }
       }
     },
@@ -4240,8 +4240,8 @@
         "notes": "Deleted with its fixture test/fixtures/announce-movement.html. Its live-region ARIA check and bounce-restores-centre check moved into the spec."
       },
       "test/attribution.test.js": {
-        "status": "pending",
-        "notes": "Its 'keyboard-shortcuts button is left-most and opens the dialog' test was deleted: superseded by core/kbdAttribution.test.js, which took over opening the dialog with the mouse. Its 'exposes a localized aria-label and role on the control' test was deleted: superseded by core/mapElement.test.js, which took over the toggle's name. Triage 2026-12-04 (docs/triage/controls.txt): 1 superseded, 1 partly, 1 kept, 1 uncovered. Verdict: Split: keep L56; move L40 and L70 into mapml-viewer/general/mapml-viewer.js; delete L30."
+        "status": "kept",
+        "notes": "Only its OpenLayers credit test remains (L56): the renderer's own credit, as MapML.js credits Leaflet. Port tests batch 10: the Community Group link before the licenses (L40) and the attribution starting collapsed (L70) moved into mapml-viewer/general/mapml-viewer.js; the license link (L30) was superseded by elements/map-link/map-link-security.test.js. Its 'keyboard-shortcuts button is left-most and opens the dialog' test was deleted earlier: superseded by core/kbdAttribution.test.js. Its 'exposes a localized aria-label and role on the control' test was deleted earlier: superseded by core/mapElement.test.js. Triage 2026-12-04 (docs/triage/controls.txt): 1 superseded, 1 partly, 1 kept, 1 uncovered. Verdict: Split: keep L56; move L40 and L70 into mapml-viewer/general/mapml-viewer.js; delete L30."
       },
       "test/context-menu-copy.test.js": {
         "status": "deleted",
@@ -4511,8 +4511,9 @@
         "notes": "Only its narrow-map test remains: on a 240px map the close button stays on the map and closes the panel. That is MapML-OpenLayers' design experiment DE-3 (DESIGN-EXPERIMENTS.md); MapML.js and MapML-MapLibre hang the button 24px past the panel, off a map that narrow (measured). Its other tests (the button enabled by a rel=search layer; its place between zoom and reload, and at the top with nozoom) were deleted: superseded by core/searchDefault.test.js."
       },
       "test/smoke.test.js": {
-        "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/controls.txt): 3 superseded, 1 partly. Verdict: Move then delete (APSTILE into api/general/domApi.js)"
+        "status": "deleted",
+        "supersededBy": "api/domApi-mapml-viewer.test.js",
+        "notes": "Deleted with its fixture test/fixtures/projection.html (port tests batch 10): the element defined and upgraded, and a map drawn, are in api/general/domApi.js; its tiles in each projection read OL internals (the View's EPSG code) and drew a synthesized 1x1 tile. APSTILE was not moved: the only APSTILE tiles at hand are Esri's, which may not be committed (D8), and layers/templatedLayerProjections draws APSTILE tiles. Triage 2026-12-04 (docs/triage/controls.txt): 3 superseded, 1 partly. Verdict: Move then delete (APSTILE into api/general/domApi.js)"
       },
       "test/spearfish.test.js": {
         "status": "kept",
@@ -4582,8 +4583,9 @@
         "notes": "Its live-region ARIA check moved into the spec. Not moved: the repeated-Minus-at-min-zoom test, which accepted either of two outcomes, and the out-of-bounds zoom via renderer.map.jumpTo (private; the spec reaches it by keyboard). It also expected the bound message to remain after a bounce, contrary to upstream; MapML-MapLibre was fixed. demo/announce-movement.html stays as a demo."
       },
       "tests/attribution.spec.ts": {
-        "status": "pending",
-        "notes": "Its first test's role and aria-label check is covered by core/mapElement.test.js; the rest (attribution kept with controls off or any controlslist token, the Community Group prefix and attribution order) is not yet. Triage 2026-12-04 (docs/triage/controls.txt): 2 partly, 3 uncovered, 1 superseded. Verdict: Move then delete."
+        "status": "deleted",
+        "supersededBy": "mapml-viewer/mapml-viewer.test.js",
+        "notes": "Deleted with its demos no-controls.html, attribution-order.html and controls-list.html (port tests batch 10): the Community Group prefix with its logo decoded, before the layers' licenses in order (L47, L79, L98) moved into mapml-viewer/general/mapml-viewer.js; the attribution kept without controls and with every no* token (L29, L136) into api/general/domApi.js; L117 was superseded by core/mapContextMenu.test.js. Its first test's role and aria-label check is covered by core/mapElement.test.js. Triage 2026-12-04 (docs/triage/controls.txt): 2 partly, 3 uncovered, 1 superseded. Verdict: Move then delete."
       },
       "tests/context-menu.spec.ts": {
         "status": "deleted",
@@ -4633,8 +4635,8 @@
         "notes": "Its enter, exit and two-viewer cases are the spec's, with real fullscreen instead of a mocked API. Its 'second viewer's button transfers ownership' case asserted what only the mock allowed; with real fullscreen the first viewer is covered, as upstream asserts."
       },
       "tests/i18n.spec.ts": {
-        "status": "pending",
-        "notes": "Superseded except for the M.options shape (locale, localeEn, localeFr, the latter frozen) and the user-location dot as a tab stop, which are MapML-MapLibre's own. Its context menu, layer control, top-left button, attribution toggle and geolocate tests (which faked a fix carrying coords, hiding that MapLibre 6's geolocate event carries none), its :lang() and <map-options> tests, and its ja/sv/uk bundle tests (MapML-MapLibre no longer builds those in) were deleted: superseded by mapml-viewer/localization.test.js. Triage 2026-12-04 (docs/triage/controls.txt): 1 port-only, 1 uncovered, 1 superseded. Verdict: Split: keep L19; move L66 (after a CONTRACT change) into mapml-viewer/locateButton.test.js; delete L140."
+        "status": "kept",
+        "notes": "Only its M.options test remains (L19, port-only: MapML.js freezes nothing); its key list gained announceScale, which MapML-MapLibre added in its cross-port: mapml-viewer/mapml-viewerScale commit (MapML.js DefaultMapOptions.js), so it had failed since. Port tests batch 10: the user-location dot as a tab stop (L66) moved into mapml-viewer/locateButton.test.js, with CONTRACT.md 'Tab order' adopting MapML.js's marker stop; the <map-options> override (L140) was superseded by mapml-viewer/localization.test.js. Earlier: its context menu, layer control, top-left button, attribution toggle and geolocate tests, its :lang() and <map-options> tests, and its ja/sv/uk bundle tests were deleted: superseded by mapml-viewer/localization.test.js. Triage 2026-12-04 (docs/triage/controls.txt): 1 port-only, 1 uncovered, 1 superseded. Verdict: Split: keep L19; move L66 (after a CONTRACT change) into mapml-viewer/locateButton.test.js; delete L140."
       },
       "tests/in-shadow-root.spec.ts": {
         "status": "deleted",
@@ -4824,8 +4826,8 @@
         "notes": "Deleted with its fixture demo/search-i18n.html. It was kept for the search control's French and Ukrainian strings, on the grounds that MapML.js had none; it has them now (btnSearch, searchPlaceholder, btnSearchClose), and the spec checks them in English, French and Ukrainian (through <map-options>). Its Ukrainian viewer relied on a built-in uk locale, which MapML-MapLibre no longer has. The rest of it had already been superseded by core/search* and api/domApi-mapml-viewer."
       },
       "tests/smoke.spec.ts": {
-        "status": "pending",
-        "notes": "Its 'history + reload' tests of the reload button (enabled after a move, click rewinds) and of back()/forward() were deleted: superseded by core/history.test.js, which took over the reload checks. 'moveend that does not change the view is not recorded' remains: it guards against a MapLibre no-op moveend, and MapML.js's _addToHistory has no such check. Its two core/layerAttributes ports (the layer control hidden while every layer is hidden; an author-set map-layer disabled is reset) were deleted: superseded by core/layerAttributes.test.js. Its 'Setting projection to an unknown value warns to the console' was deleted: superseded by elements/mapml-viewer/mapml-viewer-unknown-projection.test.js (the property now reports a page error, as MapML.js). Its 'Clicking the layer checkbox hides and re-shows the raster layer' and 'Toggling the extent checkbox does not collapse the open settings panel' were deleted: superseded by layers/layerControl.test.js. Its 'Unnamed <map-layer> defaults its label to \"Layer\" and renders that in the control' was deleted: superseded by layers/layerLabel.test.js. Its 'viewer.zoomTo(lat, lon, zoom) pans and zooms the underlying map' and 'AttributionControl exposes ARIA group role and label' were deleted: superseded by mapml-viewer/mapml-viewer.test.js (zoomTo judged by the viewer extent, and the attribution control role and label). Its 'width and height attributes resize the host element' and 'width/height setters reflect to the attribute' were deleted: superseded by mapml-viewer/mapml-viewerHeightAndWidthAttributes.test.js. Triage 2026-12-04 (docs/triage/controls.txt): 9 superseded, 3 uncovered, 3 partly, 4 port-only. Verdict: Split: keep L284, L348, L401, L457; move L25 (api/general/domApi.js), L122 (layers/layerControl.test.js), L182 (mapml-viewer/general/mapml-viewer.js), L190 (mapml-viewer/general/heightAndWidth.js), L257 (core/projectionChange.test.js) and L518 (elements/map-layer/layer-extent.test.js); delete the rest."
+        "status": "kept",
+        "notes": "Five tests remain: the viewer-level <map-meta>s (L284, L348, L401, L457), which MapML.js doesn't read (FINISHING.md 1d), and a MapLibre moveend that doesn't change the view adding no history (L213: MapLibre fires one for a no-op jump, driven through renderer.map.jumpTo; MapML.js's _addToHistory has no such check, and core/history.test.js covers the zoom out at the minimum). Port tests batch 10: no console warnings (L25) moved into api/general/domApi.js; the layer remove button (L122) into layers/layerControl.test.js; the attribution starting collapsed (L182) into mapml-viewer/general/mapml-viewer.js; the controls' corners (L190) into mapml-viewer/general/heightAndWidth.js; the APSTILE switch without a warning (L257) into core/projectionChange.test.js; a layer of <map-meta>s (L518) into elements/map-layer/layer-extent.test.js; L10, L16, L39, L55, L76, L100, L157 and L589 were superseded. Earlier deletions: its reload/back/forward tests (core/history.test.js), its two layerAttributes ports (core/layerAttributes.test.js), the unknown projection warning (elements/mapml-viewer/mapml-viewer-unknown-projection.test.js), the layer and extent checkboxes (layers/layerControl.test.js), the default layer label (layers/layerLabel.test.js), zoomTo() and the attribution role (mapml-viewer/mapml-viewer.test.js), and width and height (mapml-viewer/mapml-viewerHeightAndWidthAttributes.test.js). Triage 2026-12-04 (docs/triage/controls.txt): 9 superseded, 3 uncovered, 3 partly, 4 port-only. Verdict: Split: keep L284, L348, L401, L457; move L25 (api/general/domApi.js), L122 (layers/layerControl.test.js), L182 (mapml-viewer/general/mapml-viewer.js), L190 (mapml-viewer/general/heightAndWidth.js), L257 (core/projectionChange.test.js) and L518 (elements/map-layer/layer-extent.test.js); delete the rest."
       },
       "tests/spearfish-wms-mapml-tile.spec.ts": {
         "status": "deleted",
@@ -4848,8 +4850,8 @@
         "notes": "The same three tap-expand/tap-dismiss cycles as upstream's ghost-click test, which the spec keeps."
       },
       "tests/view-attrs-reflect.spec.ts": {
-        "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/controls.txt): 6 uncovered, 1 partly, 1 kept. Verdict: Split: keep L111; move L79, L93, L121, L131, L147, L189 and L212 into api/general/domApi.js (L93's lat/lon attributes into mapml-viewer/general/mapml-viewer.js `expectCentre`)"
+        "status": "kept",
+        "notes": "Only its fractional-zoom test remains (L111): driven through renderer.map.jumpTo, internals; no MapML API asks for a fractional zoom. Port tests batch 10: the attributes kept on load (L79) and written by a move (L93) moved into mapml-viewer/general/mapml-viewer.js; the setters and getters (L121, L131, L147, L189, L212) into api/general/domApi.js. Triage 2026-12-04 (docs/triage/controls.txt): 6 uncovered, 1 partly, 1 kept. Verdict: Split: keep L111; move L79, L93, L121, L131, L147, L189 and L212 into api/general/domApi.js (L93's lat/lon attributes into mapml-viewer/general/mapml-viewer.js `expectCentre`)"
       },
       "tests/view-modes.spec.ts": {
         "status": "deleted",
@@ -4862,8 +4864,9 @@
         "notes": "It pinned MapLibre's own OSMTILE values; the spec pins MapML.js's, which MapML-MapLibre now gives, in CBMTILE and OSMTILE."
       },
       "tests/web-map.spec.ts": {
-        "status": "pending",
-        "notes": "Its 'mirrors <map-caption> into aria-label' test was deleted: superseded by web-map/mapCaption.test.js. Its 'installs controls in the render root' test was deleted: superseded by web-map/mapControls.test.js and api/domApi-web-map.test.js. Its 'applies the 300x150 default object size' and 'honours width / height attributes' tests were deleted: superseded by web-map/mapHeightAndWidthAttributes.test.js. The rest is still pending. Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 3 superseded, 1 partly, 1 uncovered. Verdict: Split: delete L29, L69, L98; move L37 and L90, then delete them."
+        "status": "deleted",
+        "supersededBy": "web-map/map.test.js",
+        "notes": "Deleted with its demo web-map.html (port tests batch 10): its element API (L37: projection, layers) and hidden light-DOM children (L90) moved into mapml-viewer/general/mapml-viewer.js; its areas go with batch 11's map-area spec; L29, L69 and L98 were superseded. Earlier: its map-caption, controls and sizing tests were deleted, superseded by web-map/mapCaption.test.js, web-map/mapControls.test.js and api/domApi-web-map.test.js, and web-map/mapHeightAndWidthAttributes.test.js. Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 3 superseded, 1 partly, 1 uncovered. Verdict: Split: delete L29, L69, L98; move L37 and L90, then delete them."
       },
       "tests/wms-image.spec.ts": {
         "status": "kept",

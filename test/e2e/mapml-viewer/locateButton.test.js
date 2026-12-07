@@ -14,7 +14,9 @@
 // what a click does with the location on and off the map once the map has
 // been moved away from it, that a zoom stops following, as a drag does, and,
 // from MapML-OpenLayers test/locate.test.js, that the control is in the
-// map's bottom-right corner.
+// map's bottom-right corner, and, from MapML-MapLibre tests/i18n.spec.ts
+// (port tests, batch 10), that the location marker is a tab stop between the
+// map and the controls.
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
 import { createViewer, addLayer } from '../../helpers/viewer.js';
@@ -193,6 +195,64 @@ for (const [projection, { layer, label }] of Object.entries(PROJECTIONS)) {
           .poll(() => view(viewer), { timeout: 10_000 })
           .toEqual({ zoom: 16, ...AT_LOCATION });
         await expect(tooltip(locale.btnMyLocTrackOn)).toBeVisible();
+      });
+
+      // From MapML-MapLibre tests/i18n.spec.ts (port tests, batch 10);
+      // CONTRACT.md "Tab order": as in MapML.js (leaflet.locatecontrol's
+      // marker is a keyboard-focusable Leaflet marker), the location marker
+      // is the stop after the map's features, before the controls.
+      test('The location marker is a tab stop before the controls', async ({
+        page
+      }) => {
+        // The focused element, inside any shadow roots: where it is, and
+        // whether it is in a control.
+        const focused = () =>
+          page.evaluate(() => {
+            let f = document.activeElement;
+            while (f?.shadowRoot?.activeElement) f = f.shadowRoot.activeElement;
+            const r = f.getBoundingClientRect();
+            return {
+              x: r.x + r.width / 2,
+              y: r.y + r.height / 2,
+              control: f.closest('[data-testid$="-control"]')?.dataset.testid
+            };
+          });
+        const zoomIn = viewer.getByTestId('zoom-in-button');
+        // Tab into the map from a button before it, as a keyboard user does.
+        const tabToMap = async () => {
+          await page.evaluate(() => {
+            let before = document.getElementById('before-the-map');
+            if (!before) {
+              before = document.createElement('button');
+              before.id = 'before-the-map';
+              before.textContent = 'Before the map';
+              document.body.prepend(before);
+            }
+            before.focus();
+          });
+          await page.keyboard.press('Tab');
+          expect(await viewer.evaluate((v) => v.matches(':focus-within'))).toBe(
+            true
+          );
+          expect((await focused()).control).toBeUndefined();
+        };
+
+        // not tracking: no marker, the map is followed by the controls
+        await tabToMap();
+        await page.keyboard.press('Tab');
+        await expect(zoomIn).toBeFocused();
+
+        await startFollowing();
+        await tabToMap();
+        await page.keyboard.press('Tab');
+        // the marker is at the location, the map's centre
+        const box = await viewer.boundingBox();
+        const marker = await focused();
+        expect(marker.control).toBeUndefined();
+        expect(Math.abs(marker.x - (box.x + box.width / 2))).toBeLessThan(3);
+        expect(Math.abs(marker.y - (box.y + box.height / 2))).toBeLessThan(3);
+        await page.keyboard.press('Tab');
+        await expect(zoomIn).toBeFocused();
       });
     }
   );

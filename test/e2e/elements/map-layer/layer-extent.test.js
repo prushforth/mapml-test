@@ -10,6 +10,9 @@
 // Upstream compared bounds with Leaflet's L.bounds, imported from the test
 // server, and its tests built on each other's page; here bounds are plain
 // numbers and each test loads its own page (D4).
+//
+// Added (from MapML-MapLibre tests/smoke.spec.ts, port tests batch 10), in
+// OSMTILE: a layer whose only content is its <map-meta>s, and an empty one.
 import { test, expect } from '@playwright/test';
 import { requires } from '../../../helpers/capabilities.js';
 
@@ -270,6 +273,72 @@ test.describe(
       await inline.evaluate((l) => l.querySelector('[data-testid=f1]').remove());
       const after = await inline.evaluate(pcrsBox);
       expect(contains(after, feature)).toBe(false);
+    });
+  }
+);
+
+// From MapML-MapLibre tests/smoke.spec.ts (port tests, batch 10): a layer
+// whose only content is its extent and zoom <map-meta>s has their box and
+// zooms as its extent, and an empty layer the whole projection. In OSMTILE,
+// where a gcrs box's corners come back as they were given.
+test.describe(
+  'map-layer extent from its map-meta alone',
+  { tag: '@OSMTILE' },
+  () => {
+    test('A layer of map-metas has their extent; an empty layer, the projection', async ({
+      page
+    }) => {
+      await page.goto('empty.html', { waitUntil: 'networkidle' });
+      await page.setContent(
+        `<!doctype html>
+        <html>
+        <head>
+          <meta charset="UTF-8">
+          <script type="module" src="mapml.js"></script>
+        </head>
+        <body>
+          <mapml-viewer projection="OSMTILE" lat="0" lon="0" zoom="2" width="500" height="400">
+            <map-layer label="Metas" checked>
+              <map-meta name="extent" content="top-left-longitude=-100,top-left-latitude=50,bottom-right-longitude=-50,bottom-right-latitude=20"></map-meta>
+              <map-meta name="zoom" content="min=3,max=6"></map-meta>
+            </map-layer>
+            <map-layer label="Empty" checked></map-layer>
+          </mapml-viewer>
+        </body>
+        </html>`,
+        { waitUntil: 'networkidle' }
+      );
+      await page.waitForLoadState('load');
+      const extents = await page.locator('mapml-viewer').evaluate(async (v) => {
+        await v.whenLayersReady();
+        return [...v.layers].map((l) => {
+          const { projection, zoom, topLeft, bottomRight } = l.extent;
+          return {
+            projection,
+            zoom,
+            gcrs: [
+              topLeft.gcrs.horizontal,
+              topLeft.gcrs.vertical,
+              bottomRight.gcrs.horizontal,
+              bottomRight.gcrs.vertical
+            ]
+          };
+        });
+      });
+      const [metas, empty] = extents;
+      expect(metas.projection).toBe('OSMTILE');
+      // nothing gives these layers native zooms (CONTRACT.md "Layer
+      // extents")
+      expect(metas.zoom).toMatchObject({ minZoom: 3, maxZoom: 6 });
+      [-100, 50, -50, 20].forEach((value, i) =>
+        expect(metas.gcrs[i]).toBeCloseTo(value, 6)
+      );
+      expect(empty.projection).toBe('OSMTILE');
+      expect(empty.zoom).toMatchObject({ minZoom: 0, maxZoom: 24 });
+      // OSMTILE's bounds: the whole world, to Web Mercator's latitude limit
+      [-180, 85.0511287798, 180, -85.0511287798].forEach((value, i) =>
+        expect(empty.gcrs[i]).toBeCloseTo(value, 6)
+      );
     });
   }
 );

@@ -22,7 +22,8 @@
 // layer is listed only once unhidden, and unlisted when hidden again; from
 // MapML-MapLibre tests/smoke.spec.ts, the layer's checkbox hides and
 // re-shows what it draws (by pixels, D5), and toggling an extent's checkbox
-// doesn't close the layer's settings.
+// doesn't close the layer's settings; and (port tests, batch 10) a layer's
+// remove button removes it, its group and its drawing.
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
 import { expectControls } from '../../helpers/viewer.js';
@@ -122,6 +123,30 @@ for (const [projection, p] of Object.entries(PROJECTIONS)) {
           await layer(page).evaluate((l) => l.setAttribute('hidden', ''));
           await expect(group(layerControl(page), p.label)).toHaveCount(0);
           await expect(group(layerControl(page), 'Another layer')).toBeVisible();
+        });
+
+        // From MapML-MapLibre tests/smoke.spec.ts (port tests, batch 10).
+        test("A layer's remove button removes the layer", async ({ page }) => {
+          await unhide(page);
+          const drawn = await settledMapPixels(page, VIEWER, SIZE);
+          await layerControl(page).hover();
+          await group(layerControl(page), p.label)
+            .getByRole('button', { name: 'Remove Layer' })
+            .click();
+          await expect(viewer(page).locator('map-layer')).toHaveCount(0);
+          // its only layer gone, the control has nothing to list
+          await expectControls(page, { layer: 'hidden' });
+          await expect(group(layerControl(page), p.label)).toHaveCount(0);
+          await expect
+            .poll(async () =>
+              countDifferingPixels(
+                page,
+                drawn,
+                await mapPixels(page, VIEWER, SIZE),
+                TOLERANCE
+              )
+            )
+            .toBeGreaterThan(0);
         });
       });
 

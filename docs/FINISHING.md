@@ -204,11 +204,30 @@ best after open issue 2 (section 3) is decided.
       zoom), MapML-OpenLayers (no `error` event), MapML-MapLibre (no
       `loadedmetadata`, no `detail.target` on `error`, no `<map-input>`
       `min`/`max`, `<map-meta>` setters).
-- [ ] **10. Viewer element, attribution, view attributes.** Into
-      api/general/domApi.js, mapml-viewer/general/mapml-viewer.js,
-      mapml-viewer/general/heightAndWidth.js, core/projectionChange,
-      layers/layerControl. OL `attribution`, `smoke`; MapLibre `attribution`,
-      `i18n`, `smoke`, `view-attrs-reflect`, `web-map`.
+- [x] **10. Viewer element, attribution, view attributes.** Into
+      api/general/domApi.js (no console warning as a layer draws; the
+      attribution without controls and with every `no*` token; the `lat`,
+      `lon` and `zoom` properties and attributes),
+      mapml-viewer/general/mapml-viewer.js (the attribution starts
+      collapsed, then credits the Community Group, with its logo, before
+      the licenses, in order; `projection` and `layers`; the author's `lat`,
+      `lon` and `zoom` kept until the map moves; the MapML children not
+      displayed), mapml-viewer/general/heightAndWidth.js (every control in
+      its corner), core/projectionChange (APSTILE and back, no warning),
+      layers/layerControl (the remove button), elements/map-layer/
+      layer-extent (a layer of `<map-meta>`s, an empty layer) and
+      mapml-viewer/locateButton (the location marker a tab stop). OL
+      `smoke`, MapLibre `attribution`, `web-map` deleted; OL `attribution`
+      (its OpenLayers credit), MapLibre `i18n` (`M.options`), `smoke`
+      (viewer-level `<map-meta>`, a no-op moveend) and `view-attrs-reflect`
+      (a fractional zoom) kept. APSTILE stays out of the domApi scenarios:
+      the only APSTILE tiles at hand are Esri's, which may not be committed
+      (D8), and layers/templatedLayerProjections draws APSTILE.
+      `web-map.areas` waits for batch 11's map-area spec. Recorded in
+      CONTRACT.md: "Attribution", the location marker in "Tab order", the
+      remove button ("Layer control"), the viewer's `lat`/`lon`/`zoom`
+      ("Public API"), and that a layer nothing gives native zooms has none
+      ("Layer extents"). All three conformed; nothing was fixed.
 - [ ] **11. Styles and image maps (new specs, contract first).** New
       elements/map-link/map-link-style (alternate styles),
       elements/map-link/map-link-stylesheet (added, removed and failing
@@ -257,8 +276,11 @@ test as the port's own (`kept`, with the reason).
 - [ ] MapML-MapLibre makes `<area>`s keyboard focus stops
       (`map-area.spec.ts` L132, L158); MapML.js doesn't (an accessibility
       gain the contract could adopt).
-- [ ] MapML-MapLibre's user-location dot is a tab stop (`i18n.spec.ts` L66):
-      CONTRACT "Tab order" first, if adopted.
+- [x] MapML-MapLibre's user-location dot is a tab stop (`i18n.spec.ts` L66):
+      CONTRACT "Tab order" first, if adopted. Settled in batch 10: MapML.js's
+      marker (leaflet.locatecontrol's, a keyboard Leaflet marker) is a stop
+      too, so CONTRACT.md "Tab order" adopts it; all three conform, tested
+      in mapml-viewer/locateButton.
 - [ ] MapML-MapLibre falls back to OSMTILE for an unknown projection, where
       MapML.js throws (`projection-viewer.spec.ts` L118); stops alternate
       loops (`remote-alternate.spec.ts` L124); returns `null` for the extent

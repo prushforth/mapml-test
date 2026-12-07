@@ -5,6 +5,14 @@
 // test builds its own viewer (D4), controls are read through the contract
 // (docs/CONTRACT.md), and the scenarios run in OSMTILE and again in CBMTILE
 // (D3).
+//
+// Added (port tests batch 10, from MapML-MapLibre tests/smoke.spec.ts,
+// tests/attribution.spec.ts and tests/view-attrs-reflect.spec.ts): a layer
+// draws without a console warning; the attribution stays without controls
+// and with every `no*` token; and the lat, lon and zoom properties and
+// attributes (CONTRACT.md "Public API that specs may use"). APSTILE is left
+// out: no APSTILE tiles may be committed (D8), and
+// layers/templatedLayerProjections draws APSTILE tiles.
 import { test, expect } from '@playwright/test';
 import {
   trackRequests,
@@ -77,9 +85,14 @@ export default function runTests(is, fixture) {
 
   let requests;
   let pageErrors;
+  let warnings;
   test.beforeEach(async ({ page }) => {
     pageErrors = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
+    warnings = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'warning') warnings.push(msg.text());
+    });
     requests = trackRequests(page);
     await page.goto(fixture, { waitUntil: 'networkidle' });
     await page.waitForLoadState('load');
@@ -153,6 +166,66 @@ export default function runTests(is, fixture) {
           expect(await failedInView(page, requests.failed, tileOf)).toEqual(
             []
           );
+          // and valid markup draws without a warning (the GPU driver's
+          // performance messages aren't the implementation's, nor is
+          // reporting a tile the test data lacks)
+          expect(
+            warnings.filter(
+              (w) =>
+                !w.startsWith('[.WebGL-') &&
+                !requests.failed.some((url) => w.includes(url))
+            )
+          ).toEqual([]);
+        });
+
+        // From MapML-MapLibre tests/view-attrs-reflect.spec.ts (port tests,
+        // batch 10): as in MapML.js, lat, lon and zoom are numbers read from
+        // the attributes; setting them, as properties or attributes, writes
+        // the attributes and doesn't move the map (zoomTo() does that). The
+        // zoom setter keeps a whole level from 0 to 25 and ignores the rest.
+        test('lat, lon and zoom write their attributes without moving the map', async ({
+          page
+        }) => {
+          const v = await viewer(page, { controls: '' });
+          await tileLayer(page);
+          const read = () =>
+            v.evaluate((v) => ({
+              properties: [v.lat, v.lon, v.zoom],
+              attributes: ['lat', 'lon', 'zoom'].map((a) => v.getAttribute(a)),
+              topLeft: v.extent.topLeft.pcrs
+            }));
+          const before = await read();
+          expect(before.properties).toEqual([45, -90, zoom]);
+
+          await v.evaluate((v) => {
+            v.lat = 33;
+            v.lon = 44;
+            v.zoom = 4.7;
+          });
+          expect(await read()).toEqual({
+            properties: [33, 44, 4],
+            attributes: ['33', '44', '4'],
+            topLeft: before.topLeft
+          });
+
+          for (const value of [-1, 26, 'not a number']) {
+            await v.evaluate((v, value) => (v.zoom = value), value);
+          }
+          expect((await read()).attributes[2]).toBe('4');
+
+          await v.evaluate((v) => {
+            v.setAttribute('lat', '10');
+            v.setAttribute('lon', '20');
+            v.setAttribute('zoom', '3');
+          });
+          // give a move a chance to start
+          await page.waitForTimeout(500);
+          expect(await read()).toEqual({
+            properties: [10, 20, 3],
+            attributes: ['10', '20', '3'],
+            topLeft: before.topLeft
+          });
+          expect(pageErrors).toEqual([]);
         });
 
         test(titles.reattach, async ({ page }) => {
@@ -212,7 +285,12 @@ export default function runTests(is, fixture) {
 
         test('Create map without controls', async ({ page }) => {
           await viewer(page);
-          await expectControls(page, all('hidden'));
+          // the attribution is always there (MapML-MapLibre
+          // tests/attribution.spec.ts, port tests batch 10)
+          await expectControls(page, {
+            ...all('hidden'),
+            attribution: 'shown'
+          });
         });
 
         test('Adding a layer to a map without controls does not add controls', async ({
@@ -264,6 +342,21 @@ export default function runTests(is, fixture) {
             await expectControls(page, {
               ...all('hidden'),
               reload: 'shown'
+            });
+          });
+
+          // From MapML-MapLibre tests/attribution.spec.ts (port tests,
+          // batch 10).
+          test('No controlslist token hides the attribution', async ({
+            page
+          }) => {
+            await viewer(page, {
+              controls: '',
+              controlslist: 'nozoom noreload nofullscreen nolayer noscale'
+            });
+            await expectControls(page, {
+              ...all('hidden'),
+              attribution: 'shown'
             });
           });
 

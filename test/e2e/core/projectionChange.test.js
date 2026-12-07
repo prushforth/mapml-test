@@ -29,7 +29,9 @@
 // are kept, the layers' disabled state follows, and a map's only layer in
 // another projection switches the map to it, but not one with an extent in
 // the map's projection (from MapML-MapLibre
-// tests/projection-sibling-extent.spec.ts, port tests batch 8).
+// tests/projection-sibling-extent.spec.ts, port tests batch 8), and APSTILE
+// is switched to and back without a warning (from MapML-MapLibre
+// tests/smoke.spec.ts, port tests batch 10).
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
 import { differingPixels, trackRequests } from '../../helpers/render.js';
@@ -350,6 +352,37 @@ for (const [is, { selector }] of Object.entries(VIEWERS)) {
         expect(ratio).toBeLessThan(Math.SQRT2);
         await changeProjection(viewer, 'OSMTILE');
         expect((await view(viewer)).zoom).toBe(3);
+      });
+
+      // From MapML-MapLibre tests/smoke.spec.ts (port tests, batch 10).
+      test('APSTILE is switched to and back without a warning', async ({
+        page
+      }) => {
+        requires(test, 'APSTILE');
+        const warnings = [];
+        page.on('console', (msg) => {
+          if (msg.type() === 'warning' && !msg.text().startsWith('[.WebGL-'))
+            warnings.push(msg.text());
+        });
+        const errors = [];
+        page.on('pageerror', (e) => errors.push(e.message));
+        const viewer = await open(
+          page,
+          'OSMTILE',
+          OSMTILE_LAYER + CBMTILE_LAYER
+        );
+        const before = await view(viewer);
+        await changeProjection(viewer, 'APSTILE');
+        expect(
+          await viewer.evaluate((v) => [v.projection, v.extent.projection])
+        ).toEqual(['APSTILE', 'APSTILE']);
+        const apstile = await view(viewer);
+        expect(apstile.lat).toBeCloseTo(before.lat, 6);
+        expect(apstile.lon).toBeCloseTo(before.lon, 6);
+        await changeProjection(viewer, 'OSMTILE');
+        expect((await view(viewer)).zoom).toBe(3);
+        expect(warnings).toEqual([]);
+        expect(errors).toEqual([]);
       });
 
       test('Layers are enabled in their projection, and again after switching back', async ({
