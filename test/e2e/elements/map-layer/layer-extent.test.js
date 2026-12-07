@@ -68,6 +68,91 @@ test.describe(
       zoomBounds = await remote.evaluate((l) => l.extent.zoom);
       expect(zoomBounds.minZoom).toEqual(0);
       expect(zoomBounds.maxZoom).toEqual(17);
+      // The remote document's <map-extent> is in CBMTILE.
+      expect(await remote.evaluate((l) => l.extent.projection)).toEqual(
+        'CBMTILE'
+      );
+    });
+
+    test('a remote map-head extent and zoom map-meta give map-layer.extent', async ({
+      page
+    }) => {
+      // The document's <map-extent> has the inline layer's inputs; its
+      // <map-head> metas are larger than them.
+      const layer = await page.evaluateHandle(async () => {
+        const l = document.createElement('map-layer');
+        l.setAttribute('src', 'remote-meta-layer-extent.mapml');
+        l.setAttribute('checked', '');
+        document.querySelector('mapml-viewer').appendChild(l);
+        await l.whenReady();
+        return l;
+      });
+      const bounds = await layer.evaluate(pcrsBox);
+      expect(bounds.xmin).toBeCloseTo(-5329325, 0);
+      expect(bounds.ymin).toBeCloseTo(-5601788, 0);
+      expect(bounds.xmax).toBeCloseTo(5915489, 0);
+      expect(bounds.ymax).toBeCloseTo(5643026, 0);
+      expect(bounds.zmin).toEqual(5);
+      expect(bounds.zmax).toEqual(21);
+      expect(bounds.zminNative).toEqual(3);
+      expect(bounds.zmaxNative).toEqual(17);
+    });
+
+    test('map-layer.extent is the union of its map-extents', async ({
+      page
+    }) => {
+      const inline = page.getByTestId('inline-layer');
+      await inline.evaluate((l) =>
+        l.insertAdjacentHTML(
+          'beforeend',
+          `<map-extent data-testid="second-extent" units="CBMTILE" checked>
+            <map-input name="z" type="zoom" value="10" min="0" max="10"></map-input>
+            <map-input name="y" type="location" units="tilematrix" axis="row" min="100" max="150"></map-input>
+            <map-input name="x" type="location" units="tilematrix" axis="column" min="100" max="150"></map-input>
+            <map-link rel="tile" tref="dummy/{z}/{y}/{x}"></map-link>
+          </map-extent>`
+        )
+      );
+      // The new extent is read once it has one (MapML.js throws until then).
+      const boxes = () =>
+        inline.evaluate((l) => {
+          const box = (e) => {
+            const { topLeft, bottomRight, zoom } = e.extent;
+            return {
+              xmin: topLeft.pcrs.horizontal,
+              ymin: bottomRight.pcrs.vertical,
+              xmax: bottomRight.pcrs.horizontal,
+              ymax: topLeft.pcrs.vertical,
+              zmin: zoom.minZoom,
+              zmax: zoom.maxZoom
+            };
+          };
+          try {
+            const extents = l.querySelectorAll('map-extent');
+            box(extents[1]);
+            return {
+              layer: box(l),
+              first: box(extents[0]),
+              second: box(extents[1])
+            };
+          } catch {
+            return null;
+          }
+        });
+      await expect.poll(boxes).not.toBeNull();
+      const { layer, first, second } = await boxes();
+      // The second extent is outside the first, so the union is neither.
+      expect(contains(first, second)).toBe(false);
+      expect(contains(second, first)).toBe(false);
+      expect(layer.xmin).toBeCloseTo(Math.min(first.xmin, second.xmin), 1);
+      expect(layer.ymin).toBeCloseTo(Math.min(first.ymin, second.ymin), 1);
+      expect(layer.xmax).toBeCloseTo(Math.max(first.xmax, second.xmax), 1);
+      expect(layer.ymax).toBeCloseTo(Math.max(first.ymax, second.ymax), 1);
+      expect(layer.zmin).toEqual(0);
+      expect(layer.zmax).toEqual(17);
+      // Reading the layer's extent (first, above) leaves the extents' own.
+      expect([first.zmin, first.zmax]).toEqual([3, 17]);
+      expect([second.zmin, second.zmax]).toEqual([0, 10]);
     });
 
     test('map-layer.extent bounds from map-inputs', async ({ page }) => {

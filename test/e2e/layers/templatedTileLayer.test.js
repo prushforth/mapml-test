@@ -34,10 +34,17 @@
 // every tile's request, and choosing another option in the layer control
 // fetches the tiles of the view again with it (docs/CONTRACT.md, "Select
 // elements").
+//
+// Added with the port tests, batch 9, from MapML-OpenLayers
+// test/meta.test.js, on templatedTileLayerBounds.html (OSMTILE): an image
+// tile link bounded by its location inputs fetches only the tiles they span,
+// and draws them whole (CONTRACT.md "Tile zooms"); a whole-world link draws
+// across the antimeridian.
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
 import { move } from '../../helpers/featureIndex.js';
 import {
+  boxOfDifference,
   countDifferingPixels,
   settledMapPixels,
   trackRequests
@@ -302,3 +309,76 @@ for (const [projection, { file, crs }] of Object.entries(PROJECTIONS)) {
     }
   );
 }
+
+const OSM_TILE = /\/tiles\/osmtile\/(\d+)\/(\d+)\/(\d+)\.png$/;
+const osmTiles = (requests) =>
+  [
+    ...new Set(
+      requests.urls.map((url) => {
+        const [, zoom, row, col] = url.match(OSM_TILE);
+        return `${zoom}/${row}/${col}`;
+      })
+    )
+  ].sort();
+
+// The box [[left, right], [top, bottom]] of the 400px middle of the map that
+// the layer at `index` draws.
+async function drawnBox(page, index) {
+  const layer = viewer(page).locator(':scope > map-layer').nth(index);
+  const shown = await settledMapPixels(page, undefined, 400);
+  await layer.evaluate((l) => (l.checked = false));
+  const hidden = await settledMapPixels(page, undefined, 400);
+  await layer.evaluate((l) => (l.checked = true));
+  return boxOfDifference(page, shown, hidden, TOLERANCE);
+}
+
+test.describe(
+  'Templated image tiles bounded by their inputs',
+  { tag: '@OSMTILE' },
+  () => {
+    requires(test, 'OSMTILE');
+
+    test('Fetches only the tiles its inputs span, and draws them whole', async ({
+      page
+    }) => {
+      const requests = trackRequests(page, OSM_TILE);
+      await open(page, 'templatedTileLayerBounds.html');
+      // Upstream's text/mapml count (templatedMapMLTileLayer): columns 0
+      // and 1 of row 1, of the twelve tiles in view.
+      await expect.poll(() => osmTiles(requests)).toEqual(['2/1/0', '2/1/1']);
+      // The middle 400px of the 640x400 map, centred on (0, -90) at zoom 2,
+      // is x 56 to 456, y 312 to 712 of the zoom 2 world: row 1 (y 256 to
+      // 512) of columns 0 and 1 (x 0 to 512) fills its top half. The extent
+      // itself is only x 184 to 248, y 8 to 56 of it.
+      const [[left, right], [top, bottom]] = await drawnBox(page, 0);
+      expect(left).toBeLessThanOrEqual(2);
+      expect(right).toBeGreaterThanOrEqual(397);
+      expect(top).toBeLessThanOrEqual(2);
+      expect(Math.abs(bottom - 200)).toBeLessThanOrEqual(2);
+      expect(osmTiles(requests)).toEqual(['2/1/0', '2/1/1']);
+      expect(requests.failed).toEqual([]);
+    });
+
+    test('A whole-world link draws across the antimeridian', async ({
+      page
+    }) => {
+      const requests = trackRequests(page, OSM_TILE);
+      await open(page, 'templatedTileLayerBounds.html');
+      const layers = viewer(page).locator(':scope > map-layer');
+      await layers.nth(0).evaluate((l) => (l.checked = false));
+      await layers.nth(1).evaluate((l) => (l.checked = true));
+      await viewer(page).evaluate((v) => v.zoomTo(0, 180, 2));
+      await expect(viewer(page)).toHaveAttribute('zoom', '2');
+      // Columns 3, west of 180°, and 0, east of it, of rows 1 and 2.
+      await expect
+        .poll(() => osmTiles(requests))
+        .toEqual(expect.arrayContaining(['2/1/0', '2/1/3', '2/2/0', '2/2/3']));
+      const [[left, right], [top, bottom]] = await drawnBox(page, 1);
+      expect(left).toBeLessThanOrEqual(2);
+      expect(right).toBeGreaterThanOrEqual(397);
+      expect(top).toBeLessThanOrEqual(2);
+      expect(bottom).toBeGreaterThanOrEqual(397);
+      expect(requests.failed).toEqual([]);
+    });
+  }
+);

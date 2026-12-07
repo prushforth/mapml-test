@@ -374,6 +374,111 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
         expect(layerWithContentBounds).toEqual(await boxOf(content));
       });
 
+      // From MapML-MapLibre tests/extent-derivation.spec.ts (port tests,
+      // batch 9): the envelope of an extent, and of its link, whose location
+      // inputs are in gcrs. The tcrs and tilematrix corners are checked
+      // against the pcrs ones at every zoom, with the resolution and origin
+      // of each zoom read from the viewer's own extent.
+      test('map-extent.extent and its map-link\'s from gcrs inputs: corners in every coordinate system, at every zoom', async ({
+        page
+      }) => {
+        await addEmptyLayer(page, projection);
+        await page.locator(VIEWER).evaluate((viewer, units) => {
+          viewer.querySelector('[data-testid=empty]').insertAdjacentHTML(
+            'beforeend',
+            `<map-extent data-testid="gcrs-extent" units="${units}" checked>
+              <map-input name="z" type="zoom" min="0" max="10"></map-input>
+              <map-input name="lon" type="location" units="gcrs" axis="longitude" min="-75" max="-70"></map-input>
+              <map-input name="lat" type="location" units="gcrs" axis="latitude" min="45" max="50"></map-input>
+              <map-link rel="query" tref="query?z={z}&amp;lon={lon}&amp;lat={lat}"></map-link>
+            </map-extent>`
+          );
+        }, projection);
+        const check = await page.locator(VIEWER).evaluate(async (viewer) => {
+          const extentEl = viewer.querySelector('[data-testid=gcrs-extent]');
+          let tries = 0;
+          for (;;) {
+            try {
+              if (extentEl.extent && extentEl.querySelector('map-link').extent)
+                break;
+            } catch {
+              // not ready yet
+            }
+            if (++tries > 50) return null;
+            await new Promise((r) => setTimeout(r, 100));
+          }
+          const v = viewer.extent;
+          const zooms = v.topLeft.tcrs.length;
+          // each zoom's resolution and origin, from the viewer's extent
+          const frame = (z) => {
+            const res =
+              (v.bottomRight.pcrs.horizontal - v.topLeft.pcrs.horizontal) /
+              (v.bottomRight.tcrs[z].horizontal - v.topLeft.tcrs[z].horizontal);
+            return {
+              res,
+              x: v.topLeft.pcrs.horizontal - v.topLeft.tcrs[z].horizontal * res,
+              y: v.topLeft.pcrs.vertical + v.topLeft.tcrs[z].vertical * res
+            };
+          };
+          const worst = (e) => {
+            let tcrs = 0,
+              tilematrix = 0;
+            for (let z = 0; z < zooms; z++) {
+              const { res, x, y } = frame(z);
+              for (const corner of [e.topLeft, e.bottomRight]) {
+                const h = (corner.pcrs.horizontal - x) / res;
+                const vert = (y - corner.pcrs.vertical) / res;
+                tcrs = Math.max(
+                  tcrs,
+                  Math.abs(corner.tcrs[z].horizontal - h) /
+                    Math.max(1, Math.abs(h)),
+                  Math.abs(corner.tcrs[z].vertical - vert) /
+                    Math.max(1, Math.abs(vert))
+                );
+                tilematrix = Math.max(
+                  tilematrix,
+                  Math.abs(corner.tilematrix[z].horizontal * 256 - corner.tcrs[z].horizontal),
+                  Math.abs(corner.tilematrix[z].vertical * 256 - corner.tcrs[z].vertical)
+                );
+              }
+            }
+            return {
+              projection: e.projection,
+              zooms: [e.topLeft.tcrs.length, e.bottomRight.tilematrix.length],
+              gcrs: [
+                e.topLeft.gcrs.horizontal,
+                e.topLeft.gcrs.vertical,
+                e.bottomRight.gcrs.horizontal,
+                e.bottomRight.gcrs.vertical
+              ],
+              tcrs,
+              tilematrix
+            };
+          };
+          return {
+            zooms,
+            extent: worst(extentEl.extent),
+            link: worst(extentEl.querySelector('map-link').extent)
+          };
+        });
+        expect(check).not.toBeNull();
+        for (const e of [check.extent, check.link]) {
+          expect(e.projection).toBe(projection);
+          expect(e.zooms).toEqual([check.zooms, check.zooms]);
+          // relative error, and pixels
+          expect(e.tcrs).toBeLessThan(1e-6);
+          expect(e.tilematrix).toBeLessThan(1e-6);
+          if (projection === 'OSMTILE') {
+            // Web Mercator keeps the lon/lat box a box
+            const [west, north, east, south] = e.gcrs;
+            expect(west).toBeCloseTo(-75, 6);
+            expect(north).toBeCloseTo(50, 6);
+            expect(east).toBeCloseTo(-70, 6);
+            expect(south).toBeCloseTo(45, 6);
+          }
+        }
+      });
+
       test('map-extent.extent set by map-meta and/or map-inputs', async ({
         page
       }) => {

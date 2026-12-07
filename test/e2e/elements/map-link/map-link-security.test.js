@@ -30,7 +30,9 @@
 // name in the layer control a link to it, and a layer without one has a
 // plain name. From MapML-MapLibre tests/wms-query.spec.ts: a checked
 // layer's license shows whatever it draws (here a query link or inline
-// features), and a query response's scripts don't run.
+// features), and a query response's scripts don't run. With the port
+// tests, batch 9, from MapML-MapLibre tests/remote-layer.spec.ts: a license
+// in a <map-layer src> document's <map-head> shows too.
 import { test, expect } from '@playwright/test';
 
 const VIEWER = '[data-testid="viewer"]';
@@ -234,6 +236,25 @@ test.describe('map-link security: XSS via <map-link rel=license|legend>', () => 
       await expect(link).toHaveCount(1);
     });
   }
+
+  test("a license in a <map-layer src> document's map-head shows while the layer is checked", async ({
+    page
+  }) => {
+    const link = attribution(page).getByRole('link', {
+      name: 'Remote license',
+      exact: true,
+      includeHidden: true
+    });
+    await expect(link).toHaveAttribute(
+      'href',
+      'https://example.com/remote-license'
+    );
+    const layer = page.getByTestId('remote_legend');
+    await layer.evaluate((l) => (l.checked = false));
+    await expect(link).toHaveCount(0);
+    await layer.evaluate((l) => (l.checked = true));
+    await expect(link).toHaveCount(1);
+  });
 });
 
 // Added (moved from MapML-MapLibre tests/wms-query.spec.ts): a query

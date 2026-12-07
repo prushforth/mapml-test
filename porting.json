@@ -14,31 +14,31 @@
       "status": "converted",
       "results": {
         "MapML.js": {
-          "passed": 2,
+          "passed": 5,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@043e34c",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@50e731d",
+          "date": "2026-12-07"
         },
         "MapML-OpenLayers": {
-          "passed": 2,
+          "passed": 5,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@658041b",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@896ca93",
+          "date": "2026-12-07"
         },
         "MapML-MapLibre": {
-          "passed": 2,
+          "passed": 5,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@208a58f",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@3096abc",
+          "date": "2026-12-07"
         }
       },
-      "notes": "Upstream read each layer's name from Leaflet's MapLayer (layer._layer.getName()); the spec reads it where a user meets it, the layer's group in the layer control (getByRole('group', {name}) within layer-control, named via aria-labelledby as in MapML.js), alongside the public label property. Sleeps replaced by waiting for the fixture's labels. OSMTILE only, as upstream: the layers' content is OSMTILE and naming is projection-independent. Absorbs MapML-OpenLayers test/domApi-HTMLLayerElement.test.js (its 'rejected labels never appear' check is the spec's second test). MapML-MapLibre had no label setter (assigning one threw), now added. Not asserted: MapML-OpenLayers and MapML-MapLibre wrap the layer list in an unnamed <fieldset> (an extra unnamed group); MapML.js uses a <div>.",
+      "notes": "Upstream read each layer's name from Leaflet's MapLayer (layer._layer.getName()); the spec reads it where a user meets it, the layer's group in the layer control (getByRole('group', {name}) within layer-control, named via aria-labelledby as in MapML.js), alongside the public label property. Sleeps replaced by waiting for the fixture's labels. OSMTILE only, as upstream: the layers' content is OSMTILE and naming is projection-independent. Absorbs MapML-OpenLayers test/domApi-HTMLLayerElement.test.js (its 'rejected labels never appear' check is the spec's second test). MapML-MapLibre had no label setter (assigning one threw), now added. Not asserted: MapML-OpenLayers and MapML-MapLibre wrap the layer list in an unnamed <fieldset> (an extra unnamed group); MapML.js uses a <div>. Port tests batch 9, from MapML-OpenLayers test/layer-loadedmetadata.test.js: loadedmetadata, once, when the layer is ready (inline and remote), and a <map-feature> added then drawn (by pixels). MapML-MapLibre fixed: it didn't dispatch loadedmetadata.",
       "supersedes": {
         "MapML-OpenLayers": [
           "test/domApi-HTMLLayerElement.test.js"
@@ -1802,31 +1802,31 @@
     },
     "elements/map-extent/map-extent-api.test.js": {
       "status": "converted",
-      "notes": "The <map-extent> methods zoomTo(), getMapEl(), getLayerEl() and getMeta(), now in the contract (\"Extent elements\"). Upstream compared the map's extent to the metre, which only held for implementations that round the map's top left to a whole pixel as Leaflet does (MapML-OpenLayers was 0.3 px off); extents are now compared to within a pixel. MapML-MapLibre's zoomTo() kept the zoom within the extent's zoom range (zoom 2), cutting off ext1, which fits only at zoom 0; it now ports MapML.js's Util.getMaxZoom. MapML-OpenLayers' getMeta() returned undefined instead of null when nothing matched. Each test loads its own page (D4); every test runs in <mapml-viewer> and <map is=\"web-map\"> (upstream tried only getMapEl() in web-map), in CBMTILE on upstream's fixtures and in OSMTILE on counterparts (map-extent-apiOSMTILE.html, map-extent-api-web-mapOSMTILE.html, remote-layerOSMTILE.mapml) (D3). remote-layer.mapml gained a <map-head> zoom meta for the added remote getMeta() test; MapML-MapLibre's tests/map-extent-api.spec.ts (getMeta() with unknown and mixed-case names, and its remote fallback) is moved in and deleted. MapML-MapLibre's <map-layer>.zoomTo() and <map-link>.zoomTo() still clamp the same way; they're for the specs that test them.",
+      "notes": "The <map-extent> methods zoomTo(), getMapEl(), getLayerEl() and getMeta(), now in the contract (\"Extent elements\"). Upstream compared the map's extent to the metre, which only held for implementations that round the map's top left to a whole pixel as Leaflet does (MapML-OpenLayers was 0.3 px off); extents are now compared to within a pixel. MapML-MapLibre's zoomTo() kept the zoom within the extent's zoom range (zoom 2), cutting off ext1, which fits only at zoom 0; it now ports MapML.js's Util.getMaxZoom. MapML-OpenLayers' getMeta() returned undefined instead of null when nothing matched. Each test loads its own page (D4); every test runs in <mapml-viewer> and <map is=\"web-map\"> (upstream tried only getMapEl() in web-map), in CBMTILE on upstream's fixtures and in OSMTILE on counterparts (map-extent-apiOSMTILE.html, map-extent-api-web-mapOSMTILE.html, remote-layerOSMTILE.mapml) (D3). remote-layer.mapml gained a <map-head> zoom meta for the added remote getMeta() test; MapML-MapLibre's tests/map-extent-api.spec.ts (getMeta() with unknown and mixed-case names, and its remote fallback) is moved in and deleted. MapML-MapLibre's <map-layer>.zoomTo() and <map-link>.zoomTo() still clamp the same way; they're for the specs that test them. Port tests batch 9: zoomTo() ignores a differing layer extent <map-meta> (MapML-MapLibre tests/extent-derivation.spec.ts), and an extent with unbounded inputs takes its box from it, for extent, zoomTo() and its menu's Zoom To (MapML-MapLibre tests/layer-context-menu.spec.ts).",
       "results": {
         "MapML.js": {
-          "passed": 20,
+          "passed": 28,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@043e34c",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@50e731d",
+          "date": "2026-12-07"
         },
         "MapML-OpenLayers": {
-          "passed": 20,
+          "passed": 28,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@658041b",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@896ca93",
+          "date": "2026-12-07"
         },
         "MapML-MapLibre": {
-          "passed": 20,
+          "passed": 28,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@208a58f",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@3096abc",
+          "date": "2026-12-07"
         }
       }
     },
@@ -1892,31 +1892,31 @@
     },
     "elements/map-extent/map-extent.test.js": {
       "status": "converted",
-      "notes": "<map-extent>'s hidden, label and checked, the layer control's list of a layer's extents, an extent whose units name no projection, and layer extents as extents come and go; now in the contract (\"Extent elements\", \"Layer extents\"). Upstream read the Leaflet layer control's private elements and _extentLayer._container (its checked test was quarantined as Leaflet-only) and the projection's bounds from M[projection].options; the layer control is now used by role and name, whether an extent draws is judged from the map's pixels (D5), and the projection's bounds are given. Upstream expected 'Undefined projection:foo' to be the only page error, which held in MapML.js only because it looked at 5.5 s (a TypeError follows at 10 s, when the extent's whenReady() times out); the error is now required to be reported and the extent to draw nothing. Fixed MapML-OpenLayers: an extent without label was named by its units instead of the locale's dfExtent (\"Sub-layer\"), a label change didn't reach the layer control, and units naming no projection threw a TypeError instead of reporting it. Fixed MapML-MapLibre: units naming no projection were reported by nothing, and an extent's own <map-meta name=\"extent\"> was ignored when its location inputs gave a box (MapML.js widens the meta's box by the inputs': tilematrix 16-18 where MapML-MapLibre gave 17-18). Each test loads its own page (D4), in CBMTILE on upstream's fixture and in OSMTILE on a counterpart, map-extentOSMTILE.html (D3). MapML-MapLibre's tests/map-extent.spec.ts cases (hidden extents draw, checked, label fallback, an extent stops drawing when removed and draws when added) are moved in and removed there; MapML-OpenLayers' test/hidden-toggle.test.js extent case is removed (covered).",
+      "notes": "<map-extent>'s hidden, label and checked, the layer control's list of a layer's extents, an extent whose units name no projection, and layer extents as extents come and go; now in the contract (\"Extent elements\", \"Layer extents\"). Upstream read the Leaflet layer control's private elements and _extentLayer._container (its checked test was quarantined as Leaflet-only) and the projection's bounds from M[projection].options; the layer control is now used by role and name, whether an extent draws is judged from the map's pixels (D5), and the projection's bounds are given. Upstream expected 'Undefined projection:foo' to be the only page error, which held in MapML.js only because it looked at 5.5 s (a TypeError follows at 10 s, when the extent's whenReady() times out); the error is now required to be reported and the extent to draw nothing. Fixed MapML-OpenLayers: an extent without label was named by its units instead of the locale's dfExtent (\"Sub-layer\"), a label change didn't reach the layer control, and units naming no projection threw a TypeError instead of reporting it. Fixed MapML-MapLibre: units naming no projection were reported by nothing, and an extent's own <map-meta name=\"extent\"> was ignored when its location inputs gave a box (MapML.js widens the meta's box by the inputs': tilematrix 16-18 where MapML-MapLibre gave 17-18). Each test loads its own page (D4), in CBMTILE on upstream's fixture and in OSMTILE on a counterpart, map-extentOSMTILE.html (D3). MapML-MapLibre's tests/map-extent.spec.ts cases (hidden extents draw, checked, label fallback, an extent stops drawing when removed and draws when added) are moved in and removed there; MapML-OpenLayers' test/hidden-toggle.test.js extent case is removed (covered). Port tests batch 9, from MapML-MapLibre tests/extent-derivation.spec.ts: the extent of a <map-extent> and of its <map-link> from gcrs inputs, its corners in gcrs (OSMTILE) and in tcrs and tilematrix at every zoom, consistent with pcrs.",
       "results": {
         "MapML.js": {
-          "passed": 14,
+          "passed": 16,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@043e34c",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@50e731d",
+          "date": "2026-12-07"
         },
         "MapML-OpenLayers": {
-          "passed": 14,
+          "passed": 16,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@658041b",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@896ca93",
+          "date": "2026-12-07"
         },
         "MapML-MapLibre": {
-          "passed": 14,
+          "passed": 16,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@208a58f",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@3096abc",
+          "date": "2026-12-07"
         }
       }
     },
@@ -2010,6 +2010,36 @@
         }
       }
     },
+    "elements/map-input/map-input-api.test.js": {
+      "status": "converted",
+      "notes": "No upstream original (port tests batch 9), from MapML-OpenLayers test/meta.test.js: a zoom <map-input>'s min and max are its attributes, else its extent's zoom <map-meta>'s, else its layer's extent zoom (MapML.js map-input.js; CONTRACT.md \"Input elements\").",
+      "results": {
+        "MapML.js": {
+          "passed": 3,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@50e731d",
+          "date": "2026-12-07"
+        },
+        "MapML-OpenLayers": {
+          "passed": 3,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@896ca93",
+          "date": "2026-12-07"
+        },
+        "MapML-MapLibre": {
+          "passed": 3,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@3096abc",
+          "date": "2026-12-07"
+        }
+      }
+    },
     "elements/map-input/map-input-in-shadow-root.test.js": {
       "status": "converted",
       "notes": "getMapEl() and getLayerEl() of a <map-input> whose viewer is in another element's (declarative) shadow root; now in the contract (\"Input elements\"). All three implementations already conformed, and upstream's spec passed on all three unconverted. Upstream's tests built on each other's page, compared data-testids and tried one remote input in a <mapml-viewer>; each test now loads its own page (D4), compares the elements themselves for every input (zoom and location) of each layer, and runs in <mapml-viewer> and <map is=\"web-map\">, in CBMTILE on upstream's fixture and in OSMTILE on counterparts (map-input-in-shadow-rootOSMTILE.html, map-input-in-shadow-root-web-map.html, map-input-in-shadow-root-web-mapOSMTILE.html, with data/osmtile.mapml as the OSMTILE remote layer) (D3). The fixtures gained an inline layer, whose inputs are also tested: the <map-input> case of MapML-MapLibre's tests/in-shadow-root.spec.ts, which is removed from that spec.",
@@ -2019,84 +2049,84 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@043e34c",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@50e731d",
+          "date": "2026-12-07"
         },
         "MapML-OpenLayers": {
           "passed": 8,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@658041b",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@896ca93",
+          "date": "2026-12-07"
         },
         "MapML-MapLibre": {
           "passed": 8,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@208a58f",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@3096abc",
+          "date": "2026-12-07"
         }
       }
     },
     "elements/map-layer/layer-extent.test.js": {
       "status": "converted",
-      "notes": "Quarantined as layer-extent-leaflet.test.js because upstream compared bounds with Leaflet L.bounds imported from the test server; renamed back to upstream's name and the comparisons rewritten as plain numbers. Each test loads its own page and waits for whenLayersReady() (D4); the spec stays in CBMTILE (@CBMTILE), upstream's fixture. Fix: MapML.js. A <map-meta name=zoom> added to a <map-layer> after load left its <map-extent>s' cached bounds stale: the layer's MutationObserver recalculated only the layer's own bounds. A layer's zoom meta is the fallback for its extents' links (map-extent.getMeta, map-link._getZoomBounds), so the same document gave display zooms 5-21 when loaded with the meta and 3-21 when it was added later (extent 3-17, link 5-21). Upstream's test 4 asserted the stale 3. The observer now recalculates the layer's direct-child extents (:scope > for inline layers, :host > for remote ones) before the layer. A probe gave 5-21 both ways, for an inline and a remote layer. Test 4 now expects 5, here, in the <layer-> twin elements/layer-/layer-dash-extent, and in MapML.js's own copies of both; MapML.js's own suite passed (706 passed, 6 skipped). MapML-OpenLayers and MapML-MapLibre already recomputed live. No port-specific test is superseded: MapML-OpenLayers test/meta.test.js and MapML-MapLibre tests/extent-derivation.spec.ts cover metas present at load, in OSMTILE.",
+      "notes": "Quarantined as layer-extent-leaflet.test.js because upstream compared bounds with Leaflet L.bounds imported from the test server; renamed back to upstream's name and the comparisons rewritten as plain numbers. Each test loads its own page and waits for whenLayersReady() (D4); the spec stays in CBMTILE (@CBMTILE), upstream's fixture. Fix: MapML.js. A <map-meta name=zoom> added to a <map-layer> after load left its <map-extent>s' cached bounds stale: the layer's MutationObserver recalculated only the layer's own bounds. A layer's zoom meta is the fallback for its extents' links (map-extent.getMeta, map-link._getZoomBounds), so the same document gave display zooms 5-21 when loaded with the meta and 3-21 when it was added later (extent 3-17, link 5-21). Upstream's test 4 asserted the stale 3. The observer now recalculates the layer's direct-child extents (:scope > for inline layers, :host > for remote ones) before the layer. A probe gave 5-21 both ways, for an inline and a remote layer. Test 4 now expects 5, here, in the <layer-> twin elements/layer-/layer-dash-extent, and in MapML.js's own copies of both; MapML.js's own suite passed (706 passed, 6 skipped). MapML-OpenLayers and MapML-MapLibre already recomputed live. No port-specific test is superseded: MapML-OpenLayers test/meta.test.js and MapML-MapLibre tests/extent-derivation.spec.ts cover metas present at load, in OSMTILE. Port tests batch 9: a remote layer's extent projection (from MapML-OpenLayers test/remote-layer.test.js), a remote <map-head>'s extent and zoom metas giving the layer's extent (MapML-MapLibre tests/remote-layer.spec.ts Rm.7b, new remote-meta-layer-extent.mapml), and a layer's two extents unioned, leaving each extent's own zoom (MapML-MapLibre tests/extent-derivation.spec.ts; MapML.js and MapML-OpenLayers fixed: the layer reported zoom 0 to 25 and changed its first extent's).",
       "results": {
         "MapML.js": {
-          "passed": 5,
+          "passed": 7,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@043e34c",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@50e731d",
+          "date": "2026-12-07"
         },
         "MapML-OpenLayers": {
-          "passed": 5,
+          "passed": 7,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@658041b",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@896ca93",
+          "date": "2026-12-07"
         },
         "MapML-MapLibre": {
-          "passed": 5,
+          "passed": 7,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@208a58f",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@3096abc",
+          "date": "2026-12-07"
         }
       }
     },
     "elements/map-layer/layer-src.test.js": {
       "status": "converted",
-      "notes": "Each test loads its own page (D4): upstream's second test built on the inline layer the first left behind, so it now makes the layer inline itself. Fixed waits replaced by whenLayersReady()/whenReady() and polling; the missing await on the disabled assertion added. CBMTILE, upstream's fixture. Going inline is two steps, as upstream (remove src and let the layer settle, then append the <map-extent>): done in one step, MapML.js left the map at the inline extent's min zoom without moving to it. Fixed MapML-OpenLayers and MapML-MapLibre: setting src on an inline layer left its light-DOM content in place (upstream's own spec failed on both); MapML.js empties it (layer.js _onRemove: if (this.src) this.innerHTML = ''). No port-specific tests covered inline/remote transitions (MapML-MapLibre tests/remote-layer.spec.ts Rm.9 changes one remote src to another, among much else).",
+      "notes": "Each test loads its own page (D4): upstream's second test built on the inline layer the first left behind, so it now makes the layer inline itself. Fixed waits replaced by whenLayersReady()/whenReady() and polling; the missing await on the disabled assertion added. CBMTILE, upstream's fixture. Going inline is two steps, as upstream (remove src and let the layer settle, then append the <map-extent>): done in one step, MapML.js left the map at the inline extent's min zoom without moving to it. Fixed MapML-OpenLayers and MapML-MapLibre: setting src on an inline layer left its light-DOM content in place (upstream's own spec failed on both); MapML.js empties it (layer.js _onRemove: if (this.src) this.innerHTML = ''). No port-specific tests covered inline/remote transitions (MapML-MapLibre tests/remote-layer.spec.ts Rm.9 changes one remote src to another, among much else). Port tests batch 9, from MapML-MapLibre tests/remote-layer.spec.ts: a src that fails dispatches error (detail.target), grafts nothing, whenReady rejects and the other layers draw on (MapML-OpenLayers fixed: no error event; MapML-MapLibre: no detail.target); a new src replaces the content and the label.",
       "results": {
         "MapML.js": {
-          "passed": 2,
+          "passed": 4,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@7489e57",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@50e731d",
+          "date": "2026-12-07"
         },
         "MapML-OpenLayers": {
-          "passed": 2,
+          "passed": 4,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@6d6a7cd",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@896ca93",
+          "date": "2026-12-07"
         },
         "MapML-MapLibre": {
-          "passed": 2,
+          "passed": 4,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@39e632b",
-          "date": "2026-11-26"
+          "build": "cross-port-tests@3096abc",
+          "date": "2026-12-07"
         }
       }
     },
@@ -2284,31 +2314,31 @@
       "status": "converted",
       "results": {
         "MapML.js": {
-          "passed": 16,
+          "passed": 17,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@b2d35f8",
-          "date": "2026-12-06"
+          "build": "cross-port-tests@50e731d",
+          "date": "2026-12-07"
         },
         "MapML-OpenLayers": {
-          "passed": 16,
+          "passed": 17,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@d770306",
-          "date": "2026-12-06"
+          "build": "cross-port-tests@896ca93",
+          "date": "2026-12-07"
         },
         "MapML-MapLibre": {
-          "passed": 16,
+          "passed": 17,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@03651df",
-          "date": "2026-12-06"
+          "build": "cross-port-tests@3096abc",
+          "date": "2026-12-07"
         }
       },
-      "notes": "Licenses and legends, now in the contract (\"Licenses and legends\"), and the scheme checks on followed <map-a> links (\"Feature focus stops\") and pasted URLs (\"Context menus\"). Upstream read Leaflet's attribution control and the layer's _legendUrl, and called M.Util._pasteLayer and M.Util._handleLink; the attribution-control's links are now clicked, the layer control's names read (by role), the clipboard pasted with the map menu, and <map-a> links followed with Enter on their focus stop (the fixture gained a \"JS links\" layer with javascript: _top and _blank links). Upstream's pan-only link (#zoom,lon,lat) test is core/linkTypes.test.js's. Upstream's three describes shared a page each and ended with a final sentinel test; each test now loads its own page and checks the sentinel itself (D4). OSMTILE only: nothing here depends on the projection. The fixture's license layers now draw the baseline tiles: the ports show a license only for a layer drawn by a tile, image or features link, MapML.js for any checked layer (left for an attribution spec). Moved in from MapML-MapLibre tests/xss-security.spec.ts: a javascript: license href shows its title as text. From MapML-OpenLayers test/legend.test.js and MapML-MapLibre tests/legend-link.spec.ts: a legend link, inline or in a <map-layer src> document (new map-link-security.mapml), makes the layer's name a link, and a layer without one has a plain name. MapML-OpenLayers rendered a javascript: license href as a live javascript: link (fixed, reproduced with a license beside a tile link); both ports' license links lacked title (and OL's noreferrer). Port tests batch 4 moved in from MapML-MapLibre tests/wms-query.spec.ts: a checked layer's license shows whatever it draws (a query link only, inline features only) and goes when it is unchecked; decided (CONTRACT.md Licenses and legends): MapML.js's rule, any checked layer. Fixed MapML-OpenLayers (only licenses on a source drawn in the frame showed) and MapML-MapLibre (only source-backed or query-link layers, and an unchecked query-only layer kept its license). And a query response's scripts don't run: MapML.js and MapML-OpenLayers ran an <img onerror> in an HTML response in the page, because the result shown is grafted into its <map-link>'s shadow root with its <map-properties> (MapML.js's MapFeatureLayer also parsed them into a live div); both now keep that content in a <template> and read the iframe's srcdoc from it (CONTRACT.md Queries). Reproduced on a probe page: the img onerror ran from the MAP-LINK shadow root; <script> never ran; MapML-MapLibre was safe."
+      "notes": "Licenses and legends, now in the contract (\"Licenses and legends\"), and the scheme checks on followed <map-a> links (\"Feature focus stops\") and pasted URLs (\"Context menus\"). Upstream read Leaflet's attribution control and the layer's _legendUrl, and called M.Util._pasteLayer and M.Util._handleLink; the attribution-control's links are now clicked, the layer control's names read (by role), the clipboard pasted with the map menu, and <map-a> links followed with Enter on their focus stop (the fixture gained a \"JS links\" layer with javascript: _top and _blank links). Upstream's pan-only link (#zoom,lon,lat) test is core/linkTypes.test.js's. Upstream's three describes shared a page each and ended with a final sentinel test; each test now loads its own page and checks the sentinel itself (D4). OSMTILE only: nothing here depends on the projection. The fixture's license layers now draw the baseline tiles: the ports show a license only for a layer drawn by a tile, image or features link, MapML.js for any checked layer (left for an attribution spec). Moved in from MapML-MapLibre tests/xss-security.spec.ts: a javascript: license href shows its title as text. From MapML-OpenLayers test/legend.test.js and MapML-MapLibre tests/legend-link.spec.ts: a legend link, inline or in a <map-layer src> document (new map-link-security.mapml), makes the layer's name a link, and a layer without one has a plain name. MapML-OpenLayers rendered a javascript: license href as a live javascript: link (fixed, reproduced with a license beside a tile link); both ports' license links lacked title (and OL's noreferrer). Port tests batch 4 moved in from MapML-MapLibre tests/wms-query.spec.ts: a checked layer's license shows whatever it draws (a query link only, inline features only) and goes when it is unchecked; decided (CONTRACT.md Licenses and legends): MapML.js's rule, any checked layer. Fixed MapML-OpenLayers (only licenses on a source drawn in the frame showed) and MapML-MapLibre (only source-backed or query-link layers, and an unchecked query-only layer kept its license). And a query response's scripts don't run: MapML.js and MapML-OpenLayers ran an <img onerror> in an HTML response in the page, because the result shown is grafted into its <map-link>'s shadow root with its <map-properties> (MapML.js's MapFeatureLayer also parsed them into a live div); both now keep that content in a <template> and read the iframe's srcdoc from it (CONTRACT.md Queries). Reproduced on a probe page: the img onerror ran from the MAP-LINK shadow root; <script> never ran; MapML-MapLibre was safe. Port tests batch 9, from MapML-MapLibre tests/remote-layer.spec.ts: a license in a <map-layer src> document's <map-head> shows while the layer is checked."
     },
     "elements/map-link/map-link-stylesheet-media.test.js": {
       "status": "converted",
@@ -2342,31 +2372,31 @@
     },
     "elements/map-link/map-link.test.js": {
       "status": "converted",
-      "notes": "Upstream read the projection's bounds and zoom range from Leaflet's _map.options.crs and parsed <map-meta> content with M.Util._metaContentToObject; the projection's values are now given (projection bounds compared to the centimetre) and the spec parses <map-meta> itself. Moves of the map wait for map-moveend and repeat zoomTo() until it takes. Upstream's tests built on each other's page; each now loads its own page (D4), in OSMTILE on upstream's fixture and in CBMTILE on new counterparts (map-linkCBMTILE.html and its remote documents) (D3). Moved in from MapML-MapLibre tests/extent-derivation.spec.ts: a link's bounds and zoom fall back to its layer's <map-meta> (link4, in new layers inline-layer-meta and remote-layer-meta.mapml), and with no <map-meta> in scope its zoom range is its zoom <map-input>'s (link5). CONTRACT.md 'Link elements' now states the in-view rule the last test relies on (an extent with no link in view is disabled, and so is a layer with all its content disabled). No implementation changes were needed.",
+      "notes": "Upstream read the projection's bounds and zoom range from Leaflet's _map.options.crs and parsed <map-meta> content with M.Util._metaContentToObject; the projection's values are now given (projection bounds compared to the centimetre) and the spec parses <map-meta> itself. Moves of the map wait for map-moveend and repeat zoomTo() until it takes. Upstream's tests built on each other's page; each now loads its own page (D4), in OSMTILE on upstream's fixture and in CBMTILE on new counterparts (map-linkCBMTILE.html and its remote documents) (D3). Moved in from MapML-MapLibre tests/extent-derivation.spec.ts: a link's bounds and zoom fall back to its layer's <map-meta> (link4, in new layers inline-layer-meta and remote-layer-meta.mapml), and with no <map-meta> in scope its zoom range is its zoom <map-input>'s (link5). CONTRACT.md 'Link elements' now states the in-view rule the last test relies on (an extent with no link in view is disabled, and so is a layer with all its content disabled). No implementation changes were needed. Port tests batch 9, from MapML-MapLibre tests/map-extent.spec.ts: a tile link outside a <map-extent> fetches and draws nothing.",
       "results": {
         "MapML.js": {
-          "passed": 32,
+          "passed": 34,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@eafff90",
-          "date": "2026-11-27"
+          "build": "cross-port-tests@50e731d",
+          "date": "2026-12-07"
         },
         "MapML-OpenLayers": {
-          "passed": 32,
+          "passed": 34,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@2b21dbf",
-          "date": "2026-11-27"
+          "build": "cross-port-tests@896ca93",
+          "date": "2026-12-07"
         },
         "MapML-MapLibre": {
-          "passed": 32,
+          "passed": 34,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@a17cfb1",
-          "date": "2026-11-27"
+          "build": "cross-port-tests@3096abc",
+          "date": "2026-12-07"
         }
       }
     },
@@ -2397,6 +2427,36 @@
           "skipped": 5,
           "build": "cross-port-tests@e041e58",
           "date": "2026-11-27"
+        }
+      }
+    },
+    "elements/map-meta/map-meta-api.test.js": {
+      "status": "converted",
+      "notes": "No upstream original (port tests batch 9), from MapML-OpenLayers test/meta.test.js: <map-meta> is a defined element; name and content return their attributes; the name setter takes only projection, extent, cs and zoom, and the content setter on a cs meta only a coordinate system (MapML.js map-meta.js, registered with this batch; CONTRACT.md \"Meta elements\").",
+      "results": {
+        "MapML.js": {
+          "passed": 4,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@50e731d",
+          "date": "2026-12-07"
+        },
+        "MapML-OpenLayers": {
+          "passed": 4,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@896ca93",
+          "date": "2026-12-07"
+        },
+        "MapML-MapLibre": {
+          "passed": 4,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@3096abc",
+          "date": "2026-12-07"
         }
       }
     },
@@ -3517,31 +3577,31 @@
     },
     "layers/templatedTileLayer.test.js": {
       "status": "converted",
-      "notes": "Upstream counted the <svg>s in Leaflet's .mapml-extentlayer-container (8) and the overlays of Leaflet's layer control (3), in one persistent context; its shared isVisible and zoomLimit suites had been commented out here because they clicked Leaflet's zoom buttons, and run again now that they're converted. Each test loads its own page (D4). The tiles: exactly the eight zoom 1 documents (1/r{0,1}_c{0..3}.mapml) are fetched, none fails, the layer draws (D5: hiding it changes the middle of the map), and the projection-mismatched CBMTILE layer fetches nothing. Issue 669: the layer control lists all three layers, each a group holding its checked checkbox, by name. WGS84 only: the fixture and its tile documents are WGS84's (D3). Added, with fixtures templatedTileLayerCBMTILE.html and templatedTileLayerOSMTILE.html (D3): issue 669's tile link with no zoom input, in its own projection, fetches every tile in view at the map's zoom, each request's BBOX that tile's pcrs box (read from the viewer's extent), and draws them, at load and after zooming in. All three implementations conformed; no implementation changes. CONTRACT.md \"Tile zooms\": a link with no zoom input has its zooms as native zooms (map-meta, else the projection's), and tile URLs fill tilematrix location inputs with the tile's column/row or corner in pcrs. Port tests batch 6: from MapML-OpenLayers test/templated-tiles-bbox.test.js (deleted), a <map-select name=\"time\"> (added, with an id, to the image tile link of templatedTileLayer{CBMTILE,OSMTILE}.html, whose extent is now shown and labelled) fills the TIME of every tile request, and choosing another option in the layer control fetches the tiles of the view again with it. All three conformed.",
+      "notes": "Upstream counted the <svg>s in Leaflet's .mapml-extentlayer-container (8) and the overlays of Leaflet's layer control (3), in one persistent context; its shared isVisible and zoomLimit suites had been commented out here because they clicked Leaflet's zoom buttons, and run again now that they're converted. Each test loads its own page (D4). The tiles: exactly the eight zoom 1 documents (1/r{0,1}_c{0..3}.mapml) are fetched, none fails, the layer draws (D5: hiding it changes the middle of the map), and the projection-mismatched CBMTILE layer fetches nothing. Issue 669: the layer control lists all three layers, each a group holding its checked checkbox, by name. WGS84 only: the fixture and its tile documents are WGS84's (D3). Added, with fixtures templatedTileLayerCBMTILE.html and templatedTileLayerOSMTILE.html (D3): issue 669's tile link with no zoom input, in its own projection, fetches every tile in view at the map's zoom, each request's BBOX that tile's pcrs box (read from the viewer's extent), and draws them, at load and after zooming in. All three implementations conformed; no implementation changes. CONTRACT.md \"Tile zooms\": a link with no zoom input has its zooms as native zooms (map-meta, else the projection's), and tile URLs fill tilematrix location inputs with the tile's column/row or corner in pcrs. Port tests batch 6: from MapML-OpenLayers test/templated-tiles-bbox.test.js (deleted), a <map-select name=\"time\"> (added, with an id, to the image tile link of templatedTileLayer{CBMTILE,OSMTILE}.html, whose extent is now shown and labelled) fills the TIME of every tile request, and choosing another option in the layer control fetches the tiles of the view again with it. All three conformed. Port tests batch 9, from MapML-OpenLayers test/meta.test.js, on templatedTileLayerBounds.html (OSMTILE): image tiles bounded by their inputs fetch only the tiles spanned and draw them whole; a whole-world link draws across the antimeridian.",
       "results": {
         "MapML.js": {
-          "passed": 19,
+          "passed": 21,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@a60ed56",
-          "date": "2026-12-06"
+          "build": "cross-port-tests@50e731d",
+          "date": "2026-12-07"
         },
         "MapML-OpenLayers": {
-          "passed": 19,
+          "passed": 21,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@aa1107a",
-          "date": "2026-12-06"
+          "build": "cross-port-tests@896ca93",
+          "date": "2026-12-07"
         },
         "MapML-MapLibre": {
-          "passed": 19,
+          "passed": 21,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@4f5c356",
-          "date": "2026-12-06"
+          "build": "cross-port-tests@3096abc",
+          "date": "2026-12-07"
         }
       }
     },
@@ -3675,31 +3735,31 @@
     },
     "mapml-viewer/mapml-viewer.test.js": {
       "status": "converted",
-      "notes": "Upstream ran in one persistent context where each test went on from the state the previous one left (map position, controlslist, the layers pasted so far), slept after loading and moving, compared the extent exactly, read the attribution control through the private _map, found controls by Leaflet control markup and menu items by position (the attribution tests, Toggle Controls keeping controlslist hidden, the search control between zoom and reload, and zoomToExtent were quarantined as Leaflet-only). Now each test loads its own page (D4), in CBMTILE on upstream fixture and in OSMTILE on core/historyOSMTILE.html (D3); moves are awaited on map-moveend. The extent is checked as in core/mapElement (to within a pixel; gcrs in OSMTILE only). zoomToExtent is checked against MapML.js (Leaflet fitBounds): zoom exactly, centre to within a pixel; added an OSMTILE box clamped to the layer max zoom. Controls are contract testids judged by visibility, Toggle Controls is the toggle-controls item, and the search control place is judged by its drawn box. Pastes write the clipboard directly; https://example.com is routed to an HTML page. Upstream only counted layers, which a URL wrongly taken for MapML passes for a moment (the layer is added, fails and is removed): now each paste is judged by the layer it adds once ready (src, or GeoJSON map-features). That exposed a harness deviation: test/server.js sent mocked routes through res.type(), which appends \"; charset=utf-8\" to application/json, so Util._pasteLayer (exact Content-Type match, in MapML.js and MapML-OpenLayers) took /data/query/geojsonPoint for MapML; upstream sends the bare type, and the harness now does too (mocked routes only; no change in the 130 tests of core/layerContextMenu, core/mapContextMenu, layers/queryGeoJSON, queryFeatureCSFallback, queryableMapExtent). Space is checked on a page made scrollable, with a control that it scrolls without map focus. Contract additions: zoomToExtent and Ctrl+V paste (both missing in MapML-OpenLayers and MapML-MapLibre), and Space never scrolling from the map (MapML-MapLibre scrolled the page 630px when no layer was queryable). Added a paste of a link served as application/json; charset=utf-8 without a .json extension (route /data/query/geojsonPointCharset), as most servers send JSON: MapML.js and MapML-OpenLayers Util._pasteLayer compared the whole Content-Type with ===, took it for MapML and pasted nothing; both now match with startsWith, as MapML.js QueryHandler does (MapML-MapLibre already dropped the parameters). The scenarios moved to mapml-viewer/general/mapml-viewer.js, shared with web-map/map.test.js, which added a test for both: zoomToExtent right after whenLayersReady() keeps to the layers' zoom range (MapML.js's whenLayersReady() could end before the map had the range; fixed in its cross-port: web-map/map commit).",
+      "notes": "Upstream ran in one persistent context where each test went on from the state the previous one left (map position, controlslist, the layers pasted so far), slept after loading and moving, compared the extent exactly, read the attribution control through the private _map, found controls by Leaflet control markup and menu items by position (the attribution tests, Toggle Controls keeping controlslist hidden, the search control between zoom and reload, and zoomToExtent were quarantined as Leaflet-only). Now each test loads its own page (D4), in CBMTILE on upstream fixture and in OSMTILE on core/historyOSMTILE.html (D3); moves are awaited on map-moveend. The extent is checked as in core/mapElement (to within a pixel; gcrs in OSMTILE only). zoomToExtent is checked against MapML.js (Leaflet fitBounds): zoom exactly, centre to within a pixel; added an OSMTILE box clamped to the layer max zoom. Controls are contract testids judged by visibility, Toggle Controls is the toggle-controls item, and the search control place is judged by its drawn box. Pastes write the clipboard directly; https://example.com is routed to an HTML page. Upstream only counted layers, which a URL wrongly taken for MapML passes for a moment (the layer is added, fails and is removed): now each paste is judged by the layer it adds once ready (src, or GeoJSON map-features). That exposed a harness deviation: test/server.js sent mocked routes through res.type(), which appends \"; charset=utf-8\" to application/json, so Util._pasteLayer (exact Content-Type match, in MapML.js and MapML-OpenLayers) took /data/query/geojsonPoint for MapML; upstream sends the bare type, and the harness now does too (mocked routes only; no change in the 130 tests of core/layerContextMenu, core/mapContextMenu, layers/queryGeoJSON, queryFeatureCSFallback, queryableMapExtent). Space is checked on a page made scrollable, with a control that it scrolls without map focus. Contract additions: zoomToExtent and Ctrl+V paste (both missing in MapML-OpenLayers and MapML-MapLibre), and Space never scrolling from the map (MapML-MapLibre scrolled the page 630px when no layer was queryable). Added a paste of a link served as application/json; charset=utf-8 without a .json extension (route /data/query/geojsonPointCharset), as most servers send JSON: MapML.js and MapML-OpenLayers Util._pasteLayer compared the whole Content-Type with ===, took it for MapML and pasted nothing; both now match with startsWith, as MapML.js QueryHandler does (MapML-MapLibre already dropped the parameters). The scenarios moved to mapml-viewer/general/mapml-viewer.js, shared with web-map/map.test.js, which added a test for both: zoomToExtent right after whenLayersReady() keeps to the layers' zoom range (MapML.js's whenLayersReady() could end before the map had the range; fixed in its cross-port: web-map/map commit). Port tests batch 9 (in general/mapml-viewer.js), from MapML-MapLibre tests/extent-derivation.spec.ts: the map's extent's zoom range spans its layers'.",
       "results": {
         "MapML.js": {
-          "passed": 58,
+          "passed": 60,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8106113",
-          "date": "2026-12-04"
+          "build": "cross-port-tests@50e731d",
+          "date": "2026-12-07"
         },
         "MapML-OpenLayers": {
-          "passed": 58,
+          "passed": 60,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@41542e0",
-          "date": "2026-12-04"
+          "build": "cross-port-tests@896ca93",
+          "date": "2026-12-07"
         },
         "MapML-MapLibre": {
-          "passed": 58,
+          "passed": 60,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@5eba3c1",
-          "date": "2026-12-04"
+          "build": "cross-port-tests@3096abc",
+          "date": "2026-12-07"
         }
       }
     },
@@ -3958,31 +4018,31 @@
     },
     "web-map/map.test.js": {
       "status": "converted",
-      "notes": "Upstream: mapml-viewer/mapml-viewer.test.js on <map is=\"web-map\">, with fewer tests (the pastes, Space, zoomToExtent and the search control). The scenarios are in mapml-viewer/general/mapml-viewer.js, shared by mapml-viewer/mapml-viewer.test.js (<mapml-viewer>) and web-map/map.test.js (<map is=\"web-map\">), so web-map also gets the tests its upstream lacked (the attribution, the extent, the zoom, reload, fullscreen and layer controls); its notes say what changed from upstream. Each test loads its own page (D4), in CBMTILE on upstream's fixture and in OSMTILE on the new mapOSMTILE.html, core/historyOSMTILE.html with web-map (D3); the extent and zoomToExtent figures are MapML.js's on those fixtures. Upstream's zoomToExtent only checked that the zoom went up and the centre was within half a degree; now the zoom and the centre (to within a pixel) are MapML.js's, and since upstream's CBMTILE box is clamped to the layer's maximum zoom (4), a box that fits at zoom 1 is added. Added, for both elements: zoomToExtent right after whenLayersReady() keeps to the layers' zoom range, called from a page script at ten delays across 200ms. Fixed MapML.js: each whenReady() polls on its own 200ms timer and the viewer set the map's zoom range in its own whenLayersReady().then(), so about half the time a page's whenLayersReady() ended first and zoomToExtent() went past the layers' zooms (to 5 for a layer stopping at 4; with announceMovement, the map was then sent back where it started). That made mapml-viewer's OSMTILE zoomToExtent test fail under load. whenLayersReady() now sets the range before it resolves. No port-specific tests to delete: MapML-OpenLayers test/web-map.test.js and MapML-MapLibre tests/web-map.spec.ts belong to api/domApi-web-map and the other web-map specs.",
+      "notes": "Upstream: mapml-viewer/mapml-viewer.test.js on <map is=\"web-map\">, with fewer tests (the pastes, Space, zoomToExtent and the search control). The scenarios are in mapml-viewer/general/mapml-viewer.js, shared by mapml-viewer/mapml-viewer.test.js (<mapml-viewer>) and web-map/map.test.js (<map is=\"web-map\">), so web-map also gets the tests its upstream lacked (the attribution, the extent, the zoom, reload, fullscreen and layer controls); its notes say what changed from upstream. Each test loads its own page (D4), in CBMTILE on upstream's fixture and in OSMTILE on the new mapOSMTILE.html, core/historyOSMTILE.html with web-map (D3); the extent and zoomToExtent figures are MapML.js's on those fixtures. Upstream's zoomToExtent only checked that the zoom went up and the centre was within half a degree; now the zoom and the centre (to within a pixel) are MapML.js's, and since upstream's CBMTILE box is clamped to the layer's maximum zoom (4), a box that fits at zoom 1 is added. Added, for both elements: zoomToExtent right after whenLayersReady() keeps to the layers' zoom range, called from a page script at ten delays across 200ms. Fixed MapML.js: each whenReady() polls on its own 200ms timer and the viewer set the map's zoom range in its own whenLayersReady().then(), so about half the time a page's whenLayersReady() ended first and zoomToExtent() went past the layers' zooms (to 5 for a layer stopping at 4; with announceMovement, the map was then sent back where it started). That made mapml-viewer's OSMTILE zoomToExtent test fail under load. whenLayersReady() now sets the range before it resolves. No port-specific tests to delete: MapML-OpenLayers test/web-map.test.js and MapML-MapLibre tests/web-map.spec.ts belong to api/domApi-web-map and the other web-map specs. Port tests batch 9 (in general/mapml-viewer.js), from MapML-MapLibre tests/extent-derivation.spec.ts: the map's extent's zoom range spans its layers'.",
       "results": {
         "MapML.js": {
-          "passed": 60,
+          "passed": 62,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@8106113",
-          "date": "2026-12-04"
+          "build": "cross-port-tests@50e731d",
+          "date": "2026-12-07"
         },
         "MapML-OpenLayers": {
-          "passed": 60,
+          "passed": 62,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@41542e0",
-          "date": "2026-12-04"
+          "build": "cross-port-tests@896ca93",
+          "date": "2026-12-07"
         },
         "MapML-MapLibre": {
-          "passed": 60,
+          "passed": 62,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@5eba3c1",
-          "date": "2026-12-04"
+          "build": "cross-port-tests@3096abc",
+          "date": "2026-12-07"
         }
       }
     },
@@ -4292,8 +4352,9 @@
         "notes": "Its 'unchecking a layer hides its group' was deleted: superseded by layers/layerControl.test.js (the layer's checkbox stops and restarts its drawing, by pixels). The rest was deleted (batch 0 of docs/FINISHING.md), with its fixture test/fixtures/layer-control.html: its collapsed toggle, one group per layer and hover expansion are covered by layers/layerControl.test.js, its extent sub-groups in the settings by layers/multipleExtents.test.js, and the attribution following the layer control in the Tab order by core/popupTabNavigation.test.js (Focus Controls test)."
       },
       "test/layer-loadedmetadata.test.js": {
-        "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/remote.txt): 2 uncovered. Verdict: Move then delete."
+        "status": "deleted",
+        "supersededBy": "api/domApi-HTMLLayerElement.test.js",
+        "notes": "Port tests batch 9: loadedmetadata (inline and remote layers, once, when ready) and a <map-feature> added then being drawn (by pixels) moved into api/domApi-HTMLLayerElement.test.js. Its fixture went with it. Triage 2026-12-04 (docs/triage/remote.txt): 2 uncovered. Verdict: Move then delete."
       },
       "test/layer-opacity.test.js": {
         "status": "deleted",
@@ -4396,8 +4457,9 @@
         "notes": "Split across the api/matchMedia specs: its compound-query, bounding-box, projection-switch, map-zoom, prefers-color-scheme and prefers-lang tests moved to combined-matchMedia.test.js, map-bounding-box.test.js, map-projection.test.js, map-zoom.test.js, prefers-color-scheme.test.js and prefers-lang.test.js; the last of them emptied the file, so it was deleted with its fixture test/fixtures/match-media.html."
       },
       "test/meta.test.js": {
-        "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/remote.txt): 4 uncovered, 5 superseded, 1 partly. Verdict: Move then delete."
+        "status": "deleted",
+        "supersededBy": "elements/map-meta/map-meta-api.test.js",
+        "notes": "Port tests batch 9: the <map-meta> element (L30, L37) moved into the new elements/map-meta/map-meta-api.test.js; a zoom <map-input>'s min/max fallback (L103) into the new elements/map-input/map-input-api.test.js; image tiles bounded by their inputs (L161) and a whole-world link across the antimeridian (L195) into layers/templatedTileLayer.test.js; the rest was superseded. Its fixture went with it. Triage 2026-12-04 (docs/triage/remote.txt): 4 uncovered, 5 superseded, 1 partly. Verdict: Move then delete."
       },
       "test/mvt.test.js": {
         "status": "deleted",
@@ -4435,8 +4497,9 @@
         "supersededBy": "layers/templatedFeaturesFilter.test.js"
       },
       "test/remote-layer.test.js": {
-        "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/remote.txt): 4 superseded, 1 partly. Verdict: Move then delete."
+        "status": "deleted",
+        "supersededBy": "elements/map-layer/layer-extent.test.js",
+        "notes": "Port tests batch 9: a remote layer's extent projection (L69) moved into elements/map-layer/layer-extent.test.js; the rest was superseded (layer-src, map-extent-api, domApi-HTMLLayerElement, api/general/domApi). Its fixtures went with it. Triage 2026-12-04 (docs/triage/remote.txt): 4 superseded, 1 partly. Verdict: Move then delete."
       },
       "test/scale.test.js": {
         "status": "deleted",
@@ -4551,8 +4614,8 @@
         "notes": "Its four drops and its dragover case are in core/dragDrop.test.js (and on web-map in core/dragDropMap.test.js), with its dropped-content checks. Fixture demo/drag-drop.html deleted with it."
       },
       "tests/extent-derivation.spec.ts": {
-        "status": "pending",
-        "notes": "Its OSMTILE port of core/axisInferring.test.js (the '<map-layer>.extent — <map-meta name=\"extent\"> CS inference + feature bbox union' describe) was removed, superseded by core/axisInferring.test.js. Its '<map-link>.zoomTo()' describe was removed, superseded by elements/map-link/map-link-api.test.js. Its '<map-link>.extent' tests 'returns null for tref-less links' (superseded by elements/map-link/map-link-api.test.js), 'cascades bounds through parent extent meta' and 'zoom fallback' (superseded by elements/map-link/map-link.test.js) were removed. The rest is still pending; its 'returns null when the link isn't inside a <map-extent>' expects null where MapML.js throws. Triage 2026-12-04 (docs/triage/remote.txt): 4 partly, 7 superseded, 1 uncovered, 2 port-only. Verdict: Split: keep L470 and L552 (port-only), move L40, L253, L412, L502 and L647, delete the rest."
+        "status": "kept",
+        "notes": "Port-only, as MapML-MapLibre's own (mapml-test docs/FINISHING.md 1d): a viewer-level <map-meta name=\"zoom\"> setting viewer.extent.zoom (L470; MapML.js reads no viewer <map-meta>) and a link outside a <map-extent> with a null extent (L552; MapML.js throws). Port tests batch 9: the extent envelope from gcrs inputs, for <map-extent> and <map-link> (L40, L647), into elements/map-extent/map-extent.test.js; a layer's two extents unioned (L253) into elements/map-layer/layer-extent.test.js; the viewer's zoom range spanning its layers' (L412) into mapml-viewer/general/mapml-viewer.js; an extent's zoomTo() ignoring a differing layer extent meta (L502) into elements/map-extent/map-extent-api.test.js; the rest was deleted, superseded. Triage 2026-12-04 (docs/triage/remote.txt): split: keep L470 and L552 (port-only), move L40, L253, L412, L502 and L647, delete the rest."
       },
       "tests/feature-index-control.spec.ts": {
         "status": "deleted",
@@ -4584,8 +4647,9 @@
         "supersededBy": "elements/map-layer/map-layer-alternate.test.js"
       },
       "tests/layer-context-menu.spec.ts": {
-        "status": "pending",
-        "notes": "Its 'layer context menu' tests (except one) and its 'layer / extent menu — arrow-key navigation' describe were deleted: superseded by core/layerContextMenu.test.js (which took over its labels, Escape, Z/L, the hidden-layer regression, the extent menu's precedence, the mouse-click Zoom To and the right-click-on-the-map checks) and core/ArrowKeyNavContextMenu.test.js; their mouse-open focus expectation is superseded by the spec's MapML.js behaviour. Left: 'extent menu Z falls back to the owning layer's <map-meta name=\"extent\">' (an extent's bounds when its inputs are unbounded; belongs with the map-extent specs). Its Shift+F10 describe was deleted too: superseded by core/layerContextMenuKeyboard.test.js. Triage 2026-12-04 (docs/triage/controls.txt): 1 partly. Verdict: Move then delete."
+        "status": "deleted",
+        "supersededBy": "elements/map-extent/map-extent-api.test.js",
+        "notes": "Its other tests had been deleted, superseded by core/layerContextMenu.test.js and core/ArrowKeyNavContextMenu.test.js. Port tests batch 9: its last, an extent with unbounded inputs taking its box from its layer's extent <map-meta> for its extent, zoomTo() and its menu's Zoom To, moved into elements/map-extent/map-extent-api.test.js. Its demo went with it. Triage 2026-12-04 (docs/triage/controls.txt): 1 partly. Verdict: Move then delete."
       },
       "tests/layer-reorder.spec.ts": {
         "status": "deleted",
@@ -4647,8 +4711,9 @@
         "notes": "Its check that cycling an extent's checkbox keeps the extents' order in the layer control moved into the spec, as did its inline layer (map-extent-checked-inline.html). Its fixture demo/layer-reorder.html stays: tests/layer-reorder.spec.ts uses it."
       },
       "tests/map-extent.spec.ts": {
-        "status": "pending",
-        "notes": "Its 'removing and re-inserting a <map-layer> via outerHTML does not throw' test was deleted: superseded by elements/map-extent/handleChange-bug.test.js (it counted MapLibre style layers; the spec checks the layer and its extent through their API). Its hidden, checked, label and remove/append tests were deleted: superseded by elements/map-extent/map-extent.test.js. Left: a <map-link rel=\"tile\"> outside a <map-extent> warns and registers nothing, for the map-link specs. Triage 2026-12-04 (docs/triage/remote.txt): 1 uncovered. Verdict: Move then delete."
+        "status": "deleted",
+        "supersededBy": "elements/map-link/map-link.test.js",
+        "notes": "Port tests batch 9: a tile link outside a <map-extent> fetching and drawing nothing moved into elements/map-link/map-link.test.js (not its console warning, which is the port's own). Its other tests had been deleted before; its demo went with it. Triage 2026-12-04 (docs/triage/remote.txt): 1 uncovered. Verdict: Move then delete."
       },
       "tests/map-feature.spec.ts": {
         "status": "kept",
@@ -4739,8 +4804,9 @@
         "notes": "Only its loop guard (L124) remains, port-only: MapML.js has no limit on alternates. Port tests batch 8: following the alternate when src is set later (L61), and a remote document's relative query and tile trefs resolving against it (L151, L224: the alternates are in folders of their own), moved into elements/map-layer/map-layer-alternate.test.js. Triage 2026-12-04 (docs/triage/projections.txt): 2 partly, 1 port-only, 1 uncovered. Verdict: Split: keep L124 (PORT-ONLY loop guard); move L61 to new elements/map-layer/map-layer-alternate.test.js, and L151 and L224 to layers/templatedFeaturesOrTilesLayer.test.js."
       },
       "tests/remote-layer.spec.ts": {
-        "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/remote.txt): 5 superseded, 3 partly, 1 uncovered. Verdict: Move then delete."
+        "status": "deleted",
+        "supersededBy": "elements/map-layer/layer-src.test.js",
+        "notes": "Port tests batch 9: a failing src (Rm.8: error with detail.target, nothing grafted, the other layers drawing on) and one src to another (Rm.9) moved into elements/map-layer/layer-src.test.js; a remote <map-head>'s license (Rm.4) into elements/map-link/map-link-security.test.js; a remote <map-head>'s extent and zoom metas (Rm.7b) into elements/map-layer/layer-extent.test.js; the rest was superseded. Its demo stays (remote-alternate.spec.ts uses it). Triage 2026-12-04 (docs/triage/remote.txt): 5 superseded, 3 partly, 1 uncovered. Verdict: Move then delete."
       },
       "tests/scale.spec.ts": {
         "status": "deleted",

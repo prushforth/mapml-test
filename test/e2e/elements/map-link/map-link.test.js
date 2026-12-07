@@ -29,6 +29,11 @@
 // counterpart, map-linkCBMTILE.html and its remote documents (D3).
 import { test, expect } from '@playwright/test';
 import { requires } from '../../../helpers/capabilities.js';
+import {
+  countDifferingPixels,
+  settledMapPixels,
+  trackRequests
+} from '../../../helpers/render.js';
 
 const PROJECTIONS = {
   OSMTILE: {
@@ -162,6 +167,29 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
           })
           .toBe(true);
       };
+
+      // From MapML-MapLibre tests/map-extent.spec.ts (port tests, batch 9):
+      // a tile link outside any <map-extent> has no inputs to fill; as in
+      // MapML.js (map-link._createTemplatedLink), it fetches and draws
+      // nothing.
+      test('A tile link outside a map-extent fetches and draws nothing', async ({
+        page
+      }) => {
+        const requests = trackRequests(page, /\/no-extent\//);
+        const before = await settledMapPixels(page, undefined, 200);
+        await viewer.evaluate(async (v, projection) => {
+          const l = document.createElement('map-layer');
+          l.setAttribute('checked', '');
+          l.innerHTML = `<map-meta name="projection" content="${projection}"></map-meta>
+            <map-link rel="tile" tref="no-extent/{z}/{x}/{y}.png"></map-link>`;
+          v.appendChild(l);
+          await l.whenReady();
+        }, projection);
+        await page.waitForTimeout(500);
+        const after = await settledMapPixels(page, undefined, 200);
+        expect(await countDifferingPixels(page, before, after, 2)).toBe(0);
+        expect(requests.urls).toEqual([]);
+      });
 
       for (const inlineOrRemote of ['inline', 'remote']) {
         test(`${inlineOrRemote} map-link extent bounds set by associated map-inputs min/max`, async ({

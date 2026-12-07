@@ -38,6 +38,7 @@ const MOUNTS = [
   ['/', 'elements/map'],
   ['/', 'elements/map-feature'],
   ['/', 'elements/map-a'],
+  ['/', 'elements/map-meta'],
   ['/', 'elements/map-input'],
   ['/', 'elements/map-link'],
   ['/', 'elements/map-style'],

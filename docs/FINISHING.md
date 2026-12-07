@@ -175,13 +175,35 @@ best after open issue 2 (section 3) is decided.
       `projection-alternate`, `projection-sibling-extent` deleted; MapLibre
       `remote-alternate` kept for its loop guard (port-only). Recorded in
       CONTRACT.md "Projection change". All three conformed.
-- [ ] **9. Extents, metadata, remote layers.** Into
-      elements/map-layer/layer-extent, elements/map-extent/\*,
-      elements/map-layer/layer-src, elements/map-link/map-link, a new
-      `<map-meta>` element spec and a `loadedmetadata` event spec. OL
-      `remote-layer`, `meta`, `layer-loadedmetadata`; MapLibre
-      `remote-layer`, `extent-derivation`, `map-extent`,
-      `layer-context-menu`.
+- [x] **9. Extents, metadata, remote layers.** Into
+      elements/map-layer/layer-extent (a remote layer's extent projection,
+      a remote `<map-head>`'s extent and zoom metas, two extents unioned),
+      elements/map-layer/layer-src (a failing `src`: `error`, nothing
+      grafted, the other layers drawing on; one `src` to another),
+      elements/map-extent/map-extent (an extent and its link from gcrs
+      inputs: corners in every coordinate system at every zoom),
+      elements/map-extent/map-extent-api (`zoomTo()` ignoring a differing
+      layer extent meta; unbounded inputs taking it, for `extent`,
+      `zoomTo()` and the menu's Zoom To), elements/map-link/map-link (a
+      tile link outside a `<map-extent>` fetches nothing),
+      map-link-security (a remote `<map-head>`'s license),
+      api/domApi-HTMLLayerElement (`loadedmetadata`),
+      layers/templatedTileLayer (image tiles bounded by their inputs; a
+      whole-world link across the antimeridian) and the viewer's general
+      suite (its extent's zoom range spans its layers'); new
+      elements/map-meta/map-meta-api and elements/map-input/map-input-api.
+      OL `remote-layer`, `meta`, `layer-loadedmetadata` and MapLibre
+      `remote-layer`, `map-extent`, `layer-context-menu` deleted; MapLibre
+      `extent-derivation` kept, trimmed to its port-only L470 and L552
+      (1d). Recorded in CONTRACT.md: "Meta elements: `<map-meta>`"
+      (MapML.js's `map-meta.js` registered and fixed, as `<map-a>` was), a
+      zoom `<map-input>`'s `min`/`max` ("Input elements"), `loadedmetadata`
+      and `error` ("Public API"). Fixed: MapML.js and MapML-OpenLayers (a
+      layer with two extents and no zoom meta reported zoom 0 to the
+      projection's maximum, and reading it changed its first extent's
+      zoom), MapML-OpenLayers (no `error` event), MapML-MapLibre (no
+      `loadedmetadata`, no `detail.target` on `error`, no `<map-input>`
+      `min`/`max`, `<map-meta>` setters).
 - [ ] **10. Viewer element, attribution, view attributes.** Into
       api/general/domApi.js, mapml-viewer/general/mapml-viewer.js,
       mapml-viewer/general/heightAndWidth.js, core/projectionChange,

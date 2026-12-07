@@ -978,6 +978,20 @@ elements").
 | MapML-OpenLayers | yes                                                                                                                                                                                                                                        |
 | MapML-MapLibre   | yes                                                                                                                                                                                                                                        |
 
+## Meta elements: `<map-meta>`
+
+As in MapML.js (`map-meta.js`), `<map-meta>` is a defined element whose
+`name` and `content` properties return those attributes (`null` when
+absent). Setting `name` sets the attribute only to `projection`, `extent`,
+`cs` or `zoom`, and setting `content` on a `cs` meta only to `tcrs`,
+`tilematrix`, `pcrs`, `gcrs`, `map` or `tile`; any other value is ignored.
+
+| Implementation   | Conforms?                                                                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| MapML.js         | yes, since its `cross-port: port tests — batch 9` commit (`map-meta.js` was never registered, and its `define()` named an undefined class) |
+| MapML-OpenLayers | yes                                                                                                                                        |
+| MapML-MapLibre   | yes, since its `cross-port: port tests — batch 9` commit (`name` returned `null` for any other name, and the setters took any value)       |
+
 ## Layer extents: `<map-layer>.extent`, `<map-extent>.extent`
 
 As for `<map-feature>`, `extent` is MapML.js's object, and its `zoom` is
@@ -1008,8 +1022,8 @@ connected (MapML.js `map-tile.js`).
 
 | Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| MapML.js         | yes (the reference)                                                                                                                                                                                                                                                                                                                                                                                                |
-| MapML-OpenLayers | yes                                                                                                                                                                                                                                                                                                                                                                                                                |
+| MapML.js         | yes (the reference), since its `cross-port: port tests — batch 9` commit (a layer with two `<map-extent>`s and no zoom `<map-meta>` reported zoom 0 to the projection's maximum, and reading it changed its first extent's `extent.zoom`)                                                                                                                                                                          |
+| MapML-OpenLayers | yes, since its `cross-port: port tests — batch 9` commit (likewise for two `<map-extent>`s)                                                                                                                                                                                                                                                                                                                        |
 | MapML-MapLibre   | yes, since its `cross-port: core/missingMetaParameters` commit (no native zooms; a layer's zoom ignored its features; a templated layer's bounds grew with each response's features; a `<map-tile>` without `zoom` was put at zoom 0, so it wasn't drawn) and its `cross-port: elements/map-extent/map-extent` commit (an extent's own `<map-meta name="extent">` was ignored when its location inputs gave a box) |
 
 ## Layer media: `<map-layer media>`
@@ -1103,12 +1117,16 @@ As in MapML.js (`map-input.js`), for an inline `<map-input>` and for one in a
 - `getMapEl()` returns its viewer (`<mapml-viewer>` or `<map is="web-map">`),
   and `getLayerEl()` its `<map-layer>`, also when the viewer is itself in
   another element's shadow root.
+- A `type="zoom"` input's `min` and `max` return its `min` and `max`
+  attributes, else those of the first `<map-meta name="zoom">` inside its
+  `<map-extent>`, else its layer's `extent.zoom` `minZoom` and `maxZoom`, as
+  strings.
 
-| Implementation   | Conforms?           |
-| ---------------- | ------------------- |
-| MapML.js         | yes (the reference) |
-| MapML-OpenLayers | yes                 |
-| MapML-MapLibre   | yes                 |
+| Implementation   | Conforms?                                                                     |
+| ---------------- | ----------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference)                                                           |
+| MapML-OpenLayers | yes                                                                           |
+| MapML-MapLibre   | yes, since its `cross-port: port tests — batch 9` commit (no `min` and `max`) |
 
 ## Select elements: `<map-select>`
 
@@ -1723,7 +1741,16 @@ The elements' documented API: attributes and properties (`lat`, `lon`,
 and events (`map-moveend`, `zoomend`, `map-change`, `loadedmetadata`, ...).
 `zoomend` is dispatched on the viewer after the map's zoom has changed, with
 `zoom` (and so `matchMedia('(map-zoom: …)')`) already reflecting the new
-zoom.
+zoom. `loadedmetadata` is dispatched on a `<map-layer>` at the end of its
+initialisation, when it is ready (a `<map-layer src>` once its document is
+in its shadow root), with `detail.target` the layer (MapML.js `layer.js`;
+MapML-MapLibre since its `cross-port: port tests — batch 9` commit, which
+didn't dispatch it). `error` is dispatched on a `<map-layer src>` whose
+response isn't OK or isn't a MapML document, with `detail.target` the
+layer; nothing is put in its shadow root, its `whenReady()` rejects, and the
+other layers draw on (MapML.js `layer.js`; MapML-OpenLayers since its
+`cross-port: port tests — batch 9` commit, which didn't dispatch it, and
+MapML-MapLibre since the same commit, whose `detail` had no `target`).
 
 As in MapML.js, a `<map-layer src>`'s content (from its `<map-head>` and
 `<map-body>`) is in the layer's open shadow root once it has loaded, and the

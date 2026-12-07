@@ -8,8 +8,17 @@
 //
 // Upstream's second test built on the inline layer the first one left behind;
 // here each test loads its own page and sets up what it needs (D4).
+//
+// Added with the port tests, batch 9, from MapML-MapLibre
+// tests/remote-layer.spec.ts: a src that fails dispatches `error` and grafts
+// nothing, the other layers drawing on; and a new src replaces the content
+// and the label.
 import { test, expect } from '@playwright/test';
 import { requires } from '../../../helpers/capabilities.js';
+import {
+  countDifferingPixels,
+  settledMapPixels
+} from '../../../helpers/render.js';
 
 const REMOTE_TITLE = 'Canada Base Map - Transportation (CBMT)';
 
@@ -127,6 +136,56 @@ test.describe(
             lon: expect.closeTo(-89.78, 2)
           })
         );
+    });
+
+    test('A src that fails dispatches error, grafts nothing, and the other layers draw on', async ({
+      page
+    }) => {
+      const before = await settledMapPixels(page, undefined, 200);
+      const result = await page.evaluate(async () => {
+        const layer = document.createElement('map-layer');
+        layer.setAttribute('data-testid', 'broken');
+        layer.setAttribute('checked', '');
+        layer.setAttribute('src', 'does-not-exist.mapml');
+        const error = new Promise((resolve) =>
+          layer.addEventListener('error', (e) =>
+            resolve(e.detail?.target === layer)
+          )
+        );
+        document.querySelector('mapml-viewer').appendChild(layer);
+        const targeted = await error;
+        const ready = await layer.whenReady().then(
+          () => 'resolved',
+          () => 'rejected'
+        );
+        return {
+          targeted,
+          ready,
+          grafted: layer.shadowRoot?.childElementCount ?? 0
+        };
+      });
+      expect(result).toEqual({ targeted: true, ready: 'rejected', grafted: 0 });
+      const after = await settledMapPixels(page, undefined, 200);
+      expect(await countDifferingPixels(page, before, after, 2)).toBe(0);
+    });
+
+    test('A new src replaces the content and the label', async ({ page }) => {
+      const layer = page.getByTestId('test-layer');
+      expect(await layer.evaluate((l) => l.label)).toEqual(REMOTE_TITLE);
+      await layer.evaluate((l) => (l.src = 'remote-meta-layer-extent.mapml'));
+      await expect
+        .poll(() => layer.evaluate((l) => l.label))
+        .toEqual('Remote content with extent and zoom metas');
+      await layer.evaluate((l) => l.whenReady());
+      // Only the new document's <map-extent> (its zoom input's min is 3).
+      expect(
+        await layer.evaluate((l) =>
+          [...l.shadowRoot.querySelectorAll('map-extent')].map(
+            (e) => e.querySelector('map-input[type=zoom]').getAttribute('min')
+          )
+        )
+      ).toEqual(['3']);
+      expect(await layer.evaluate((l) => l.querySelector('*'))).toBeNull();
     });
   }
 );

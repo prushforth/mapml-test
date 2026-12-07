@@ -281,6 +281,30 @@ export default function mapmlViewer(viewerKind, PROJECTIONS) {
           await expectExtent(page, projection, p.start);
         });
 
+        // From MapML-MapLibre tests/extent-derivation.spec.ts (port tests,
+        // batch 9): the viewer's extent's zoom range is its layers'.
+        test("The map's extent's zoom range spans its layers'", async ({
+          page
+        }) => {
+          await viewer(page).evaluate(async (v, projection) => {
+            for (const l of [...v.layers]) l.remove();
+            for (const [min, max] of [
+              [2, 5],
+              [4, 9]
+            ]) {
+              const l = document.createElement('map-layer');
+              l.setAttribute('checked', '');
+              l.innerHTML = `<map-meta name="projection" content="${projection}"></map-meta>
+                <map-meta name="zoom" content="min=${min},max=${max}"></map-meta>`;
+              v.appendChild(l);
+              await l.whenReady();
+            }
+          }, projection);
+          await expect
+            .poll(() => viewer(page).evaluate((v) => v.extent.zoom))
+            .toEqual(expect.objectContaining({ minZoom: 2, maxZoom: 9 }));
+        });
+
         test("Panned and zoomed initial map's extent", async ({ page }) => {
           await moved(
             page,

@@ -127,6 +127,148 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
           expectView(await mapView(viewer), config.after, config.pixel);
         });
 
+        // From MapML-MapLibre tests/extent-derivation.spec.ts (port tests,
+        // batch 9): ext1's inputs give it a box, so its layer's extent
+        // <map-meta> doesn't move it.
+        test("map-extent.zoomTo() goes to its own box, not its layer's extent map-meta", async ({
+          page
+        }) => {
+          const ext1 = page.getByTestId('ext1');
+          const before = await ext1.evaluate((me) => me.extent);
+          await page
+            .getByTestId('cbmt1')
+            .evaluate((l) =>
+              l.insertAdjacentHTML(
+                'afterbegin',
+                '<map-meta name="extent" content="top-left-longitude=-20,top-left-latitude=70,bottom-right-longitude=-10,bottom-right-latitude=60"></map-meta>'
+              )
+            );
+          expect(await ext1.evaluate((me) => me.extent)).toEqual(before);
+          await ext1.evaluate((me) => me.zoomTo());
+          await expect
+            .poll(() => viewer.evaluate((map) => +map.zoom))
+            .toBe(config.after.zoom);
+          expectView(await mapView(viewer), config.after, config.pixel);
+        });
+
+        // From MapML-MapLibre tests/layer-context-menu.spec.ts (port tests,
+        // batch 9): an extent whose location inputs have no min and max
+        // takes its box from its layer's extent <map-meta> (MapML.js
+        // map-link.getFallbackBounds), and its zoomTo() and its menu's Zoom
+        // To go there.
+        test("an extent whose inputs have no bounds takes its layer's extent map-meta", async ({
+          page
+        }) => {
+          const META =
+            '<map-meta name="extent" content="top-left-longitude=-80,top-left-latitude=50,bottom-right-longitude=-70,bottom-right-latitude=40"></map-meta>';
+          await viewer.evaluate(
+            async (v, { projection, META }) => {
+              const add = async (testid, html) => {
+                const l = document.createElement('map-layer');
+                l.setAttribute('data-testid', testid);
+                l.setAttribute('label', testid);
+                l.setAttribute('checked', '');
+                l.innerHTML = `<map-meta name="projection" content="${projection}"></map-meta>${META}${html}`;
+                v.appendChild(l);
+                await l.whenReady();
+              };
+              // the box the meta alone gives a layer
+              await add('meta-only', '');
+              await add(
+                'meta-box',
+                `<map-extent data-testid="unbounded" label="Unbounded" units="${projection}" checked>
+                  <map-input name="z" type="zoom" min="0" max="10" value="10"></map-input>
+                  <map-input name="x" type="location" axis="column" units="tilematrix"></map-input>
+                  <map-input name="y" type="location" axis="row" units="tilematrix"></map-input>
+                  <map-link rel="query" tref="query?z={z}&amp;x={x}&amp;y={y}"></map-link>
+                </map-extent>`
+              );
+            },
+            { projection, META }
+          );
+          const box = (el) =>
+            el.evaluate(({ extent: e }) => [
+              e.topLeft.pcrs.horizontal,
+              e.bottomRight.pcrs.vertical,
+              e.bottomRight.pcrs.horizontal,
+              e.topLeft.pcrs.vertical
+            ]);
+          const expected = await box(page.getByTestId('meta-only'));
+          let actual;
+          await expect
+            .poll(async () => {
+              try {
+                actual = await box(page.getByTestId('unbounded'));
+                return true;
+              } catch {
+                return false;
+              }
+            })
+            .toBe(true);
+          for (const [i, value] of expected.entries()) {
+            expect(actual[i]).toBeCloseTo(value, 0);
+          }
+
+          // zoomTo() shows the box, centred
+          const start = await viewer.evaluate((v) => [+v.lat, +v.lon, +v.zoom]);
+          const view = () =>
+            viewer.evaluate((v) => ({
+              lat: +v.lat,
+              lon: +v.lon,
+              zoom: +v.zoom
+            }));
+          await page.getByTestId('unbounded').evaluate((me) => me.zoomTo());
+          await expect.poll(async () => (await view()).zoom).not.toBe(start[2]);
+          const zoomed = await view();
+          const { center, contains } = await viewer.evaluate((v, [x0, y0, x1, y1]) => {
+            const { topLeft: tl, bottomRight: br } = v.extent;
+            const res =
+              (br.pcrs.horizontal - tl.pcrs.horizontal) /
+              (br.tcrs[+v.zoom].horizontal - tl.tcrs[+v.zoom].horizontal);
+            return {
+              center: Math.max(
+                Math.abs((tl.pcrs.horizontal + br.pcrs.horizontal) / 2 - (x0 + x1) / 2),
+                Math.abs((tl.pcrs.vertical + br.pcrs.vertical) / 2 - (y0 + y1) / 2)
+              ) / res,
+              contains:
+                tl.pcrs.horizontal <= x0 + res &&
+                br.pcrs.vertical <= y0 + res &&
+                br.pcrs.horizontal >= x1 - res &&
+                tl.pcrs.vertical >= y1 - res
+            };
+          }, expected);
+          // within a pixel or two of the box's centre
+          expect(center).toBeLessThan(2);
+          expect(contains).toBe(true);
+
+          // the extent menu's Zoom To goes to the same view; back to the
+          // start first, waiting for the move to end (MapML.js sets lat,
+          // lon and zoom at once, and animates)
+          await viewer.evaluate(
+            (v, [lat, lon, zoom]) =>
+              new Promise((resolve) => {
+                v.addEventListener('map-moveend', resolve, { once: true });
+                v.zoomTo(lat, lon, zoom);
+              }),
+            start
+          );
+          const layerControl = viewer.getByTestId('layer-control');
+          await layerControl.hover();
+          const group = layerControl.getByRole('group', {
+            name: 'meta-box',
+            exact: true
+          });
+          await group.getByRole('button', { expanded: false }).click();
+          await group
+            .getByRole('group', { name: 'Unbounded' })
+            .getByRole('checkbox')
+            .click({ button: 'right' });
+          await page
+            .locator('.mapml-extent-menu [data-id="zoom-to-extent"]')
+            .click();
+          await expect.poll(view).toEqual(zoomed);
+        });
+
         test('map-extent.getMapEl() works', async ({ page }) => {
           expect(
             await viewer.evaluate(

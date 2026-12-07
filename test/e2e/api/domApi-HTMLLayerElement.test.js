@@ -5,7 +5,16 @@
 // is named by the layer's name (aria-labelledby, as in MapML.js). The fixture
 // sets the labels once the layers are ready, so the checks wait for them
 // instead of sleeping.
+//
+// Added with the port tests, batch 9, from MapML-OpenLayers
+// test/layer-loadedmetadata.test.js: a layer fires `loadedmetadata` once
+// it is ready (web-map-doc layer-api "Events"), and a <map-feature> added
+// then is drawn, judged by pixels.
 import { test, expect } from '@playwright/test';
+import {
+  countDifferingPixels,
+  settledMapPixels
+} from '../../helpers/render.js';
 
 test.describe('HTMLLayerElement DOM API Tests', () => {
   test.beforeEach(async ({ page }) => {
@@ -64,5 +73,61 @@ test.describe('HTMLLayerElement DOM API Tests', () => {
       ).toHaveCount(0);
     }
   });
-  // add other tests here for HTMLLayerElement
+
+  for (const src of [null, 'no-title.mapml']) {
+    test(`a ${src ? 'remote' : 'inline'} layer fires loadedmetadata once, when it is ready`, async ({
+      page
+    }) => {
+      const fired = await page.evaluate(async (src) => {
+        const layer = document.createElement('map-layer');
+        layer.setAttribute('label', 'Added');
+        layer.setAttribute('checked', '');
+        if (src) layer.setAttribute('src', src);
+        const events = [];
+        layer.addEventListener('loadedmetadata', (e) =>
+          events.push({
+            target: e.detail.target === layer,
+            // the layer is ready: it has an extent
+            extent: layer.extent !== null
+          })
+        );
+        document.querySelector('mapml-viewer').appendChild(layer);
+        await layer.whenReady();
+        // anything still to come
+        await new Promise((r) => setTimeout(r, 500));
+        return events;
+      }, src);
+      expect(fired).toEqual([{ target: true, extent: true }]);
+    });
+  }
+
+  test('a map-feature added on loadedmetadata is drawn', async ({ page }) => {
+    const before = await settledMapPixels(page, undefined, 200);
+    await page.evaluate(() => {
+      const layer = document.createElement('map-layer');
+      layer.setAttribute('label', 'Added');
+      layer.setAttribute('checked', '');
+      layer.addEventListener('loadedmetadata', () =>
+        layer.insertAdjacentHTML(
+          'beforeend',
+          `<map-feature data-testid="added">
+            <map-geometry cs="gcrs"><map-polygon><map-coordinates>
+              -75.7063 45.3968 -75.7043 45.3968 -75.7043 45.3988 -75.7063 45.3988 -75.7063 45.3968
+            </map-coordinates></map-polygon></map-geometry>
+          </map-feature>`
+        )
+      );
+      document.querySelector('mapml-viewer').appendChild(layer);
+    });
+    await expect(page.getByTestId('added')).toHaveCount(1);
+    await expect
+      .poll(async () =>
+        countDifferingPixels(
+          page,
+          before,
+          await settledMapPixels(page, undefined, 200)
+        )
+      )
+      .toBeGreaterThan(1000);
+  });
 });
