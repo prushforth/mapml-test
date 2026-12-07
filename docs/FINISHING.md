@@ -223,21 +223,45 @@ best after open issue 2 (section 3) is decided.
       (a fractional zoom) kept. APSTILE stays out of the domApi scenarios:
       the only APSTILE tiles at hand are Esri's, which may not be committed
       (D8), and layers/templatedLayerProjections draws APSTILE.
-      `web-map.areas` waits for batch 11's map-area spec. Recorded in
+      `web-map.areas` went into batch 11's map-area spec. Recorded in
       CONTRACT.md: "Attribution", the location marker in "Tab order", the
       remove button ("Layer control"), the viewer's `lat`/`lon`/`zoom`
       ("Public API"), and that a layer nothing gives native zooms has none
       ("Layer extents"). All three conformed; nothing was fixed.
-- [ ] **11. Styles and image maps (new specs, contract first).** New
-      elements/map-link/map-link-style (alternate styles),
-      elements/map-link/map-link-stylesheet (added, removed and failing
-      stylesheets), elements/map-area/map-area; sibling tile links' drawing
-      order into layers/mixedLayer-zindex-rendering. CONTRACT.md gains
-      sections for style choices and `<area>`. OL `map-link-style`,
-      `map-area`; MapLibre `map-link-style`, `map-link-stylesheet`,
-      `map-link-ordering`, `map-area`.
-- [ ] **12. GeoJSON.** Into geojson/mapml2geojson (pcrs input, round trip,
-      both entry points compared). MapLibre `mapml2geojson`.
+- [x] **11. Styles and image maps (new specs, contract first).** New
+      elements/map-link/map-link-style (two style links offer a Style
+      choice, named with their titles, the self style checked; choosing
+      another loads its document; one style link offers none),
+      elements/map-link/map-link-stylesheet (a stylesheet added to a drawn
+      layer styles it; removed, the earlier of two applies again; one that
+      fails styles nothing) and elements/map-area/map-area (shapes over
+      the layers on the pixels their `coords` name, styled by CSS, a click
+      opening the `href`, a no-href area inert, removal, the poster hidden,
+      `web-map.areas`), each in OSMTILE and CBMTILE; an extent's tile links'
+      drawing order into layers/mixedLayer-zindex-rendering. OL
+      `map-link-style`, `map-area` and MapLibre `map-link-style`,
+      `map-link-ordering` deleted; MapLibre `map-link-stylesheet` kept,
+      trimmed to its dev-server fetch, and `map-area` to its keyboard
+      access (1d). Recorded in CONTRACT.md: style choices ("Layer
+      control"), styles added, removed and failing ("Feature styles: the
+      cascade"), "Area elements", and an extent's links in "Drawing order".
+      Fixed: MapML.js (in CBMTILE, a `rect` or default area was its corners'
+      lat/lng box, skewed off its pixels, and a `circle` a metric circle a
+      few pixels small: every shape is now a polygon of container points),
+      MapML-OpenLayers (after a style was chosen with the mouse, the layer
+      control stayed open over the map: the rebuilt list removed the radio
+      under the pointer, so no `mouseleave` came), MapML-MapLibre (`shape`
+      was `''` without the attribute; the default area was skewed in
+      CBMTILE). Found, not fixed: in all three, a link moved, or added
+      before its extent's other links, draws over them (MapML.js places a
+      link when it connects and doesn't place the others again; CONTRACT.md
+      leaves it to the implementation).
+- [x] **12. GeoJSON.** Into geojson/mapml2geojson: both entry points
+      (`layer.mapml2geojson()`, `M.mapml2geojson`) give the expected
+      GeoJSON; a pcrs layer comes out in longitude and latitude
+      (`test.fixme` on MapML.js and MapML-OpenLayers, the `cs` bug in
+      section 2); a FeatureCollection made MapML and back is the same.
+      MapLibre `mapml2geojson` deleted.
 
 ### 1c. Records
 
@@ -300,8 +324,10 @@ own.
 Each is either fixed (and the fixme removed) or recorded with a linked issue.
 
 - [ ] MapML.js and MapML-OpenLayers: `mapml2geojson()` reads every coordinate
-      as pcrs, whatever the feature's `cs`
-      ([core/mapFeature.test.js](../test/e2e/core/mapFeature.test.js)). File
+      as pcrs, whatever the feature's `cs`, and on an OSMTILE map transforms
+      nothing
+      ([core/mapFeature.test.js](../test/e2e/core/mapFeature.test.js),
+      [geojson/mapml2geojson.test.js](../test/e2e/geojson/mapml2geojson.test.js)). File
       the MapML.js issue and replace the `TODO(cross-port)` with its link.
 - [ ] MapML.js closes a feature's popup when a `rel=features` link re-fetches
       ([core/popupTabNavigation.test.js](../test/e2e/core/popupTabNavigation.test.js)).

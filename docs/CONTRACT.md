@@ -217,12 +217,24 @@ As in MapML.js (`LayerControl.js`, `createLayerControlForLayer.js`):
   `changeOpacity`). The property ignores values outside 0 to 1. The layer
   is drawn blended at that opacity over what is under it, as CSS `opacity`
   blends.
+- A layer whose content (its document's, for a `<map-layer src>`) has more
+  than one `<map-link rel="style">`, `"self style"` or `"style self"` offers
+  them in its settings, in a `<details>` whose summary is the locale's
+  `lmStyle` ("Style"): one radio per link, in DOM order, named with the
+  link's `title`, the `self style` one checked (MapML.js `layer.js`
+  `getAlternateStyles`, `map-link.js` `_createSelfOrStyleLink`). A layer
+  with one such link has no such choice. Choosing another sets the layer's
+  `src` to that link's `href` (resolved against the document it is in), so
+  the layer loads and draws that document, and its settings then offer that
+  document's styles. The radios' `name`s are the implementation's (MapML.js
+  gives each its own). An open control the pointer has left closes, also
+  when choosing a style rebuilt it under the pointer.
 
-| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                             |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference)                                                                                                                                                                                                                                                                                                                   |
-| MapML-OpenLayers | yes, since its `cross-port: layers/layerLabel` commit (an unnamed layer's `label` was `''`, and the layer control showed no name) and its `cross-port: layers/multipleExtents` commit (hovering the control moved focus to the first layer's checkbox)                                                                                |
-| MapML-MapLibre   | yes, since its `cross-port: layers/layerOpacityAttribute` commit (setting `opacity` rebuilt the layer control to update the slider, which closed the layer's settings, and the slider with them, under the user) and its `cross-port: layers/multipleExtents` commit (hovering the control moved focus to the first layer's checkbox) |
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| MapML.js         | yes (the reference)                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| MapML-OpenLayers | yes, since its `cross-port: layers/layerLabel` commit (an unnamed layer's `label` was `''`, and the layer control showed no name) and its `cross-port: layers/multipleExtents` commit (hovering the control moved focus to the first layer's checkbox) and its `cross-port: port tests — batch 11` commit (after a style was chosen with the mouse, the control stayed open over the map until the map moved: the rebuilt list had removed the radio under the pointer, so no `mouseleave` came) |
+| MapML-MapLibre   | yes, since its `cross-port: layers/layerOpacityAttribute` commit (setting `opacity` rebuilt the layer control to update the slider, which closed the layer's settings, and the slider with them, under the user) and its `cross-port: layers/multipleExtents` commit (hovering the control moved focus to the first layer's checkbox)                                                                                                                                                            |
 
 ### Locate control
 
@@ -947,7 +959,7 @@ maxZoom, minNativeZoom, maxNativeZoom}`: the feature's `min` and `max`
 
 | Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference), except that `mapml2geojson()` unprojects every coordinate from the map's CRS as if it were `pcrs`, whatever the `cs` (`Util.mapml2geojson`; `test.fixme` in core/mapFeature); it pairs `<map-coordinates>` that wrap across lines as written since its `cross-port: geojson/mapml2geojson` commit (it dropped the number before each line break)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| MapML.js         | yes (the reference), except that `mapml2geojson()` unprojects every coordinate from the map's CRS as if it were `pcrs`, whatever the `cs`, and on an OSMTILE or WGS84 map transforms nothing (`Util.mapml2geojson`; `test.fixme` in core/mapFeature and geojson/mapml2geojson); it pairs `<map-coordinates>` that wrap across lines as written since its `cross-port: geojson/mapml2geojson` commit (it dropped the number before each line break)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | MapML-OpenLayers | yes, since its `cross-port: core/mapFeature` commit (no `focus`/`blur` events, `stopPropagation()` on `originalEvent` was ignored, `focus()` did nothing out of view, an edited feature kept its old extent, and `zoomTo()` fitted the raw geometry) and its `cross-port: layers/templatedFeatures` commit (a fetched feature's native zoom ignored its response's `<map-meta name="zoom">`, so its `extent` and `zoomTo()` used the map's zoom), except `mapml2geojson()`'s `cs`, as MapML.js; it pairs `<map-coordinates>` that wrap across lines as written since its `cross-port: geojson/mapml2geojson` commit (likewise); it lets the pointer through a feature without `<map-properties>` or a link since its `cross-port: layers/featureLayer` commit (such a feature took it: its caption showed as a tooltip, it got the `click`, and a feature beneath it opened no popup); it projects an OSMTILE longitude past ±180 unwrapped since its `cross-port: contract — Zoom to here` commit (proj4 wrapped it, so Alaska's extent reached past +170 and `zoomTo()` went 180° off) |
 | MapML-MapLibre   | yes, since its `cross-port: core/mapFeature` commit (no `focus()`, `blur()` or `click()` beyond the native ones, no `focus`/`blur` events, no `click` on a pointer click, `zoomTo()` ignored `zoom`, `extent.zoom` lacked the native zooms, and `mapml2geojson()` ignored `cs` and wrapped collections); it lets the pointer through a feature without `<map-properties>` or a link since its `cross-port: layers/featureLayer` commit (such a feature got the `click`); it shows the hover tooltip as MapML.js does since its `cross-port: port tests — batch 1` commit (an uncaptioned feature showed none, a captioned one without `<map-properties>` or a link did, and it hid while a popup the pointer opened was open)                                                                                                                                                                                                                                                                                                                                                            |
 
@@ -1018,6 +1030,35 @@ absent). Setting `name` sets the attribute only to `projection`, `extent`,
 | MapML.js         | yes, since its `cross-port: port tests — batch 9` commit (`map-meta.js` was never registered, and its `define()` named an undefined class) |
 | MapML-OpenLayers | yes                                                                                                                                        |
 | MapML-MapLibre   | yes, since its `cross-port: port tests — batch 9` commit (`name` returned `null` for any other name, and the setters took any value)       |
+
+## Area elements: `<area is="map-area">`
+
+As in MapML.js (`map-area.js`, `web-map.js`), a client-side image map can
+be made a web map: a `<map is="web-map" name>` whose `<area is="map-area">`
+children are drawn on it.
+
+- An area is an `HTMLAreaElement`. Its `shape`, `coords` and `alt` return
+  its attributes; `shape` is `default` without one.
+- Each area is drawn over the map's layers, covering the pixels its
+  `coords` name at the map's initial view: a `rect` its two corners' box, a
+  `circle` the circle of that radius in pixels, a `poly` its points, and a
+  `default` (no `shape`) the whole map. It stays on that place on the earth
+  as the map moves. Where the `<img usemap="#name">` poster's size differs
+  from the map's, the coords are shifted by half the difference on each
+  axis, as MapML.js does.
+- It is filled and stroked as its computed CSS says (`fill`,
+  `fill-opacity`, `stroke`, `stroke-width`, ...), read when it is drawn.
+- Clicking an area with an `href` opens it in a new browsing context (as
+  MapML.js's `window.open`); an area without one is inert.
+- Removing an area erases its shape, and leaves the others drawn.
+- The web map's `areas` lists its `<area>` children; its poster is hidden
+  once the map is up.
+
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                       |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference), since its `cross-port: port tests — batch 11` commit (in a projection like CBMTILE, a `rect` or `default` area was its corners' latitude and longitude box, skewed off the pixels its `coords` name, and a `circle` a circle of that radius in metres on the ground, a few pixels smaller) |
+| MapML-OpenLayers | yes                                                                                                                                                                                                                                                                                                             |
+| MapML-MapLibre   | yes, since its `cross-port: port tests — batch 11` commit (`shape` was `''` without the attribute; a `default` area was the map's latitude and longitude box, skewed in a projection like CBMTILE)                                                                                                              |
 
 ## Layer extents: `<map-layer>.extent`, `<map-extent>.extent`
 
@@ -1408,6 +1449,11 @@ rel="features">` fetched, which is in that link's shadow root. A
 own `class`), and its own `style` attribute wins over every rule, as
 MapML.js copies the span's attributes onto the run's path.
 
+A `<map-style>` or `<map-link rel="stylesheet">` added after the layer has
+drawn restyles its features, in its place in that order; removed, its rules
+stop applying, and those it had won over apply again. A stylesheet whose
+`href` fails to load styles nothing, and the features draw as they did.
+
 | Implementation   | Conforms?                                                                                                                                                                                                                      |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | MapML.js         | yes (the reference)                                                                                                                                                                                                            |
@@ -1452,6 +1498,11 @@ its DOM order, later on top, inline or in a `<map-layer src>`'s shadow root:
   its kind joins their run.
 - `<map-layer>`s draw in their DOM order, also one added or moved after
   the others have drawn.
+- A `<map-extent>`'s `tile`, `image` and `features` links draw in their
+  DOM order, later on top, and a link added after them draws over them
+  (MapML.js `map-link.js`: a link's place is its index among them when it
+  connects). Where a link moved, or added before others, draws is the
+  implementation's: MapML.js doesn't place the others again.
 - A `<map-link rel="features">` response draws in its DOM order too, in
   the link's place: each run of adjacent `<map-tile>`s, and each run of
   adjacent `<map-feature>`s, later on top (MapML.js

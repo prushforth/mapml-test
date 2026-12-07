@@ -25,7 +25,8 @@
 // "reordering the <map-extent> elements in the DOM re-renders in order", and
 // MapML-MapLibre tests/layer-reorder.spec.ts "async-loaded layer respects DOM
 // z-order" (a <map-extent> and a <map-layer> added under what is already
-// drawn).
+// drawn), and tests/map-link-ordering.spec.ts (an extent's tile links draw in
+// their DOM order).
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
 import {
@@ -186,6 +187,45 @@ for (const [projection, file] of Object.entries(PROJECTIONS)) {
           blue.before(red);
         });
         await expectFill(page, 'red');
+      });
+
+      test("an extent's tile links draw in their DOM order", async ({
+        page
+      }) => {
+        await expectFill(page, 'red');
+        // The red extent replaced by a copy holding a green tile link, then
+        // the red one: the later is on top.
+        const replaceRedExtent = (order) =>
+          layer(page).evaluate((l, order) => {
+            const extent = l.querySelector('map-extent');
+            const copy = extent.cloneNode(true);
+            for (const link of copy.querySelectorAll('map-link[rel=tile]')) {
+              if (!link.getAttribute('tref').includes('red')) link.remove();
+            }
+            const red = copy.querySelector('map-link[rel=tile]');
+            const green = red.cloneNode();
+            green.setAttribute('tref', 'tiles/green-tile.png?{z}/{y}/{x}');
+            if (order === 'green, red') red.before(green);
+            else red.after(green);
+            extent.replaceWith(copy);
+          }, order);
+        await replaceRedExtent('green, red');
+        await expectFill(page, 'red');
+        await replaceRedExtent('red, green');
+        await expectFill(page, 'green');
+      });
+
+      test('a tile link added after its siblings draws over them', async ({
+        page
+      }) => {
+        await expectFill(page, 'red');
+        await layer(page).evaluate((l) => {
+          const red = l.querySelector('map-extent > map-link[rel=tile]');
+          const green = red.cloneNode();
+          green.setAttribute('tref', 'tiles/green-tile.png?{z}/{y}/{x}');
+          red.after(green);
+        });
+        await expectFill(page, 'green');
       });
 
       test('a moved feature draws in its new place', async ({ page }) => {

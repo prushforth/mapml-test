@@ -1770,6 +1770,36 @@
         }
       }
     },
+    "elements/map-area/map-area.test.js": {
+      "status": "converted",
+      "notes": "No upstream original (port tests batch 11; MapML.js ships map-area.js without a spec), from MapML-OpenLayers test/map-area.test.js and MapML-MapLibre tests/map-area.spec.ts: an HTMLAreaElement with shape defaulting to default; web-map.areas; the poster hidden; each shape drawn over the layers on the pixels its coords name, the default one the whole map; stroke and fill from CSS; a click opening the href, a no-href area inert; removal erasing only its shape (CONTRACT.md \"Area elements\"). Judged by colour, in OSMTILE and CBMTILE. MapML.js fixed: rect, default and circle areas were lat/lng or metric shapes, off their pixels in CBMTILE. MapML-MapLibre fixed: shape was empty without the attribute; the default area was skewed in CBMTILE.",
+      "results": {
+        "MapML.js": {
+          "passed": 16,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@432ea76",
+          "date": "2026-12-07"
+        },
+        "MapML-OpenLayers": {
+          "passed": 16,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@0b61c85",
+          "date": "2026-12-07"
+        },
+        "MapML-MapLibre": {
+          "passed": 16,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@da3debf",
+          "date": "2026-12-07"
+        }
+      }
+    },
     "elements/map-extent/handleChange-bug.test.js": {
       "status": "converted",
       "notes": "Regression test for MapML.js #952 (re-adding a removed <map-layer> made its <map-extent> throw). Upstream started listening for page errors after load and checked them as soon as the layer was re-inserted, before the extent validated itself, so it passed even with #952's fix reverted (verified: the error is thrown, the spec passed). Now errors are collected from the start and checked once the re-added layer is ready, and the layer and its extent must come back as they were (label, checked, disabled, extent); with the fix reverted it fails every time. The persistent slowMo context is gone (D4). Runs in OSMTILE on upstream's fixture and again in CBMTILE on a counterpart, handleChange-bugCBMTILE.html (the CBMTILE extent of map-extent.html) (D3).",
@@ -2340,6 +2370,36 @@
       },
       "notes": "Licenses and legends, now in the contract (\"Licenses and legends\"), and the scheme checks on followed <map-a> links (\"Feature focus stops\") and pasted URLs (\"Context menus\"). Upstream read Leaflet's attribution control and the layer's _legendUrl, and called M.Util._pasteLayer and M.Util._handleLink; the attribution-control's links are now clicked, the layer control's names read (by role), the clipboard pasted with the map menu, and <map-a> links followed with Enter on their focus stop (the fixture gained a \"JS links\" layer with javascript: _top and _blank links). Upstream's pan-only link (#zoom,lon,lat) test is core/linkTypes.test.js's. Upstream's three describes shared a page each and ended with a final sentinel test; each test now loads its own page and checks the sentinel itself (D4). OSMTILE only: nothing here depends on the projection. The fixture's license layers now draw the baseline tiles: the ports show a license only for a layer drawn by a tile, image or features link, MapML.js for any checked layer (left for an attribution spec). Moved in from MapML-MapLibre tests/xss-security.spec.ts: a javascript: license href shows its title as text. From MapML-OpenLayers test/legend.test.js and MapML-MapLibre tests/legend-link.spec.ts: a legend link, inline or in a <map-layer src> document (new map-link-security.mapml), makes the layer's name a link, and a layer without one has a plain name. MapML-OpenLayers rendered a javascript: license href as a live javascript: link (fixed, reproduced with a license beside a tile link); both ports' license links lacked title (and OL's noreferrer). Port tests batch 4 moved in from MapML-MapLibre tests/wms-query.spec.ts: a checked layer's license shows whatever it draws (a query link only, inline features only) and goes when it is unchecked; decided (CONTRACT.md Licenses and legends): MapML.js's rule, any checked layer. Fixed MapML-OpenLayers (only licenses on a source drawn in the frame showed) and MapML-MapLibre (only source-backed or query-link layers, and an unchecked query-only layer kept its license). And a query response's scripts don't run: MapML.js and MapML-OpenLayers ran an <img onerror> in an HTML response in the page, because the result shown is grafted into its <map-link>'s shadow root with its <map-properties> (MapML.js's MapFeatureLayer also parsed them into a live div); both now keep that content in a <template> and read the iframe's srcdoc from it (CONTRACT.md Queries). Reproduced on a probe page: the img onerror ran from the MAP-LINK shadow root; <script> never ran; MapML-MapLibre was safe. Port tests batch 9, from MapML-MapLibre tests/remote-layer.spec.ts: a license in a <map-layer src> document's <map-head> shows while the layer is checked."
     },
+    "elements/map-link/map-link-style.test.js": {
+      "status": "converted",
+      "notes": "No upstream original (port tests batch 11), from MapML-OpenLayers test/map-link-style.test.js and MapML-MapLibre tests/map-link-style.spec.ts: a layer whose document has two style links offers them under Style, one radio per link named with its title, the self style checked; choosing another sets src and loads that document, whose radios replace them; one style link gives no choice (MapML.js layer.js getAlternateStyles, map-link.js _createSelfOrStyleLink; CONTRACT.md \"Layer control\"). In OSMTILE and CBMTILE. MapML-OpenLayers fixed: the control stayed open over the map after a style was chosen.",
+      "results": {
+        "MapML.js": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@432ea76",
+          "date": "2026-12-07"
+        },
+        "MapML-OpenLayers": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@0b61c85",
+          "date": "2026-12-07"
+        },
+        "MapML-MapLibre": {
+          "passed": 10,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@da3debf",
+          "date": "2026-12-07"
+        }
+      }
+    },
     "elements/map-link/map-link-stylesheet-media.test.js": {
       "status": "converted",
       "results": {
@@ -2369,6 +2429,36 @@
         }
       },
       "notes": "Upstream compared Leaflet screenshot baselines (deleted); the restaurants are now checked for red.css's red stroke, which the default style doesn't use, and a restyled map is compared with the one the stylesheet drew first (D5). Upstream's tests built on each other's page (the media left set by the first, removed by the second); each now loads its own page (D4), in OSMTILE on upstream's fixture and in CBMTILE on a new counterpart (map-link-stylesheet-mediaCBMTILE.html) (D3). The contract now says outright what upstream's last test relies on: media and disabled write the same state, so the last write wins. Moved in from MapML-OpenLayers test/map-link-stylesheet-media.test.js and MapML-MapLibre tests/map-link-stylesheet-media.spec.ts: a non-matching media sets the link's disabled attribute. Added: the styles follow the query as the map zooms. No implementation changes were needed."
+    },
+    "elements/map-link/map-link-stylesheet.test.js": {
+      "status": "converted",
+      "notes": "No upstream original (port tests batch 11), from MapML-MapLibre tests/map-link-stylesheet.spec.ts: a stylesheet link added to a drawn layer styles it, removed it stops (the earlier of two applying again), and one that fails to load styles nothing (CONTRACT.md \"Feature styles: the cascade\"). Judged by colour, in OSMTILE and CBMTILE.",
+      "results": {
+        "MapML.js": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@432ea76",
+          "date": "2026-12-07"
+        },
+        "MapML-OpenLayers": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@0b61c85",
+          "date": "2026-12-07"
+        },
+        "MapML-MapLibre": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@da3debf",
+          "date": "2026-12-07"
+        }
+      }
     },
     "elements/map-link/map-link.test.js": {
       "status": "converted",
@@ -2735,28 +2825,28 @@
       "notes": "Upstream compared each of the fixture's conversions (made on window load) with its expected GeoJSON, in one persistent context. Now each test loads its own page (D4). OSMTILE only, as upstream: the expected coordinates are OSMTILE's, and mapml2geojson() from CBMTILE is tested in core/mapFeature. Upstream's expected GeoJSON for 'map-geometrycollection wrapped in map-a' (exp10 in mapml2geojsonJSON.js) recorded a MapML.js bug: <map-coordinates> were split on spaces only, so the number before each line break was dropped and later pairs shifted ([-75.7249832, -75.7792282], a longitude with a longitude). MapML-MapLibre gave the pairs as written and failed; MapML-OpenLayers, a port of MapML.js's Util, had the same bug and passed. Fixed MapML.js (cross-port-tests branch, with its own copy of the expected data) and MapML-OpenLayers: _geometry2geojson splits on any whitespace, and points go through _breakArray so the empty strings around line breaks aren't read as 0; the expected coordinates are now the pairs as written. CONTRACT.md 'Feature elements' says coordinates are paired as written, whatever whitespace separates them. MapML-OpenLayers test/mapml2geojson.test.js (a port of the same upstream spec) is superseded and deleted. MapML-MapLibre tests/mapml2geojson.spec.ts is kept for now: it has more (a round trip, transform from pcrs, an author table, the extent bbox).",
       "results": {
         "MapML.js": {
-          "passed": 12,
+          "passed": 13,
           "failed": 0,
           "flaky": 0,
-          "skipped": 0,
-          "build": "cross-port-tests@af01ee0",
-          "date": "2026-11-28"
+          "skipped": 1,
+          "build": "cross-port-tests@432ea76",
+          "date": "2026-12-07"
         },
         "MapML-OpenLayers": {
-          "passed": 12,
+          "passed": 13,
           "failed": 0,
           "flaky": 0,
-          "skipped": 0,
-          "build": "cross-port-tests@b803cfa",
-          "date": "2026-11-28"
+          "skipped": 1,
+          "build": "cross-port-tests@0b61c85",
+          "date": "2026-12-07"
         },
         "MapML-MapLibre": {
-          "passed": 12,
+          "passed": 14,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@dec1e8f",
-          "date": "2026-11-28"
+          "build": "cross-port-tests@da3debf",
+          "date": "2026-12-07"
         }
       }
     },
@@ -2950,28 +3040,28 @@
       "notes": "A <map-layer>'s content draws in its DOM order: a run of inline <map-feature>s, a run of inline <map-tile>s, a red tile <map-extent>, a blue image <map-extent> (unchecked) and a last feature (Colorado). Upstream compared whole-viewer screenshots with Leaflet baselines in one persistent context (baselines deleted). Now each test loads its own page (D4), in CBMTILE on upstream's fixture and in OSMTILE (D3) on a new counterpart, mixedLayerOSMTILE.html (the same content, its tilematrix cells moved to the OSMTILE view at z2), and the order is judged from the map (D5): which tile colour fills the middle of the map, once it has looked the same for a second (a move briefly takes the moved content off the map), and whether Colorado shows (the map changes when it goes or moves, and looks as before when it comes back). Changed: upstream's 'DOM order change' test moved the red extent below the inline tiles and expected the map not to change; that was MapML.js keeping the tiles' stale z-index (CONTRACT.md 'Drawing order' says the extent draws in its new place, and so the tiles over it). Upstream's last two tests only counted the fixture's elements and compared with the first test's baseline; folded into the first. Added: a moved feature, an extent added before the content and a layer added before the others draw in their place (moved in: MapML-OpenLayers test/extent-feature-order.test.js, the run-order test of test/static-tiles.test.js and the DOM-move test of test/extent-reorder.test.js; MapML-MapLibre tests/layer-reorder.spec.ts 'async-loaded layer respects DOM z-order'). New in CONTRACT.md: 'Drawing order'. Fixed MapML.js: content added or moved among what was drawn left its siblings' z-index and runs as they were (new calculatePosition.js repositionContent, run after a map-tile/map-feature/map-extent connects or disconnects, and after an extent drag in the layer control, which had set extents' z-index from 0, under any inline content); and MapFeatureLayer._removeFromFeaturesList removed the first feature of each zoom instead of the one asked for (its loop variable shadowed the argument), which left a moved feature's old geometry to be drawn again. Fixed MapML-OpenLayers: every inline <map-feature> was in one MapFeatureLayer placed by the first, so Colorado drew under the extents; now one per run, and calculatePosition.js reposition regroups runs after a move. Fixed MapML-MapLibre: every <map-extent> drew under the layer's inline tiles and features, and its tiles under its features; now one tile source per run of <map-tile>s, one feature composite per run of <map-feature>s (and per extent with templated features), stacked in DOM order by reassertExtentOrder, regrouped when an extent, tile or inline feature connects or disconnects.",
       "results": {
         "MapML.js": {
-          "passed": 14,
+          "passed": 18,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@6316044",
-          "date": "2026-11-30"
+          "build": "cross-port-tests@432ea76",
+          "date": "2026-12-07"
         },
         "MapML-OpenLayers": {
-          "passed": 14,
+          "passed": 18,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@9a9464f",
-          "date": "2026-11-30"
+          "build": "cross-port-tests@0b61c85",
+          "date": "2026-12-07"
         },
         "MapML-MapLibre": {
-          "passed": 14,
+          "passed": 18,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@bd6dfcd",
-          "date": "2026-11-30"
+          "build": "cross-port-tests@da3debf",
+          "date": "2026-12-07"
         }
       }
     },
@@ -4395,8 +4485,9 @@
         "notes": "Deleted with its fixture test/fixtures/map-a.html (port tests batch 2, docs/triage/features.txt). Its visited check moved into core/featureLinks.test.js as 'A link is drawn in the link colour, and in the visited colour once followed' (CONTRACT.md 'Link colours'), judged by pixels against squares styled in MapML.js's link colours; its rendering check was superseded by elements/map-a/map-a-inline-or-remote-templated.test.js and core/linkTypes.test.js."
       },
       "test/map-area.test.js": {
-        "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 8 uncovered. Verdict: Move then delete."
+        "status": "deleted",
+        "supersededBy": "elements/map-area/map-area.test.js",
+        "notes": "Deleted with its fixture test/fixtures/map-area.html (port tests batch 11): the element upgrading as an HTMLAreaElement with shape defaulting to default (L44), the shapes drawn over the layers covering their pixel coords (L60, L96), their style from computed CSS (L124), the poster hidden (L141), a click following the href and a no-href area inert (L155, L167) and removal (L177) are in the new spec, judged by colour in OSMTILE and CBMTILE. Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 8 uncovered. Verdict: Move then delete."
       },
       "test/map-caption.test.js": {
         "status": "deleted",
@@ -4419,8 +4510,9 @@
         "notes": "Deleted with its fixture test/fixtures/map-link-media.html. Its scenarios (a media-gated tile link disabled and re-enabled by zoom, media set, changed and removed, an invalid query never matching) are in the spec, on a features link."
       },
       "test/map-link-style.test.js": {
-        "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 1 partly, 2 uncovered. Verdict: Move then delete."
+        "status": "deleted",
+        "supersededBy": "elements/map-link/map-link-style.test.js",
+        "notes": "Deleted with its fixtures test/fixtures/map-link-style.html, style-light.mapml and style-dark.mapml (port tests batch 11): the Style radios named with their titles (L48), the self style checked (L57) and choosing another loading its document (L63) are in the new spec. Its shared-radio-name check was dropped: MapML.js gives each radio its own name. Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 1 partly, 2 uncovered. Verdict: Move then delete."
       },
       "test/map-link-stylesheet-media.test.js": {
         "status": "deleted",
@@ -4690,8 +4782,8 @@
         "notes": "Trimmed to 'emits linkHref / linkTarget / linkType into the aggregated GeoJSON source', which reads MapLibre's sources and style layers (renderer internals, D1). Port tests batch 2 (docs/triage/features.txt) moved the rest: attribute reflection into the new elements/map-a/map-a-api.test.js (CONTRACT.md 'Anchor elements: <map-a>'), sub-part stop names and roles and the zoom to the layer a sub-part link adds into core/featureLinks.test.js; Enter on a non-linked feature (core/popupTabNavigation, core/mapFeature) and on an inplace sub-part (core/featureLinks) were superseded. Earlier batches had moved its link target tests to core/linkTypes.test.js."
       },
       "tests/map-area.spec.ts": {
-        "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 6 uncovered, 2 port-only. Verdict: Split: keep L132, L158 (PORT-ONLY keyboard access), move the rest then delete."
+        "status": "kept",
+        "notes": "Trimmed (port tests batch 11) to L132 and L158: an area as a keyboard focus stop, and Enter following its href, which MapML.js does not do (docs/FINISHING.md 1d). The rest moved to elements/map-area/map-area.test.js: shapes covering their coords (L78, L91), drawn over the layers (L144), styled by CSS (L107), a click following the href (L102), removal (L169). Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 6 uncovered, 2 port-only. Verdict: Split: keep L132, L158 (PORT-ONLY keyboard access), move the rest then delete."
       },
       "tests/map-caption.spec.ts": {
         "status": "deleted",
@@ -4737,12 +4829,14 @@
         "notes": "Deleted with its fixture demo/map-link-media.html. Its scenarios (a media-gated tile link disabled and re-enabled by zoom, media set, changed and removed, no tile requests while it doesn't match) are in the spec, on a features link."
       },
       "tests/map-link-ordering.spec.ts": {
-        "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 1 uncovered. Verdict: Move then delete."
+        "status": "deleted",
+        "supersededBy": "layers/mixedLayer-zindex-rendering.test.js",
+        "notes": "Deleted with its demo map-link-tile-ordering.html (port tests batch 11): an extent's sibling tile links drawing in DOM order (L73) is in the spec, judged by which tile colour fills the map. Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 1 uncovered. Verdict: Move then delete."
       },
       "tests/map-link-style.spec.ts": {
-        "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 1 partly, 3 uncovered. Verdict: Move then delete."
+        "status": "deleted",
+        "supersededBy": "elements/map-link/map-link-style.test.js",
+        "notes": "Deleted with its demo map-link-style.html and demo/data/style-light.mapml and style-dark.mapml (port tests batch 11): the labelled Style radios (L103), the self style checked (L131), choosing another rewriting src and loading it (L148) and no Style choice for one style link (L204) are in the new spec. Its shared-radio-name check was dropped: MapML.js gives each radio its own name. Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 1 partly, 3 uncovered. Verdict: Move then delete."
       },
       "tests/map-link-stylesheet-media.spec.ts": {
         "status": "deleted",
@@ -4750,8 +4844,8 @@
         "notes": "Deleted with its fixture demo/map-link-stylesheet-media.html. Its scenarios (media disables and removing it restores the stylesheet, disabled toggled, disabled removed while a non-matching media is present, the disabled attribute set by media) are in the spec, judged by pixels rather than MapLibre's compiled fill-color."
       },
       "tests/map-link-stylesheet.spec.ts": {
-        "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 2 partly, 1 kept, 1 uncovered. Verdict: Split: keep L97, move L29, L127, L191 (then delete them)"
+        "status": "kept",
+        "notes": "Trimmed (port tests batch 11) to L97: MapML-MapLibre fetches a stylesheet as text/css so its own Vite dev server sends CSS, not a JavaScript module; the suite serves built bundles, where it cannot happen. A stylesheet added at run time (L29), removed (L127) and failing (L191) moved to elements/map-link/map-link-stylesheet.test.js. Triage 2026-12-04 (docs/triage/styles-area-webmap.txt): 2 partly, 1 kept, 1 uncovered. Verdict: Split: keep L97, move L29, L127, L191 (then delete them)."
       },
       "tests/map-select.spec.ts": {
         "status": "kept",
@@ -4772,8 +4866,9 @@
         "notes": "Deleted with its fixture demo/mapml-viewer-in-shadow-root.html. Its four scenarios are the spec's, run with real fullscreen instead of a mocked Fullscreen API; its 'sibling steals fullscreen' step asserted what only the mock allowed (with real fullscreen the other viewers are covered, as upstream asserts)."
       },
       "tests/mapml2geojson.spec.ts": {
-        "status": "pending",
-        "notes": "Triage 2026-12-04 (docs/triage/maplibre-feature.txt): 4 partly, 8 superseded. Verdict: Move then delete (strengthen :53 for L23/L50, and add the pcrs and round-trip cases to geojson/mapml2geojson.test.js; the other rows are superseded)."
+        "status": "deleted",
+        "supersededBy": "geojson/mapml2geojson.test.js",
+        "notes": "Deleted (port tests batch 12): both entry points giving the expected GeoJSON (L23, L50), a pcrs layer in longitude and latitude (L297; test.fixme on MapML.js and MapML-OpenLayers, which ignore the cs) and the GeoJSON round trip (L338) are in the spec; the other rows were superseded by it and core/mapFeature. demo/geojson.html stays as a demo (src/core/paintExpressions.ts cites it). Triage 2026-12-04 (docs/triage/maplibre-feature.txt): 4 partly, 8 superseded. Verdict: Move then delete."
       },
       "tests/match-media.spec.ts": {
         "status": "deleted",
