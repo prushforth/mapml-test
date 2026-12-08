@@ -574,7 +574,10 @@ links are. The layers below it are not queried.
   pcrs); `type="zoom"` with the map's zoom; and the tile holding the click,
   at that zoom: `axis="column"`/`"row"` its tile matrix column and row,
   `units="tile"` `axis="i"`/`"j"` the click's pixel in it, from its top
-  left, and positioned inputs with `rel="tile"` its corners, in pcrs.
+  left, and positioned inputs with `rel="tile"` its corners, in pcrs. As
+  for every location input, positioned `axis="longitude"`/`"latitude"`
+  inputs get the edges of the gcrs box covering the map's or the tile's
+  box (see "Location inputs").
 - A link whose request fails (an HTTP error, or no response) adds no
   result; the others' still show (MapML.js `Promise.allSettled`). When no
   link adds a result, no popup opens.
@@ -1241,6 +1244,48 @@ As in MapML.js (`map-input.js`), for an inline `<map-input>` and for one in a
 | MapML.js         | yes (the reference)                                                           |
 | MapML-OpenLayers | yes                                                                           |
 | MapML-MapLibre   | yes, since its `cross-port: port tests — batch 9` commit (no `min` and `max`) |
+
+## Location inputs: `<map-input type="location">`
+
+As web-map-doc's `<map-input>` page says, a location input's `axis` names
+the coordinate system it is filled in, whatever its `units`: `easting` and
+`northing` pcrs, `longitude` and `latitude` gcrs (degrees). Its `units`
+and `position` name the place it is of:
+
+- In an image or features link, an input with `units` `pcrs` or `gcrs` and
+  a `position` is an edge of the view's box (the stepped zoom's, see
+  "Feature and image zooms"): `…-left` and `…-right` its west and east
+  edges on a horizontal axis, `top-…` and `bottom-…` its north and south
+  edges on a vertical one.
+- In a tile link, an input with `units="tilematrix"` and a `position` is
+  that edge of each tile's box.
+- In a query link, see "Queries".
+- Its `min` and `max` are in its coordinate system too: a tile link whose
+  longitude and latitude inputs have them fetches only the tiles reaching
+  into that box of degrees.
+
+A gcrs edge is the edge of the longitude/latitude box covering that place's
+pcrs box:
+
+- In OSMTILE and WGS84, its corners, not limited to the earth: in WGS84
+  the same numbers as pcrs (a 600x400 map at zoom 0 gets ±210.9375 by
+  ±140.625), in OSMTILE longitudes past ±180 where the view reaches past
+  them. A request is for what the map draws over that box, so unlike an
+  extent's gcrs (see "WGS84 extents") it isn't limited to the earth.
+- In the other projections, the box round the pcrs box's edges, with every
+  longitude (-180 to 180) when it crosses the antimeridian (which in
+  CBMTILE runs from the pole across the map's upper left) or holds a pole,
+  and that pole's latitude when it holds one.
+
+An image link draws its image over the view whatever it asked for, so an
+image fetched in gcrs lines up with the map only in WGS84, where
+`easting` and `northing` give the same numbers and are the usual markup.
+
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                            |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes, since its `cross-port: layers/gcrsLocationInputs` commit (longitude and latitude edges were filled with pcrs, so a `CRS=EPSG:4326` GetMap got metres; a link naming the same edges in pcrs and gcrs left one set without a value and made no request; a tile link's longitude and latitude `min` and `max` were read as metres, so it fetched the tile at 0, 0) |
+| MapML-OpenLayers | yes, since its `cross-port: layers/gcrsLocationInputs` commit (longitude and latitude edges were filled with pcrs; a tile link with only longitude and latitude edges was fetched with its variables unfilled)                                                                                                                                                       |
+| MapML-MapLibre   | yes, since its `cross-port: layers/gcrsLocationInputs` commit (`units` decided the coordinate system, so a tile link's and a query's tile box's `units="tilematrix"` longitude and latitude edges got pcrs; outside OSMTILE a gcrs box was the unprojected bottom-left and top-right corners)                                                                        |
 
 ## Select elements: `<map-select>`
 

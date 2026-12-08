@@ -7,66 +7,6 @@ must be resolved (fixed, or decided and recorded in
 merged. Code references are at the commits named, so they can be found again
 after the code moves.
 
-## 1. Location inputs with `units="gcrs"` are filled with pcrs values
-
-Found converting `layers/templatedImageLayer` (MapML.js `736cbb8`,
-MapML-OpenLayers `bfed97b`, MapML-MapLibre `2f8f45d`).
-
-**What happens.** A templated link's location inputs declare the coordinate
-system they want (`units`) and the axis (`axis`). MapML.js sorts them into
-left/right/top/bottom by axis and position, but treats `units="gcrs"` the
-same as `units="pcrs"`, and fills all of them with pcrs values:
-
-- `rel="image"`: `TemplatedImageLayer._setUpExtentTemplateVars`
-  (`units === 'pcrs' || units === 'gcrs'`), then `getImageUrl` fills
-  them with `_TCRSToPCRS` values.
-- `rel="features"`: `TemplatedFeaturesOrTilesLayer._setUpTemplateVars`,
-  the same test, filled with pcrs values.
-- `rel="tile"` with a per-tile box (`units="tilematrix"`):
-  `TemplatedTileLayer._setUpTileTemplateVars` files `axis="longitude"`
-  with `easting`, and `axis="latitude"` with `northing`, using the pcrs
-  min/max.
-
-So in OSMTILE or CBMTILE, an input declared in degrees gets metres; a WMS
-`CRS=EPSG:4326` GetMap gets a BBOX like `-16466370,3522218,...`. In WGS84
-the bug is hidden on the earth, where pcrs and gcrs values are equal; off it
-a gcrs input should get the part of the box on the earth, as an extent's
-gcrs does (CONTRACT.md "WGS84 extents", formerly issue 2 here).
-
-**The implementations disagree.**
-
-| Implementation   | `units="gcrs"` location inputs                                                                                                                                                     |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | pcrs values (above)                                                                                                                                                                |
-| MapML-OpenLayers | pcrs values: ported 1:1 (`src/map-link.js` `_setUpExtentTemplateVars`, `src/mapml/layers/TemplatedFeaturesOrTilesLayer.js`), seen in its code, not yet run                         |
-| MapML-MapLibre   | degrees: for images, `src/elements/map-link.ts` `buildViewSnapshot` (`gcrs`); for tile boxes, `#wmsTileUnits` and `src/renderer/mapLibreWmsProtocol.ts` `substituteWmsTileCorners` |
-
-The web-map-doc `map-input` page (`docs/elements/input.md`, `units` and
-`axis`) says `gcrs` coordinates are longitude and latitude, so MapML-MapLibre
-follows the documentation and the other two don't.
-
-**To decide.**
-
-- What a gcrs box of the view (or of a tile) is. In OSMTILE the view's
-  corners form a longitude/latitude rectangle. In CBMTILE (Lambert conformal
-  conic) they don't: its top-left and top-right corners are at different
-  latitudes. Either each input gets the corner its `position` names,
-  converted, or the box is the longitude/latitude bounding box of the view
-  (what a WMS `EPSG:4326` GetMap needs to cover the view). MapML-MapLibre
-  converts the bottom-left and top-right corners of the view's pcrs box (in
-  OSMTILE, MapLibre's `getBounds()`), which in CBMTILE is neither.
-- Whether `axis="longitude"` under `units="tilematrix"` (tile boxes) means
-  degrees, as its name says.
-- Query links: MapML.js `QueryHandler` fills `longitude`/`latitude` click
-  inputs with degrees (`tcrs2gcrs`). Check that their bbox inputs
-  (`units="gcrs"` with a `position`) agree with whatever is decided here.
-
-**To test.** One spec: the same image, features and per-tile-box tile links
-with gcrs inputs, in OSMTILE, CBMTILE and WGS84, judging each request's BBOX
-against `viewer.extent`'s gcrs corners (or their bounding box). Then move in
-MapML-MapLibre's `tests/wms-image.spec.ts` 'GCRS variant sends BBOX in
-longitude/latitude degrees', which waits on this (porting.json records it).
-
 ## 3. The tile a vector tile `tref`'s `{z}`, `{x}`, `{y}` name
 
 Found converting `layers/templatedPMTilesMVTLayer` (MapML.js `ab1bae3`,
@@ -147,9 +87,35 @@ the chrome" only knows English that has a message; once these have keys it
 catches them with no change. Its French Focus Map check then needs the
 corrected `kbdFocusMap`.
 
+## 5. A CBMTILE extent's gcrs isn't a box
+
+Found deciding issue 1 (CONTRACT.md "Location inputs").
+
+**What happens.** An `extent`'s gcrs corners (`viewer.extent`, and those of
+layers, extents, links, features and tiles) are MapML.js
+`Util._convertAndFormatPCRS`'s: `topLeft` takes the longitude of the pcrs
+box's bottom-left corner and the latitude of its top-right one, and
+`bottomRight` the reverse. In OSMTILE and WGS84 that is the box's
+longitude/latitude rectangle. In CBMTILE (Lambert conformal conic) it is
+neither the corners nor a box: a 600x400 CBMTILE map at zoom 0 centred on
+60, -90 reports a top-left of about -145.3, -6.8 and a bottom-right of about 26.9,
+-21.4 (its top latitude south of its bottom one), in all three
+implementations.
+
+**To decide.** Whether an extent's gcrs becomes the longitude/latitude box
+covering its pcrs box, as location inputs' does (with issue 2's limit to
+the earth), or stays MapML.js's. Changing it changes upstream's expected
+CBMTILE gcrs values in the shared extent tests (layers/general/
+extentProperty) and what Copy Extent copies in gcrs.
+
+**To test.** CBMTILE `viewer.extent` and a layer's `extent` gcrs against
+the covering box (mapml-test's layers/gcrsLocationInputs has a proj4
+oracle for it).
+
 ## Order
 
-2 (WGS84's pcrs defined as its gcrs) is done: CONTRACT.md "WGS84 extents".
-1, 3 and 4 are independent. Each fix follows the
+1 (location inputs with `units="gcrs"`) and 2 (WGS84's pcrs defined as its
+gcrs) are done: CONTRACT.md "Location inputs" and "WGS84 extents". 3, 4
+and 5 are independent. Each fix follows the
 routine in [PLAN.md](PLAN.md): contract first, then each implementation's
 `cross-port-tests` branch, with the evidence D9 asks for.

@@ -365,7 +365,7 @@ Each is either fixed (and the fixme removed) or recorded with a linked issue.
 
 ## 3. Open issues
 
-The four issues in [OPEN-ISSUES.md](OPEN-ISSUES.md). Each one is decided
+The issues in [OPEN-ISSUES.md](OPEN-ISSUES.md). Each one is decided
 (recorded in [CONTRACT.md](CONTRACT.md)), then fixed on every
 implementation's branch, then tested. Its section in OPEN-ISSUES.md is
 removed once it's done.
@@ -379,11 +379,20 @@ removed once it's done.
   - [x] decided, CONTRACT.md
   - [x] MapML.js · [x] MapML-OpenLayers · [x] MapML-MapLibre
   - [x] spec (WGS84 `viewer.extent`, layer `extent`, view beyond ±180)
-- [ ] **1. Location inputs with `units="gcrs"` are filled with pcrs values**
-  - [ ] decided, CONTRACT.md
-  - [ ] MapML.js · [ ] MapML-OpenLayers · [ ] MapML-MapLibre
-  - [ ] spec (image, features, tile-box links in OSMTILE, CBMTILE, WGS84)
-  - [ ] MapML-MapLibre `tests/wms-image.spec.ts` gcrs test moved into it
+- [x] **1. Location inputs with `units="gcrs"` are filled with pcrs values**.
+      Done 2026-12-07: CONTRACT.md "Location inputs" (an input's `axis`
+      names its coordinate system, its `units` the view or the tile; a
+      gcrs edge is the longitude/latitude box covering that box, not
+      limited to the earth, with every longitude when it crosses the
+      antimeridian or holds a pole); fixed in all three; spec
+      layers/gcrsLocationInputs. Raised open issue 5 (a CBMTILE extent's
+      gcrs isn't a box).
+  - [x] decided, CONTRACT.md
+  - [x] MapML.js · [x] MapML-OpenLayers · [x] MapML-MapLibre
+  - [x] spec (image, features, tile-box links in OSMTILE, CBMTILE, WGS84)
+  - [x] MapML-MapLibre `tests/wms-image.spec.ts` gcrs test moved into it
+        (with `wms-tile.spec.ts`'s, and `link-features.spec.ts`'s, whose
+        file is deleted)
 - [ ] **3. The tile a vector tile `tref`'s `{z}/{x}/{y}` name**
   - [ ] decided, CONTRACT.md
   - [ ] implementations brought into line
@@ -393,6 +402,10 @@ removed once it's done.
   - [ ] `kbdFocusMap` French fixed upstream
   - [ ] MapML.js · [ ] MapML-OpenLayers · [ ] MapML-MapLibre
   - [ ] `mapml-viewer/localization` passes with no English left
+- [ ] **5. A CBMTILE extent's gcrs isn't a box** (raised by 1)
+  - [ ] decided, CONTRACT.md
+  - [ ] implementations brought into line, or MapML.js's kept
+  - [ ] spec (CBMTILE `viewer.extent`, layer `extent`)
 
 ## 4. Before merging
 
