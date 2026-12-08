@@ -1,7 +1,7 @@
-- mapml-test  test development  ~8 to go...
+- mapml-test  test development finish it
+- link text justification in attribution panel is different in OL, add a test
 - Add <gcds-ext-map> to mapml-test implementation.js
 - Make a list of / review all the changes to MapML.js in cross-port-tests
-- validate WGS84 semantics, especially gcrs axis units/names, add tests 
 - Fix outstanding issues recorded in mapml-test docs
 - Integrate Aliyan's Legend work
 - Upgrade MapML.js, <gcds-ext-map>  to Leaflet 2.0
