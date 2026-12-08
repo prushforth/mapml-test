@@ -56,6 +56,10 @@ import isVisible from './general/isVisible.js';
 import zoomLimit from './general/zoomLimit.js';
 import extentProperty from './general/extentProperty.js';
 
+// The inline layer's row input allows two rows at zoom 0, where WGS84 has
+// one, so its pcrs box reaches 360 degrees south of the north pole. Its gcrs
+// box is the part of that on the earth (CONTRACT.md "WGS84 extents"; upstream
+// expected -270 for both).
 let expectedPCRS = {
     topLeft: {
       horizontal: -180,
@@ -73,7 +77,7 @@ let expectedPCRS = {
     },
     bottomRight: {
       horizontal: 180,
-      vertical: -270
+      vertical: -90
     }
   };
 

@@ -3667,31 +3667,31 @@
     },
     "layers/templatedTileLayer.test.js": {
       "status": "converted",
-      "notes": "Upstream counted the <svg>s in Leaflet's .mapml-extentlayer-container (8) and the overlays of Leaflet's layer control (3), in one persistent context; its shared isVisible and zoomLimit suites had been commented out here because they clicked Leaflet's zoom buttons, and run again now that they're converted. Each test loads its own page (D4). The tiles: exactly the eight zoom 1 documents (1/r{0,1}_c{0..3}.mapml) are fetched, none fails, the layer draws (D5: hiding it changes the middle of the map), and the projection-mismatched CBMTILE layer fetches nothing. Issue 669: the layer control lists all three layers, each a group holding its checked checkbox, by name. WGS84 only: the fixture and its tile documents are WGS84's (D3). Added, with fixtures templatedTileLayerCBMTILE.html and templatedTileLayerOSMTILE.html (D3): issue 669's tile link with no zoom input, in its own projection, fetches every tile in view at the map's zoom, each request's BBOX that tile's pcrs box (read from the viewer's extent), and draws them, at load and after zooming in. All three implementations conformed; no implementation changes. CONTRACT.md \"Tile zooms\": a link with no zoom input has its zooms as native zooms (map-meta, else the projection's), and tile URLs fill tilematrix location inputs with the tile's column/row or corner in pcrs. Port tests batch 6: from MapML-OpenLayers test/templated-tiles-bbox.test.js (deleted), a <map-select name=\"time\"> (added, with an id, to the image tile link of templatedTileLayer{CBMTILE,OSMTILE}.html, whose extent is now shown and labelled) fills the TIME of every tile request, and choosing another option in the layer control fetches the tiles of the view again with it. All three conformed. Port tests batch 9, from MapML-OpenLayers test/meta.test.js, on templatedTileLayerBounds.html (OSMTILE): image tiles bounded by their inputs fetch only the tiles spanned and draw them whole; a whole-world link draws across the antimeridian.",
+      "notes": "Upstream counted the <svg>s in Leaflet's .mapml-extentlayer-container (8) and the overlays of Leaflet's layer control (3), in one persistent context; its shared isVisible and zoomLimit suites had been commented out here because they clicked Leaflet's zoom buttons, and run again now that they're converted. Each test loads its own page (D4). The tiles: exactly the eight zoom 1 documents (1/r{0,1}_c{0..3}.mapml) are fetched, none fails, the layer draws (D5: hiding it changes the middle of the map), and the projection-mismatched CBMTILE layer fetches nothing. Issue 669: the layer control lists all three layers, each a group holding its checked checkbox, by name. WGS84 only: the fixture and its tile documents are WGS84's (D3). Added, with fixtures templatedTileLayerCBMTILE.html and templatedTileLayerOSMTILE.html (D3): issue 669's tile link with no zoom input, in its own projection, fetches every tile in view at the map's zoom, each request's BBOX that tile's pcrs box (read from the viewer's extent), and draws them, at load and after zooming in. All three implementations conformed; no implementation changes. CONTRACT.md \"Tile zooms\": a link with no zoom input has its zooms as native zooms (map-meta, else the projection's), and tile URLs fill tilematrix location inputs with the tile's column/row or corner in pcrs. Port tests batch 6: from MapML-OpenLayers test/templated-tiles-bbox.test.js (deleted), a <map-select name=\"time\"> (added, with an id, to the image tile link of templatedTileLayer{CBMTILE,OSMTILE}.html, whose extent is now shown and labelled) fills the TIME of every tile request, and choosing another option in the layer control fetches the tiles of the view again with it. All three conformed. Port tests batch 9, from MapML-OpenLayers test/meta.test.js, on templatedTileLayerBounds.html (OSMTILE): image tiles bounded by their inputs fetch only the tiles spanned and draw them whole; a whole-world link draws across the antimeridian. CONTRACT.md 'WGS84 extents' (open issue 2): the inline layer's gcrs box is the part of its pcrs box on the earth, so its bottom is latitude -90, not upstream's -270 (its pcrs, whose row input allows two zoom 0 rows where WGS84 has one).",
       "results": {
         "MapML.js": {
           "passed": 21,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@50e731d",
-          "date": "2026-12-07"
+          "build": "cross-port-tests@18b6e74",
+          "date": "2026-12-08"
         },
         "MapML-OpenLayers": {
           "passed": 21,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@896ca93",
-          "date": "2026-12-07"
+          "build": "cross-port-tests@da54255",
+          "date": "2026-12-08"
         },
         "MapML-MapLibre": {
           "passed": 21,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@3096abc",
-          "date": "2026-12-07"
+          "build": "cross-port-tests@68576be",
+          "date": "2026-12-08"
         }
       }
     },
@@ -4105,6 +4105,36 @@
         }
       },
       "notes": "Upstream, the <mapml-viewer> twin of core/mapContextMenu, ran in one persistent context where each test went on from the state the previous one left, found menu items by position, read focus through the viewer shadow root, slept after moves, compared the extent exactly, pasted the clipboard into a <textarea> to read it, and set the copy coordinate systems through the private _map.contextMenu (those five copy/paste tests and the opacity one, which used Leaflet layer-control markup, were quarantined as Leaflet-only); an OL-only edit (focus on .ol-viewport) had broken its layer-menu tests on MapML.js. Now each test loads its own page (D4), in CBMTILE on upstream fixture mapml-viewer.html and again in OSMTILE (D3) on its established counterpart, ../core/historyOSMTILE.html, with core/mapContextMenu helpers: items by contract data-id, menus by class judged by visibility, the clipboard read and written directly, controls with expectControls, moves awaited on map-moveend at the target zoom. The extent after Back and Forward is checked as in mapml-viewer.test.js, to within a pixel at the map zoom (upstream values in CBMTILE, MapML.js measurements in OSMTILE, gcrs in OSMTILE only): MapML.js history replays whole-pixel positions, so its OSMTILE Forward lands exactly one pixel off where zoomTo went, which needed a floating-point allowance and one-pixel degree tolerances rounded up rather than down. Copy Extent and Copy Location are checked to within half a pixel, with MapML.js markup otherwise exact (OSMTILE values measured on MapML.js); the copy coordinate systems are set through M.options, which the map menu reads each time it opens, so the quarantined tests run again. Upstream back/reload-disabled test is kept as its scenario: after a move and Back, Back and Reload are disabled and Forward enabled. The layer menu is reached by Tab until the layer control has focus. No port-specific test was left to move or delete (core/mapContextMenu took them). No implementation changes."
+    },
+    "mapml-viewer/wgs84Extent.test.js": {
+      "status": "converted",
+      "notes": "No upstream original: written for docs/OPEN-ISSUES.md issue 2 (WGS84's pcrs is defined as its gcrs), for the new CONTRACT.md 'WGS84 extents'. Decided: WGS84's pcrs axes are easting/northing, a plane that goes on past the earth, whose whole-projection bounds are its tile matrix at zoom 0 (the earth); an extent's pcrs box is reported as it is, its gcrs box is the part of it on the earth (longitude ±180, latitude ±90), NaN if none of it is. Before, all three reported gcrs = pcrs everywhere (a 600x400 map at zoom 0: gcrs ±210.9375/±140.625; a layer's <map-meta> box of ±200/±100 in pcrs, the same in gcrs). Fixed in all three: the clamp in MapML.js and MapML-OpenLayers Util._convertAndFormatPCRS and MapML-MapLibre formatPcrsExtent, and the pcrs axes renamed in M.WGS84 (MapML-MapLibre: tiledCrs('WGS84')), which changed no value. Checks viewer.extent at zoom 0, past the antimeridian and past the north pole (centres inside ±180: MapML-MapLibre can't centre a WGS84 map past it, which under this rule has no gcrs centre anyway), and the extents of layers (around, across, beyond the earth, and the projection's) and features (part and none on the earth). No port-specific tests to move or delete.",
+      "results": {
+        "MapML.js": {
+          "passed": 5,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@18b6e74",
+          "date": "2026-12-08"
+        },
+        "MapML-OpenLayers": {
+          "passed": 5,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@da54255",
+          "date": "2026-12-08"
+        },
+        "MapML-MapLibre": {
+          "passed": 5,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@68576be",
+          "date": "2026-12-08"
+        }
+      }
     },
     "web-map/map.test.js": {
       "status": "converted",

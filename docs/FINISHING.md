@@ -370,11 +370,15 @@ The four issues in [OPEN-ISSUES.md](OPEN-ISSUES.md). Each one is decided
 implementation's branch, then tested. Its section in OPEN-ISSUES.md is
 removed once it's done.
 
-- [ ] **2. WGS84's pcrs is defined as its gcrs** (do this first; 1's WGS84
-      tests depend on it)
-  - [ ] decided, CONTRACT.md
-  - [ ] MapML.js · [ ] MapML-OpenLayers · [ ] MapML-MapLibre
-  - [ ] spec (WGS84 `viewer.extent`, layer `extent`, view beyond ±180)
+- [x] **2. WGS84's pcrs is defined as its gcrs** (do this first; 1's WGS84
+      tests depend on it). Done 2026-12-07: CONTRACT.md "WGS84 extents"
+      (pcrs axes `easting`/`northing`, unbounded; an extent's gcrs is the
+      part of its box on the earth, `NaN` if none); fixed in all three;
+      spec mapml-viewer/wgs84Extent, and layers/templatedTileLayer's
+      WGS84 gcrs expectation corrected.
+  - [x] decided, CONTRACT.md
+  - [x] MapML.js · [x] MapML-OpenLayers · [x] MapML-MapLibre
+  - [x] spec (WGS84 `viewer.extent`, layer `extent`, view beyond ±180)
 - [ ] **1. Location inputs with `units="gcrs"` are filled with pcrs values**
   - [ ] decided, CONTRACT.md
   - [ ] MapML.js · [ ] MapML-OpenLayers · [ ] MapML-MapLibre

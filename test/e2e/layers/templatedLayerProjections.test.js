@@ -17,8 +17,8 @@
 //
 // Also, from MapML-MapLibre tests/projection-viewer.spec.ts: the viewer
 // draws in each projection without a warning, its extent is its view (in
-// WGS84, whose pcrs is its gcrs within the projection's bounds, in degrees:
-// docs/OPEN-ISSUES.md, issue 2, is about beyond them).
+// WGS84, whose pcrs equals its gcrs on the earth, in degrees: beyond it see
+// docs/CONTRACT.md "WGS84 extents" and mapml-viewer/wgs84Extent).
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
 import {

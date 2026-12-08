@@ -1111,6 +1111,35 @@ connected (MapML.js `map-tile.js`).
 | MapML-OpenLayers | yes, since its `cross-port: port tests — batch 9` commit (likewise for two `<map-extent>`s)                                                                                                                                                                                                                                                                                                                        |
 | MapML-MapLibre   | yes, since its `cross-port: core/missingMetaParameters` commit (no native zooms; a layer's zoom ignored its features; a templated layer's bounds grew with each response's features; a `<map-tile>` without `zoom` was put at zoom 0, so it wasn't drawn) and its `cross-port: elements/map-extent/map-extent` commit (an extent's own `<map-meta name="extent">` was ignored when its location inputs gave a box) |
 
+## WGS84 extents
+
+WGS84's pcrs, whose axes are `easting` and `northing`, is a plane: where it
+is on the earth its values are the longitude and latitude in degrees (the
+projection is the identity), and it goes on past the earth, where gcrs
+(`longitude`, `latitude`) ends at ±180 and ±90. So in a WGS84 viewer, for
+`viewer.extent` and the `extent` of a `<map-layer>`, `<map-extent>`,
+`<map-link>`, `<map-feature>` or `<map-tile>`:
+
+- `pcrs` is the box as it is, on the earth or not: a 600x400 map at zoom 0
+  (0.703125 degrees per pixel) centred on 0, 0 is ±210.9375 by ±140.625.
+- `gcrs` is the part of that box on the earth: its longitudes limited to
+  ±180 and its latitudes to ±90. Where no part of the box is on the earth
+  (it is beyond it, or only touches it), every `gcrs` value is `NaN`.
+- What nothing bounds (a layer with no content, a location input without
+  `min` and `max`) has the projection's bounds: its tile matrix at zoom 0,
+  `-180,-90` to `180,90`, which is the earth.
+
+The other projections are as before: in OSMTILE, whose earth repeats,
+longitudes go on past ±180. A viewer's `lat` and `lon` when its centre is
+off the earth are not covered (MapML.js lets a WGS84 map's centre run past
+±180, MapML-MapLibre can't centre it there).
+
+| Implementation   | Conforms?                                                                                                                                                                                     |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes, since its `cross-port: contract — WGS84 extents` commit (an extent's gcrs was its pcrs, e.g. latitude ±140.625 for a map at zoom 0; the pcrs axes were named `longitude` and `latitude`) |
+| MapML-OpenLayers | yes, since its `cross-port: contract — WGS84 extents` commit (likewise)                                                                                                                       |
+| MapML-MapLibre   | yes, since its `cross-port: contract — WGS84 extents` commit (likewise)                                                                                                                       |
+
 ## Layer media: `<map-layer media>`
 
 The layer control lists each layer as a group named with the layer's
