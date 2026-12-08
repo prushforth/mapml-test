@@ -393,10 +393,18 @@ removed once it's done.
   - [x] MapML-MapLibre `tests/wms-image.spec.ts` gcrs test moved into it
         (with `wms-tile.spec.ts`'s, and `link-features.spec.ts`'s, whose
         file is deleted)
-- [ ] **3. The tile a vector tile `tref`'s `{z}/{x}/{y}` name**
-  - [ ] decided, CONTRACT.md
-  - [ ] implementations brought into line
-  - [ ] `templatedPMTilesMVTLayer` checks the tiles requested at zoom 12
+- [x] **3. The tile a vector tile `tref`'s `{z}/{x}/{y}` name**. Done
+      2026-12-08: CONTRACT.md "Vector tile zooms" (the tile matrix at the
+      map's zoom, as the specification defines `tilematrix`; past the zoom
+      input's `max`, the `max`'s tiles scaled; a pmtiles archive keeps its
+      512px tiles); fixed in MapML.js and MapML-OpenLayers; MapML-MapLibre
+      recorded as a MapLibre limitation (it draws only 512px vector tiles):
+      [prushforth/MapML-MapLibre#3](https://github.com/prushforth/MapML-MapLibre/issues/3),
+      linked from the fixme.
+  - [x] decided, CONTRACT.md
+  - [x] MapML.js · [x] MapML-OpenLayers · [ ] MapML-MapLibre (fixme)
+  - [x] `templatedPMTilesMVTLayer` checks the tiles requested at zoom 12,
+        and past the zoom input's `max`
 - [ ] **4. Chrome that is English in every locale**
   - [ ] keys added to mapml-extension, with translations
   - [ ] `kbdFocusMap` French fixed upstream

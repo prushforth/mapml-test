@@ -1683,6 +1683,33 @@ draws nothing.
 | MapML-OpenLayers | `maplibre-style-json` | yes, since its `cross-port: layers/templatedPMTilesMVTLayer` commit (a link without a stylesheet was in view, so its layer wasn't `disabled`; what it drew was clipped to its `extent`, so a pmtiles archive with a `<map-meta name="extent">` drew nothing at zoom 0)         |
 | MapML-MapLibre   | `maplibre-style-json` | yes, since its `cross-port: layers/templatedPMTilesMVTLayer` commit (a link without a stylesheet was in view, so its layer wasn't `disabled`; it fetched only the tiles within its `extent`, so the map was blank along the edges of the archive's `<map-meta name="extent">`) |
 
+## Vector tile zooms
+
+A `<map-link rel="tile" type="application/vnd.mapbox-vector-tile">`'s
+`tref` names tiles of the map's tile matrix, as any tile link's does (the
+MapML specification's `tilematrix`; in OSMTILE, the only projection vector
+tiles are drawn in, 256px tiles), not the vector tile convention's 512px
+tiles a zoom lower:
+
+- At each map zoom, rounded, it asks for the tiles of that zoom: its zoom
+  input is filled with it, and its `column` and `row` location inputs with
+  the tile matrix's columns and rows. At map zoom 12, 44.44°N, 103.75°W
+  is in the zoom 12 tile of row 1482, column 867.
+- Past its zoom input's `max` (shown there by a `<map-meta name="zoom">`
+  whose `max` is greater), it draws the `max`'s tiles scaled.
+- Its location inputs' `min` and `max` are the columns and rows of the
+  tile matrix at its zoom input's `value`: with the zoom input, they bound
+  its `extent` ("Link elements").
+
+A `type="application/pmtiles"` archive is read as it says (its tiles are
+512px): its `tref` names no tiles.
+
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| MapML.js         | yes, since its `cross-port: contract — Vector tile zooms` commit (it asked for protomaps-leaflet's default 512px tiles a zoom lower; a `{z}/{x}/{y}` `tref` now gets `levelDiff` 0)                                                                                                              |
+| MapML-OpenLayers | yes, since its `cross-port: contract — Vector tile zooms` commit (past its zoom input's `max` it asked for tiles of the map's zoom, which a server with tiles to `max` doesn't have, and drew nothing)                                                                                           |
+| MapML-MapLibre   | no: MapLibre draws only 512px vector tiles (a vector source's `tileSize` must be 512, and symbol layout assumes it), so it asks for the tiles a zoom lower ([prushforth/MapML-MapLibre#3](https://github.com/prushforth/MapML-MapLibre/issues/3)). The test is a `test.fixme` on MapML-MapLibre. |
+
 ## Licenses and legends: `<map-link rel="license">`, `rel="legend"`
 
 As in MapML.js (`MapLayer.parseLicenseAndLegend`,

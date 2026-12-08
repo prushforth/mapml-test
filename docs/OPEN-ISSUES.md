@@ -7,50 +7,6 @@ must be resolved (fixed, or decided and recorded in
 merged. Code references are at the commits named, so they can be found again
 after the code moves.
 
-## 3. The tile a vector tile `tref`'s `{z}`, `{x}`, `{y}` name
-
-Found converting `layers/templatedPMTilesMVTLayer` (MapML.js `ab1bae3`,
-MapML-OpenLayers `f37aafb`, MapML-MapLibre `2b2a4a3`).
-
-**What happens.** At the same map zoom, over the same place, the
-implementations fill a `<map-link rel="tile"
-type="application/vnd.mapbox-vector-tile">`'s zoom, column and row inputs
-differently. All three draw at the same scale; they ask for different tiles.
-Measured with `templatedPMTilesMVTLayerCustomStyles.html` (map zoom 12,
-`tref="…/{z}/{y}/{x}.mvt"`):
-
-| Implementation   | Requests       | Why                                                                                                                                        |
-| ---------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| MapML.js         | `11/740/433`…  | `src/mapml/layers/TemplatedPMTilesLayer.js` hands the template to protomaps-leaflet, whose tiles are 512px: tile zoom = map zoom − 1       |
-| MapML-OpenLayers | `12/1481/866`… | `src/map-link.js` `_applyVectorTile` puts the source on the extent's MapML tile grid (256px): tile zoom = map zoom, the OSMTILE tilematrix |
-| MapML-MapLibre   | `11/740/433`…  | `src/elements/map-link.ts` `#applyVectorTile`: a MapLibre vector source, 512px tiles by default                                            |
-
-A pmtiles archive is read the same way by all three (512px tiles, from the
-archive), so only `{z}/{x}/{y}` trefs differ.
-
-**Which is right.** The spec defines `units="tilematrix"` inputs as the
-TCRS's tiles, and OSMTILE's are 256px, so at map zoom 12 `{z}` is 12 and
-`{x}`/`{y}` count 256px tiles: MapML-OpenLayers. The inputs' `min`/`max`
-are written that way too (the custom fixture's column `min="55430"` is a
-256px column at its zoom input's `value="18"`). But the vector tile world
-(protomaps, MapLibre, most MVT servers' styles) assumes 512px tiles, and
-MapML.js has always worked that way.
-
-**To decide.**
-
-- Whether a vector tile `tref`'s inputs are the TCRS tilematrix at the map's
-  zoom (spec, MapML-OpenLayers), or 512px tiles a zoom lower (MapML.js,
-  MapML-MapLibre); and whether an author needs a way to say which (e.g. a
-  tile size on the link), as `tms` says which way rows count.
-- What `min`/`max` on those inputs then mean.
-
-**To test.** The spec asks for nothing beyond what it draws:
-`test/e2e/data/tiles/osmtile` has the Spearfish tiles at both z11 and z12
-(z12 added from the experiments' `vector-tiles/pmtiles/tiles`), so every
-implementation draws `templatedPMTilesMVTLayerCustomStyles.html`. Once
-decided, `templatedPMTilesMVTLayer.test.js` 'Custom pmtilesRules can render
-mvt data' should also check the tiles requested at map zoom 12.
-
 ## 4. Chrome that is English in every locale
 
 Found converting `mapml-viewer/localization` (MapML.js `2455bd3`,
@@ -114,8 +70,9 @@ oracle for it).
 
 ## Order
 
-1 (location inputs with `units="gcrs"`) and 2 (WGS84's pcrs defined as its
-gcrs) are done: CONTRACT.md "Location inputs" and "WGS84 extents". 3, 4
-and 5 are independent. Each fix follows the
+1 (location inputs with `units="gcrs"`), 2 (WGS84's pcrs defined as its
+gcrs) and 3 (the tile a vector tile `tref`'s `{z}`, `{x}`, `{y}` name) are
+done: CONTRACT.md "Location inputs", "WGS84 extents" and "Vector tile
+zooms". 4 and 5 are independent. Each fix follows the
 routine in [PLAN.md](PLAN.md): contract first, then each implementation's
 `cross-port-tests` branch, with the evidence D9 asks for.

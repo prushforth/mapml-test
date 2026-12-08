@@ -7,7 +7,8 @@
 // (docs/CONTRACT.md, "Vector tile stylesheets"). The tests run once per format
 // (D3), on fixtures that differ only in their stylesheet links:
 // templatedPMTilesMVTLayer.html, templatedPMTilesCBMTILETest.html,
-// templatedPMTilesMVTLayerCustomStyles.html and
+// templatedPMTilesMVTLayerCustomStyles.html,
+// templatedPMTilesMVTLayerMaxZoom.html and
 // templatedPMTilesMVTLayerMissingStyles.html with pmtilesRulesModule.js and
 // customPmtilesStyleRules.js, and their -json twins with
 // templatedPMTilesDark.json, templatedPMTilesLight.json and
@@ -20,7 +21,7 @@
 // colours, no tiles fetched, its layer disabled. Each test loads its own page
 // (D4) and polls instead of sleeping.
 import { test, expect } from '@playwright/test';
-import { requires } from '../../helpers/capabilities.js';
+import { requires, impl } from '../../helpers/capabilities.js';
 import {
   countPixelsOfColour,
   mapPixels,
@@ -112,6 +113,34 @@ async function blankPixels(page) {
     }
   });
   return countPixelsOfColour(page, capture, [255, 255, 255], TOLERANCE);
+}
+
+// The OSMTILE tiles (256px, the tile matrix) a square map of `size` pixels
+// centred on `lat`, `lon` covers at zoom `z`, as 'z/row/column'.
+function viewTiles(lat, lon, z, size) {
+  const n = 2 ** z;
+  const half = size / 2 / 256;
+  const phi = (lat * Math.PI) / 180;
+  const column = ((lon + 180) / 360) * n;
+  const row =
+    ((1 - Math.log(Math.tan(phi) + 1 / Math.cos(phi)) / Math.PI) / 2) * n;
+  const tiles = [];
+  for (let r = Math.floor(row - half); r <= Math.floor(row + half); r++) {
+    for (let c = Math.floor(column - half); c <= Math.floor(column + half); c++) {
+      tiles.push(`${z}/${r}/${c}`);
+    }
+  }
+  return tiles;
+}
+
+// The 'z/row/column' each {z}/{y}/{x}.mvt request of the Spearfish fixtures
+// names.
+function tilesAsked(requests) {
+  return [
+    ...new Set(
+      requests.urls.map((url) => url.match(/\/(\d+\/\d+\/\d+)\.mvt/)[1])
+    )
+  ];
 }
 
 async function open(page, name) {
@@ -314,6 +343,67 @@ for (const format of FORMATS) {
           },
           {},
           400
+        );
+      });
+
+      test("A vector tile link's {z}, {x} and {y} are the tile matrix's at the map's zoom", async ({
+        page
+      }) => {
+        // https://github.com/prushforth/MapML-MapLibre/issues/3
+        test.fixme(
+          impl.name === 'MapML-MapLibre',
+          'MapLibre only draws 512px vector tiles, so MapML-MapLibre asks for the tiles a zoom lower'
+        );
+        const requests = trackRequests(page, MVT);
+        await open(page, page_('templatedPMTilesMVTLayerCustomStyles'));
+        await expectDrawn(
+          page,
+          { 'the steelblue streams': [STEELBLUE, 1000] },
+          {},
+          400
+        );
+        // OSMTILE's 256px tiles at zoom 12 (docs/CONTRACT.md "Vector tile
+        // zooms"), not 512px tiles a zoom lower.
+        const asked = tilesAsked(requests);
+        expect(
+          asked.filter((tile) => !tile.startsWith('12/')),
+          'every tile is of the map zoom, 12'
+        ).toEqual([]);
+        expect(asked).toEqual(
+          expect.arrayContaining(
+            viewTiles(44.436108753775116, -103.75024795532228, 12, 500)
+          )
+        );
+      });
+
+      test("Past its zoom input's max, a vector tile link draws the max's tiles", async ({
+        page
+      }) => {
+        const requests = trackRequests(page, MVT);
+        // At zoom 13, which its zoom meta allows, with tiles to zoom 12.
+        await open(page, page_('templatedPMTilesMVTLayerMaxZoom'));
+        await expect(page.getByTestId('spearfish')).not.toHaveAttribute(
+          'disabled'
+        );
+        await expectDrawn(
+          page,
+          {
+            'the steelblue streams': [STEELBLUE, 1000],
+            'the maroon roads': [MAROON, 1000]
+          },
+          {},
+          400
+        );
+        const asked = tilesAsked(requests);
+        expect(
+          asked.filter((tile) => !tile.startsWith('12/')),
+          "every tile is of the zoom input's max, 12"
+        ).toEqual([]);
+        // The zoom 12 tiles under the 500px map at zoom 13 (250px of them).
+        expect(asked).toEqual(
+          expect.arrayContaining(
+            viewTiles(44.436108753775116, -103.75024795532228, 12, 250)
+          )
         );
       });
 
