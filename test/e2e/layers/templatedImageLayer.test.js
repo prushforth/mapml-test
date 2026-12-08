@@ -31,12 +31,22 @@
 // <map-select name="style"> fills the STYLES of the request, and choosing
 // another option in the layer control fetches the image of the view again
 // with it (docs/CONTRACT.md, "Select elements").
+//
+// Added for docs/CONTRACT.md "WGS84 extents" and "Location inputs", from the
+// experiments' projections/WGS84 (GeoServer WMS layers): in WGS84 an image
+// link's view may reach past the poles and the antimeridian, and its image,
+// asked for in that box as it is, is drawn over the view. The image is
+// painted here for each request's BBOX, with a square at a known place on
+// the earth and another past the antimeridian, and each must be drawn where
+// that place is on the map.
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
+import { crc32, deflateSync } from 'node:zlib';
 import {
   trackRequests,
   mapPixels,
-  countDifferingPixels
+  countDifferingPixels,
+  boxOfColour
 } from '../../helpers/render.js';
 import { openSelect } from '../../helpers/viewer.js';
 import { open, viewer } from './general/open.js';
@@ -304,3 +314,177 @@ for (const [projection, { file, crs }] of Object.entries(PROJECTIONS)) {
     }
   );
 }
+
+// A WIDTH x HEIGHT PNG of the pcrs box BBOX (west, south, east, north),
+// transparent but for each of `squares`: [west, south, east, north, [r, g, b]].
+function paintedPng(bbox, width, height, squares) {
+  const [west, south, east, north] = bbox;
+  const rows = Buffer.alloc((width * 4 + 1) * height);
+  for (const [w, s, e, n, rgb] of squares) {
+    const x0 = Math.max(0, Math.round(((w - west) / (east - west)) * width));
+    const x1 = Math.min(width, Math.round(((e - west) / (east - west)) * width));
+    const y0 = Math.max(0, Math.round(((north - n) / (north - south)) * height));
+    const y1 = Math.min(height, Math.round(((north - s) / (north - south)) * height));
+    for (let y = y0; y < y1; y++) {
+      for (let x = x0; x < x1; x++) {
+        rows.set([...rgb, 255], y * (width * 4 + 1) + 1 + x * 4);
+      }
+    }
+  }
+  const chunk = (type, data) => {
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(data.length);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(crc32(Buffer.concat([Buffer.from(type), data])));
+    return Buffer.concat([length, Buffer.from(type), data, crc]);
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header.set([8, 6, 0, 0, 0], 8);
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    chunk('IHDR', header),
+    chunk('IDAT', deflateSync(rows)),
+    chunk('IEND', Buffer.alloc(0))
+  ]);
+}
+
+const RED = [255, 0, 0];
+const BLUE = [0, 0, 255];
+const GREEN = [0, 160, 0];
+// On the earth, and past the antimeridian (where the image still has to be
+// drawn over the view, whatever the server puts there).
+const SQUARES = [
+  [0, 0, 30, 30, RED],
+  [150, 0, 175, 20, BLUE],
+  [185, 0, 200, 20, GREEN]
+];
+
+test.describe('Templated image layer (WGS84)', { tag: '@WGS84' }, () => {
+  requires(test, 'WGS84');
+
+  // A 600x400 WGS84 viewer at `view`, its image link answered with the
+  // squares painted for the requested box.
+  async function load(page, { lat, lon, zoom }) {
+    const requests = [];
+    await page.route('**/wgs84-image?*', (route) => {
+      const params = new URL(route.request().url()).searchParams;
+      const bbox = params.get('BBOX').split(',').map(Number);
+      requests.push(bbox);
+      return route.fulfill({
+        contentType: 'image/png',
+        body: paintedPng(bbox, +params.get('WIDTH'), +params.get('HEIGHT'), SQUARES)
+      });
+    });
+    await page.goto('empty.html', { waitUntil: 'networkidle' });
+    await page.setContent(
+      `<!doctype html>
+      <html>
+      <head>
+        <meta charset="UTF-8">
+        <script type="module" src="mapml.js"></script>
+      </head>
+      <body>
+        <mapml-viewer projection="WGS84" lat="${lat}" lon="${lon}" zoom="${zoom}" width="600" height="400">
+          <map-layer label="Painted" checked>
+            <map-extent units="WGS84" checked hidden>
+              <map-input name="w" type="width"></map-input>
+              <map-input name="h" type="height"></map-input>
+              <map-input name="xmin" type="location" units="pcrs" axis="easting" position="top-left"></map-input>
+              <map-input name="ymin" type="location" units="pcrs" axis="northing" position="bottom-left"></map-input>
+              <map-input name="xmax" type="location" units="pcrs" axis="easting" position="top-right"></map-input>
+              <map-input name="ymax" type="location" units="pcrs" axis="northing" position="top-left"></map-input>
+              <map-link rel="image" tref="wgs84-image?BBOX={xmin},{ymin},{xmax},{ymax}&amp;WIDTH={w}&amp;HEIGHT={h}"></map-link>
+            </map-extent>
+          </map-layer>
+        </mapml-viewer>
+      </body>
+      </html>`,
+      { waitUntil: 'networkidle' }
+    );
+    await page.waitForLoadState('load');
+    await page.locator('mapml-viewer').evaluate((v) => v.whenLayersReady());
+    await expect.poll(() => requests.length).toBeGreaterThan(0);
+    return requests;
+  }
+
+  // Where the square [west, south, east, north] is on the map: [[left,
+  // right], [top, bottom]] in px from its top left, from the view's pcrs box.
+  const placeOf = async (page, [west, south, east, north]) => {
+    const { topLeft, bottomRight } = await page
+      .locator('mapml-viewer')
+      .evaluate((v) => v.extent);
+    const x = (e) =>
+      ((e - topLeft.pcrs.horizontal) /
+        (bottomRight.pcrs.horizontal - topLeft.pcrs.horizontal)) *
+      600;
+    const y = (n) =>
+      ((topLeft.pcrs.vertical - n) /
+        (topLeft.pcrs.vertical - bottomRight.pcrs.vertical)) *
+      400;
+    return [
+      [x(west), x(east)],
+      [y(north), y(south)]
+    ];
+  };
+
+  // The box of `colour` on the map, once the drawing has settled.
+  async function drawnBox(page, colour) {
+    let box;
+    await expect
+      .poll(async () => {
+        box = await boxOfColour(
+          page,
+          await page.locator('mapml-viewer').screenshot(),
+          colour,
+          40
+        );
+        return box;
+      })
+      .not.toBeNull();
+    return box;
+  }
+
+  // to within 3px: the squares are painted in whole pixels of the image,
+  // whose box needn't start on one
+  const expectPlace = (drawn, expected) =>
+    // the box's last pixel is one short of its far edge
+    [0, 1].forEach((axis) => {
+      expect(Math.abs(drawn[axis][0] - expected[axis][0])).toBeLessThanOrEqual(3);
+      expect(Math.abs(drawn[axis][1] + 1 - expected[axis][1])).toBeLessThanOrEqual(3);
+    });
+
+  test('At zoom 0, the image of a view past the poles is drawn over the view', async ({
+    page
+  }) => {
+    const requests = await load(page, { lat: 0, lon: 0, zoom: 0 });
+    // the view's box as it is: 300px and 200px either side of the centre
+    [-210.9375, -140.625, 210.9375, 140.625].forEach((value, i) =>
+      expect(requests.at(-1)[i]).toBeCloseTo(value, 6)
+    );
+    // every square is on the map, the green one past the antimeridian
+    for (const [west, south, east, north, colour] of SQUARES) {
+      expectPlace(
+        await drawnBox(page, colour),
+        await placeOf(page, [west, south, east, north])
+      );
+    }
+  });
+
+  test('The image of a view across the antimeridian is drawn over the view', async ({
+    page
+  }) => {
+    const requests = await load(page, { lat: 10, lon: 170, zoom: 2 });
+    // its east edge past 180
+    expect(requests.at(-1)[2]).toBeGreaterThan(200);
+    expectPlace(
+      await drawnBox(page, BLUE),
+      await placeOf(page, [150, 0, 175, 20])
+    );
+    expectPlace(
+      await drawnBox(page, GREEN),
+      await placeOf(page, [185, 0, 200, 20])
+    );
+  });
+});

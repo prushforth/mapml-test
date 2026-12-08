@@ -3577,31 +3577,31 @@
     },
     "layers/templatedImageLayer.test.js": {
       "status": "converted",
-      "notes": "Upstream ran the shared isVisible and zoomLimit suites (commented out here until the zoom buttons had data-testids) and extentProperty, then, in one persistent context with slowMo where each test went on from the previous one's state, read Leaflet's `_location` of the image after a keyboard pan and the layer unchecked and checked again (quarantined), and counted Leaflet's loaded images after four keyboard moves (quarantined). Each test now loads its own page (D4); isVisible and zoomLimit re-enabled. In CBMTILE on upstream's fixture and again in OSMTILE (D3) on a new counterpart, templatedImageLayerOSMTILE.html (location inputs without min/max). The image is judged by pixels (D5): the fixture serves the same picture for every BBOX, covering the view, so after the pan and the toggle the map must look as it did before the toggle, and the image fetched must be of the view. An opaque picture hides any image left beneath it, so the removal test serves the real picture made half transparent (in the page, at test time): after moves that end where the map started (upstream's keys reordered up, left, down, right, so every move is to a new view, and fetches), the map must look as it did at load; checked by stopping MapML.js's dist removing the previous overlay, which fails it on every pixel. New in CONTRACT.md 'Link elements': an image link fetches the image of the view, the map's size, also where the view reaches beyond its extent, and draws only it. Moved in, from MapML-OpenLayers test/templated-image.test.js and MapML-MapLibre tests/wms-image.spec.ts: the request's WIDTH/HEIGHT are the map's size and its BBOX the view to within a pixel, the tref's other parameters (CRS, m4h) kept; every move fetches; removing the layer takes its image off the map. Not moved: MapML-MapLibre's GCRS variant: MapML.js's TemplatedImageLayer substitutes PCRS metres for location inputs with units=\"gcrs\" (MapML-MapLibre sends degrees), a divergence to resolve before merging: docs/OPEN-ISSUES.md, issue 1. Fixed MapML-OpenLayers: an image link's ol/layer/Image had the link's extent as its `extent`, so OpenLayers clipped the request to it; after upstream's five pans up the view reached 52 km past the extent's top, and the map's top 10px were drawn without the image (reproduced in a probe page: MapML.js fetched the 720px view, MapML-OpenLayers 710px). Checked: the off-then-on test fails on the build without the fix. Port tests batch 6: from MapML-OpenLayers test/templated-image-select.test.js (deleted), a <map-select name=\"style\"> (added, with an id, to templatedImageLayer{,OSMTILE}.html, whose extent is now shown and labelled) fills the STYLES of the image request, and choosing another option in the layer control fetches the image of the view again with it. All three conformed.",
+      "notes": "Upstream ran the shared isVisible and zoomLimit suites (commented out here until the zoom buttons had data-testids) and extentProperty, then, in one persistent context with slowMo where each test went on from the previous one's state, read Leaflet's `_location` of the image after a keyboard pan and the layer unchecked and checked again (quarantined), and counted Leaflet's loaded images after four keyboard moves (quarantined). Each test now loads its own page (D4); isVisible and zoomLimit re-enabled. In CBMTILE on upstream's fixture and again in OSMTILE (D3) on a new counterpart, templatedImageLayerOSMTILE.html (location inputs without min/max). The image is judged by pixels (D5): the fixture serves the same picture for every BBOX, covering the view, so after the pan and the toggle the map must look as it did before the toggle, and the image fetched must be of the view. An opaque picture hides any image left beneath it, so the removal test serves the real picture made half transparent (in the page, at test time): after moves that end where the map started (upstream's keys reordered up, left, down, right, so every move is to a new view, and fetches), the map must look as it did at load; checked by stopping MapML.js's dist removing the previous overlay, which fails it on every pixel. New in CONTRACT.md 'Link elements': an image link fetches the image of the view, the map's size, also where the view reaches beyond its extent, and draws only it. Moved in, from MapML-OpenLayers test/templated-image.test.js and MapML-MapLibre tests/wms-image.spec.ts: the request's WIDTH/HEIGHT are the map's size and its BBOX the view to within a pixel, the tref's other parameters (CRS, m4h) kept; every move fetches; removing the layer takes its image off the map. Not moved: MapML-MapLibre's GCRS variant: MapML.js's TemplatedImageLayer substitutes PCRS metres for location inputs with units=\"gcrs\" (MapML-MapLibre sends degrees), a divergence to resolve before merging: docs/OPEN-ISSUES.md, issue 1. Fixed MapML-OpenLayers: an image link's ol/layer/Image had the link's extent as its `extent`, so OpenLayers clipped the request to it; after upstream's five pans up the view reached 52 km past the extent's top, and the map's top 10px were drawn without the image (reproduced in a probe page: MapML.js fetched the 720px view, MapML-OpenLayers 710px). Checked: the off-then-on test fails on the build without the fix. Port tests batch 6: from MapML-OpenLayers test/templated-image-select.test.js (deleted), a <map-select name=\"style\"> (added, with an id, to templatedImageLayer{,OSMTILE}.html, whose extent is now shown and labelled) fills the STYLES of the image request, and choosing another option in the layer control fetches the image of the view again with it. All three conformed. Added 2026-12-08, from the experiments' projections/WGS84 (GeoServer WMS layers in WGS84): in WGS84 the image of a view past the poles (zoom 0) and across the antimeridian is fetched for the view's box as it is and drawn over the view, judged by squares painted at known places in each request's box (one past the antimeridian). Fixed MapML-MapLibre: it drew nothing while the view reached past a pole (MapLibre's LngLat rejects a latitude past ±90; reproduced in the experiment, 'Invalid LngLat latitude value'); it now draws the image's rows on the earth, placed at the poles, as it does for a stepped OSMTILE box past Web Mercator's limit. MapML.js and MapML-OpenLayers conformed.",
       "results": {
         "MapML.js": {
-          "passed": 19,
+          "passed": 21,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@a60ed56",
-          "date": "2026-12-06"
+          "build": "cross-port-tests@dbb4ed2",
+          "date": "2026-12-08"
         },
         "MapML-OpenLayers": {
-          "passed": 19,
+          "passed": 21,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@aa1107a",
-          "date": "2026-12-06"
+          "build": "cross-port-tests@c2c168f",
+          "date": "2026-12-08"
         },
         "MapML-MapLibre": {
-          "passed": 19,
+          "passed": 21,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@4f5c356",
-          "date": "2026-12-06"
+          "build": "cross-port-tests@df5bcb6",
+          "date": "2026-12-08"
         }
       }
     },
