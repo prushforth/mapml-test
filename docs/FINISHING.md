@@ -407,11 +407,12 @@ removed once it's done.
         and past the zoom input's `max`
 - [x] **4. Chrome that is English in every locale**. Done 2026-12-08:
       keys `btnLayers`, `lcSublayers`, `btnClosePopup`, `btnClose`,
-      `altCGLogo`, `dfMap`, `scaleCentimetersTo`, `scaleInchesTo`,
+      `altCGLogo`, `attrCG`, `dfMap`, `scaleCentimetersTo`, `scaleInchesTo`,
       `scaleMeters`, `scaleKilometers`, `scaleFeet` and `scaleMiles` added
       to mapml-extension's `cross-port-tests` branch (every `_locales`, and
-      `content.js`'s list), whose commit `36aa80d` the implementations and
-      mapml-test now depend on; CONTRACT.md "Localization", "Attribution", "Scale bar",
+      `content.js`'s list), which the implementations and mapml-test now
+      depend on (by commit hash); a `<map-options>` locale lacking a key
+      keeps English's message for it; CONTRACT.md "Localization", "Attribution", "Scale bar",
       "Feature popups" and "Keyboard shortcuts dialog".
   - [x] keys added to mapml-extension, with translations
   - [x] `kbdFocusMap` French fixed (on the fork's `cross-port-tests`)

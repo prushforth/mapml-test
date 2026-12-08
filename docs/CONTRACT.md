@@ -118,8 +118,8 @@ disclosure toggle, named with the locale's `btnAttribution`, is shown and
 its contents are not. Opened, it shows, after its keyboard shortcuts button
 (see "Keyboard shortcuts dialog"), the W3C Community and Business Groups
 logo (`alt` the locale's `altCGLogo`, "W3C Community and Business Groups
-logo") and a "Maps for HTML Community
-Group" link to `https://www.w3.org/community/maps4html/`, then the
+logo") and a link to `https://www.w3.org/community/maps4html/` whose text
+is the locale's `attrCG` ("Maps for HTML Community Group"), then the
 implementation's own credit (MapML.js credits Leaflet), then the licenses
 of the checked layers (see "Licenses and legends"), those of layers added
 one after another in that order.
@@ -283,8 +283,11 @@ from its own settings, and mapml-extension stands in for that with a
   `M.options.localeEn`, whatever the browser's language
   (`navigator.language` is not read), unless a `<map-options>` in `<head>`,
   present before the viewers connect, has JSON with a `locale` (e.g.
-  mapml-extension's `_locales/uk`, flattened), which replaces it. An
-  implementation builds in no other language.
+  mapml-extension's `_locales/uk`, flattened). That locale is laid over
+  English: its messages replace English's, and a key it lacks keeps its
+  English message (so a page's locale written before a key was added shows
+  English there, not `undefined`). An implementation builds in no other
+  language.
 
 Where the strings appear (keys in parentheses):
 
@@ -316,7 +319,8 @@ rel="style">`), the text over their choices (`lmStyle`);
   `btnMyLocTrackOn`; once moved away, hovering the marker shows
   `btnMyLastKnownLocTrackOn`, as a tooltip or as the marker's `title`;
 - the attribution toggle's name and `title` (`btnAttribution`), the
-  Community Group logo's `alt` (`altCGLogo`, see "Attribution") and the
+  Community Group logo's `alt` (`altCGLogo`) and link (`attrCG`, see
+  "Attribution") and the
   keyboard shortcuts dialog (see "Keyboard shortcuts dialog");
 - a feature popup's navigation bar, "Zoom to here" and close button (see
   "Feature popups");
@@ -331,17 +335,17 @@ says nothing in English that its locale has a word for. Shortcut key names
 (`Alt+Left Arrow`, `shift`) are not messages, and stay in English, as in
 MapML.js. Until mapml-extension's upstream has them, the messages added for
 this (`btnLayers`, `lcSublayers`, `btnClosePopup`, `btnClose`, `altCGLogo`,
-`dfMap` and the `scale*` words) and the corrected French `kbdFocusMap`
+`attrCG`, `dfMap` and the `scale*` words) and the corrected French `kbdFocusMap`
 ("Centrer la carte") come from the `cross-port-tests` branch of
 [prushforth/mapml-extension](https://github.com/prushforth/mapml-extension):
 the implementations and mapml-test depend on a commit of it (by its hash:
 MapML.js's and mapml-test's `allow-git=root` refuses a branch name).
 
-| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference), since its `cross-port: mapml-viewer/localization — no English` commit (the reload button was named "Reload" in every locale) and its `cross-port: mapml-viewer/localization — chrome messages` commit (the layer control's toggle, the group of a layer's extents, the popup's and the shortcuts dialog's close buttons, the logo's `alt`, the scale bar's description and the map container's name were English in every locale)                                                                                                                                                |
-| MapML-OpenLayers | yes, since its `cross-port: mapml-viewer/localization` commit (see "Keyboard shortcuts dialog") and its `cross-port: mapml-viewer/localization — chrome messages` commit (likewise, bar the map's name: its container has none)                                                                                                                                                                                                                                                                                                                                                                       |
-| MapML-MapLibre   | yes, since its `cross-port: mapml-viewer/localization` commit (the location marker's tooltip never showed: MapLibre 6's `geolocate` event has no `coords`) and its `cross-port: mapml-viewer/localization — no English` commit (the map was named "Map", MapLibre's default; `localeEn`/`localeFr` held only the keys it reads; it built in `ja`, `sv` and `uk` too, matched by `:lang()`, and took `M.options.locale` from `navigator.language`) and its `cross-port: mapml-viewer/localization — chrome messages` commit (likewise; the popup's close button was MapLibre's default, "Close popup") |
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference), since its `cross-port: mapml-viewer/localization — no English` commit (the reload button was named "Reload" in every locale) and its `cross-port: mapml-viewer/localization — chrome messages` commit (the layer control's toggle, the group of a layer's extents, the popup's and the shortcuts dialog's close buttons, the logo's `alt`, the scale bar's description and the map container's name were English in every locale) and its `cross-port: mapml-viewer/localization — English fallback` commit (the Community Group link's text was English in every locale; a `<map-options>` locale without a key showed `undefined` for it)                                                                                                                                                |
+| MapML-OpenLayers | yes, since its `cross-port: mapml-viewer/localization` commit (see "Keyboard shortcuts dialog") and its `cross-port: mapml-viewer/localization — chrome messages` commit (likewise, bar the map's name: its container has none) and its `cross-port: mapml-viewer/localization — English fallback` commit (the Community Group link's text was English in every locale; a `<map-options>` locale without a key showed `undefined` for it)                                                                                                                                                                                                                                                                                                                                                                       |
+| MapML-MapLibre   | yes, since its `cross-port: mapml-viewer/localization` commit (the location marker's tooltip never showed: MapLibre 6's `geolocate` event has no `coords`) and its `cross-port: mapml-viewer/localization — no English` commit (the map was named "Map", MapLibre's default; `localeEn`/`localeFr` held only the keys it reads; it built in `ja`, `sv` and `uk` too, matched by `:lang()`, and took `M.options.locale` from `navigator.language`) and its `cross-port: mapml-viewer/localization — chrome messages` commit (likewise; the popup's close button was MapLibre's default, "Close popup") and its `cross-port: mapml-viewer/localization — English fallback` commit (the Community Group link's text was English in every locale; a `<map-options>` locale without a key showed `undefined` for it) |
 
 ## Context menus: `data-id`
 

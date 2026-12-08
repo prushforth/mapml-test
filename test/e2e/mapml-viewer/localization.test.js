@@ -28,15 +28,17 @@
 // localized too, and so are the chrome that had no message until
 // mapml-test docs/OPEN-ISSUES.md issue 4: the layer control's button, the
 // group of a layer's extents, the popup's and the shortcuts dialog's close
-// buttons, the Community Group logo and the scale bar's description (metric
-// and imperial); the English and French locales are mapml-extension's own
-// catalogues (each implementation's build reads them, as MapML.js's
-// load-locales.js does); and no English message (one the viewer's locale
-// translates differently) is left anywhere in a French or Ukrainian viewer's
-// chrome. A viewer without lang inside a lang="fr" or lang="en" element is
-// French or English (moved in from MapML-OpenLayers test/i18n.test.js), and
-// inside an element in any other language takes M.options.locale; without a
-// <map-options>, that is English, whatever the browser's language.
+// buttons, the Community Group logo and link and the scale bar's description
+// (metric and imperial), and a <map-options> locale that lacks a message
+// gets English's for it; the English and French locales are
+// mapml-extension's own catalogues (each implementation's build reads them,
+// as MapML.js's load-locales.js does); and no English message (one the
+// viewer's locale translates differently) is left anywhere in a French or
+// Ukrainian viewer's chrome. A viewer without lang inside a lang="fr" or
+// lang="en" element is French or English (moved in from MapML-OpenLayers
+// test/i18n.test.js), and inside an element in any other language takes
+// M.options.locale; without a <map-options>, that is English, whatever the
+// browser's language.
 //
 // Projections: the strings don't depend on the projection, so this runs
 // in upstream's CBMTILE only (D3).
@@ -71,7 +73,7 @@ const VIEWERS = {
 const LOCATION = { longitude: -73.56766530667056, latitude: 45.5027789304487 };
 test.use({ geolocation: LOCATION, permissions: ['geolocation'] });
 
-async function open(page, mapOptions = {}) {
+async function open(page, mapOptions = {}, locale = browserLocale) {
   // localization.html builds its <map-options> from window.__browserLocale
   // and window.__mapOptions before the viewers connect.
   await page.addInitScript(
@@ -79,7 +81,7 @@ async function open(page, mapOptions = {}) {
       window.__browserLocale = locale;
       window.__mapOptions = options;
     },
-    [browserLocale, mapOptions]
+    [locale, mapOptions]
   );
   await page.goto('localization.html', { waitUntil: 'networkidle' });
   await page.waitForLoadState('load');
@@ -198,6 +200,36 @@ test.describe('<mapml-viewer> localization tests', { tag: '@CBMTILE' }, () => {
       await expectLocalized(page, viewer, locale);
     });
   }
+
+  // A page's <map-options> locale need not have every message: a key it
+  // lacks keeps English's (a page written before the key was added, like
+  // the experiments' uk-locale.js, would otherwise show "undefined").
+  test('A message a <map-options> locale lacks is English', async ({
+    page
+  }) => {
+    const { btnLayers, attrCG, ...partial } = browserLocale;
+    await open(page, {}, partial);
+    const en = loadLocale('en');
+    expect(await page.evaluate(() => M.options.locale)).toEqual({
+      ...en,
+      ...partial
+    });
+    const viewer = page.getByTestId('ukrainian');
+    await expect(
+      viewer
+        .getByTestId('layer-control')
+        .getByRole('button', { name: en.btnLayers, exact: true })
+    ).toBeVisible();
+    const attribution = viewer.getByTestId('attribution-control');
+    await attribution.click();
+    await expect(
+      attribution.getByRole('link', { name: en.attrCG, exact: true })
+    ).toBeVisible();
+    await expect(viewer.getByTestId('zoom-in-button')).toHaveAttribute(
+      'title',
+      browserLocale.btnZoomIn
+    );
+  });
 
   // Without a <map-options>, M.options.locale is English, whatever the
   // browser's language: MapML.js doesn't read it (a browser that implemented
@@ -552,6 +584,9 @@ test.describe('<mapml-viewer> localization tests', { tag: '@CBMTILE' }, () => {
         await attribution.click();
         await expect(
           attribution.getByAltText(locale.altCGLogo, { exact: true })
+        ).toBeVisible();
+        await expect(
+          attribution.getByRole('link', { name: locale.attrCG, exact: true })
         ).toBeVisible();
         await attribution
           .getByRole('button', { name: locale.kbdShortcuts, exact: true })
