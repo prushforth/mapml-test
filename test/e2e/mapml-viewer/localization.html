@@ -10,10 +10,14 @@
 // uk/messages.json so it can never drift from the extension. The map-options
 // element must be in <head> before mapml-viewer connects. Without it (opened
 // standalone, or by a test that doesn't inject one) there is no <map-options>,
-// and M.options.locale is the implementation's default, English.
+// and M.options.locale is the implementation's default, English. A test can
+// add other options (window.__mapOptions).
     if (window.__browserLocale) {
       let options = document.createElement('map-options');
-      options.textContent = JSON.stringify({ locale: window.__browserLocale });
+      options.textContent = JSON.stringify({
+        ...window.__mapOptions,
+        locale: window.__browserLocale
+      });
       document.head.appendChild(options);
     }
 

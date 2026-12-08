@@ -405,11 +405,23 @@ removed once it's done.
   - [x] MapML.js · [x] MapML-OpenLayers · [ ] MapML-MapLibre (fixme)
   - [x] `templatedPMTilesMVTLayer` checks the tiles requested at zoom 12,
         and past the zoom input's `max`
-- [ ] **4. Chrome that is English in every locale**
-  - [ ] keys added to mapml-extension, with translations
-  - [ ] `kbdFocusMap` French fixed upstream
-  - [ ] MapML.js · [ ] MapML-OpenLayers · [ ] MapML-MapLibre
-  - [ ] `mapml-viewer/localization` passes with no English left
+- [x] **4. Chrome that is English in every locale**. Done 2026-12-08:
+      keys `btnLayers`, `lcSublayers`, `btnClosePopup`, `btnClose`,
+      `altCGLogo`, `dfMap`, `scaleCentimetersTo`, `scaleInchesTo`,
+      `scaleMeters`, `scaleKilometers`, `scaleFeet` and `scaleMiles` added
+      to mapml-extension's `cross-port-tests` branch (every `_locales`, and
+      `content.js`'s list), whose commit `36aa80d` the implementations and
+      mapml-test now depend on; CONTRACT.md "Localization", "Attribution", "Scale bar",
+      "Feature popups" and "Keyboard shortcuts dialog".
+  - [x] keys added to mapml-extension, with translations
+  - [x] `kbdFocusMap` French fixed (on the fork's `cross-port-tests`)
+  - [x] MapML.js · [x] MapML-OpenLayers · [x] MapML-MapLibre
+  - [x] `mapml-viewer/localization` passes with no English left (it
+        checks each new message where it is used, the scale bar metric and
+        imperial)
+  - [ ] the keys and the `kbdFocusMap` fix merged into
+        Maps4HTML/mapml-extension, and the four `mapml-extension`
+        dependencies pointed back at it
 - [ ] **5. A CBMTILE extent's gcrs isn't a box** (raised by 1)
   - [ ] decided, CONTRACT.md
   - [ ] implementations brought into line, or MapML.js's kept

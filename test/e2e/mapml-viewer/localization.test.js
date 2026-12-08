@@ -25,7 +25,11 @@
 //
 // Added: the layer and extent context menus, the opacity sliders' names,
 // the attribution toggle's name and the popup's "Zoom to here" link are
-// localized too; the English and French locales are mapml-extension's own
+// localized too, and so are the chrome that had no message until
+// mapml-test docs/OPEN-ISSUES.md issue 4: the layer control's button, the
+// group of a layer's extents, the popup's and the shortcuts dialog's close
+// buttons, the Community Group logo and the scale bar's description (metric
+// and imperial); the English and French locales are mapml-extension's own
 // catalogues (each implementation's build reads them, as MapML.js's
 // load-locales.js does); and no English message (one the viewer's locale
 // translates differently) is left anywhere in a French or Ukrainian viewer's
@@ -67,12 +71,16 @@ const VIEWERS = {
 const LOCATION = { longitude: -73.56766530667056, latitude: 45.5027789304487 };
 test.use({ geolocation: LOCATION, permissions: ['geolocation'] });
 
-async function open(page) {
+async function open(page, mapOptions = {}) {
   // localization.html builds its <map-options> from window.__browserLocale
-  // before the viewers connect.
-  await page.addInitScript((locale) => {
-    window.__browserLocale = locale;
-  }, browserLocale);
+  // and window.__mapOptions before the viewers connect.
+  await page.addInitScript(
+    ([locale, options]) => {
+      window.__browserLocale = locale;
+      window.__mapOptions = options;
+    },
+    [browserLocale, mapOptions]
+  );
   await page.goto('localization.html', { waitUntil: 'networkidle' });
   await page.waitForLoadState('load');
   await page.evaluate(() =>
@@ -84,10 +92,9 @@ async function open(page) {
   );
 }
 
-const startsWith = (text) =>
-  new RegExp('^' + text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-const endsWith = (text) =>
-  new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$');
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const startsWith = (text) => new RegExp('^' + escape(text));
+const endsWith = (text) => new RegExp(escape(text) + '$');
 
 const MENUS = {
   map: '.mapml-contextmenu:not(.mapml-layer-menu):not(.mapml-extent-menu):not(#mapml-copy-submenu)',
@@ -320,10 +327,13 @@ test.describe('<mapml-viewer> localization tests', { tag: '@CBMTILE' }, () => {
         });
         await settings.click();
 
-        const extent = layer.getByRole('group', {
-          name: locale.dfExtent,
-          exact: true
-        });
+        // The layer's extents are in a group named with lcSublayers.
+        const extent = layer
+          .getByRole('group', { name: locale.lcSublayers, exact: true })
+          .getByRole('group', {
+            name: locale.dfExtent,
+            exact: true
+          });
         await expect(extent).toBeVisible();
         await expect(
           extent.getByRole('checkbox', { name: locale.dfExtent, exact: true })
@@ -357,6 +367,48 @@ test.describe('<mapml-viewer> localization tests', { tag: '@CBMTILE' }, () => {
           styled.getByText(locale.lmStyle, { exact: true })
         ).toBeVisible();
       });
+
+      test('The layer control button matches the locale key', async ({
+        page
+      }) => {
+        const toggle = layerControl(page).getByRole('button', {
+          name: locale.btnLayers,
+          exact: true
+        });
+        await expect(toggle).toBeVisible();
+        await expect(toggle).toHaveAttribute('title', locale.btnLayers);
+      });
+
+      // The scale bar spells itself out (CONTRACT.md, "Scale bar") with the
+      // locale's words: its length on screen, scaleCentimetersTo or
+      // scaleInchesTo, and the distance with its unit.
+      const SCALES = {
+        metric: [{}, 'scaleCentimetersTo', ['scaleMeters', 'scaleKilometers']],
+        imperial: [
+          { announceScale: 'imperial' },
+          'scaleInchesTo',
+          ['scaleFeet', 'scaleMiles']
+        ]
+      };
+      for (const [units, [options, to, unitKeys]] of Object.entries(SCALES)) {
+        test(`The ${units} scale bar's description matches the locale keys`, async ({
+          page
+        }) => {
+          // M.options are the page's, so reload it with them.
+          await open(page, options);
+          const description = new RegExp(
+            `^\\d+(\\.\\d+)? ${escape(locale[to])} \\d+ ` +
+              `(${unitKeys.map((k) => escape(locale[k])).join('|')})$`
+          );
+          await expect(viewer(page).getByTestId('scale-control')).toHaveAttribute(
+            'aria-label',
+            description
+          );
+          await expect(
+            viewer(page).locator('.mapml-screen-reader-output-scale')
+          ).toHaveText(description);
+        });
+      }
 
       test('Hover messages in top left control buttons match the locale key', async ({
         page
@@ -485,6 +537,9 @@ test.describe('<mapml-viewer> localization tests', { tag: '@CBMTILE' }, () => {
         await expect(
           popup.getByRole('link', { name: locale.popupZoom, exact: true })
         ).toBeVisible();
+        await expect(
+          popup.getByRole('button', { name: locale.btnClosePopup, exact: true })
+        ).toBeVisible();
       });
 
       test('Keyboard feature messages in the attribution button match the locale key', async ({
@@ -495,11 +550,17 @@ test.describe('<mapml-viewer> localization tests', { tag: '@CBMTILE' }, () => {
           attribution.getByTitle(locale.btnAttribution, { exact: true })
         ).toHaveAccessibleName(locale.btnAttribution);
         await attribution.click();
+        await expect(
+          attribution.getByAltText(locale.altCGLogo, { exact: true })
+        ).toBeVisible();
         await attribution
           .getByRole('button', { name: locale.kbdShortcuts, exact: true })
           .click();
         const dialog = viewer(page).locator('dialog.shortcuts-dialog');
         await expect(dialog).toHaveAttribute('open');
+        await expect(
+          dialog.getByRole('button', { name: locale.btnClose, exact: true })
+        ).toBeVisible();
 
         // MapML.js's list (AttributionButton.js): its headings, and each
         // shortcut's key(s) then its description.
@@ -548,6 +609,16 @@ test.describe('<mapml-viewer> localization tests', { tag: '@CBMTILE' }, () => {
           await layerGroup(page, locale.dfLayer)
             .getByTitle(locale.lmLayerSettings, { exact: true })
             .click();
+          // Last: the dialog is modal. (The open search panel covers its
+          // button.)
+          const attribution = viewer(page).getByTestId('attribution-control');
+          await attribution.click();
+          await attribution
+            .getByRole('button', { name: locale.kbdShortcuts, exact: true })
+            .evaluate((button) => button.click());
+          await expect(
+            viewer(page).locator('dialog.shortcuts-dialog')
+          ).toHaveAttribute('open');
 
           const strings = await viewer(page).evaluate((v) => {
             const found = new Map();
