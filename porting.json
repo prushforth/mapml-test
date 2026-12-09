@@ -36,6 +36,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 3,
+          "failed": 2,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       },
       "notes": "Upstream read each layer's name from Leaflet's MapLayer (layer._layer.getName()); the spec reads it where a user meets it, the layer's group in the layer control (getByRole('group', {name}) within layer-control, named via aria-labelledby as in MapML.js), alongside the public label property. Sleeps replaced by waiting for the fixture's labels. OSMTILE only, as upstream: the layers' content is OSMTILE and naming is projection-independent. Absorbs MapML-OpenLayers test/domApi-HTMLLayerElement.test.js (its 'rejected labels never appear' check is the spec's second test). MapML-MapLibre had no label setter (assigning one threw), now added. Not asserted: MapML-OpenLayers and MapML-MapLibre wrap the layer list in an unnamed <fieldset> (an extra unnamed group); MapML.js uses a <div>. Port tests batch 9, from MapML-OpenLayers test/layer-loadedmetadata.test.js: loadedmetadata, once, when the layer is ready (inline and remote), and a <map-feature> added then drawn (by pixels). MapML-MapLibre fixed: it didn't dispatch loadedmetadata.",
@@ -70,6 +78,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 4,
+          "failed": 35,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -107,6 +123,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 39,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -135,6 +159,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 12,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -166,6 +198,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 2,
+          "failed": 1,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       },
       "notes": "Upstream shared one persistent browser context across the file, slept (waitForTimeout) instead of waiting for the event the spec is named after, and drew the OSMTILE extent from server.arcgisonline.com. Now each test loads its own page (D4), the switch sets the public projection property and waits for map-projectionchange (so the extents' disabled state is asserted when the event fires, which is what MapML.js defers the event for), and the OSMTILE extent uses the local test tiles (D8); the fixture's changeProjection() script is gone. Tagged @CBMTILE (it is about the OSMTILE to CBMTILE switch). MapML-MapLibre ran it once it drew CBMTILE, and failed 'adapt' and 'History is empty': changing projection dispatched the event but did not redraw the map. Fixed MapML-MapLibre: live projection switching, ported from MapML.js's projection case of attributeChangedCallback (keep lat/lon/zoom, switch the map's CRS, re-attach the layers, re-apply the layers' zoom range and the view, start the history over, rebuild debug mode, dispatch map-projectionchange on a timer). Upstream's skipped 'History is empty' test passes on MapML.js and MapML-OpenLayers and now runs: it moves the map first (reload enabled) so the history reset is actually tested, and finds reload by its contract testid and role instead of getByLabel('Reload'). MapML-OpenLayers test/projection-switch.test.js stays pending: it covers centre/scale preservation, matchMedia and layer state, which belong to core/projectionChange.test.js."
@@ -195,6 +235,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 4,
+          "failed": 4,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -231,6 +279,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 12,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       },
       "notes": "Upstream shared one persistent browser context across the file (each test undoing its change for the next) and launched a second browser by hand for fr-CA. Now each test loads its own page (D4), with locale and colour scheme set through test.use (the fr-CA case is its own describe), and waits for the viewers' whenLayersReady() plus a macrotask, so the fixture's initial evaluation has run and 'All conditions are met' can't pass before the query is evaluated. The projection switch waits for map-projectionchange and is tagged @CBMTILE (D3); it runs on MapML-MapLibre since it switches projections live (see api/events/map-projectionchange). Fixture unchanged. Supersedes the 'compound queries' describe of MapML-OpenLayers test/match-media.test.js and MapML-MapLibre tests/match-media.spec.ts (removed); the rest of those files belongs to the other api/matchMedia specs."
@@ -260,6 +316,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 1,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -291,6 +355,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 1,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       },
       "notes": "Upstream ran in a headed persistent context shared across the file and slept 500ms after each button click. Now the test loads its own page (D4) and waits for whenLayersReady() plus a macrotask, so the fixture's initial evaluation (itself in a whenLayersReady() callback) has run; the sleeps are gone because the attribute assertions retry, after first waiting for the viewer's projection attribute to change. Besides upstream's assertions (the non-matching layer is hidden after each switch) it checks the initial state and that the matching layer is shown, which is what the MapML-OpenLayers port test covered. Tagged @CBMTILE (D3); runs on MapML-MapLibre since it draws CBMTILE and switches projections live (see api/events/map-projectionchange). Fixture unchanged. Supersedes the 'map-projection' describe of MapML-OpenLayers test/match-media.test.js (removed); MapML-MapLibre had no projection-switch test."
@@ -320,6 +392,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 2,
+          "failed": 1,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -351,6 +431,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 1,
+          "failed": 2,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       },
       "notes": "Upstream shared one page from a persistent context across the file (and opened a second, unused page). Now each test emulates its colour scheme on its own page before loading the fixture (D4), and the #preferred-color text assertion retries. Besides upstream assertions each scheme test checks that the (prefers-color-scheme: light) and (prefers-color-scheme: dark) matchers agree. One test moved in from the prefers-color-scheme describes of MapML-OpenLayers test/match-media.test.js and MapML-MapLibre tests/match-media.spec.ts (removed): a matcher fires change when the emulated colour scheme flips. Fixture unchanged. Passed on all three as converted."
@@ -380,6 +468,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 2,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -412,6 +508,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 4,
+          "failed": 2,
+          "flaky": 0,
+          "skipped": 6,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -442,6 +546,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 10,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -470,6 +582,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 8,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -500,6 +620,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 10,
+          "failed": 4,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -532,6 +660,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 12,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -561,6 +697,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 2,
+          "failed": 8,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -592,6 +736,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 10,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -620,6 +772,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 24,
+          "flaky": 0,
+          "skipped": 24,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -652,6 +812,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 4,
+          "failed": 10,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -680,6 +848,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 20,
+          "failed": 2,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -712,6 +888,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 16,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -740,6 +924,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 20,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -776,6 +968,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 4,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       },
       "notes": "Upstream opened the page in a persistent context and slept a second for it to load. Now each test loads its own page and waits for the viewers' whenLayersReady() (D4), in CBMTILE on upstream's fixture and again in OSMTILE (D3) on a new counterpart, focusControlsOSMTILE.html, whose query returns a new data/tiles/osmtile/query-feature.mapml (the CBMTILE response with an OSMTILE projection meta and a gcrs polygon). Upstream's assertion is kept; added: the query popup opens with the response's properties (read in its sandboxed iframe, which all three use; CONTRACT.md 'Feature popups' now says so) and is closed by the button, as MapML.js's handler does. Added (moved in from MapML-MapLibre tests/map-feature.spec.ts): the same button in an inline feature's popup, on a second viewer (data-testid inline-viewer) added to both fixtures. All three implementations passed as they were; no implementation changes. All three title the button 'Focus controls'; upstream's getByTitle('Focus Controls') matches it case-insensitively."
@@ -807,6 +1007,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 6,
+          "flaky": 0,
+          "skipped": 6,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -836,6 +1044,14 @@
           "flaky": 0,
           "skipped": 2,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 8,
+          "failed": 6,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -867,6 +1083,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 2,
+          "failed": 8,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -895,6 +1119,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 4,
+          "failed": 10,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -927,6 +1159,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 2,
+          "failed": 24,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -956,6 +1196,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 8,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -987,6 +1235,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 16,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -1017,6 +1273,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 74,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -1045,6 +1309,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 2,
+          "failed": 14,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -1077,6 +1349,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 10,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -1106,6 +1386,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 4,
+          "failed": 26,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -1137,6 +1425,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 12,
+          "failed": 2,
+          "flaky": 0,
+          "skipped": 14,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -1165,6 +1461,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 10,
+          "failed": 2,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -1196,6 +1500,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 3,
+          "failed": 1,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       },
       "notes": "Upstream opened one persistent context (slowMo 250), slept, and compared the extents exactly; its two render tests read Leaflet SVG (the layers’ first path having a d) and were quarantined. Now each test loads its own page and waits for whenLayersReady() (D4); the spec stays in CBMTILE (@CBMTILE), since it is about the defaults in a viewer whose projection isn’t MapML.js’s OSMTILE fallback. Fetched layer extent: upstream expected the CBMTILE reading of data/missing_min_max.mapml’s zoom-17 tilematrix <map-meta name=extent> until MapML.js#916, which swapped in what MapML.js then produced: map-extent._calculateBounds and MapLayer._calculateBounds read the meta with Util.getBoundsFromMeta, which falls back to OSMTILE when there’s no projection meta, while map-link.getFallbackBounds read the same meta in the extent’s units, and the layer extent was the union (gcrs 26N to 11S, -164 to 70; layer.zoomTo() went to the Bering Sea though getProjection() said CBMTILE). The pre-#916 values are restored (MapML-MapLibre already produced them). pcrs is compared to the centimetre (MapML-OpenLayers goes through its rounded resolutions table, ~1.5 mm off), gcrs to six decimals. Render tests rewritten (D5): each layer with no <map-meta> is shown alone, the view centred on its point at zoom 8 with zoomTo(), and the capture compared with the same view without it: it must paint, its painted box must cover the point (to 2 px) and nothing may paint more than 50 px away (MapML.js’s pin stands ~47 px tall on its point). Checked: centring 0.3° (about 30 km) away from the point fails both render tests on all three. Fixed MapML.js and MapML-OpenLayers: Util.getBoundsFromMeta takes a fallback projection, the <map-extent>’s units or the layer’s getProjection() (projection meta, then consistent extent units, then the viewer’s), before OSMTILE. MapML.js’s full own suite with the fix: 705 passed, 6 skipped, its metaDefault copy failing only on the old values, which it now carries restored. No port-specific test is superseded: MapML-OpenLayers test/meta.test.js covers the <map-meta> element and OSMTILE extents, MapML-MapLibre’s nearest is a query response’s default cs (layers/queryFeatureCSFallback)."
@@ -1225,6 +1537,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 8,
+          "failed": 2,
+          "flaky": 0,
+          "skipped": 10,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -1257,6 +1577,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 5,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -1286,6 +1614,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 26,
+          "failed": 14,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -1317,6 +1653,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 7,
+          "failed": 11,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -1346,6 +1690,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 2,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 2,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -1377,6 +1729,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 24,
+          "failed": 6,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -1406,6 +1766,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -1437,6 +1805,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 16,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -1466,6 +1842,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 36,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -1497,6 +1881,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 24,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -1526,6 +1918,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 5,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -1557,6 +1957,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 12,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -1585,6 +1993,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 7,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -1617,6 +2033,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 2,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -1647,6 +2071,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 2,
+          "failed": 4,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -1675,6 +2107,14 @@
           "flaky": 0,
           "skipped": 5,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 5,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -1705,6 +2145,14 @@
           "flaky": 0,
           "skipped": 2,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 2,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -1737,6 +2185,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 2,
+          "failed": 4,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -1766,6 +2222,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 18,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -1797,6 +2261,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 24,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -1826,6 +2298,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 2,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -1857,6 +2337,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 12,
+          "failed": 2,
+          "flaky": 0,
+          "skipped": 14,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -1886,6 +2374,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 6,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -1917,6 +2413,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 4,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 4,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -1946,6 +2450,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 10,
+          "failed": 6,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -1977,6 +2489,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 4,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 4,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -2006,6 +2526,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 11,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -2037,6 +2565,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 9,
+          "failed": 4,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -2066,6 +2602,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 1,
+          "failed": 2,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -2097,6 +2641,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 4,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 4,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -2126,6 +2678,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 5,
+          "failed": 3,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -2157,6 +2717,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 3,
+          "failed": 1,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -2186,6 +2754,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 20,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -2217,6 +2793,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 6,
+          "failed": 18,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -2246,6 +2830,14 @@
           "flaky": 0,
           "skipped": 2,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 8,
+          "failed": 4,
+          "flaky": 0,
+          "skipped": 2,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -2277,6 +2869,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 12,
+          "failed": 2,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -2306,6 +2906,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 4,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 4,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -2337,6 +2945,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 12,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -2365,6 +2981,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@9bacfd7",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 5,
+          "failed": 14,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -2397,6 +3021,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 10,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -2425,6 +3057,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 8,
+          "failed": 2,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -2457,6 +3097,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 8,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -2486,6 +3134,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 34,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -2517,6 +3173,14 @@
           "skipped": 5,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 5,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 5,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -2546,6 +3210,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 2,
+          "failed": 3,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -2577,6 +3249,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 20,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -2607,6 +3287,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 14,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -2635,6 +3323,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 4,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -2667,6 +3363,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 8,
+          "failed": 4,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -2696,6 +3400,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 8,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -2727,6 +3439,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 2,
+          "failed": 6,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -2756,6 +3476,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 2,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -2787,6 +3515,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 2,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -2816,6 +3552,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 1,
+          "failed": 11,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -2847,6 +3591,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 2,
+          "failed": 12,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -2877,6 +3629,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 6,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -2905,6 +3665,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 5,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -2941,6 +3709,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 23,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       },
       "notes": "Upstream ran the shared isVisible and zoomLimit suites (commented out here until the zoom buttons had data-testids) and extentProperty, and read Leaflet's SVG, in persistent contexts. Now every test loads its own page (D4), in the shared layers/general suites too (isVisible, zoomLimit and extentProperty rewritten, with a new general/open.js; staticTileLayer, templatedFeatures, templatedImageLayer and templatedTileLayer still call them, their isVisible/zoomLimit calls commented out until their own conversion). isVisible and zoomLimit replay upstream's clicks of the zoom buttons (data-testid), each test the clicks that lead to its state, waiting for each zoom. isVisible checks the layer is disabled and the layer control shows it with a disabled checkbox and an italic name (now said in CONTRACT.md 'Link elements'); zoomLimit judges the zoom buttons disabled natively or by aria-disabled (new CONTRACT.md 'Zoom limits'). extentProperty reads the fixture's first viewer, as upstream's selectors did. Upstream's 52 SVG paths of the remote layer: its 52 <map-feature>s are in its shadow root, and the map changes when it is unchecked. The `d` of the tilematrix, pcrs, tcrs and inline features' paths: each feature is styled in a colour nothing else has, with the other layers unchecked and the controls off, and where that colour is painted must be within 3px of upstream's path (all three paint within 1px). The inline feature's missing leaflet-interactive class: the pointer goes through it to a feature with a popup added beneath it, whose tooltip and popup it gets, and it gets no click (new in CONTRACT.md 'Feature elements'). Fixture: the four features carry a class naming their coordinate system, or inline, for the colours. Stays in CBMTILE (@CBMTILE): its coordinates and extents are CBMTILE's. Fixed MapML-OpenLayers: a feature without <map-properties> or a link took the pointer (its caption showed as the tooltip, it got the click, and the feature beneath opened no popup). Fixed MapML-MapLibre: such a feature got the click; and when a layer change narrowed the map's zoom range around the current zoom, the zoom button at the new limit stayed enabled, doing nothing, until the map moved. Checked: without the fixes the inline test fails on both, and the two zoom-out zoomLimit tests on MapML-MapLibre. Left to staticTileLayer: its extentProperty test fails on MapML-OpenLayers with the old suite as with the new (pcrs differing in the last digits). Superseded MapML-MapLibre tests/map-feature.spec.ts 'clicking a feature without <map-properties> does not open a content popup' (removed). Later added (port tests batch 1): hovering a feature shows its caption as a tooltip, gone once the pointer leaves the feature; unchecking a layer of inline features stops drawing them and not another layer's (by pixels); a feature's popup closes when its layer is unchecked or removed; a layer whose only zoom range is its feature's min and max is disabled outside it (attribute and layer-control checkbox). From MapML-OpenLayers test/feature-interaction.test.js and test/feature.test.js, and MapML-MapLibre tests/map-feature.spec.ts. Fixed MapML-OpenLayers: a feature's popup stayed open once its layer was unchecked or removed (observed in a probe page on featureLayer.html: the Arizona features were gone and their popup still showed); map-layer now closes it (FeatureInteraction.closePopupIn) when unchecked and in _onRemove. CONTRACT.md gained the hover tooltip (\"Feature elements\") and the popup closing with its layer (\"Feature popups\"). Also (port tests batch 1, FINISHING 1d, decided with the user: bring MapML-MapLibre to MapML.js): hovering a feature without a caption shows \"Feature\"; clicking a feature leaves its tooltip shown with the popup; a feature without <map-properties> or a link is a focus stop, neither a button nor a link (corrected in port tests batch 2: batch 1 said it was no stop, which MapML.js passed only because the test looked stops up by role; MapML.js indexes every feature, geometry.js updateInteraction with onEachFeature always set, giving an inert feature's <g> no role, and both ports were brought back to that, with role=group). Fixed MapML-OpenLayers and MapML-MapLibre: such a feature was a focus stop (and listed by the feature index overlay) — observed with this spec against builds without the fix, Inert found by role on both; their FeatureIndex/FeatureFocusIndex now skip it (MapML.js geometry.js updateInteraction indexes onEachFeature || link). Fixed MapML-MapLibre: an uncaptioned feature showed no hover tooltip, a captioned one without properties or link did, and the tooltip hid once the pointer opened the popup (observed in a probe on featureLayer.html: MapML.js and MapML-OpenLayers keep \"Accessible Square\" shown after the click, MapML-MapLibre showed none); the hover pick now takes the topmost interactive feature, names it its caption or dfFeatureCaption, and the click re-shows it. Its shared isVisible suite (layers/general/isVisible.js, also run by staticTileLayer, templatedTileLayer, templatedImageLayer and templatedFeatures) now also checks that the layer's opacity slider is disabled out of range and enabled in it, from MapML-OpenLayers test/helpers/isVisible.js."
@@ -2972,6 +3748,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 9,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -3001,6 +3785,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 12,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -3032,6 +3824,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 4,
+          "failed": 4,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -3061,6 +3861,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@5268438",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 6,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -3092,6 +3900,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 6,
+          "failed": 10,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -3122,6 +3938,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 16,
+          "failed": 2,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -3150,6 +3974,14 @@
           "flaky": 0,
           "skipped": 2,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 8,
+          "failed": 22,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -3182,6 +4014,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 2,
+          "failed": 22,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -3210,6 +4050,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 6,
+          "failed": 14,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -3240,6 +4088,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 8,
+          "failed": 10,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -3272,6 +4128,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 2,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -3300,6 +4164,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 12,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -3332,6 +4204,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 20,
+          "failed": 2,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -3361,6 +4241,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 38,
+          "failed": 21,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -3392,6 +4280,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 18,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -3421,6 +4317,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 8,
+          "failed": 8,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -3452,6 +4356,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 18,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -3481,6 +4393,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 13,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -3512,6 +4432,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 20,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -3540,6 +4468,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 2,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -3572,6 +4508,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 4,
+          "failed": 12,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -3601,6 +4545,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 9,
+          "failed": 4,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -3632,6 +4584,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 5,
+          "failed": 16,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -3661,6 +4621,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 36,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -3692,6 +4660,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 2,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -3721,6 +4697,14 @@
           "flaky": 0,
           "skipped": 11,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 7,
+          "failed": 3,
+          "flaky": 0,
+          "skipped": 9,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -3752,6 +4736,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 8,
+          "failed": 13,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -3781,6 +4773,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 6,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -3812,6 +4812,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 3,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -3842,6 +4850,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 3,
+          "failed": 1,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -3870,6 +4886,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 6,
+          "failed": 37,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -3910,6 +4934,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 14,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -3939,6 +4971,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 35,
+          "failed": 31,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -3978,6 +5018,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 16,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -4006,6 +5054,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 6,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -4038,6 +5094,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 2,
+          "failed": 10,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -4067,6 +5131,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 18,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -4098,6 +5170,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 10,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -4126,6 +5206,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 14,
+          "flaky": 0,
+          "skipped": 14,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -4156,6 +5244,14 @@
           "flaky": 0,
           "skipped": 18,
           "build": "cross-port-tests@031ac52",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 4,
+          "failed": 1,
+          "flaky": 0,
+          "skipped": 18,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       },
@@ -4192,6 +5288,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 2,
+          "failed": 48,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       },
       "notes": "Upstream, the <mapml-viewer> twin of core/mapContextMenu, ran in one persistent context where each test went on from the state the previous one left, found menu items by position, read focus through the viewer shadow root, slept after moves, compared the extent exactly, pasted the clipboard into a <textarea> to read it, and set the copy coordinate systems through the private _map.contextMenu (those five copy/paste tests and the opacity one, which used Leaflet layer-control markup, were quarantined as Leaflet-only); an OL-only edit (focus on .ol-viewport) had broken its layer-menu tests on MapML.js. Now each test loads its own page (D4), in CBMTILE on upstream fixture mapml-viewer.html and again in OSMTILE (D3) on its established counterpart, ../core/historyOSMTILE.html, with core/mapContextMenu helpers: items by contract data-id, menus by class judged by visibility, the clipboard read and written directly, controls with expectControls, moves awaited on map-moveend at the target zoom. The extent after Back and Forward is checked as in mapml-viewer.test.js, to within a pixel at the map zoom (upstream values in CBMTILE, MapML.js measurements in OSMTILE, gcrs in OSMTILE only): MapML.js history replays whole-pixel positions, so its OSMTILE Forward lands exactly one pixel off where zoomTo went, which needed a floating-point allowance and one-pixel degree tolerances rounded up rather than down. Copy Extent and Copy Location are checked to within half a pixel, with MapML.js markup otherwise exact (OSMTILE values measured on MapML.js); the copy coordinate systems are set through M.options, which the map menu reads each time it opens, so the quarantined tests run again. Upstream back/reload-disabled test is kept as its scenario: after a move and Back, Back and Reload are disabled and Forward enabled. The layer menu is reached by Tab until the layer control has focus. No port-specific test was left to move or delete (core/mapContextMenu took them). No implementation changes."
@@ -4223,6 +5327,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 5,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -4252,6 +5364,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 68,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -4283,6 +5403,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 16,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -4312,6 +5440,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 6,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -4343,6 +5479,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 6,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -4372,6 +5516,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 12,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
@@ -4403,6 +5555,14 @@
           "skipped": 0,
           "build": "cross-port-tests@df97311",
           "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 12,
+          "build": "cross-port-tests@058fb25",
+          "date": "2026-12-09"
         }
       }
     },
@@ -4432,6 +5592,14 @@
           "flaky": 0,
           "skipped": 0,
           "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 10,
+          "build": "cross-port-tests@058fb25",
           "date": "2026-12-09"
         }
       }
