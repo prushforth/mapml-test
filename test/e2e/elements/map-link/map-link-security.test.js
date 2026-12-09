@@ -26,14 +26,19 @@
 // Moved in from MapML-MapLibre tests/xss-security.spec.ts: a javascript:
 // license href shows its title as text. From MapML-OpenLayers
 // test/legend.test.js and MapML-MapLibre tests/legend-link.spec.ts: a
-// legend link, inline or in a <map-layer src> document, makes the layer's
-// name in the layer control a link to it, and a layer without one has a
-// plain name. From MapML-MapLibre tests/wms-query.spec.ts: a checked
+// legend link, inline or in a <map-layer src> document, is a link to it in
+// the layer's settings, and a layer without one has none. (Until
+// Maps4HTML/MapML.js#1055's legend, see layers/layerLegend.test.js, it made
+// the layer's name a link; the name is now plain text, with or without a
+// legend.) Added with it: the legend's image is loaded without a Referer,
+// as the link is followed, and markup in the layer's label stays text in
+// the image's alt. From MapML-MapLibre tests/wms-query.spec.ts: a checked
 // layer's license shows whatever it draws (here a query link or inline
 // features), and a query response's scripts don't run. With the port
 // tests, batch 9, from MapML-MapLibre tests/remote-layer.spec.ts: a license
 // in a <map-layer src> document's <map-head> shows too.
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 
 const VIEWER = '[data-testid="viewer"]';
 
@@ -43,6 +48,11 @@ const layerGroup = (page, name) =>
   viewer(page)
     .getByTestId('layer-control')
     .getByRole('group', { name, exact: true, includeHidden: true });
+// A layer's legend (CONTRACT.md, "Licenses and legends").
+const legendDisclosure = (group) =>
+  group
+    .locator('details')
+    .filter({ has: group.page().getByText('Legend', { exact: true }) });
 // The map menu (CONTRACT.md, "Context menus").
 const MENU =
   '.mapml-contextmenu:not(.mapml-layer-menu):not(.mapml-extent-menu):not(#mapml-copy-submenu)';
@@ -171,6 +181,8 @@ test.describe('map-link security: XSS via <map-link rel=license|legend>', () => 
     await expect(
       viewer(page).locator('a[href^="javascript:" i]')
     ).toHaveCount(0);
+    await expect(legendDisclosure(group)).toHaveCount(0);
+    await expect(group.locator('img')).toHaveCount(0);
     expect(await pwned(page)).toBe(0);
   });
 
@@ -178,12 +190,11 @@ test.describe('map-link security: XSS via <map-link rel=license|legend>', () => 
     ['Good legend', 'https://example.com/legend.png'],
     ['Legend from a document', 'https://example.com/remote-legend.png']
   ]) {
-    test(`a legend link makes the layer's name a link to it (${name})`, async ({
+    test(`a legend link is a link to it in the layer's settings, the layer's name plain text (${name})`, async ({
       page
     }) => {
-      const link = layerGroup(page, name).getByRole('link', {
-        name,
-        exact: true,
+      const group = layerGroup(page, name);
+      const link = legendDisclosure(group).getByRole('link', {
         includeHidden: true
       });
       await expect(link).toHaveAttribute('href', href);
@@ -191,8 +202,52 @@ test.describe('map-link security: XSS via <map-link rel=license|legend>', () => 
       expect((await link.getAttribute('rel')).split(/\s+/)).toEqual(
         expect.arrayContaining(['noopener', 'noreferrer'])
       );
+      await expect(link.locator('img')).toHaveAttribute('src', href);
+      // the legend's is the layer's only link
+      await expect(
+        group.getByRole('link', { includeHidden: true })
+      ).toHaveCount(1);
     });
   }
+
+  test('a legend image is loaded without a Referer', async ({ page }) => {
+    const requested = new Promise((resolve) =>
+      page.route('https://example.com/legend.png', (route) => {
+        resolve(route.request().headers());
+        route.fulfill({
+          body: readFileSync(
+            new URL('../../data/tiles/osmtile/0/0/0.png', import.meta.url)
+          ),
+          contentType: 'image/png'
+        });
+      })
+    );
+    await viewer(page).getByTestId('layer-control').hover();
+    const group = layerGroup(page, 'Good legend');
+    await group.getByTitle('Layer Settings', { exact: true }).click();
+    await legendDisclosure(group)
+      .getByText('Legend', { exact: true })
+      .click();
+    const headers = await requested;
+    expect(headers.referer).toBeUndefined();
+    await expect(
+      legendDisclosure(group).getByRole('img', { name: 'Good legend Legend' })
+    ).toBeVisible();
+  });
+
+  test("markup in a layer's label stays text in its legend image's alt", async ({
+    page
+  }) => {
+    const label = '"><img src=x onerror="window.__mark()">';
+    const group = layerGroup(page, label);
+    await expect(group).toHaveCount(1);
+    const images = group.locator('img');
+    await expect(images).toHaveCount(1);
+    await expect(images).toHaveAttribute('alt', `${label} Legend`);
+    await expect(viewer(page).locator('img[src="x"]')).toHaveCount(0);
+    await settle(page);
+    expect(await pwned(page)).toBe(0);
+  });
 
   test("a layer without a legend link has a plain name", async ({ page }) => {
     const group = layerGroup(page, 'Baseline');

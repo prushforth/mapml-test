@@ -193,9 +193,10 @@ As in MapML.js (`LayerControl.js`, `createLayerControlForLayer.js`):
 - The `layer-control` lists each `<map-layer>` that isn't `hidden`, in a
   group named with its `label`, holding a checkbox of the same name, then
   the layer's remove button and its settings button (`aria-expanded`). The
-  settings hold the layer's opacity, then its extents (see "Extent
-  elements"). A layer that becomes `hidden` leaves the list, and returns
-  when it is no longer hidden.
+  settings hold the layer's opacity, then its legend if it has one (see
+  "Licenses and legends"), then its extents (see "Extent elements"). A
+  layer that becomes `hidden` leaves the list, and returns when it is no
+  longer hidden.
 - A layer named by neither a `<map-title>` nor a `label` attribute has as
   its `label` its viewer's locale's `dfLayer` ("Layer"; "Couche" in a
   `lang="fr"` viewer), from the time it is ready (MapML.js `layer.js`
@@ -1779,16 +1780,23 @@ anyone, so their `href` and `title` never run as script or become markup:
   page, to an http(s) URL it is an `<a>` to that URL with the link's `title`
   as its text and `title`, `target="_blank"` and `rel="noopener
 noreferrer"`; otherwise its `title` is shown as text.
-- A `rel="legend"` link whose `href` resolves to an http(s) URL makes the
-  layer's name in the layer control an `<a>` to it, with `target="_blank"`
-  and `rel="noopener noreferrer"`. A layer without one, or whose legend
-  `href` isn't http(s), has a plain name.
+- A `rel="legend"` link whose `href` resolves to an http(s) URL gives the
+  layer, in its layer-control settings right after its opacity, a
+  disclosure (`<details>`) whose summary is the locale's `lmLegend`
+  ("Legend"), holding an `<a>` to the legend with `target="_blank"` and
+  `rel="noopener noreferrer"` (Maps4HTML/MapML.js#1055). The link shows the
+  legend as an `<img>` whose `alt` is the layer's label followed by
+  `lmLegend`, requested without a `Referer` once the disclosure is opened;
+  when the image can't be shown (the legend isn't an image), the link's
+  text is the locale's `lmOpenInNewTab` ("Open Legend") instead. A layer
+  without one, or whose legend `href` isn't http(s), has no legend. The
+  layer's name is plain text either way.
 
-| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                        |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML.js         | yes (the reference)                                                                                                                                                                                                                                                                                                              |
-| MapML-OpenLayers | yes, since its `cross-port: elements/map-link/map-link-security` commit (a `javascript:` license `href` became a `javascript:` link; the link had no `title` and `rel="noopener"`) and its `cross-port: port tests — batch 4` commit (it showed a license only for a layer drawing a `tile`, `image` or `features` link in view) |
-| MapML-MapLibre   | yes, since its `cross-port: elements/map-link/map-link-security` commit (the license link had no `title`) and its `cross-port: port tests — batch 4` commit (it showed a license only for a layer drawing a source, or with a query link, and still once that layer was unchecked)                                               |
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes (the reference), since its `cross-port: layers/layerLegend` commit (Maps4HTML/MapML.js#1055's legend; the layer's name was the legend link)                                                                                                                                                                                                                                                                      |
+| MapML-OpenLayers | yes, since its `cross-port: elements/map-link/map-link-security` commit (a `javascript:` license `href` became a `javascript:` link; the link had no `title` and `rel="noopener"`), its `cross-port: port tests — batch 4` commit (it showed a license only for a layer drawing a `tile`, `image` or `features` link in view) and its `cross-port: layers/layerLegend` commit (the layer's name was the legend link) |
+| MapML-MapLibre   | yes, since its `cross-port: elements/map-link/map-link-security` commit (the license link had no `title`), its `cross-port: port tests — batch 4` commit (it showed a license only for a layer drawing a source, or with a query link, and still once that layer was unchecked) and its `cross-port: layers/layerLegend` commit (the layer's name was the legend link)                                               |
 
 ## Debug mode: `.mapml-debug`
 

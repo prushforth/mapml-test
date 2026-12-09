@@ -3,7 +3,9 @@
 - Add <gcds-ext-map> to mapml-test implementation.js
 - Make a list of / review all the changes to MapML.js in cross-port-tests
 - Fix outstanding issues recorded in mapml-test docs
-- Integrate Aliyan's Legend work
+- Integrate Aliyan's Legend work:
+Prompt with: 
+
 - Upgrade MapML.js, <gcds-ext-map>  to Leaflet 2.0
 - Finish remaking Experiments into use cases and experiments, 3 implementations in framed maps
 - Set up Apple-specific tests on mapml-test

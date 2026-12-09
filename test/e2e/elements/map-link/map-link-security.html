@@ -66,7 +66,7 @@
         opens about:blank in modern browsers (browser mitigation),
         but the URL still round-trips through `_legendUrl` and the
         anchor's href attribute. Post-patch the URL is dropped at
-        parse time and the row renders as plain text.
+        parse time: the row renders as plain text, with no legend.
       -->
       <map-layer data-testid="js_legend" label="JS legend" checked>
         <map-link rel="legend" href="javascript:window.__mark()" title="JS legend"></map-link>
@@ -106,13 +106,23 @@
 
       <!--
         Legitimate legend links, inline and in a <map-layer src>
-        document: the layer's name in the layer control links to them.
+        document: the layer's settings in the layer control show them,
+        as a link holding the legend's image.
       -->
       <map-layer data-testid="good_legend" label="Good legend" checked>
         <map-link rel="legend" href="https://example.com/legend.png"></map-link>
       </map-layer>
       <map-layer data-testid="remote_legend" label="Remote legend"
         src="map-link-security.mapml" checked></map-layer>
+
+      <!--
+        Attack surface 6: markup in the label of a layer with a legend,
+        which names the legend's image (its alt) as well as the layer.
+      -->
+      <map-layer data-testid="hostile_legend"
+        label='"><img src=x onerror="window.__mark()">' checked>
+        <map-link rel="legend" href="https://example.com/hostile-legend.png"></map-link>
+      </map-layer>
 
       <!--
         Attack surface 5: javascript:-scheme <map-a> links, which a

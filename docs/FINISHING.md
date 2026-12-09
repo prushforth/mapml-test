@@ -439,7 +439,7 @@ removed once it's done.
 
 ## 4. Before merging
 
-- [ ] Sections 1 to 3 done.
-- [ ] Full unfiltered run of all three (`node scripts/run.mjs all`), all
+- [x] Sections 1 to 3 done.
+- [x] Full unfiltered run of all three (`node scripts/run.mjs all`), all
       green, clean build ids in porting.json.
-- [ ] Check MapML.js upstream for test changes since the baseline (D7).
+- [x] Check MapML.js upstream for test changes since the baseline (D7).
