@@ -3785,6 +3785,36 @@
         }
       }
     },
+    "mapml-viewer/extentGcrs.test.js": {
+      "status": "converted",
+      "notes": "No upstream original: written for docs/OPEN-ISSUES.md issue 5 (a CBMTILE extent's gcrs isn't a box), for the new CONTRACT.md 'Extent gcrs'. Decided: MapML.js's kept, an extent's gcrs is the longitude and latitude of its pcrs box's bottom-left and top-right corners (topLeft: bottom-left longitude, top-right latitude), which in CBMTILE aren't a box; not the covering box location inputs use, which in CBMTILE often runs right round the world. A gcrs <map-meta name=extent> is read as those two corners as given. Before, all three sorted it into a box first, so a box whose top-right is south of its bottom-left (easting -1,000,000 to 3,500,000, northing 0 to 300,000) copied in gcrs came back as -1,173,535 to 2,982,443 by -807,661 to 943,867. Fixed in all three: MapML.js and MapML-OpenLayers Util.getBoundsFromMeta and map-link getFallbackBounds, MapML-MapLibre parseExtentMeta. Checks viewer.extent at two views and a layer's extent against proj4 of the pcrs corners, and the gcrs round trip through a layer's, an extent's and (fallback) its link's <map-meta>. No port-specific tests to move or delete.",
+      "results": {
+        "MapML.js": {
+          "passed": 4,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@62e011a",
+          "date": "2026-12-09"
+        },
+        "MapML-OpenLayers": {
+          "passed": 4,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@031ac52",
+          "date": "2026-12-09"
+        },
+        "MapML-MapLibre": {
+          "passed": 4,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@df97311",
+          "date": "2026-12-09"
+        }
+      }
+    },
     "mapml-viewer/localization.test.js": {
       "status": "converted",
       "results": {

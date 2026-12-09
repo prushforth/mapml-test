@@ -1162,6 +1162,41 @@ off the earth are not covered (MapML.js lets a WGS84 map's centre run past
 | MapML-OpenLayers | yes, since its `cross-port: contract — WGS84 extents` commit (likewise)                                                                                                                       |
 | MapML-MapLibre   | yes, since its `cross-port: contract — WGS84 extents` commit (likewise)                                                                                                                       |
 
+## Extent gcrs
+
+In every projection, an `extent`'s gcrs (`viewer.extent`, and the `extent`
+of a `<map-layer>`, `<map-extent>`, `<map-link>`, `<map-feature>` or
+`<map-tile>`) is the longitude and latitude of its pcrs box's bottom-left
+and top-right corners, written as a box (MapML.js
+`Util._convertAndFormatPCRS`): `topLeft.gcrs` is the bottom-left corner's
+longitude and the top-right corner's latitude, `bottomRight.gcrs` the
+top-right corner's longitude and the bottom-left corner's latitude.
+
+- In OSMTILE, and in WGS84 on the earth (see "WGS84 extents"), that is the
+  box's longitude/latitude rectangle.
+- Elsewhere it isn't a box. In CBMTILE (Lambert conformal conic) a box's
+  top-right corner can be south of its bottom-left one: a box from easting
+  -1,000,000 to 3,500,000 and northing 0 to 300,000 has a `topLeft.gcrs`
+  latitude of 40.76 and a `bottomRight.gcrs` latitude of 48.05. Nor is it
+  the box covering the pcrs box, as a location input's gcrs edges are (see
+  "Location inputs"), which in CBMTILE often runs right round the world.
+
+A `<map-meta name="extent">` in gcrs (`top-left-longitude`, ...) is read
+the same way, its values as given, not sorted: `top-left-longitude` and
+`bottom-right-latitude` are the bottom-left corner, `bottom-right-longitude`
+and `top-left-latitude` the top-right one, and its pcrs box is the box
+with those two points, projected, at its corners. So an extent's gcrs
+written into a `<map-meta>` (as Copy Extent writes it in gcrs) gives back
+the same pcrs box, for a `<map-layer>`, a `<map-extent>`, and a
+`<map-link>` without location inputs that takes its extent from its
+`<map-extent>`'s.
+
+| Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                       |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML.js         | yes, since its `cross-port: contract — Extent gcrs` commit (a gcrs `<map-meta name="extent">` was sorted into a box first, so one whose `top-left-latitude` was south of its `bottom-right-latitude` was read with its latitudes swapped: in CBMTILE the box above, copied in gcrs, came back as -1,173,535 to 2,982,443 by -807,661 to 943,867) |
+| MapML-OpenLayers | yes, since its `cross-port: contract — Extent gcrs` commit (likewise)                                                                                                                                                                                                                                                                           |
+| MapML-MapLibre   | yes, since its `cross-port: contract — Extent gcrs` commit (likewise)                                                                                                                                                                                                                                                                           |
+
 ## Layer media: `<map-layer media>`
 
 The layer control lists each layer as a group named with the layer's
@@ -1294,7 +1329,8 @@ pcrs box:
 - In the other projections, the box round the pcrs box's edges, with every
   longitude (-180 to 180) when it crosses the antimeridian (which in
   CBMTILE runs from the pole across the map's upper left) or holds a pole,
-  and that pole's latitude when it holds one.
+  and that pole's latitude when it holds one. (An extent's gcrs there is
+  its corners instead, see "Extent gcrs".)
 
 An image link draws its image over the view whatever it asked for, so an
 image fetched in gcrs lines up with the map only in WGS84, where

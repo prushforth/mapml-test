@@ -423,10 +423,19 @@ removed once it's done.
   - [ ] the keys and the `kbdFocusMap` fix merged into
         Maps4HTML/mapml-extension, and the four `mapml-extension`
         dependencies pointed back at it
-- [ ] **5. A CBMTILE extent's gcrs isn't a box** (raised by 1)
-  - [ ] decided, CONTRACT.md
-  - [ ] implementations brought into line, or MapML.js's kept
-  - [ ] spec (CBMTILE `viewer.extent`, layer `extent`)
+- [x] **5. A CBMTILE extent's gcrs isn't a box** (raised by 1). Done
+      2026-12-08: CONTRACT.md "Extent gcrs" (MapML.js's kept: an extent's
+      gcrs is the longitude and latitude of its pcrs box's bottom-left and
+      top-right corners, which in CBMTILE aren't a box; not the covering
+      box, which there often runs right round the world); a gcrs
+      `<map-meta name="extent">` is read as those two corners, as given,
+      so an extent copied in gcrs gives back its pcrs box (all three had
+      sorted it into a box first, swapping the latitudes of a box whose
+      top-right is south of its bottom-left); spec mapml-viewer/extentGcrs.
+  - [x] decided, CONTRACT.md
+  - [x] MapML.js · [x] MapML-OpenLayers · [x] MapML-MapLibre
+  - [x] spec (CBMTILE `viewer.extent`, layer `extent`, a gcrs
+        `<map-meta>` on a layer, an extent and its link)
 
 ## 4. Before merging
 

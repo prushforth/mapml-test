@@ -35,8 +35,8 @@ import { createViewer, VIEWERS } from '../../helpers/viewer.js';
 // longitude from the bottom-left corner and the latitude from the top-right
 // one, which is the top-left corner only where meridians and parallels are
 // straight (OSMTILE, WGS84). In CBMTILE (Lambert conformal conic) it is
-// neither corner, and upstream's views reach past the North Pole, where
-// there is no meaningful top-left latitude and longitude at all.
+// neither corner (CONTRACT.md "Extent gcrs", checked against proj4 in
+// mapml-viewer/extentGcrs), and upstream's views reach past the North Pole.
 const PROJECTIONS = {
   CBMTILE: {
     file: 'mapElement.html',
