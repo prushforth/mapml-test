@@ -86,9 +86,9 @@ async function expectControlsInside(page) {
 for (const [projection, fixture] of Object.entries(FIXTURES)) {
   test.describe(
     `Attributes size web-map over the page's CSS (${projection})`,
-    { tag: `@${projection}` },
+    { tag: [`@${projection}`, '@web-map'] },
     () => {
-      requires(test, projection);
+      requires(test, projection, 'web-map');
       test.beforeEach(async ({ page }) => {
         await load(page, fixture);
       });

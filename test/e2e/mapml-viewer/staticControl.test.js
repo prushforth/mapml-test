@@ -22,7 +22,7 @@
 // ways. Added: the button's name and title, its icon (a lock, open while the
 // map is not static), and toggling it with Enter.
 import { test, expect } from '@playwright/test';
-import { requires } from '../../helpers/capabilities.js';
+import { requires, viewerNeeds } from '../../helpers/capabilities.js';
 import { glyph, likeness } from '../../helpers/render.js';
 import { VIEWERS } from '../../helpers/viewer.js';
 
@@ -92,9 +92,9 @@ for (const [projection, files] of Object.entries(PROJECTIONS)) {
   for (const [element, file] of Object.entries(files)) {
     test.describe(
       `Static control (${projection}, ${element})`,
-      { tag: `@${projection}` },
+      { tag: [`@${projection}`, `@${element}`] },
       () => {
-        requires(test, projection);
+        requires(test, projection, ...viewerNeeds(element));
 
         test('The control is shown only with the static token', async ({
           page

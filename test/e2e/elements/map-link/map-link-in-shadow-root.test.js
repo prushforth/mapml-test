@@ -15,7 +15,7 @@
 // compares the elements themselves, for every link of each layer. The inline
 // links come from MapML-MapLibre's tests/in-shadow-root.spec.ts.
 import { test, expect } from '@playwright/test';
-import { requires } from '../../../helpers/capabilities.js';
+import { requires, viewerNeeds } from '../../../helpers/capabilities.js';
 
 const PROJECTIONS = {
   CBMTILE: {
@@ -56,9 +56,9 @@ for (const [projection, files] of Object.entries(PROJECTIONS)) {
   for (const [viewerName, file] of Object.entries(files)) {
     test.describe(
       `map-link can be inside a shadow root or other custom element (${projection}, ${viewerName})`,
-      { tag: `@${projection}` },
+      { tag: [`@${projection}`, `@${viewerName}`] },
       () => {
-        requires(test, projection);
+        requires(test, projection, ...viewerNeeds(viewerName));
 
         let viewer;
         test.beforeEach(async ({ page }) => {

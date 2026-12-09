@@ -20,7 +20,7 @@
 // tests/map-extent-api.spec.ts (unknown and mixed-case names, a remote
 // extent falling back to its layer's <map-head>) are added.
 import { test, expect } from '@playwright/test';
-import { requires } from '../../../helpers/capabilities.js';
+import { requires, viewerNeeds } from '../../../helpers/capabilities.js';
 
 const PROJECTIONS = {
   CBMTILE: {
@@ -105,9 +105,9 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
   for (const [viewerName, file] of Object.entries(config.files)) {
     test.describe(
       `map-extent API tests (${projection}, ${viewerName})`,
-      { tag: `@${projection}` },
+      { tag: [`@${projection}`, `@${viewerName}`] },
       () => {
-        requires(test, projection);
+        requires(test, projection, ...viewerNeeds(viewerName));
 
         let viewer;
         test.beforeEach(async ({ page }) => {

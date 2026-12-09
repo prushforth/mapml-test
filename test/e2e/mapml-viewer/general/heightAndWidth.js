@@ -21,7 +21,7 @@
 // a viewer with neither attributes nor author CSS has a 2px inset border
 // around its default object size, which frameborder="0" removes.
 import { test, expect } from '@playwright/test';
-import { requires } from '../../../helpers/capabilities.js';
+import { requires, viewerNeeds } from '../../../helpers/capabilities.js';
 import { CONTROLS, VIEWERS, createViewer } from '../../../helpers/viewer.js';
 
 // The default object size (docs/CONTRACT.md "Default object size"); the
@@ -142,9 +142,9 @@ export default function heightAndWidth(viewerKind, fixtures, blank) {
   for (const [projection, files] of Object.entries(fixtures)) {
     test.describe(
       `Adding Width and Height Attribute to ${viewerKind} (${projection})`,
-      { tag: `@${projection}` },
+      { tag: [`@${projection}`, `@${viewerKind}`] },
       () => {
-        requires(test, projection);
+        requires(test, projection, ...viewerNeeds(viewerKind));
 
         test(`Setting New Width and Height Attributes to ${viewerKind}`, async ({
           page

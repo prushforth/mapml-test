@@ -68,10 +68,10 @@ const menuItem = (page, id) =>
 for (const [projection, file] of Object.entries(PROJECTIONS)) {
   test.describe(
     `Playwright map[is=web-map] fullscreen tests (${projection})`,
-    { tag: `@${projection}` },
+    { tag: [`@${projection}`, '@web-map'] },
     () => {
       test.beforeEach(async ({ page }) => {
-        requires(test, projection);
+        requires(test, projection, 'web-map');
         await open(page, file);
       });
 

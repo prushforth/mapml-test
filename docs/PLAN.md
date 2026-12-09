@@ -93,9 +93,17 @@ This is declared, not hidden:
 - `implementations.js` lists each implementation's `capabilities`
   (`OSMTILE`, `CBMTILE`, `WGS84`, `APSTILE`, `custom-projection`,
   `layer-`, MapML.js's legacy name for `<map-layer>`, which the ports don't
-  define, `view`, MapML-MapLibre's globe and perspective camera modes, and
+  define, `web-map` and `map-area`, the `<map is="web-map">` viewer and the
+  `<area is="map-area">` of its image map, which gcds-ext-map doesn't have,
+  `view`, MapML-MapLibre's globe and perspective camera modes, and
   `pmtiles-stylesheet` or `maplibre-style-json`, the format it reads vector
   tile stylesheets in).
+- A spec that runs on both viewer elements requires `web-map` for its
+  `<map is="web-map">` tests (`viewerNeeds(is)` in
+  [test/helpers/capabilities.js](../test/helpers/capabilities.js)). A spec
+  whose fixture is a web-map only by upstream's choice, for behaviour that
+  isn't the element's own, doesn't: it is left to run on both elements
+  instead, when it is next worked on.
 - Where implementations do one thing in different formats (vector tile
   stylesheets), a spec runs once per format, on fixtures that differ only in
   that format, each run requiring its format's capability.

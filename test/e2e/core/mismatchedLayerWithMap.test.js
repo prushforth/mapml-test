@@ -20,7 +20,7 @@
 // any disabled layer, see core/layerContextMenu) and shows menus with
 // `hidden`, so the check had become vacuous. It is dropped.
 import { test, expect } from '@playwright/test';
-import { requires } from '../../helpers/capabilities.js';
+import { requires, viewerNeeds } from '../../helpers/capabilities.js';
 import { settledMapPixels, trackRequests } from '../../helpers/render.js';
 import { VIEWERS } from '../../helpers/viewer.js';
 
@@ -99,9 +99,9 @@ for (const [projection, p] of Object.entries(PROJECTIONS)) {
   for (const [is, { selector }] of Object.entries(VIEWERS)) {
     test.describe(
       `Layers in another projection than the map's (${projection}, ${is})`,
-      { tag: `@${projection}` },
+      { tag: [`@${projection}`, `@${is}`] },
       () => {
-        requires(test, projection);
+        requires(test, projection, ...viewerNeeds(is));
 
         let requests;
         test.beforeEach(async ({ page }) => {

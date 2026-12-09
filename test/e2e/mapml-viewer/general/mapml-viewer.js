@@ -49,7 +49,7 @@
 // author's lat, lon and zoom kept until the map moves, and the attributes
 // written once it has; the viewer's MapML children not displayed.
 import { test, expect } from '@playwright/test';
-import { requires } from '../../../helpers/capabilities.js';
+import { requires, viewerNeeds } from '../../../helpers/capabilities.js';
 import { expectControls, VIEWERS } from '../../../helpers/viewer.js';
 
 // The attribution control's label, the locale's btnAttribution.
@@ -260,9 +260,9 @@ export default function mapmlViewer(viewerKind, PROJECTIONS) {
   for (const [projection, p] of Object.entries(PROJECTIONS)) {
     test.describe(
       `Playwright ${viewerKind} Element Tests (${projection})`,
-      { tag: `@${projection}` },
+      { tag: [`@${projection}`, `@${viewerKind}`] },
       () => {
-        requires(test, projection);
+        requires(test, projection, ...viewerNeeds(viewerKind));
         test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
         test.beforeEach(async ({ page }) => {

@@ -13,7 +13,7 @@
 // controlslist changes): adding `controls` shows the controls but leaves the
 // item disabled, and a controlslist change once controls are on enables it.
 import { test, expect } from '@playwright/test';
-import { requires } from '../../../helpers/capabilities.js';
+import { requires, viewerNeeds } from '../../../helpers/capabilities.js';
 import { VIEWERS, expectControls } from '../../../helpers/viewer.js';
 
 const MENU =
@@ -53,9 +53,9 @@ export default function controls(viewerKind, fixtures) {
   for (const [projection, file] of Object.entries(fixtures)) {
     test.describe(
       `Playwright ${viewerKind} Element Controls Test (${projection})`,
-      { tag: `@${projection}` },
+      { tag: [`@${projection}`, `@${viewerKind}`] },
       () => {
-        requires(test, projection);
+        requires(test, projection, ...viewerNeeds(viewerKind));
         test.beforeEach(async ({ page }) => {
           await page.goto(file, { waitUntil: 'networkidle' });
           await page.waitForLoadState('load');

@@ -130,9 +130,9 @@ async function tabToAreas(page) {
 for (const [projection, file] of Object.entries(PROJECTIONS)) {
   test.describe(
     `<area is="map-area"> (${projection})`,
-    { tag: `@${projection}` },
+    { tag: [`@${projection}`, '@web-map', '@map-area'] },
     () => {
-      requires(test, projection);
+      requires(test, projection, 'web-map', 'map-area');
 
       test.beforeEach(async ({ page }) => {
         await open(page, file);

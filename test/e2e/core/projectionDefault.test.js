@@ -14,6 +14,7 @@
 import { test, expect } from '@playwright/test';
 import { pixelsOfColour } from '../../helpers/render.js';
 import { VIEWERS } from '../../helpers/viewer.js';
+import { requires, viewerNeeds } from '../../helpers/capabilities.js';
 
 const FIXTURES = {
   'mapml-viewer': 'projectionDefault.html',
@@ -58,7 +59,8 @@ async function drawnBox(page, viewer, colour) {
 }
 
 for (const [name, file] of Object.entries(FIXTURES)) {
-  test.describe(`Viewer with no projection attribute (${name})`, () => {
+  test.describe(`Viewer with no projection attribute (${name})`, { tag: `@${name}` }, () => {
+    requires(test, ...viewerNeeds(name));
     const selector = VIEWERS[name].selector;
 
     test.beforeEach(async ({ page }) => {

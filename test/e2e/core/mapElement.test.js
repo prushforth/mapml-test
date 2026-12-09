@@ -163,9 +163,9 @@ for (const [projection, { file, start, moved: to }] of Object.entries(
 )) {
   test.describe(
     `Playwright Map Element Tests (${projection})`,
-    { tag: `@${projection}` },
+    { tag: [`@${projection}`, '@web-map'] },
     () => {
-      requires(test, projection);
+      requires(test, projection, 'web-map');
 
       test.beforeEach(async ({ page }) => {
         await open(page, file);
@@ -202,7 +202,9 @@ for (const [projection, { file, start, moved: to }] of Object.entries(
   );
 }
 
-test.describe('Playwright Map Element Tests', () => {
+// Every test opens the web-map fixture.
+test.describe('Playwright Map Element Tests', { tag: '@web-map' }, () => {
+  requires(test, 'web-map');
   test.beforeEach(async ({ page }) => {
     await open(page, 'mapElementOSMTILE.html');
   });

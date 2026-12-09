@@ -12,7 +12,7 @@
 // with the same strip while nothing in the viewer has focus. Runs on both
 // viewer elements, in CBMTILE and OSMTILE (D3).
 import { test, expect } from '@playwright/test';
-import { requires } from '../../helpers/capabilities.js';
+import { requires, viewerNeeds } from '../../helpers/capabilities.js';
 import { countDifferingPixels } from '../../helpers/render.js';
 import { ANY_VIEWER } from '../../helpers/viewer.js';
 
@@ -95,9 +95,9 @@ for (const [kind, perProjection] of Object.entries(FILES)) {
   for (const [projection, file] of Object.entries(perProjection)) {
     test.describe(
       `Map focus ring, ${kind} (${projection})`,
-      { tag: `@${projection}` },
+      { tag: [`@${projection}`, `@${kind}`] },
       () => {
-        requires(test, projection);
+        requires(test, projection, ...viewerNeeds(kind));
 
         let unfocused;
         test.beforeEach(async ({ page }) => {

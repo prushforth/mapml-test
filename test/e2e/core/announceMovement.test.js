@@ -9,7 +9,7 @@
 // instead of for a fixed second, and transient messages (overwritten when
 // the map bounces back into bounds) are checked deterministically.
 import { test, expect } from '@playwright/test';
-import { requires } from '../../helpers/capabilities.js';
+import { requires, viewerNeeds } from '../../helpers/capabilities.js';
 
 const OUTPUT = 'output.mapml-screen-reader-output:not(.mapml-feature-index)';
 
@@ -79,10 +79,11 @@ for (const [projection, { files, minZoom }] of Object.entries(PROJECTIONS)) {
     () => {
       requires(test, projection);
 
-      for (const file of Object.values(files)) {
-        test(`${file}: The live region is a polite status`, async ({
+      for (const [is, file] of Object.entries(files)) {
+        test(`${file}: The live region is a polite status`, { tag: `@${is}` }, async ({
           page
         }) => {
+          requires(test, ...viewerNeeds(is));
           await open(page, file);
           const output = page.locator(OUTPUT);
           await expect(output).toHaveAttribute('role', 'status');
@@ -90,9 +91,10 @@ for (const [projection, { files, minZoom }] of Object.entries(PROJECTIONS)) {
           await expect(output).toHaveAttribute('aria-atomic', 'true');
         });
 
-        test(`${file}: Output values are correct during regular movement`, async ({
+        test(`${file}: Output values are correct during regular movement`, { tag: `@${is}` }, async ({
           page
         }) => {
+          requires(test, ...viewerNeeds(is));
           await open(page, file);
           expect((await press(page, 'ArrowUp')).at(-1)).toEqual(
             zoomLevel(minZoom)
@@ -119,9 +121,10 @@ for (const [projection, { files, minZoom }] of Object.entries(PROJECTIONS)) {
           );
         });
 
-        test(`${file}: Output values are correct at bounds and bounces back`, async ({
+        test(`${file}: Output values are correct at bounds and bounces back`, { tag: `@${is}` }, async ({
           page
         }) => {
+          requires(test, ...viewerNeeds(is));
           // Where upstream's first test left the map (D4).
           await open(page, file);
           for (const key of ['ArrowUp', 'ArrowLeft', 'ArrowLeft', 'Equal']) {

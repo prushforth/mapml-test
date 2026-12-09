@@ -32,3 +32,9 @@ export function requires(test, ...capabilities) {
     `${impl.name} does not support ${missing.join(', ')}`
   );
 }
+
+// What a test on viewer element `is` ('mapml-viewer' or 'web-map', as in
+// helpers/viewer.js VIEWERS) needs: `web-map` for <map is="web-map">.
+export function viewerNeeds(is) {
+  return is === 'web-map' ? ['web-map'] : [];
+}

@@ -13,7 +13,7 @@
 // fullscreen as well as entering it. Added: the menu item's label follows the
 // state, as MapML.js's setViewFullScreenInnerHTML makes it.
 import { test, expect } from '@playwright/test';
-import { requires } from '../../helpers/capabilities.js';
+import { requires, viewerNeeds } from '../../helpers/capabilities.js';
 import { VIEWERS } from '../../helpers/viewer.js';
 
 const PROJECTIONS = {
@@ -53,9 +53,9 @@ for (const [projection, files] of Object.entries(PROJECTIONS)) {
 
     test.describe(
       `Playwright ${is} fullscreen tests (${projection})`,
-      { tag: `@${projection}` },
+      { tag: [`@${projection}`, `@${is}`] },
       () => {
-        requires(test, projection);
+        requires(test, projection, ...viewerNeeds(is));
 
         test.beforeEach(async ({ page }) => {
           await open(page, file, selector);

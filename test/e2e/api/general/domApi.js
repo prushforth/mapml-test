@@ -20,7 +20,7 @@ import {
   mapPixels,
   settledMapPixels
 } from '../../../helpers/render.js';
-import { requires } from '../../../helpers/capabilities.js';
+import { requires, viewerNeeds } from '../../../helpers/capabilities.js';
 import {
   VIEWERS,
   createViewer,
@@ -121,9 +121,9 @@ export default function runTests(is, fixture) {
 
     test.describe(
       `${titles.describe} (${projection})`,
-      { tag: `@${projection}` },
+      { tag: [`@${projection}`, `@${is}`] },
       () => {
-        requires(test, projection);
+        requires(test, projection, ...viewerNeeds(is));
 
         test(titles.create, async ({ page }) => {
           const v = await viewer(page, { controls: '' });
@@ -583,9 +583,9 @@ export default function runTests(is, fixture) {
 
   test.describe(
     `${titles.describe} (custom projection)`,
-    { tag: '@custom-projection' },
+    { tag: ['@custom-projection', `@${is}`] },
     () => {
-      requires(test, 'custom-projection');
+      requires(test, 'custom-projection', ...viewerNeeds(is));
 
       test('controls disabled for empty custom projection map', async ({
         page

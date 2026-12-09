@@ -17,7 +17,7 @@
 // and the author's aria-label is never replaced by a caption's, nor removed
 // with it.
 import { test, expect } from '@playwright/test';
-import { requires } from '../../../helpers/capabilities.js';
+import { requires, viewerNeeds } from '../../../helpers/capabilities.js';
 import { VIEWERS } from '../../../helpers/viewer.js';
 
 async function load(page, file, selector) {
@@ -45,9 +45,9 @@ export default function caption(viewerKind, fixtures, caption) {
   for (const [projection, { file, view }] of Object.entries(fixtures)) {
     test.describe(
       `${viewerKind} map-captions (${projection})`,
-      { tag: `@${projection}` },
+      { tag: [`@${projection}`, `@${viewerKind}`] },
       () => {
-        requires(test, projection);
+        requires(test, projection, ...viewerNeeds(viewerKind));
         let viewer;
         test.beforeEach(async ({ page }) => {
           await load(page, file, VIEWER);

@@ -18,6 +18,7 @@
 // enabled both buttons).
 import { test, expect } from '@playwright/test';
 import { VIEWERS } from '../../../helpers/viewer.js';
+import { requires, viewerNeeds } from '../../../helpers/capabilities.js';
 
 // Where each projection's fixture starts, somewhere else to send it, and its
 // layer's minimum zoom.
@@ -196,7 +197,8 @@ export default function staticAttribute(viewerKind, fixtures) {
   }
 
   for (const [projection, start] of Object.entries(PROJECTIONS)) {
-    test.describe(`static attribute, ${viewerKind}, ${projection}`, () => {
+    test.describe(`static attribute, ${viewerKind}, ${projection}`, { tag: `@${viewerKind}` }, () => {
+      requires(test, ...viewerNeeds(viewerKind));
       test.beforeEach(async ({ page }) => {
         await open(page, fixtures[projection]);
       });

@@ -12,7 +12,7 @@
 // tests/drag-drop.spec.ts: the dropped content is checked, and dragover is
 // cancelled, without which a real drop never reaches the map.
 import { test, expect } from '@playwright/test';
-import { requires } from '../../../helpers/capabilities.js';
+import { requires, viewerNeeds } from '../../../helpers/capabilities.js';
 import { VIEWERS } from '../../../helpers/viewer.js';
 
 const GEOJSON =
@@ -69,9 +69,9 @@ export default function dragDrop(viewerKind, fixtures) {
 
     test.describe(
       `Drag and Drop Layers (map-layer, GeoJSON, Link) to ${viewerKind} (${projection})`,
-      { tag: `@${projection}` },
+      { tag: [`@${projection}`, `@${viewerKind}`] },
       () => {
-        requires(test, projection);
+        requires(test, projection, ...viewerNeeds(viewerKind));
 
         test.beforeEach(async ({ page }) => {
           // The dropped Douglas Fir layer's images come from a remote WMS.

@@ -27,7 +27,7 @@
 // from MapML-MapLibre tests/projection-viewer.spec.ts: a key zoom in steps
 // one level, to its scale, and (mapml-viewer) a WGS84 map's scale.
 import { test, expect } from '@playwright/test';
-import { requires } from '../../../helpers/capabilities.js';
+import { requires, viewerNeeds } from '../../../helpers/capabilities.js';
 import { VIEWERS } from '../../../helpers/viewer.js';
 
 const IMPERIAL = '{"announceScale":"imperial"}';
@@ -128,9 +128,9 @@ export default function scale(viewerKind, projections) {
   for (const [projection, p] of Object.entries(projections)) {
     test.describe(
       `${viewerKind} scale bar (${projection})`,
-      { tag: `@${projection}` },
+      { tag: [`@${projection}`, `@${viewerKind}`] },
       () => {
-        requires(test, projection);
+        requires(test, projection, ...viewerNeeds(viewerKind));
         // the fixture's zoom
         let start;
 
@@ -226,9 +226,9 @@ export default function scale(viewerKind, projections) {
 
     test.describe(
       `${viewerKind} scale bar, imperial (${projection})`,
-      { tag: `@${projection}` },
+      { tag: [`@${projection}`, `@${viewerKind}`] },
       () => {
-        requires(test, projection);
+        requires(test, projection, ...viewerNeeds(viewerKind));
 
         test('M.options.announceScale "imperial" gives inches and miles', async ({
           page

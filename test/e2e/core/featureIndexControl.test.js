@@ -10,7 +10,7 @@
 // Every test runs on <mapml-viewer> and on <map is="web-map">, whose code
 // MapML.js keeps in a separate copy.
 import { test, expect } from '@playwright/test';
-import { requires } from '../../helpers/capabilities.js';
+import { requires, viewerNeeds } from '../../helpers/capabilities.js';
 import { expectOverlay } from '../../helpers/featureIndex.js';
 import { glyph, likeness, pixels } from '../../helpers/render.js';
 
@@ -56,9 +56,9 @@ for (const [projection, files] of Object.entries(PROJECTIONS)) {
   for (const [element, file] of Object.entries(files)) {
     test.describe(
       `Feature index control (${projection}, ${element})`,
-      { tag: `@${projection}` },
+      { tag: [`@${projection}`, `@${element}`] },
       () => {
-        requires(test, projection);
+        requires(test, projection, ...viewerNeeds(element));
 
         test('The control is shown only with the featureindex token', async ({
           page
