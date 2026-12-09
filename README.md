@@ -8,6 +8,11 @@ implementation:
 | `MapML.js` (the Leaflet reference) | `../MapML.js`         | `grunt` (without its `format` step) |
 | `MapML-OpenLayers`                 | `../MapML-OpenLayers` | `npm run build`                     |
 | `MapML-MapLibre`                   | `../MapML-MapLibre`   | `npm run build`                     |
+| `gcds-ext-map` (a Stencil port)    | `../gcds-ext-map`     | `npm run build`                     |
+
+`gcds-ext-map`'s viewer element is `<gcds-ext-map>`; for it, the generated
+`mapml.js` also defines `<mapml-viewer>` as a subclass of `<gcds-ext-map>`, so
+the fixtures and specs run unchanged.
 
 The specs and fixtures in [test/e2e](test/e2e) started as MapML.js's own
 (`test/e2e` upstream) and are being converted, one spec at a time, into a

@@ -4,7 +4,10 @@
 //
 // Every build must expose `mapml.js` at the root of `dist/<name>/`, because
 // that is what the upstream fixtures load. MapML.js builds one; for the others
-// run.mjs writes a one-line shim that imports `entry`.
+// run.mjs writes a shim that imports `entry`. When an implementation's viewer
+// element isn't `<mapml-viewer>` (`viewerTag`), the shim also defines
+// `<mapml-viewer>` as a subclass of it, so the fixtures and specs run as they
+// are.
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -98,6 +101,23 @@ export const IMPLEMENTATIONS = [
     // pitched camera.
     capabilities: [...ALL_PROJECTIONS, 'view', 'maplibre-style-json'],
     portTests: { dir: 'tests', match: /\.spec\.ts$/ }
+  },
+  {
+    name: 'gcds-ext-map',
+    aliases: ['gcds', 'stencil'],
+    dirs: ['gcds-ext-map'],
+    build: ['npm', 'run', 'build'],
+    // Stencil's lazy-loading build: the entry, its p-*.js chunks, assets/.
+    dist: 'dist/gcds-ext-map',
+    include: null,
+    // Its own fixtures, which its Stencil config copies into the build.
+    exclude: ['test'],
+    entry: 'gcds-ext-map.esm.js',
+    viewerTag: 'gcds-ext-map',
+    // A Stencil port of MapML.js, on Leaflet and protomaps-leaflet. No
+    // `<map is="web-map">` or `<layer->`.
+    capabilities: [...ALL_PROJECTIONS, 'pmtiles-stylesheet'],
+    portTests: null
   }
 ];
 

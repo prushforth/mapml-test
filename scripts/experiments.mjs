@@ -6,7 +6,8 @@
 //   node scripts/experiments.mjs [<impl>... | all] [options]
 //
 //   <impl>         MapML.js | MapML-OpenLayers | MapML-MapLibre, or an alias
-//                  (leaflet, openlayers/ol, maplibre/ml). Default: all.
+//                  (leaflet, openlayers/ol, maplibre/ml). Default: all (the
+//                  implementations that have an experiments target).
 //   --no-build     Don't build; copy each project's existing dist/ only.
 //   --siblings DIR Where the sibling checkouts live (default: this repo's
 //                  parent; or set MAPML_SIBLINGS).
@@ -22,6 +23,7 @@ import { fileURLToPath } from 'node:url';
 import { IMPLEMENTATIONS, findImpl, siblingDir } from '../implementations.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const PUBLISHED = IMPLEMENTATIONS.filter((i) => i.experiments);
 
 function parseArgs(argv) {
   const opts = {
@@ -35,14 +37,15 @@ function parseArgs(argv) {
     else if (a === '--siblings') opts.siblings = resolve(argv[++i]);
     else if (a === '-h' || a === '--help') usage(0);
     else if (a.startsWith('-')) usage(1, `Unknown option ${a}`);
-    else if (a === 'all') opts.impls.push(...IMPLEMENTATIONS);
+    else if (a === 'all') opts.impls.push(...PUBLISHED);
     else {
       const impl = findImpl(a);
       if (!impl) usage(1, `Unknown implementation "${a}"`);
+      if (!impl.experiments) usage(1, `${impl.name} has no experiments target`);
       opts.impls.push(impl);
     }
   }
-  if (!opts.impls.length) opts.impls = [...IMPLEMENTATIONS];
+  if (!opts.impls.length) opts.impls = [...PUBLISHED];
   opts.impls = [...new Set(opts.impls)];
   return opts;
 }
