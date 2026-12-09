@@ -3037,30 +3037,30 @@
     },
     "layers/layerLegend.test.js": {
       "status": "converted",
-      "notes": "New upstream spec from Maps4HTML/MapML.js#1055 (open, by Aliyan Haq): only its legend was taken (MapML.js commit bba35d64, cherry-picked onto cross-port-tests), not its layer control that opens and closes on a click. A layer with a <map-link rel=legend> gets a Legend disclosure (lmLegend) after its opacity in its layer-control settings, holding a link to the legend that shows it as an image (alt: label + lmLegend, the PR’s second commit), or reads lmOpenInNewTab when the image fails; the layer’s name is plain text (it used to be the legend link). CONTRACT.md Licenses and legends and Layer control updated. Upstream shared one persistent context (slowMo) and found rows, settings and disclosures by Leaflet/MapML.js classes and the legend as the settings’ second <details>; now each test loads its own page (D4) and finds the group by role and name, the settings by their button and the disclosure by its summary, and the order by the summaries. Upstream’s legends came from maps.geogratis.gc.ca and maps4html.org; they are routed to a local PNG and an HTML page. Upstream’s commented-out Open Legend check now opens the disclosure so the lazy image loads. Added: the image is shown once opened; a lang=fr viewer (Légende, Ouvrir la légende). Its fixture gained the </map-layer> upstream’s lacked and a fixed height. CBMTILE only: nothing depends on the projection. Implemented in MapML-OpenLayers and MapML-MapLibre (MapLibre also gained the lmLegend and lmOpenInNewTab locale keys). All three set the image’s referrerPolicy no-referrer (as the link’s noreferrer) and its src last.",
+      "notes": "New upstream spec from Maps4HTML/MapML.js#1055 (open, by Aliyan Haq): only its legend was taken (MapML.js commit bba35d64, cherry-picked onto cross-port-tests), not its layer control that opens and closes on a click. A layer with a <map-link rel=legend> gets a Legend disclosure (lmLegend) after its opacity in its layer-control settings, holding a link to the legend that shows it as an image (alt: label + lmLegend, the PR’s second commit), or reads lmOpenInNewTab when the image fails; the layer’s name is plain text (it used to be the legend link). CONTRACT.md Licenses and legends and Layer control updated. Upstream shared one persistent context (slowMo) and found rows, settings and disclosures by Leaflet/MapML.js classes and the legend as the settings’ second <details>; now each test loads its own page (D4) and finds the group by role and name, the settings by their button and the disclosure by its summary, and the order by the summaries. Upstream’s legends came from maps.geogratis.gc.ca and maps4html.org; they are routed to a local PNG and an HTML page. Upstream’s commented-out Open Legend check now opens the disclosure so the lazy image loads. Added: the image is shown once opened; a lang=fr viewer (Légende, Ouvrir la légende). Its fixture gained the </map-layer> upstream’s lacked and a fixed height. CBMTILE only: nothing depends on the projection. Implemented in MapML-OpenLayers and MapML-MapLibre (MapLibre also gained the lmLegend and lmOpenInNewTab locale keys). All three set the image’s referrerPolicy no-referrer (as the link’s noreferrer) and its src last. Added with the next commit: a legend taller than the map makes the layer control fit the map and scroll as soon as the legend opens, and closing it gives the control back its height (CONTRACT.md Layer control). MapML.js fitted the list only in Leaflet’s expand(), so a legend opened in an open control ran past the map until the control was opened again, and the ports never fitted it; all three now fit it with a ResizeObserver on the list’s content and the map (LayerControl _fitToMap). Fails on MapML.js without it (control bottom 1200 in a 604px map).",
       "results": {
         "MapML.js": {
-          "passed": 5,
+          "passed": 6,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@7b46ce5",
+          "build": "cross-port-tests@365fb26",
           "date": "2026-12-09"
         },
         "MapML-OpenLayers": {
-          "passed": 5,
+          "passed": 6,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@a85733c",
+          "build": "cross-port-tests@de4407d",
           "date": "2026-12-09"
         },
         "MapML-MapLibre": {
-          "passed": 5,
+          "passed": 6,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@9bacfd7",
+          "build": "cross-port-tests@5268438",
           "date": "2026-12-09"
         }
       }

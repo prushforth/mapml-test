@@ -21,7 +21,10 @@
 // with a PNG and an HTML page. Its check that the HTML legend's link reads
 // "Open Legend", left commented out because the image only loads once the
 // disclosure is opened, now opens it. Added: the legend image is shown when
-// the disclosure is opened, and a lang="fr" viewer's strings are French.
+// the disclosure is opened, a lang="fr" viewer's strings are French, and,
+// for a legend taller than the map, the layer control fits the map and
+// scrolls as soon as the legend opens (CONTRACT.md, "Layer control"; MapML.js
+// did so only the next time the control opened, as Leaflet's expand()).
 // CBMTILE only, upstream's projection: nothing here depends on it.
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
@@ -132,6 +135,44 @@ test.describe('Layer legend tests', () => {
     await expect
       .poll(() => image.evaluate((i) => i.complete && i.naturalWidth))
       .toBeGreaterThan(0);
+  });
+
+  test('A legend taller than the map makes the layer control scroll', async ({
+    page
+  }) => {
+    await page.route(/GetLegendGraphic/, (route) =>
+      route.fulfill({
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="1000"><rect width="120" height="1000" fill="red"/></svg>'
+      })
+    );
+    const viewer = page.getByTestId(en.viewer);
+    const control = viewer.getByTestId('layer-control');
+    const bottom = async (locator) => {
+      const box = await locator.boundingBox();
+      return box.y + box.height;
+    };
+    const group = await openSettings(page, 'Toporama');
+    const closedBottom = await bottom(control);
+
+    const legend = legendDisclosure(group);
+    await legend.getByText(en.legend, { exact: true }).click();
+    const image = legend.getByRole('img', { name: 'Toporama Legend' });
+    await expect
+      .poll(() => image.evaluate((i) => i.complete && i.naturalHeight))
+      .toBe(1000);
+    // the control stays within the map, and scrolls to the legend's end
+    await expect.poll(() => bottom(control)).toBeLessThanOrEqual(
+      await bottom(viewer)
+    );
+    await image.evaluate((i) => i.scrollIntoView({ block: 'end' }));
+    expect(await bottom(image)).toBeLessThanOrEqual((await bottom(control)) + 1);
+
+    // closed again, the legend leaves the control as it was
+    await legend.getByText(en.legend, { exact: true }).click();
+    await expect
+      .poll(async () => Math.abs((await bottom(control)) - closedBottom))
+      .toBeLessThanOrEqual(1);
   });
 
   test('Layer without legend does not render legend details in settings', async ({
