@@ -21,12 +21,18 @@ import { requires, viewerNeeds } from '../../../helpers/capabilities.js';
 const mapTypes = { 'mapml-viewer': 'mapml-viewer', map: 'web-map' };
 
 // Load the fixture and wait until the layers of the viewer `mapType` are
-// ready. The fixture sets the layer's initial visibility in a
-// whenLayersReady() callback; the macrotask after ours resolves runs after
-// that callback too.
+// ready. The fixture adds the layer once the viewer is defined and ready
+// (which, in a lazily loaded implementation such as gcds-ext-map, a Stencil
+// component, is after DOMContentLoaded), so wait for the layer first. It sets
+// the layer's initial visibility in a whenLayersReady() callback; the
+// macrotask after ours resolves runs after that callback too.
 async function load(page, mapType) {
   await page.goto('combined-matchMedia.html', { waitUntil: 'networkidle' });
   await page.waitForLoadState('load');
+  await page
+    .locator(mapType)
+    .getByTestId(`test-media-query-${mapType}`)
+    .waitFor({ state: 'attached' });
   await page.evaluate(async (m) => {
     await document.querySelector(m).whenLayersReady();
     await new Promise((resolve) => setTimeout(resolve));

@@ -40,6 +40,12 @@ test.describe('matchMedia prefers-color-scheme tests', () => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('prefers-color-scheme.html', { waitUntil: 'networkidle' });
     await page.waitForLoadState('load');
+    // matchMedia() is there once the viewer is ready, which in a lazily
+    // loaded implementation (gcds-ext-map, a Stencil component) can be after
+    // the page has loaded (docs/CONTRACT.md, "Public API that specs may use").
+    await page.evaluate(() =>
+      document.querySelector('mapml-viewer').whenReady()
+    );
     await page.evaluate(() => {
       const mql = document
         .querySelector('mapml-viewer')

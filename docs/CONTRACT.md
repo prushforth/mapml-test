@@ -2018,6 +2018,14 @@ other layers draw on (MapML.js `layer.js`; MapML-OpenLayers since its
 `cross-port: port tests — batch 9` commit, which didn't dispatch it, and
 MapML-MapLibre since the same commit, whose `detail` had no `target`).
 
+A viewer's API can be relied on once its element is defined
+(`customElements.whenDefined()`) and its `whenReady()` has resolved. An
+implementation may define its elements, and add their API, asynchronously:
+gcds-ext-map, a lazily loaded Stencil component, has its viewer's
+`matchMedia`, `extent`, `zoomTo`, ... some 70ms after `DOMContentLoaded`.
+MapML.js happens to have them by `DOMContentLoaded`. A fixture that scripts
+the viewer waits for both first.
+
 As in MapML.js, a viewer's `lat`, `lon` and `zoom` are numbers read from
 its attributes. The map writes the attributes only when it moves, so an
 author's stay as written until then. Setting the properties, or the
