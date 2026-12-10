@@ -30,13 +30,30 @@ const SELECTORS = {
   'web-map': 'map[is="web-map"]'
 };
 
-// MapML.js's disabled button colours (mapml.css): a #bbb glyph on #f4f4f4.
-const DISABLED_GLYPH = 0xbb;
-const DISABLED_BACKGROUND = 0xf4;
-const grey =
-  (level, tolerance = 3) =>
+// Whether a pixel is within `tolerance` of colour `of` in every channel.
+const near =
+  (of, tolerance = 3) =>
   (rgb) =>
-    rgb.every((c) => Math.abs(c - level) <= tolerance);
+    rgb.every((c, i) => Math.abs(c - of[i]) <= tolerance);
+const brightness = (rgb) => rgb[0] + rgb[1] + rgb[2];
+
+// The colours the implementation draws its disabled buttons in, read from
+// its reload button, which is disabled at load (nothing to reload yet): the
+// commonest colour inside its rounded corners is the background, and the
+// darkest is the glyph's. MapML.js's (mapml.css) are a #bbb glyph on
+// #f4f4f4; gcds-ext-map's are its design system's.
+async function disabledColours(viewer) {
+  const reload = viewer.getByTestId('reload-control').getByRole('button');
+  await expect(reload).toHaveAttribute('aria-disabled', 'true');
+  const px = await pixels(reload, 4);
+  const counts = new Map();
+  for (const rgb of px) counts.set(`${rgb}`, (counts.get(`${rgb}`) ?? 0) + 1);
+  const [commonest] = [...counts].sort((a, b) => b[1] - a[1])[0];
+  return {
+    background: commonest.split(',').map(Number),
+    glyph: px.reduce((d, rgb) => (brightness(rgb) < brightness(d) ? rgb : d))
+  };
+}
 
 // Load the page (with `query`, e.g. '?preference') and wait for its layers.
 async function open(page, file, element, query = '') {
@@ -265,21 +282,22 @@ for (const [projection, files] of Object.entries(PROJECTIONS)) {
           await expect(button(viewer)).toHaveAttribute('aria-pressed', 'true');
         });
 
-        test('A disabled button is drawn as MapML.js draws one', async ({
+        test('A disabled button is drawn as the other disabled buttons are', async ({
           page
         }) => {
           const viewer = await open(page, file, element, '?preference');
           await expect(button(viewer)).toBeDisabled();
-          // Inside the rounded corners: the #f4f4f4 background and the glyph
-          // in #bbb, antialiased only towards the background, so nothing
-          // darker.
+          const { background, glyph } = await disabledColours(viewer);
+          // Inside the rounded corners: the disabled background and the glyph
+          // in the disabled colour, antialiased only towards the background,
+          // so nothing darker.
           const px = await pixels(button(viewer), 4);
-          expect(px.filter(grey(DISABLED_BACKGROUND)).length).toBeGreaterThan(
+          expect(px.filter(near(background)).length).toBeGreaterThan(
             px.length / 2
           );
-          expect(px.filter(grey(DISABLED_GLYPH)).length).toBeGreaterThan(20);
+          expect(px.filter(near(glyph)).length).toBeGreaterThan(20);
           expect(
-            px.filter((rgb) => rgb.some((c) => c < DISABLED_GLYPH - 3)).length
+            px.filter((rgb) => rgb.some((c, i) => c < glyph[i] - 3)).length
           ).toBe(0);
           await expect(button(viewer)).toHaveCSS('cursor', 'not-allowed');
         });

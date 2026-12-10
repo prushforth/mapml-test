@@ -566,9 +566,13 @@ MapML-OpenLayers and MapML.js took from it. It works the same on
   `aria-disabled="true"`, but not natively `disabled`: it stays focusable,
   and a click on it does nothing, and doesn't focus the map (a natively
   disabled button gets no mouse events, so the click would focus the map
-  around it). Its icon is the one for the forced state (the megaphone), drawn as
-  MapML.js draws its disabled buttons (mapml.css): in `#bbb` on a `#f4f4f4`
-  background, with a `not-allowed` cursor.
+  around it). Its icon is the one for the forced state (the megaphone), drawn
+  as the implementation draws its other disabled buttons, the reload button
+  at load: MapML.js (mapml.css) in `#bbb` on a `#f4f4f4` background, with a
+  `not-allowed` cursor; gcds-ext-map in its design system's disabled colours
+  (`--gcds-disabled-text` on `--gcds-bg-light`). MapML-OpenLayers and
+  MapML-MapLibre drew their disabled reload button on white until they took
+  MapML.js's `#f4f4f4` (with gcds-ext-map's feature index control).
 
 ## Queries: `<map-link rel="query">`
 
