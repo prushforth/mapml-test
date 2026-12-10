@@ -2681,11 +2681,11 @@
           "date": "2026-12-09"
         },
         "gcds-ext-map": {
-          "passed": 5,
-          "failed": 3,
+          "passed": 6,
+          "failed": 2,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@48a4b98",
+          "build": "cross-port-tests@37e32e3",
           "date": "2026-12-10"
         }
       }
