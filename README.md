@@ -145,11 +145,15 @@ MAPML_IMPL=ol npx playwright test test/e2e/core/mapElement.test.js:38 --debug
 
 [scripts/experiments.mjs](scripts/experiments.mjs) runs each sibling's own
 `experiments` target, which builds it and copies its `dist/` into the sibling
-`experiments` checkout (`experiments/dist/<name>/dist`). `--no-build` only
-copies the build already in each sibling's `dist/`:
+`experiments` checkout (`experiments/dist/<name>/dist`). gcds-ext-map has no
+such target, so the script builds it itself (`npm run build`) and copies
+`dist/gcds-ext-map`, without its test fixtures, to
+`experiments/dist/gcds-ext-map/dist/gcds-ext-map`, where experiments'
+`templates/gcds-ext-map.js` loads it. `--no-build` only copies the build
+already in each sibling's `dist/`:
 
 ```bash
-npm run experiments                       # build + copy all three
+npm run experiments                       # build + copy all four
 npm run experiments:copy                  # copy existing builds only
 node scripts/experiments.mjs ol maplibre  # aliases as for run.mjs
 node scripts/experiments.mjs leaflet --no-build

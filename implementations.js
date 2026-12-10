@@ -134,6 +134,11 @@ export const IMPLEMENTATIONS = [
     exclude: ['test'],
     entry: 'gcds-ext-map.esm.js',
     viewerTag: 'gcds-ext-map',
+    // It has no `experiments` target of its own: scripts/experiments.mjs
+    // builds it with `build` and copies `dist` (as `include`/`exclude` above)
+    // into ../experiments/<dest>, where experiments' templates/gcds-ext-map.js
+    // loads it.
+    experiments: { dest: 'dist/gcds-ext-map/dist/gcds-ext-map' },
     // A Stencil port of MapML.js, on Leaflet and protomaps-leaflet. No
     // `<map is="web-map">` or `<layer->`.
     capabilities: [...ALL_PROJECTIONS, 'pmtiles-stylesheet'],
