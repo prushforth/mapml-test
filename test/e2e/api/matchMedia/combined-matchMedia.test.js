@@ -11,34 +11,37 @@
 // and colour scheme set through test.use, and waits for the fixture's
 // initial evaluation before asserting, so 'All conditions are met' can't
 // pass before the query has been evaluated. The projection switch waits for
-// map-projectionchange and is tagged @CBMTILE (D3).
+// map-projectionchange and is tagged @CBMTILE (D3). The tests of each
+// viewer wait only for that viewer, and the <map is="web-map">'s are tagged
+// and require web-map (D3).
 import { test, expect } from '@playwright/test';
-import { requires } from '../../../helpers/capabilities.js';
+import { requires, viewerNeeds } from '../../../helpers/capabilities.js';
 
-const mapTypes = ['mapml-viewer', 'map'];
+// Each viewer, by its tag name (as the fixture names it), and its element.
+const mapTypes = { 'mapml-viewer': 'mapml-viewer', map: 'web-map' };
 
-// Load the fixture and wait until each viewer's layers are ready. The
-// fixture sets the layer's initial visibility in a whenLayersReady()
-// callback; the macrotask after ours resolves runs after that callback too.
-async function load(page) {
+// Load the fixture and wait until the layers of the viewer `mapType` are
+// ready. The fixture sets the layer's initial visibility in a
+// whenLayersReady() callback; the macrotask after ours resolves runs after
+// that callback too.
+async function load(page, mapType) {
   await page.goto('combined-matchMedia.html', { waitUntil: 'networkidle' });
   await page.waitForLoadState('load');
-  await page.evaluate(async (mapTypes) => {
-    for (const m of mapTypes) {
-      await document.querySelector(m).whenLayersReady();
-    }
+  await page.evaluate(async (m) => {
+    await document.querySelector(m).whenLayersReady();
     await new Promise((resolve) => setTimeout(resolve));
-  }, mapTypes);
+  }, mapType);
 }
 
 test.describe('MatchMedia Query Tests', () => {
   test.use({ locale: 'en-US', colorScheme: 'light' });
 
-  for (const mapType of mapTypes) {
-    test.describe(`Tests for ${mapType}`, () => {
+  for (const [mapType, is] of Object.entries(mapTypes)) {
+    test.describe(`Tests for ${mapType}`, { tag: `@${is}` }, () => {
+      requires(test, ...viewerNeeds(is));
       let layer;
       test.beforeEach(async ({ page }) => {
-        await load(page);
+        await load(page, mapType);
         layer = page
           .locator(mapType)
           .getByTestId(`test-media-query-${mapType}`);
@@ -55,23 +58,27 @@ test.describe('MatchMedia Query Tests', () => {
         await expect(layer).toHaveAttribute('hidden');
       });
 
-      test(`${mapType} - map-projection does not match`, {
-        tag: '@CBMTILE'
-      }, async ({ page }) => {
-        requires(test, 'CBMTILE');
-        await page.evaluate(
-          (mapType) =>
-            new Promise((resolve) => {
-              const map = document.querySelector(mapType);
-              map.addEventListener('map-projectionchange', () => resolve(), {
-                once: true
-              });
-              map.projection = 'CBMTILE';
-            }),
-          mapType
-        );
-        await expect(layer).toHaveAttribute('hidden');
-      });
+      test(
+        `${mapType} - map-projection does not match`,
+        {
+          tag: '@CBMTILE'
+        },
+        async ({ page }) => {
+          requires(test, 'CBMTILE');
+          await page.evaluate(
+            (mapType) =>
+              new Promise((resolve) => {
+                const map = document.querySelector(mapType);
+                map.addEventListener('map-projectionchange', () => resolve(), {
+                  once: true
+                });
+                map.projection = 'CBMTILE';
+              }),
+            mapType
+          );
+          await expect(layer).toHaveAttribute('hidden');
+        }
+      );
 
       test(`${mapType} - map-zoom does not match`, async ({ page }) => {
         await page.evaluate((mapType) => {
@@ -100,11 +107,12 @@ test.describe('MatchMedia Query Tests', () => {
       });
     });
 
-    test.describe(`Tests for ${mapType} in French`, () => {
+    test.describe(`Tests for ${mapType} in French`, { tag: `@${is}` }, () => {
+      requires(test, ...viewerNeeds(is));
       test.use({ locale: 'fr-CA' });
 
       test(`${mapType} - Prefers-lang does not match`, async ({ page }) => {
-        await load(page);
+        await load(page, mapType);
         const layer = page
           .locator(mapType)
           .getByTestId(`test-media-query-${mapType}`);

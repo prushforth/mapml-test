@@ -20,7 +20,8 @@
 // clicked and followed) and the colours a link is drawn in before and after
 // it is followed (CONTRACT.md "Link colours").
 import { test, expect } from '@playwright/test';
-import { requires } from '../../helpers/capabilities.js';
+import { requires, viewerNeeds } from '../../helpers/capabilities.js';
+import { ANY_VIEWER } from '../../helpers/viewer.js';
 import { differingPixels, settledMapPixels } from '../../helpers/render.js';
 
 // Per projection: the fixture, the label of the layer each link adds (`zoom`:
@@ -29,7 +30,12 @@ import { differingPixels, settledMapPixels } from '../../helpers/render.js';
 // metres.
 const PROJECTIONS = {
   CBMTILE: {
-    file: 'featureLinks.html',
+    // upstream's <map is="web-map">, and a <mapml-viewer> counterpart, since
+    // links aren't the viewer element's own (D3)
+    files: {
+      'web-map': 'featureLinks.html',
+      'mapml-viewer': 'featureLinksMapmlViewer.html'
+    },
     pointer: 'featureLinksPointer.html',
     labels: {
       zoom: 'Canada Base Map - Geometry',
@@ -48,7 +54,10 @@ const PROJECTIONS = {
     }
   },
   OSMTILE: {
-    file: 'featureLinksOSMTILE.html',
+    files: {
+      'web-map': 'featureLinksOSMTILE.html',
+      'mapml-viewer': 'featureLinksMapmlViewerOSMTILE.html'
+    },
     pointer: 'featureLinksPointerOSMTILE.html',
     labels: {
       zoom: 'OpenStreetMap (test tiles, north-west)',
@@ -70,7 +79,7 @@ const PROJECTIONS = {
   }
 };
 
-const viewer = (page) => page.locator('body > map');
+const viewer = (page) => page.locator(`body > :is(${ANY_VIEWER})`);
 const popups = (page) =>
   page.locator('.mapml-popup-content').filter({ visible: true });
 const preview = (page) =>
@@ -114,7 +123,8 @@ async function linkFollowed(map) {
       let el = document.activeElement;
       while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
       const role =
-        el?.getAttribute('role') ?? (el?.tagName === 'BUTTON' ? 'button' : null);
+        el?.getAttribute('role') ??
+        (el?.tagName === 'BUTTON' ? 'button' : null);
       return (
         map.matches(':focus-within') && role !== 'link' && role !== 'button'
       );
@@ -171,69 +181,74 @@ const SQUARE = 150;
 const SAME = 2;
 
 for (const [projection, config] of Object.entries(PROJECTIONS)) {
-  test.describe(
-    `Playwright Feature Links Tests (${projection})`,
-    { tag: `@${projection}` },
-    () => {
-      requires(test, projection);
+  for (const [is, file] of Object.entries(config.files)) {
+    test.describe(
+      `Playwright Feature Links Tests (${projection}, ${is})`,
+      { tag: [`@${projection}`, `@${is}`] },
+      () => {
+        requires(test, projection, ...viewerNeeds(is));
 
-      test.beforeEach(async ({ page }) => {
-        await page.route(/^https:\/\//, (route) => route.abort());
-        await page.goto(config.file, { waitUntil: 'networkidle' });
-        await page.waitForLoadState('load');
-        await viewer(page).evaluate((map) => map.whenLayersReady());
-      });
-
-      test.describe('Sub Part Link Tests', () => {
-        test('Sub-point link adds new layer', async ({ page }) => {
-          await focusStop(page, 3); // the point subpart of the 'Accessible Square' feature
-          // a linked sub-part's stop is a link named by its <map-a>
-          expect(await focused(page)).toEqual({
-            role: 'link',
-            name: 'Corner link'
-          });
-          expect(await followLink(page)).toEqual(config.labels.zoom);
-          expect(await layerCount(page)).toEqual(2);
-          // the sub-part's link is followed, zooming to the layer it adds,
-          // and its feature's popup isn't opened
-          await expectZoomedTo(page, config.zoomed);
-          await expect(popups(page)).toHaveCount(0);
+        test.beforeEach(async ({ page }) => {
+          await page.route(/^https:\/\//, (route) => route.abort());
+          await page.goto(file, { waitUntil: 'networkidle' });
+          await page.waitForLoadState('load');
+          await viewer(page).evaluate((map) => map.whenLayersReady());
         });
 
-        test('Sub-point inplace link adds new layer, parent feature has separate link', async ({
-          page
-        }) => {
-          await focusStop(page, 6); // the point of the 'Inplace' feature
-          expect(await focused(page)).toEqual({
-            role: 'link',
-            name: 'Inplace point'
+        test.describe('Sub Part Link Tests', () => {
+          test('Sub-point link adds new layer', async ({ page }) => {
+            await focusStop(page, 3); // the point subpart of the 'Accessible Square' feature
+            // a linked sub-part's stop is a link named by its <map-a>
+            expect(await focused(page)).toEqual({
+              role: 'link',
+              name: 'Corner link'
+            });
+            expect(await followLink(page)).toEqual(config.labels.zoom);
+            expect(await layerCount(page)).toEqual(2);
+            // the sub-part's link is followed, zooming to the layer it adds,
+            // and its feature's popup isn't opened
+            await expectZoomedTo(page, config.zoomed);
+            await expect(popups(page)).toHaveCount(0);
           });
-          const extentBeforeLink = await extent(page, 'gcrs');
-          expect(await followLink(page)).toEqual(config.labels.inplace);
-          expect(await layerCount(page)).toEqual(2);
-          const extentAfterLink = await extent(page, 'gcrs');
-          for (const corner of CORNERS) {
-            for (const axis of AXES) {
-              expect(extentAfterLink[corner][axis]).toBeCloseTo(
-                extentBeforeLink[corner][axis],
-                6
-              );
+
+          test('Sub-point inplace link adds new layer, parent feature has separate link', async ({
+            page
+          }) => {
+            await focusStop(page, 6); // the point of the 'Inplace' feature
+            expect(await focused(page)).toEqual({
+              role: 'link',
+              name: 'Inplace point'
+            });
+            const extentBeforeLink = await extent(page, 'gcrs');
+            expect(await followLink(page)).toEqual(config.labels.inplace);
+            expect(await layerCount(page)).toEqual(2);
+            const extentAfterLink = await extent(page, 'gcrs');
+            for (const corner of CORNERS) {
+              for (const axis of AXES) {
+                expect(extentAfterLink[corner][axis]).toBeCloseTo(
+                  extentBeforeLink[corner][axis],
+                  6
+                );
+              }
             }
-          }
+          });
         });
-      });
 
-      test.describe('Main Part Link Tests', () => {
-        test('Main part adds new layer', async ({ page }) => {
-          await focusStop(page, 5); // the main part of the 'Inplace' feature
-          expect(await focused(page)).toEqual({ role: 'link', name: 'Inplace' });
-          expect(await followLink(page)).toEqual(config.labels.zoom);
-          expect(await layerCount(page)).toEqual(2);
-          await expectZoomedTo(page, config.zoomed);
+        test.describe('Main Part Link Tests', () => {
+          test('Main part adds new layer', async ({ page }) => {
+            await focusStop(page, 5); // the main part of the 'Inplace' feature
+            expect(await focused(page)).toEqual({
+              role: 'link',
+              name: 'Inplace'
+            });
+            expect(await followLink(page)).toEqual(config.labels.zoom);
+            expect(await layerCount(page)).toEqual(2);
+            await expectZoomedTo(page, config.zoomed);
+          });
         });
-      });
-    }
-  );
+      }
+    );
+  }
 }
 
 for (const [projection, config] of Object.entries(PROJECTIONS)) {
@@ -252,16 +267,14 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
       test.beforeEach(async ({ page }) => {
         // the page the squares link to is stubbed; the linked layers' remote
         // tiles aren't needed
-        await page
-          .context()
-          .route(/^https:\/\//, (route) =>
-            route.request().isNavigationRequest()
-              ? route.fulfill({
-                  contentType: 'text/html',
-                  body: '<!DOCTYPE html><title>Linked page</title>'
-                })
-              : route.abort()
-          );
+        await page.context().route(/^https:\/\//, (route) =>
+          route.request().isNavigationRequest()
+            ? route.fulfill({
+                contentType: 'text/html',
+                body: '<!DOCTYPE html><title>Linked page</title>'
+              })
+            : route.abort()
+        );
         await page.goto(config.pointer, { waitUntil: 'networkidle' });
         await page.waitForLoadState('load');
         await page.evaluate(() =>

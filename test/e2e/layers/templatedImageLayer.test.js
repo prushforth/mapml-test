@@ -21,7 +21,10 @@
 // move is to a view not seen before, and fetches.
 //
 // templatedImageLayerOSMTILE.html is an OSMTILE counterpart (D3), whose
-// location inputs have no min/max (the whole projection).
+// location inputs have no min/max (the whole projection). The CBMTILE tests
+// run again on a <mapml-viewer> counterpart,
+// templatedImageLayerMapmlViewer.html, since the layer isn't the viewer
+// element's own (D3).
 //
 // Added, from MapML-OpenLayers test/templated-image.test.js and MapML-MapLibre
 // tests/wms-image.spec.ts: the image fetched is of the view, the map's size,
@@ -40,7 +43,7 @@
 // the earth and another past the antimeridian, and each must be drawn where
 // that place is on the map.
 import { test, expect } from '@playwright/test';
-import { requires } from '../../helpers/capabilities.js';
+import { requires, viewerNeeds } from '../../helpers/capabilities.js';
 import { crc32, deflateSync } from 'node:zlib';
 import {
   trackRequests,
@@ -76,17 +79,33 @@ let expectedPCRS = {
     }
   };
 
-test.describe('Playwright templatedImage Layer Tests', () => {
-  isVisible.test('templatedImageLayer.html', 2, 2);
-  zoomLimit.test('templatedImageLayer.html', 1, 0);
-  extentProperty.test('templatedImageLayer.html', expectedPCRS, expectedGCRS);
-});
-
 const IMAGES = /\/images\/toporama_en\.jpg\?/;
 const PROJECTIONS = {
-  CBMTILE: { file: 'templatedImageLayer.html', crs: 'EPSG:3978' },
-  OSMTILE: { file: 'templatedImageLayerOSMTILE.html', crs: 'EPSG:3857' }
+  CBMTILE: {
+    files: {
+      'web-map': 'templatedImageLayer.html',
+      'mapml-viewer': 'templatedImageLayerMapmlViewer.html'
+    },
+    crs: 'EPSG:3978'
+  },
+  OSMTILE: {
+    files: { 'mapml-viewer': 'templatedImageLayerOSMTILE.html' },
+    crs: 'EPSG:3857'
+  }
 };
+
+for (const [is, file] of Object.entries(PROJECTIONS.CBMTILE.files)) {
+  test.describe(
+    `Playwright templatedImage Layer Tests (${is})`,
+    { tag: ['@CBMTILE', `@${is}`] },
+    () => {
+      requires(test, 'CBMTILE', ...viewerNeeds(is));
+      isVisible.test(file, 2, 2);
+      zoomLimit.test(file, 1, 0);
+      extentProperty.test(file, expectedPCRS, expectedGCRS);
+    }
+  );
+}
 // The middle of the map, clear of the controls.
 const SIZE = 400;
 // How far apart (in any channel) two captures of the same thing may be.
@@ -198,121 +217,133 @@ async function translucentImage(page) {
   return Buffer.from(png, 'base64');
 }
 
-for (const [projection, { file, crs }] of Object.entries(PROJECTIONS)) {
-  test.describe(
-    `Templated image layer (${projection})`,
-    { tag: `@${projection}` },
-    () => {
-      requires(test, projection);
+for (const [projection, { files, crs }] of Object.entries(PROJECTIONS)) {
+  for (const [is, file] of Object.entries(files)) {
+    test.describe(
+      `Templated image layer (${projection}, ${is})`,
+      { tag: [`@${projection}`, `@${is}`] },
+      () => {
+        requires(test, projection, ...viewerNeeds(is));
 
-      let requests;
-      test.beforeEach(async ({ page }) => {
-        requests = trackRequests(page, IMAGES);
-        await open(page, file);
-      });
-
-      test("Fetches the image of the view, with the tref's other parameters", async ({
-        page
-      }) => {
-        await steady(page);
-        const request = await expectFetchedForView(page, requests);
-        expect(request.CRS).toBe(crs);
-        expect(request.m4h).toBe('t');
-      });
-
-      test('A <map-select> fills its variable in the image request, and choosing another option fetches the image again', async ({
-        page
-      }) => {
-        await steady(page);
-        expect((await expectFetchedForView(page, requests)).STYLES).toBe(
-          'colour'
-        );
-
-        const next = trackRequests(
-          page,
-          /\/images\/toporama_en\.jpg\?.*STYLES=grey/
-        );
-        const style = await openSelect(viewer(page), {
-          layer: 'Toporama',
-          extent: 'Toporama image',
-          name: 'style'
+        let requests;
+        test.beforeEach(async ({ page }) => {
+          requests = trackRequests(page, IMAGES);
+          await open(page, file);
         });
-        await style.selectOption('grey');
-        expect((await expectFetchedForView(page, next)).STYLES).toBe('grey');
-      });
 
-      test('Templated image layer position when turn it off then on', async ({
-        page
-      }) => {
-        await steady(page);
-        await page.keyboard.press('Tab');
-        for (let i = 0; i < 5; ++i) await pan(page, 'ArrowUp');
-        const panned = await steady(page);
-        await expectFetchedForView(page, requests);
+        test("Fetches the image of the view, with the tref's other parameters", async ({
+          page
+        }) => {
+          await steady(page);
+          const request = await expectFetchedForView(page, requests);
+          expect(request.CRS).toBe(crs);
+          expect(request.m4h).toBe('t');
+        });
 
-        await toggle(page, 'Toporama');
-        const off = await steady(page);
-        expect(
-          await countDifferingPixels(page, off, panned, TOLERANCE),
-          'the image is gone'
-        ).toBeGreaterThan((SIZE * SIZE) / 2);
-
-        await toggle(page, 'Toporama');
-        const on = await steady(page);
-        expect(
-          await countDifferingPixels(page, on, panned, TOLERANCE),
-          'the image is drawn over the view'
-        ).toBe(0);
-      });
-
-      test('Templated image layer - remove previous image on moveend', async ({
-        page
-      }) => {
-        const translucent = await translucentImage(page);
-        await page.route(IMAGES, (route) =>
-          route.fulfill({ contentType: 'image/png', body: translucent })
-        );
-        await open(page, file);
-        const atLoad = await steady(page);
-        requests.clear();
-
-        await page.keyboard.press('Tab');
-        for (const key of ['ArrowUp', 'ArrowLeft', 'ArrowDown']) {
-          const fetched = new Set(requests.urls).size;
-          await pan(page, key);
-          expect(new Set(requests.urls).size, `${key} fetched`).toBe(
-            fetched + 1
+        test('A <map-select> fills its variable in the image request, and choosing another option fetches the image again', async ({
+          page
+        }) => {
+          await steady(page);
+          expect((await expectFetchedForView(page, requests)).STYLES).toBe(
+            'colour'
           );
-        }
-        const back = await pan(page, 'ArrowRight');
-        expect(
-          await countDifferingPixels(page, back, atLoad, TOLERANCE),
-          'only the image of the view is drawn'
-        ).toBe(0);
-      });
 
-      test('Removing the layer takes its image off the map', async ({
-        page
-      }) => {
-        const drawn = await steady(page);
-        const layer = viewer(page).locator(':scope > map-layer').first();
-        await layer.evaluate((l) => (l.checked = false));
-        const without = await steady(page);
-        expect(
-          await countDifferingPixels(page, without, drawn, TOLERANCE)
-        ).toBeGreaterThan((SIZE * SIZE) / 2);
-        await layer.evaluate((l) => (l.checked = true));
-        expect(
-          await countDifferingPixels(page, await steady(page), drawn, TOLERANCE)
-        ).toBe(0);
+          const next = trackRequests(
+            page,
+            /\/images\/toporama_en\.jpg\?.*STYLES=grey/
+          );
+          const style = await openSelect(viewer(page), {
+            layer: 'Toporama',
+            extent: 'Toporama image',
+            name: 'style'
+          });
+          await style.selectOption('grey');
+          expect((await expectFetchedForView(page, next)).STYLES).toBe('grey');
+        });
 
-        await layer.evaluate((l) => l.remove());
-        expect(
-          await countDifferingPixels(page, await steady(page), without, TOLERANCE)
-        ).toBe(0);
-      });
-    }
-  );
+        test('Templated image layer position when turn it off then on', async ({
+          page
+        }) => {
+          await steady(page);
+          await page.keyboard.press('Tab');
+          for (let i = 0; i < 5; ++i) await pan(page, 'ArrowUp');
+          const panned = await steady(page);
+          await expectFetchedForView(page, requests);
+
+          await toggle(page, 'Toporama');
+          const off = await steady(page);
+          expect(
+            await countDifferingPixels(page, off, panned, TOLERANCE),
+            'the image is gone'
+          ).toBeGreaterThan((SIZE * SIZE) / 2);
+
+          await toggle(page, 'Toporama');
+          const on = await steady(page);
+          expect(
+            await countDifferingPixels(page, on, panned, TOLERANCE),
+            'the image is drawn over the view'
+          ).toBe(0);
+        });
+
+        test('Templated image layer - remove previous image on moveend', async ({
+          page
+        }) => {
+          const translucent = await translucentImage(page);
+          await page.route(IMAGES, (route) =>
+            route.fulfill({ contentType: 'image/png', body: translucent })
+          );
+          await open(page, file);
+          const atLoad = await steady(page);
+          requests.clear();
+
+          await page.keyboard.press('Tab');
+          for (const key of ['ArrowUp', 'ArrowLeft', 'ArrowDown']) {
+            const fetched = new Set(requests.urls).size;
+            await pan(page, key);
+            expect(new Set(requests.urls).size, `${key} fetched`).toBe(
+              fetched + 1
+            );
+          }
+          const back = await pan(page, 'ArrowRight');
+          expect(
+            await countDifferingPixels(page, back, atLoad, TOLERANCE),
+            'only the image of the view is drawn'
+          ).toBe(0);
+        });
+
+        test('Removing the layer takes its image off the map', async ({
+          page
+        }) => {
+          const drawn = await steady(page);
+          const layer = viewer(page).locator(':scope > map-layer').first();
+          await layer.evaluate((l) => (l.checked = false));
+          const without = await steady(page);
+          expect(
+            await countDifferingPixels(page, without, drawn, TOLERANCE)
+          ).toBeGreaterThan((SIZE * SIZE) / 2);
+          await layer.evaluate((l) => (l.checked = true));
+          expect(
+            await countDifferingPixels(
+              page,
+              await steady(page),
+              drawn,
+              TOLERANCE
+            )
+          ).toBe(0);
+
+          await layer.evaluate((l) => l.remove());
+          expect(
+            await countDifferingPixels(
+              page,
+              await steady(page),
+              without,
+              TOLERANCE
+            )
+          ).toBe(0);
+        });
+      }
+    );
+  }
 }
 
 // A WIDTH x HEIGHT PNG of the pcrs box BBOX (west, south, east, north),
@@ -322,9 +353,18 @@ function paintedPng(bbox, width, height, squares) {
   const rows = Buffer.alloc((width * 4 + 1) * height);
   for (const [w, s, e, n, rgb] of squares) {
     const x0 = Math.max(0, Math.round(((w - west) / (east - west)) * width));
-    const x1 = Math.min(width, Math.round(((e - west) / (east - west)) * width));
-    const y0 = Math.max(0, Math.round(((north - n) / (north - south)) * height));
-    const y1 = Math.min(height, Math.round(((north - s) / (north - south)) * height));
+    const x1 = Math.min(
+      width,
+      Math.round(((e - west) / (east - west)) * width)
+    );
+    const y0 = Math.max(
+      0,
+      Math.round(((north - n) / (north - south)) * height)
+    );
+    const y1 = Math.min(
+      height,
+      Math.round(((north - s) / (north - south)) * height)
+    );
     for (let y = y0; y < y1; y++) {
       for (let x = x0; x < x1; x++) {
         rows.set([...rgb, 255], y * (width * 4 + 1) + 1 + x * 4);
@@ -374,7 +414,12 @@ test.describe('Templated image layer (WGS84)', { tag: '@WGS84' }, () => {
       requests.push(bbox);
       return route.fulfill({
         contentType: 'image/png',
-        body: paintedPng(bbox, +params.get('WIDTH'), +params.get('HEIGHT'), SQUARES)
+        body: paintedPng(
+          bbox,
+          +params.get('WIDTH'),
+          +params.get('HEIGHT'),
+          SQUARES
+        )
       });
     });
     await page.goto('empty.html', { waitUntil: 'networkidle' });
@@ -451,8 +496,12 @@ test.describe('Templated image layer (WGS84)', { tag: '@WGS84' }, () => {
   const expectPlace = (drawn, expected) =>
     // the box's last pixel is one short of its far edge
     [0, 1].forEach((axis) => {
-      expect(Math.abs(drawn[axis][0] - expected[axis][0])).toBeLessThanOrEqual(3);
-      expect(Math.abs(drawn[axis][1] + 1 - expected[axis][1])).toBeLessThanOrEqual(3);
+      expect(Math.abs(drawn[axis][0] - expected[axis][0])).toBeLessThanOrEqual(
+        3
+      );
+      expect(
+        Math.abs(drawn[axis][1] + 1 - expected[axis][1])
+      ).toBeLessThanOrEqual(3);
     });
 
   test('At zoom 0, the image of a view past the poles is drawn over the view', async ({

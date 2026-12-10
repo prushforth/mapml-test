@@ -33,7 +33,7 @@
 // is switched to and back without a warning (from MapML-MapLibre
 // tests/smoke.spec.ts, port tests batch 10).
 import { test, expect } from '@playwright/test';
-import { requires } from '../../helpers/capabilities.js';
+import { requires, viewerNeeds } from '../../helpers/capabilities.js';
 import { differingPixels, trackRequests } from '../../helpers/render.js';
 import { VIEWERS } from '../../helpers/viewer.js';
 
@@ -146,9 +146,9 @@ async function settledOverlayPixels(page, viewer) {
 for (const [is, file] of Object.entries(FIXTURES)) {
   test.describe(
     `Linked Feature Projection Change Tests (${is})`,
-    { tag: '@CBMTILE' },
+    { tag: ['@CBMTILE', `@${is}`] },
     () => {
-      requires(test, 'OSMTILE', 'CBMTILE');
+      requires(test, 'OSMTILE', 'CBMTILE', ...viewerNeeds(is));
 
       let requests;
       test.beforeEach(async ({ page }) => {
@@ -256,9 +256,9 @@ const FEATURES_LAYER = `
 for (const [is, { selector }] of Object.entries(VIEWERS)) {
   test.describe(
     `Changing the projection (${is})`,
-    { tag: '@CBMTILE' },
+    { tag: ['@CBMTILE', `@${is}`] },
     () => {
-      requires(test, 'OSMTILE', 'CBMTILE');
+      requires(test, 'OSMTILE', 'CBMTILE', ...viewerNeeds(is));
 
       // A 500x500 map of `layers` in `projection` at zoom 3, over Ottawa.
       async function open(page, projection, layers) {

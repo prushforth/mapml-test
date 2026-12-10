@@ -41,7 +41,7 @@
 // and draws them whole (CONTRACT.md "Tile zooms"); a whole-world link draws
 // across the antimeridian.
 import { test, expect } from '@playwright/test';
-import { requires } from '../../helpers/capabilities.js';
+import { requires, viewerNeeds } from '../../helpers/capabilities.js';
 import { move } from '../../helpers/featureIndex.js';
 import {
   boxOfDifference,
@@ -99,69 +99,79 @@ async function drawn(page, index = 0) {
 
 const TILE_DOCUMENT = /\/data\/wgs84\/(\d+)\/r(\d+)_c(\d+)\.mapml$/;
 
-test.describe(
-  'Playwright mapMLTemplatedTile Layer Tests',
-  { tag: '@WGS84' },
-  () => {
-    requires(test, 'WGS84');
+// Upstream's fixture is a <map is="web-map">; its tests run again on a
+// <mapml-viewer> counterpart, since the layer isn't the viewer element's own
+// (D3).
+const FILES = {
+  'web-map': 'templatedTileLayer.html',
+  'mapml-viewer': 'templatedTileLayerMapmlViewer.html'
+};
 
-    isVisible.test('templatedTileLayer.html', 2, 2);
-    zoomLimit.test('templatedTileLayer.html', 1, 0);
-    extentProperty.test('templatedTileLayer.html', expectedPCRS, expectedGCRS);
+for (const [is, file] of Object.entries(FILES)) {
+  test.describe(
+    `Playwright mapMLTemplatedTile Layer Tests (${is})`,
+    { tag: ['@WGS84', `@${is}`] },
+    () => {
+      requires(test, 'WGS84', ...viewerNeeds(is));
 
-    test.describe('General Tests ', () => {
-      test('Tiles load in on default map zoom level', async ({ page }) => {
-        const requests = trackRequests(page, TILE_DOCUMENT);
-        const external = trackRequests(page, /datacube\.services\.geo\.ca/);
-        await open(page, 'templatedTileLayer.html');
-        await expect(viewer(page)).toHaveAttribute('zoom', '1');
-        // # of tiles = 8
-        const expected = [];
-        for (const row of [0, 1]) {
-          for (const col of [0, 1, 2, 3]) expected.push(`1/${row}/${col}`);
-        }
-        const fetched = () =>
-          [
-            ...new Set(
-              requests.urls.map((url) => {
-                const [, zoom, row, col] = url.match(TILE_DOCUMENT);
-                return `${zoom}/${row}/${col}`;
-              })
-            )
-          ].sort();
-        await expect.poll(fetched).toEqual(expected.sort());
-        expect(await drawn(page)).toBeGreaterThan(1000);
-        expect(fetched()).toEqual(expected);
-        expect(requests.failed).toEqual([]);
-        // The CBMTILE layer is disabled in this WGS84 map: it fetches nothing.
-        expect(external.urls).toEqual([]);
-      });
+      isVisible.test(file, 2, 2);
+      zoomLimit.test(file, 1, 0);
+      extentProperty.test(file, expectedPCRS, expectedGCRS);
 
-      test('Templated tile layer works without <map-input> for zoom level', async ({
-        page
-      }) => {
-        // tests fix for https://github.com/Maps4HTML/MapML.js/issues/669
-        await open(page, 'templatedTileLayer.html');
-        const layerControl = viewer(page).getByTestId('layer-control');
-        await layerControl.hover();
-        for (const label of [
-          'Inline Templated Tile',
-          'Static MapML with tiles',
-          'Templated Tile Layer for Zoom'
-        ]) {
+      test.describe('General Tests ', () => {
+        test('Tiles load in on default map zoom level', async ({ page }) => {
+          const requests = trackRequests(page, TILE_DOCUMENT);
+          const external = trackRequests(page, /datacube\.services\.geo\.ca/);
+          await open(page, file);
+          await expect(viewer(page)).toHaveAttribute('zoom', '1');
+          // # of tiles = 8
+          const expected = [];
+          for (const row of [0, 1]) {
+            for (const col of [0, 1, 2, 3]) expected.push(`1/${row}/${col}`);
+          }
+          const fetched = () =>
+            [
+              ...new Set(
+                requests.urls.map((url) => {
+                  const [, zoom, row, col] = url.match(TILE_DOCUMENT);
+                  return `${zoom}/${row}/${col}`;
+                })
+              )
+            ].sort();
+          await expect.poll(fetched).toEqual(expected.sort());
+          expect(await drawn(page)).toBeGreaterThan(1000);
+          expect(fetched()).toEqual(expected);
+          expect(requests.failed).toEqual([]);
+          // The CBMTILE layer is disabled in this WGS84 map: it fetches nothing.
+          expect(external.urls).toEqual([]);
+        });
+
+        test('Templated tile layer works without <map-input> for zoom level', async ({
+          page
+        }) => {
+          // tests fix for https://github.com/Maps4HTML/MapML.js/issues/669
+          await open(page, file);
+          const layerControl = viewer(page).getByTestId('layer-control');
+          await layerControl.hover();
+          for (const label of [
+            'Inline Templated Tile',
+            'Static MapML with tiles',
+            'Templated Tile Layer for Zoom'
+          ]) {
+            await expect(
+              layerControl
+                .getByRole('group', { name: label, exact: true })
+                .getByRole('checkbox', { name: label, exact: true })
+            ).toBeChecked();
+          }
           await expect(
-            layerControl
-              .getByRole('group', { name: label, exact: true })
-              .getByRole('checkbox', { name: label, exact: true })
-          ).toBeChecked();
-        }
-        await expect(
-          layerControl.getByRole('checkbox', { checked: true })
-        ).toHaveCount(3);
+            layerControl.getByRole('checkbox', { checked: true })
+          ).toHaveCount(3);
+        });
       });
-    });
-  }
-);
+    }
+  );
+}
 
 const TILE_IMAGE = /\/images\/toporama_en\.jpg\?/;
 const BOX_DOCUMENT = /\/tiles\/box-tile\.mapml\?/;
@@ -258,7 +268,9 @@ for (const [projection, { file, crs }] of Object.entries(PROJECTIONS)) {
         expect(await drawn(page)).toBeGreaterThan(1000);
       });
 
-      test('Fetches the tiles of the zoom it is zoomed to', async ({ page }) => {
+      test('Fetches the tiles of the zoom it is zoomed to', async ({
+        page
+      }) => {
         await expectTilesOfView(page, requests, crs);
         const zoom = await viewer(page).evaluate((v) => +v.zoom);
         await settledMapPixels(page, undefined, SIZE);

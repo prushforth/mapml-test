@@ -15,10 +15,13 @@
 // its DataTransfer handle was undefined (setData returns nothing), so it
 // dropped nothing; here it drops the URL of an HTML page. Each test loads its
 // own page (D4), in CBMTILE on upstream's fixture and again in OSMTILE on a
-// counterpart (dragOSMTILE.html) (D3).
+// counterpart (dragOSMTILE.html) (D3). Upstream's fixtures are
+// <map is="web-map">s; the tests run again on <mapml-viewer> counterparts
+// (dragMapmlViewer*.html), since the layer control isn't the viewer element's
+// own (D3).
 import { test, expect } from '@playwright/test';
-import { requires } from '../../helpers/capabilities.js';
-import { VIEWERS } from '../../helpers/viewer.js';
+import { requires, viewerNeeds } from '../../helpers/capabilities.js';
+import { ANY_VIEWER } from '../../helpers/viewer.js';
 import {
   differingPixels,
   mapPixels,
@@ -31,13 +34,24 @@ const STATES = 'US Population Density';
 const FIXTURES = [
   {
     projection: 'CBMTILE',
-    file: 'drag.html',
+    files: {
+      'web-map': 'drag.html',
+      'mapml-viewer': 'dragMapmlViewer.html'
+    },
     base: 'Canada Base Map - Transportation (CBMT)'
   },
-  { projection: 'OSMTILE', file: 'dragOSMTILE.html', base: 'OpenStreetMap' }
+  {
+    projection: 'OSMTILE',
+    files: {
+      'web-map': 'dragOSMTILE.html',
+      'mapml-viewer': 'dragMapmlViewerOSMTILE.html'
+    },
+    base: 'OpenStreetMap'
+  }
 ];
 
-const VIEWER = VIEWERS['web-map'].selector;
+// The page has one viewer, of either element.
+const VIEWER = `:is(${ANY_VIEWER})`;
 const SIZE = 100;
 // MapML-MapLibre's GPU may round a channel one level differently between
 // two renders of the same thing.
@@ -118,7 +132,9 @@ async function listed(page, names) {
 
 // The layers' names in DOM order.
 const domOrder = (page) =>
-  page.locator(VIEWER).evaluate((viewer) => [...viewer.layers].map((l) => l.label));
+  page
+    .locator(VIEWER)
+    .evaluate((viewer) => [...viewer.layers].map((l) => l.label));
 
 // Drag the named layer in the layer control by `steps` places (down if
 // positive), each a move of a bit more than its height, as upstream did.
@@ -136,149 +152,151 @@ async function drag(page, name, steps) {
   }
 }
 
-for (const fixture of FIXTURES) {
-  const { projection, file, base } = fixture;
-  const LAYERS = [base, STATIC, STATES];
+for (const { projection, files, base } of FIXTURES) {
+  for (const [is, file] of Object.entries(files)) {
+    const fixture = { file, base };
+    const LAYERS = [base, STATIC, STATES];
 
-  test.describe(
-    `UI Drag&Drop Test (${projection})`,
-    { tag: `@${projection}` },
-    () => {
-      requires(test, projection);
+    test.describe(
+      `UI Drag&Drop Test (${projection}, ${is})`,
+      { tag: [`@${projection}`, `@${is}`] },
+      () => {
+        requires(test, projection, ...viewerNeeds(is));
 
-      test('Dropping a page that is not MapML on the map adds no layer', async ({
-        page
-      }) => {
-        await open(page, file);
-        const url = new URL(`${file}?dropped`, page.url()).href;
-        let fetched = 0;
-        page.on('requestfinished', (request) => {
-          if (request.url() === url) fetched++;
-        });
-        // Record the layers added from now on: an implementation may add
-        // the layer and remove it once its content fails to load.
-        await page.locator(VIEWER).evaluate((viewer) => {
-          window.addedLayers = [];
-          new MutationObserver((mutations) => {
-            for (const { addedNodes } of mutations) {
-              for (const node of addedNodes) {
-                if (node.nodeName === 'MAP-LAYER') addedLayers.push(node);
+        test('Dropping a page that is not MapML on the map adds no layer', async ({
+          page
+        }) => {
+          await open(page, file);
+          const url = new URL(`${file}?dropped`, page.url()).href;
+          let fetched = 0;
+          page.on('requestfinished', (request) => {
+            if (request.url() === url) fetched++;
+          });
+          // Record the layers added from now on: an implementation may add
+          // the layer and remove it once its content fails to load.
+          await page.locator(VIEWER).evaluate((viewer) => {
+            window.addedLayers = [];
+            new MutationObserver((mutations) => {
+              for (const { addedNodes } of mutations) {
+                for (const node of addedNodes) {
+                  if (node.nodeName === 'MAP-LAYER') addedLayers.push(node);
+                }
               }
-            }
-          }).observe(viewer, { childList: true });
+            }).observe(viewer, { childList: true });
+          });
+
+          const dataTransfer = await page.evaluateHandle((url) => {
+            const dt = new DataTransfer();
+            dt.items.add(url, 'text/plain');
+            return dt;
+          }, url);
+          await page.dispatchEvent(VIEWER, 'drop', { dataTransfer });
+
+          await expect
+            .poll(
+              async () =>
+                fetched > 0 &&
+                (await page.evaluate(() =>
+                  addedLayers.every((layer) => !layer.isConnected)
+                ))
+            )
+            .toBe(true);
+          expect(await domOrder(page)).toEqual(LAYERS);
+          expect(await listed(page, LAYERS)).toEqual(LAYERS);
         });
 
-        const dataTransfer = await page.evaluateHandle((url) => {
-          const dt = new DataTransfer();
-          dt.items.add(url, 'text/plain');
-          return dt;
-        }, url);
-        await page.dispatchEvent(VIEWER, 'drop', { dataTransfer });
+        test('Dropping a layer outside the layer control leaves the layers as they were', async ({
+          page
+        }) => {
+          await open(page, file);
+          await layerControl(page).hover();
+          const box = await layerGroup(page, base).boundingBox();
+          await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+          await page.mouse.down();
+          await page.mouse.move(50, 50);
+          await page.mouse.up();
 
-        await expect
-          .poll(
-            async () =>
-              fetched > 0 &&
-              (await page.evaluate(() =>
-                addedLayers.every((layer) => !layer.isConnected)
-              ))
-          )
-          .toBe(true);
-        expect(await domOrder(page)).toEqual(LAYERS);
-        expect(await listed(page, LAYERS)).toEqual(LAYERS);
-      });
-
-      test('Dropping a layer outside the layer control leaves the layers as they were', async ({
-        page
-      }) => {
-        await open(page, file);
-        await layerControl(page).hover();
-        const box = await layerGroup(page, base).boundingBox();
-        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-        await page.mouse.down();
-        await page.mouse.move(50, 50);
-        await page.mouse.up();
-
-        expect(await listed(page, LAYERS)).toEqual(LAYERS);
-        expect(await domOrder(page)).toEqual(LAYERS);
-      });
-
-      test('Moving layer down one in control overlay', async ({ page }) => {
-        const ref = await baseOnly(page, fixture);
-        await open(page, file);
-        await expectBaseUnderStates(page, ref);
-
-        await drag(page, base, 1);
-
-        const moved = [STATIC, base, STATES];
-        await expect.poll(() => listed(page, LAYERS)).toEqual(moved);
-        expect(await domOrder(page)).toEqual(moved);
-        await expectBaseUnderStates(page, ref);
-      });
-
-      test('Moving layer up one in control overlay', async ({ page }) => {
-        const ref = await baseOnly(page, fixture);
-        await open(page, file);
-        await expectBaseUnderStates(page, ref);
-
-        await drag(page, STATIC, -1);
-
-        const moved = [STATIC, base, STATES];
-        await expect.poll(() => listed(page, LAYERS)).toEqual(moved);
-        expect(await domOrder(page)).toEqual(moved);
-        await expectBaseUnderStates(page, ref);
-      });
-
-      // The layer is moved, not removed and added again (MapML.js marks it
-      // data-moving for the move): a <map-layer src> keeps its content
-      // instead of fetching its document anew.
-      test('Moving a remote layer in control overlay does not reload it', async ({
-        page
-      }) => {
-        await open(page, file);
-        const requests = trackRequests(page, /\.mapml(\?|$)/);
-
-        await drag(page, STATES, -1);
-
-        const moved = [base, STATES, STATIC];
-        await expect.poll(() => listed(page, LAYERS)).toEqual(moved);
-        expect(await domOrder(page)).toEqual(moved);
-        await page.locator(VIEWER).evaluate((v) => v.whenLayersReady());
-        expect(requests.urls).toEqual([]);
-      });
-
-      // MapML.js #955: re-checking a layer that had been moved in the layer
-      // control put it back where it had been.
-      test('Re-order checked bug (#955) test', async ({ page }) => {
-        const ref = await baseOnly(page, fixture);
-        await open(page, file);
-        await expectBaseUnderStates(page, ref);
-        expect(await listed(page, LAYERS)).toEqual(LAYERS);
-
-        // move the base layer to the top of the layer stack
-        await drag(page, base, 2);
-        const moved = [STATIC, STATES, base];
-        await expect.poll(() => listed(page, LAYERS)).toEqual(moved);
-        expect(await domOrder(page)).toEqual(moved);
-        await expectBaseOnTop(page, ref);
-
-        const checkbox = layerControl(page).getByRole('checkbox', {
-          name: base,
-          exact: true
+          expect(await listed(page, LAYERS)).toEqual(LAYERS);
+          expect(await domOrder(page)).toEqual(LAYERS);
         });
-        await expect(checkbox).toBeChecked();
-        await checkbox.click();
-        await expect(checkbox).not.toBeChecked();
-        // still at the top of the layer stack despite being unchecked
-        expect(await listed(page, LAYERS)).toEqual(moved);
-        expect(await domOrder(page)).toEqual(moved);
 
-        await checkbox.click();
-        await expect(checkbox).toBeChecked();
-        expect(await listed(page, LAYERS)).toEqual(moved);
-        expect(await domOrder(page)).toEqual(moved);
-        await expectBaseOnTop(page, ref);
-      });
-    }
-  );
+        test('Moving layer down one in control overlay', async ({ page }) => {
+          const ref = await baseOnly(page, fixture);
+          await open(page, file);
+          await expectBaseUnderStates(page, ref);
+
+          await drag(page, base, 1);
+
+          const moved = [STATIC, base, STATES];
+          await expect.poll(() => listed(page, LAYERS)).toEqual(moved);
+          expect(await domOrder(page)).toEqual(moved);
+          await expectBaseUnderStates(page, ref);
+        });
+
+        test('Moving layer up one in control overlay', async ({ page }) => {
+          const ref = await baseOnly(page, fixture);
+          await open(page, file);
+          await expectBaseUnderStates(page, ref);
+
+          await drag(page, STATIC, -1);
+
+          const moved = [STATIC, base, STATES];
+          await expect.poll(() => listed(page, LAYERS)).toEqual(moved);
+          expect(await domOrder(page)).toEqual(moved);
+          await expectBaseUnderStates(page, ref);
+        });
+
+        // The layer is moved, not removed and added again (MapML.js marks it
+        // data-moving for the move): a <map-layer src> keeps its content
+        // instead of fetching its document anew.
+        test('Moving a remote layer in control overlay does not reload it', async ({
+          page
+        }) => {
+          await open(page, file);
+          const requests = trackRequests(page, /\.mapml(\?|$)/);
+
+          await drag(page, STATES, -1);
+
+          const moved = [base, STATES, STATIC];
+          await expect.poll(() => listed(page, LAYERS)).toEqual(moved);
+          expect(await domOrder(page)).toEqual(moved);
+          await page.locator(VIEWER).evaluate((v) => v.whenLayersReady());
+          expect(requests.urls).toEqual([]);
+        });
+
+        // MapML.js #955: re-checking a layer that had been moved in the layer
+        // control put it back where it had been.
+        test('Re-order checked bug (#955) test', async ({ page }) => {
+          const ref = await baseOnly(page, fixture);
+          await open(page, file);
+          await expectBaseUnderStates(page, ref);
+          expect(await listed(page, LAYERS)).toEqual(LAYERS);
+
+          // move the base layer to the top of the layer stack
+          await drag(page, base, 2);
+          const moved = [STATIC, STATES, base];
+          await expect.poll(() => listed(page, LAYERS)).toEqual(moved);
+          expect(await domOrder(page)).toEqual(moved);
+          await expectBaseOnTop(page, ref);
+
+          const checkbox = layerControl(page).getByRole('checkbox', {
+            name: base,
+            exact: true
+          });
+          await expect(checkbox).toBeChecked();
+          await checkbox.click();
+          await expect(checkbox).not.toBeChecked();
+          // still at the top of the layer stack despite being unchecked
+          expect(await listed(page, LAYERS)).toEqual(moved);
+          expect(await domOrder(page)).toEqual(moved);
+
+          await checkbox.click();
+          await expect(checkbox).toBeChecked();
+          expect(await listed(page, LAYERS)).toEqual(moved);
+          expect(await domOrder(page)).toEqual(moved);
+          await expectBaseOnTop(page, ref);
+        });
+      }
+    );
+  }
 }

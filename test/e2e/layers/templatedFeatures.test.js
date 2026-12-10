@@ -37,8 +37,13 @@
 // point, a line and a polygon: unchecking the layer leaves none of them on
 // the map, and checking it draws them again; a failed response (HTTP 500)
 // leaves the layer enabled, and the next move fetches and draws.
+//
+// The tests run again on a <mapml-viewer> counterpart,
+// templatedFeaturesMapmlViewer.html, since the layer isn't the viewer
+// element's own (D3).
 import { test, expect } from '@playwright/test';
-import { requires } from '../../helpers/capabilities.js';
+import { requires, viewerNeeds } from '../../helpers/capabilities.js';
+import { VIEWERS } from '../../helpers/viewer.js';
 import {
   boxOfColour,
   countPixelsOfColour,
@@ -72,6 +77,10 @@ let expectedPCRS = {
     }
   };
 
+const FILES = {
+  'web-map': 'templatedFeatures.html',
+  'mapml-viewer': 'templatedFeaturesMapmlViewer.html'
+};
 const MAP1 = '[data-testid="map1"]';
 const MAP2 = '[data-testid="map2"]';
 // The maps are 500px square; captures take all of map1, so their pixels are
@@ -93,12 +102,30 @@ const TOLERANCE = 8;
 // map: [[left, right], [top, bottom]].
 const FEATURES = {
   // M382 -28L809 -28L809 399L382 399z
-  tilematrix: { colour: [255, 0, 255], box: [[382, 500], [0, 399]] },
+  tilematrix: {
+    colour: [255, 0, 255],
+    box: [
+      [382, 500],
+      [0, 399]
+    ]
+  },
   // M88 681L21 78L-436 201L-346 561z: its right edge leaves the map at
   // x 68 (from 88,681 to 21,78, at y 500)
-  pcrs: { colour: [255, 255, 0], box: [[0, 68], [78, 500]] },
+  pcrs: {
+    colour: [255, 255, 0],
+    box: [
+      [0, 68],
+      [78, 500]
+    ]
+  },
   // M307 456L599 467L612 629L381 599z
-  tcrs: { colour: [0, 255, 255], box: [[307, 500], [456, 500]] }
+  tcrs: {
+    colour: [0, 255, 255],
+    box: [
+      [307, 500],
+      [456, 500]
+    ]
+  }
 };
 
 // map2's views: at load, after the layer's zoomTo(), after the first
@@ -138,11 +165,11 @@ const featureCount = (page) =>
     (l) => l.shadowRoot?.querySelectorAll('map-feature').length ?? 0
   );
 
-async function open(page) {
-  await page.goto('templatedFeatures.html', { waitUntil: 'networkidle' });
+async function open(page, file, is) {
+  await page.goto(file, { waitUntil: 'networkidle' });
   await page.waitForLoadState('load');
   await page
-    .locator('map[is="web-map"]')
+    .locator(VIEWERS[is].selector)
     .evaluateAll((maps) => Promise.all(maps.map((m) => m.whenLayersReady())));
 }
 
@@ -218,7 +245,9 @@ async function paint(page, name) {
       const style = document.createElement('map-style');
       style.textContent = `.${name}.${name} { fill: ${hex}; fill-opacity: 1;
         stroke: ${hex}; stroke-opacity: 1; stroke-dasharray: none; }`;
-      map.querySelector(':scope > map-layer[label="Alabama"]').appendChild(style);
+      map
+        .querySelector(':scope > map-layer[label="Alabama"]')
+        .appendChild(style);
     },
     [name, FEATURES[name].colour]
   );
@@ -230,12 +259,7 @@ async function paintedBox(page, name) {
   await expect
     .poll(async () => {
       const capture = await mapPixels(page, MAP1, SIZE);
-      box = await boxOfColour(
-        page,
-        capture,
-        FEATURES[name].colour,
-        TOLERANCE
-      );
+      box = await boxOfColour(page, capture, FEATURES[name].colour, TOLERANCE);
       return box;
     }, `${name} feature painted`)
     .not.toBeNull();
@@ -256,114 +280,119 @@ async function expectPaintedAsUpstream(page, name) {
   }
 }
 
-test.describe(
-  'Playwright templatedFeatures Layer Tests',
-  { tag: '@CBMTILE' },
-  () => {
-    requires(test, 'CBMTILE');
+for (const [is, file] of Object.entries(FILES)) {
+  test.describe(
+    `Playwright templatedFeatures Layer Tests (${is})`,
+    { tag: ['@CBMTILE', `@${is}`] },
+    () => {
+      requires(test, 'CBMTILE', ...viewerNeeds(is));
 
-    isVisible.test('templatedFeatures.html', 3, 2);
-    zoomLimit.test('templatedFeatures.html', 2, 1);
-    extentProperty.test('templatedFeatures.html', expectedPCRS, expectedGCRS);
+      isVisible.test(file, 3, 2);
+      zoomLimit.test(file, 2, 1);
+      extentProperty.test(file, expectedPCRS, expectedGCRS);
 
-    test.beforeEach(async ({ page }) => {
-      await open(page);
-    });
-
-    test.describe('Templated Features in shadowRoot', () => {
-      test("Templated features attaches to MapExtent's shadow root", async ({
-        page
-      }) => {
-        // the response's features, in the link's shadow root
-        // (docs/CONTRACT.md, "Public API that specs may use")
-        await expect.poll(() => featureCount(page)).toBe(8);
+      test.beforeEach(async ({ page }) => {
+        await open(page, file, is);
       });
 
-      test('Templated features are drawn', async ({ page }) => {
-        await expect.poll(() => featureCount(page)).toBe(8);
-        await page.locator(MAP2).evaluate((map) => (map.controls = false));
-        // the map changes when the layer is hidden
-        const drawn = await settledMapPixels(page, MAP2, SIZE);
-        await restaurants(page).evaluate((l) => (l.checked = false));
-        await expect
-          .poll(async () => (await mapPixels(page, MAP2, SIZE)).equals(drawn))
-          .toBe(false);
-      });
-    });
-
-    test.describe('Templated Features Zoom To Extent Tests', () => {
-      test('Zoom to layer applies meta extent', async ({ page }) => {
-        await expectView(page, VIEWS.load);
-        await restaurants(page).evaluate((layer) => layer.zoomTo());
-        await expectView(page, VIEWS.layer);
-      });
-
-      test('Templated features zoomTo method test', async ({ page }) => {
-        // where the previous test leaves the map
-        await restaurants(page).evaluate((layer) => layer.zoomTo());
-        await expectView(page, VIEWS.layer);
-        // The move fetched the features again (docs/CONTRACT.md, "Link
-        // elements"): zoom to the first, once there is one.
-        await expect
-          .poll(() =>
-            restaurantsLink(page).evaluate((link) => {
-              const feature = link.shadowRoot?.querySelector('map-feature');
-              feature?.zoomTo();
-              return Boolean(feature);
-            })
-          )
-          .toBe(true);
-        await expectView(page, VIEWS.feature);
-      });
-    });
-
-    test.describe('Retreived Features Loading Tests', () => {
-      test('Loading in tilematrix cs feature', async ({ page }) => {
-        await expectPaintedAsUpstream(page, 'tilematrix');
-      });
-
-      test('Loading in pcrs feature', async ({ page }) => {
-        await expectPaintedAsUpstream(page, 'pcrs');
-      });
-
-      test('Loading in tcrs feature', async ({ page }) => {
-        await expectPaintedAsUpstream(page, 'tcrs');
-      });
-
-      test('templated features disabled when panned out of bounds', async ({
-        page
-      }) => {
-        await expect.poll(() => featureCount(page)).toBe(8);
-        await expectDisabled(page, false);
-        await page.locator(MAP2).evaluate((map) => {
-          map.zoomTo(45.428, -75.346, 14);
+      test.describe('Templated Features in shadowRoot', () => {
+        test("Templated features attaches to MapExtent's shadow root", async ({
+          page
+        }) => {
+          // the response's features, in the link's shadow root
+          // (docs/CONTRACT.md, "Public API that specs may use")
+          await expect.poll(() => featureCount(page)).toBe(8);
         });
-        await expectDisabled(page, true);
+
+        test('Templated features are drawn', async ({ page }) => {
+          await expect.poll(() => featureCount(page)).toBe(8);
+          await page.locator(MAP2).evaluate((map) => (map.controls = false));
+          // the map changes when the layer is hidden
+          const drawn = await settledMapPixels(page, MAP2, SIZE);
+          await restaurants(page).evaluate((l) => (l.checked = false));
+          await expect
+            .poll(async () => (await mapPixels(page, MAP2, SIZE)).equals(drawn))
+            .toBe(false);
+        });
       });
 
-      test('templated features enabled and fetched again when panned back in bounds', async ({
-        page
-      }) => {
-        await expect.poll(() => featureCount(page)).toBe(8);
-        const requests = trackRequests(page, /restaurants\/restaurants\.mapml/);
-        await page.locator(MAP2).evaluate((map) => {
-          map.zoomTo(45.428, -75.346, 14);
+      test.describe('Templated Features Zoom To Extent Tests', () => {
+        test('Zoom to layer applies meta extent', async ({ page }) => {
+          await expectView(page, VIEWS.load);
+          await restaurants(page).evaluate((layer) => layer.zoomTo());
+          await expectView(page, VIEWS.layer);
         });
-        await expectDisabled(page, true);
-        // out of view, the link fetches nothing (docs/CONTRACT.md, "Link
-        // elements")
-        expect(requests.urls).toEqual([]);
 
-        await page.locator(MAP2).evaluate((map) => {
-          map.zoomTo(45.4069740362364, -75.70155300710053, 17);
+        test('Templated features zoomTo method test', async ({ page }) => {
+          // where the previous test leaves the map
+          await restaurants(page).evaluate((layer) => layer.zoomTo());
+          await expectView(page, VIEWS.layer);
+          // The move fetched the features again (docs/CONTRACT.md, "Link
+          // elements"): zoom to the first, once there is one.
+          await expect
+            .poll(() =>
+              restaurantsLink(page).evaluate((link) => {
+                const feature = link.shadowRoot?.querySelector('map-feature');
+                feature?.zoomTo();
+                return Boolean(feature);
+              })
+            )
+            .toBe(true);
+          await expectView(page, VIEWS.feature);
         });
-        await expectDisabled(page, false);
-        await expect.poll(() => requests.count(/./)).toBeGreaterThan(0);
-        await expect.poll(() => featureCount(page)).toBe(8);
       });
-    });
-  }
-);
+
+      test.describe('Retreived Features Loading Tests', () => {
+        test('Loading in tilematrix cs feature', async ({ page }) => {
+          await expectPaintedAsUpstream(page, 'tilematrix');
+        });
+
+        test('Loading in pcrs feature', async ({ page }) => {
+          await expectPaintedAsUpstream(page, 'pcrs');
+        });
+
+        test('Loading in tcrs feature', async ({ page }) => {
+          await expectPaintedAsUpstream(page, 'tcrs');
+        });
+
+        test('templated features disabled when panned out of bounds', async ({
+          page
+        }) => {
+          await expect.poll(() => featureCount(page)).toBe(8);
+          await expectDisabled(page, false);
+          await page.locator(MAP2).evaluate((map) => {
+            map.zoomTo(45.428, -75.346, 14);
+          });
+          await expectDisabled(page, true);
+        });
+
+        test('templated features enabled and fetched again when panned back in bounds', async ({
+          page
+        }) => {
+          await expect.poll(() => featureCount(page)).toBe(8);
+          const requests = trackRequests(
+            page,
+            /restaurants\/restaurants\.mapml/
+          );
+          await page.locator(MAP2).evaluate((map) => {
+            map.zoomTo(45.428, -75.346, 14);
+          });
+          await expectDisabled(page, true);
+          // out of view, the link fetches nothing (docs/CONTRACT.md, "Link
+          // elements")
+          expect(requests.urls).toEqual([]);
+
+          await page.locator(MAP2).evaluate((map) => {
+            map.zoomTo(45.4069740362364, -75.70155300710053, 17);
+          });
+          await expectDisabled(page, false);
+          await expect.poll(() => requests.count(/./)).toBeGreaterThan(0);
+          await expect.poll(() => featureCount(page)).toBe(8);
+        });
+      });
+    }
+  );
+}
 
 // Added, from MapML-MapLibre tests/link-features.spec.ts: map1's features
 // response is replaced by a point, a line and a polygon, each in a colour
@@ -389,114 +418,118 @@ const SHAPES_RESPONSE = `<mapml- xmlns="http://www.w3.org/1999/xhtml">
 </mapml->`;
 const ALABAMA_RESPONSE = '**/data/alabama_feature.mapml*';
 
-test.describe(
-  "A features link's response, its failure and its layer unchecked",
-  { tag: '@CBMTILE' },
-  () => {
-    requires(test, 'CBMTILE');
+for (const [is, file] of Object.entries(FILES)) {
+  test.describe(
+    `A features link's response, its failure and its layer unchecked (${is})`,
+    { tag: ['@CBMTILE', `@${is}`] },
+    () => {
+      requires(test, 'CBMTILE', ...viewerNeeds(is));
 
-    const alabama = (page) =>
-      page.locator(MAP1).locator(':scope > map-layer[label="Alabama"]');
-    const alabamaLink = (page) => alabama(page).locator('map-link');
+      const alabama = (page) =>
+        page.locator(MAP1).locator(':scope > map-layer[label="Alabama"]');
+      const alabamaLink = (page) => alabama(page).locator('map-link');
 
-    // map1 with its controls and static tiles hidden, and the shapes in
-    // their colours.
-    async function openShapes(page) {
-      await open(page);
-      await page.locator(MAP1).evaluate((map, shapes) => {
-        map.controls = false;
-        map.querySelector(
-          ':scope > map-layer[label="Static MapML with tiles"]'
-        ).checked = false;
-        const style = document.createElement('map-style');
-        style.textContent = Object.entries(shapes)
-          .map(
-            ([name, { hex }]) => `.${name} { fill: ${hex}; fill-opacity: 1;
+      // map1 with its controls and static tiles hidden, and the shapes in
+      // their colours.
+      async function openShapes(page) {
+        await open(page, file, is);
+        await page.locator(MAP1).evaluate((map, shapes) => {
+          map.controls = false;
+          map.querySelector(
+            ':scope > map-layer[label="Static MapML with tiles"]'
+          ).checked = false;
+          const style = document.createElement('map-style');
+          style.textContent = Object.entries(shapes)
+            .map(
+              ([name, { hex }]) => `.${name} { fill: ${hex}; fill-opacity: 1;
               stroke: ${hex}; stroke-opacity: 1; stroke-width: 4; }`
-          )
-          .join('\n');
-        map.querySelector(':scope > map-layer[label="Alabama"]').append(style);
-      }, SHAPES);
-    }
-
-    // How many pixels of map1 each shape's colour is painted on.
-    async function painted(page) {
-      const capture = await settledMapPixels(page, MAP1, SIZE);
-      const counts = {};
-      for (const [name, { colour }] of Object.entries(SHAPES)) {
-        counts[name] = await countPixelsOfColour(
-          page,
-          capture,
-          colour,
-          TOLERANCE
-        );
+            )
+            .join('\n');
+          map
+            .querySelector(':scope > map-layer[label="Alabama"]')
+            .append(style);
+        }, SHAPES);
       }
-      return counts;
-    }
 
-    test('Unchecking the layer leaves nothing it drew on the map, and checking it draws it again', async ({
-      page
-    }) => {
-      await page.route(ALABAMA_RESPONSE, (route) =>
-        route.fulfill({ contentType: 'text/mapml', body: SHAPES_RESPONSE })
-      );
-      await openShapes(page);
-      await expect
-        .poll(async () =>
-          Object.values(await painted(page)).every((n) => n > 20)
-        )
-        .toBe(true);
-
-      await alabama(page).evaluate((l) => (l.checked = false));
-      await expect
-        .poll(() => painted(page))
-        .toEqual({ point: 0, line: 0, polygon: 0 });
-
-      await alabama(page).evaluate((l) => (l.checked = true));
-      await expect
-        .poll(async () =>
-          Object.values(await painted(page)).every((n) => n > 20)
-        )
-        .toBe(true);
-    });
-
-    test('A failed response leaves the layer working: the next move fetches again', async ({
-      page
-    }) => {
-      const errors = [];
-      page.on('pageerror', (error) => errors.push(error.message));
-      let failed = 0;
-      await page.route(ALABAMA_RESPONSE, (route) => {
-        if (failed === 0) {
-          failed++;
-          return route.fulfill({
-            status: 500,
-            contentType: 'text/plain',
-            body: 'Internal Server Error'
-          });
+      // How many pixels of map1 each shape's colour is painted on.
+      async function painted(page) {
+        const capture = await settledMapPixels(page, MAP1, SIZE);
+        const counts = {};
+        for (const [name, { colour }] of Object.entries(SHAPES)) {
+          counts[name] = await countPixelsOfColour(
+            page,
+            capture,
+            colour,
+            TOLERANCE
+          );
         }
-        return route.fulfill({
-          contentType: 'text/mapml',
-          body: SHAPES_RESPONSE
-        });
-      });
-      await openShapes(page);
-      await expect.poll(() => failed).toBe(1);
-      await expect(alabama(page)).not.toHaveAttribute('disabled');
-      expect(
-        await alabamaLink(page).evaluate(
-          (l) => l.shadowRoot?.querySelectorAll('map-feature').length ?? 0
-        )
-      ).toBe(0);
+        return counts;
+      }
 
-      // a move fetches again, and the response is drawn
-      await page.locator(MAP1).evaluate((map) => map.zoomTo(45.6, -75.3, 3));
-      await expect
-        .poll(async () =>
-          Object.values(await painted(page)).every((n) => n > 20)
-        )
-        .toBe(true);
-      expect(errors).toEqual([]);
-    });
-  }
-);
+      test('Unchecking the layer leaves nothing it drew on the map, and checking it draws it again', async ({
+        page
+      }) => {
+        await page.route(ALABAMA_RESPONSE, (route) =>
+          route.fulfill({ contentType: 'text/mapml', body: SHAPES_RESPONSE })
+        );
+        await openShapes(page);
+        await expect
+          .poll(async () =>
+            Object.values(await painted(page)).every((n) => n > 20)
+          )
+          .toBe(true);
+
+        await alabama(page).evaluate((l) => (l.checked = false));
+        await expect
+          .poll(() => painted(page))
+          .toEqual({ point: 0, line: 0, polygon: 0 });
+
+        await alabama(page).evaluate((l) => (l.checked = true));
+        await expect
+          .poll(async () =>
+            Object.values(await painted(page)).every((n) => n > 20)
+          )
+          .toBe(true);
+      });
+
+      test('A failed response leaves the layer working: the next move fetches again', async ({
+        page
+      }) => {
+        const errors = [];
+        page.on('pageerror', (error) => errors.push(error.message));
+        let failed = 0;
+        await page.route(ALABAMA_RESPONSE, (route) => {
+          if (failed === 0) {
+            failed++;
+            return route.fulfill({
+              status: 500,
+              contentType: 'text/plain',
+              body: 'Internal Server Error'
+            });
+          }
+          return route.fulfill({
+            contentType: 'text/mapml',
+            body: SHAPES_RESPONSE
+          });
+        });
+        await openShapes(page);
+        await expect.poll(() => failed).toBe(1);
+        await expect(alabama(page)).not.toHaveAttribute('disabled');
+        expect(
+          await alabamaLink(page).evaluate(
+            (l) => l.shadowRoot?.querySelectorAll('map-feature').length ?? 0
+          )
+        ).toBe(0);
+
+        // a move fetches again, and the response is drawn
+        await page.locator(MAP1).evaluate((map) => map.zoomTo(45.6, -75.3, 3));
+        await expect
+          .poll(async () =>
+            Object.values(await painted(page)).every((n) => n > 20)
+          )
+          .toBe(true);
+        expect(errors).toEqual([]);
+      });
+    }
+  );
+}

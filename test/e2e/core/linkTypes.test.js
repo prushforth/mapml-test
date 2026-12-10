@@ -14,9 +14,13 @@
 // (moved from MapML-OpenLayers test/map-a.test.js and MapML-MapLibre
 // tests/map-a.spec.ts): a text/html _blank link opens a new window and no
 // popup, and links to MapML layers that replace their own layer (_self) or
-// every layer (_parent), or only move the map (#zoom,lon,lat).
+// every layer (_parent), or only move the map (#zoom,lon,lat). Upstream's
+// fixtures are <map is="web-map">s; the tests run again on <mapml-viewer>
+// counterparts (linkTypesMapmlViewer*.html), since links aren't the viewer
+// element's own (D3).
 import { test, expect } from '@playwright/test';
-import { requires } from '../../helpers/capabilities.js';
+import { requires, viewerNeeds } from '../../helpers/capabilities.js';
+import { ANY_VIEWER } from '../../helpers/viewer.js';
 
 const CBMTGEOM = 'https://geogratis.gc.ca/mapml/en/cbmtile/cbmtgeom/';
 const FDI = 'https://geogratis.gc.ca/mapml/en/cbmtile/fdi/';
@@ -27,7 +31,10 @@ const FDI = 'https://geogratis.gc.ca/mapml/en/cbmtile/fdi/';
 // layer of the projection to link to, by its src and its label.
 const PROJECTIONS = {
   CBMTILE: {
-    file: 'linkTypes.html',
+    files: {
+      'web-map': 'linkTypes.html',
+      'mapml-viewer': 'linkTypesMapmlViewer.html'
+    },
     // upstream's extent, in gcrs: top left (-118.38250407225894,
     // 54.364895138267244), bottom right (-41.67362559864071,
     // 7.463862967414659)
@@ -43,7 +50,10 @@ const PROJECTIONS = {
     layer: { src: 'cbmtgeom.mapml', label: 'Canada Base Map - Geometry' }
   },
   OSMTILE: {
-    file: 'linkTypesOSMTILE.html',
+    files: {
+      'web-map': 'linkTypesOSMTILE.html',
+      'mapml-viewer': 'linkTypesMapmlViewerOSMTILE.html'
+    },
     // measured on MapML.js
     hashLink: {
       zoom: 3,
@@ -71,7 +81,7 @@ const STOP = {
   parent: 8 // the _parent feature
 };
 
-const viewer = (page) => page.locator('body > map');
+const viewer = (page) => page.locator(`body > :is(${ANY_VIEWER})`);
 
 // Tab onto the map, Tab onto the nearest feature, then ArrowDown `n` times
 // through the features and linked sub-parts in view.
@@ -126,18 +136,17 @@ const prependLinkLayer = (page, projection, attributes) =>
   );
 
 for (const [projection, config] of Object.entries(PROJECTIONS)) {
-  test.describe(
-    `Playwright Feature Links Tests (${projection})`,
-    { tag: `@${projection}` },
-    () => {
-      requires(test, projection);
+  for (const [is, file] of Object.entries(config.files)) {
+    test.describe(
+      `Playwright Feature Links Tests (${projection}, ${is})`,
+      { tag: [`@${projection}`, `@${is}`] },
+      () => {
+        requires(test, projection, ...viewerNeeds(is));
 
-      test.beforeEach(async ({ page }) => {
-        // pages a link opens are stubbed; the linked layers' remote tiles
-        // aren't needed
-        await page
-          .context()
-          .route(/^https:\/\//, (route) =>
+        test.beforeEach(async ({ page }) => {
+          // pages a link opens are stubbed; the linked layers' remote tiles
+          // aren't needed
+          await page.context().route(/^https:\/\//, (route) =>
             route.request().isNavigationRequest()
               ? route.fulfill({
                   contentType: 'text/html',
@@ -145,102 +154,109 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
                 })
               : route.abort()
           );
-        await page.goto(config.file, { waitUntil: 'networkidle' });
-        await page.waitForLoadState('load');
-        await viewer(page).evaluate((map) => map.whenLayersReady());
-      });
-
-      test.describe('HTML Link Type Tests', () => {
-        test('HTML _self target navigates to new page', async ({ page }) => {
-          await focusStop(page, STOP.self);
-          await page.keyboard.press('Enter');
-          await page.waitForURL(CBMTGEOM);
+          await page.goto(file, { waitUntil: 'networkidle' });
+          await page.waitForLoadState('load');
+          await viewer(page).evaluate((map) => map.whenLayersReady());
         });
 
-        test('HTML _top target point navigates to new page', async ({
-          page
-        }) => {
-          await focusStop(page, STOP.top);
-          await page.keyboard.press('Enter');
-          await page.waitForURL(FDI);
+        test.describe('HTML Link Type Tests', () => {
+          test('HTML _self target navigates to new page', async ({ page }) => {
+            await focusStop(page, STOP.self);
+            await page.keyboard.press('Enter');
+            await page.waitForURL(CBMTGEOM);
+          });
+
+          test('HTML _top target point navigates to new page', async ({
+            page
+          }) => {
+            await focusStop(page, STOP.top);
+            await page.keyboard.press('Enter');
+            await page.waitForURL(FDI);
+          });
+
+          test('HTML _parent target point navigates to new page', async ({
+            page
+          }) => {
+            await focusStop(page, STOP.parent);
+            await page.keyboard.press('Enter');
+            await page.waitForURL(CBMTGEOM);
+          });
+
+          test('HTML _blank target opens a new window', async ({ page }) => {
+            await focusStop(page, STOP.blankHtml);
+            const opened = page.waitForEvent('popup');
+            await page.keyboard.press('Enter');
+            await (await opened).waitForURL(FDI);
+            expect(page.url()).toMatch(new RegExp(`/${file}$`));
+            expect(await layerLabels(page)).toEqual(['Arizona']);
+            // the feature's link is followed instead of opening its popup
+            await expect(
+              page.locator('.mapml-popup-content').filter({ visible: true })
+            ).toHaveCount(0);
+          });
+
+          test('HTML _blank target projection negotiation with hash', async ({
+            page
+          }) => {
+            await focusStop(page, STOP.hashLink);
+            await page.keyboard.press('Enter');
+            // the linked layer isn't in the map's projection: its alternate is
+            await expect
+              .poll(() => layerLabels(page))
+              .toEqual(['Arizona', 'US Population Density']);
+            await expect
+              .poll(() => pixelsFrom(page, config.hashLink))
+              .toBeLessThan(1);
+          });
         });
 
-        test('HTML _parent target point navigates to new page', async ({
-          page
-        }) => {
-          await focusStop(page, STOP.parent);
-          await page.keyboard.press('Enter');
-          await page.waitForURL(CBMTGEOM);
-        });
+        test.describe('MapML Link Type Tests', () => {
+          test('_self target replaces its layer in place', async ({ page }) => {
+            await prependLinkLayer(
+              page,
+              projection,
+              `href="${config.layer.src}"`
+            );
+            await focusStop(page, 0);
+            await page.keyboard.press('Enter');
+            await expect
+              .poll(() => layerLabels(page))
+              .toEqual([config.layer.label, 'Arizona']);
+          });
 
-        test('HTML _blank target opens a new window', async ({ page }) => {
-          await focusStop(page, STOP.blankHtml);
-          const opened = page.waitForEvent('popup');
-          await page.keyboard.press('Enter');
-          await (await opened).waitForURL(FDI);
-          expect(page.url()).toMatch(new RegExp(`/${config.file}$`));
-          expect(await layerLabels(page)).toEqual(['Arizona']);
-          // the feature's link is followed instead of opening its popup
-          await expect(
-            page.locator('.mapml-popup-content').filter({ visible: true })
-          ).toHaveCount(0);
-        });
+          test('_parent target replaces every layer', async ({ page }) => {
+            await prependLinkLayer(
+              page,
+              projection,
+              `href="${config.layer.src}" target="_parent"`
+            );
+            await focusStop(page, 0);
+            await page.keyboard.press('Enter');
+            await expect
+              .poll(() => layerLabels(page))
+              .toEqual([config.layer.label]);
+          });
 
-        test('HTML _blank target projection negotiation with hash', async ({
-          page
-        }) => {
-          await focusStop(page, STOP.hashLink);
-          await page.keyboard.press('Enter');
-          // the linked layer isn't in the map's projection: its alternate is
-          await expect
-            .poll(() => layerLabels(page))
-            .toEqual(['Arizona', 'US Population Density']);
-          await expect
-            .poll(() => pixelsFrom(page, config.hashLink))
-            .toBeLessThan(1);
+          test('a link to a location only moves the map there', async ({
+            page
+          }) => {
+            await prependLinkLayer(page, projection, 'href="#3,-98,37"');
+            await focusStop(page, 0);
+            await page.keyboard.press('Enter');
+            await expect
+              .poll(() => viewer(page).evaluate((map) => map.zoom))
+              .toBe(3);
+            const { lat, lon } = await viewer(page).evaluate((map) => ({
+              lat: map.lat,
+              lon: map.lon
+            }));
+            expect(lat).toBeCloseTo(37, 1);
+            expect(lon).toBeCloseTo(-98, 1);
+            expect(await layerLabels(page)).toEqual(['Links', 'Arizona']);
+            expect(page.url()).toMatch(new RegExp(`/${file}$`));
+          });
         });
-      });
-
-      test.describe('MapML Link Type Tests', () => {
-        test('_self target replaces its layer in place', async ({ page }) => {
-          await prependLinkLayer(page, projection, `href="${config.layer.src}"`);
-          await focusStop(page, 0);
-          await page.keyboard.press('Enter');
-          await expect
-            .poll(() => layerLabels(page))
-            .toEqual([config.layer.label, 'Arizona']);
-        });
-
-        test('_parent target replaces every layer', async ({ page }) => {
-          await prependLinkLayer(
-            page,
-            projection,
-            `href="${config.layer.src}" target="_parent"`
-          );
-          await focusStop(page, 0);
-          await page.keyboard.press('Enter');
-          await expect
-            .poll(() => layerLabels(page))
-            .toEqual([config.layer.label]);
-        });
-
-        test('a link to a location only moves the map there', async ({
-          page
-        }) => {
-          await prependLinkLayer(page, projection, 'href="#3,-98,37"');
-          await focusStop(page, 0);
-          await page.keyboard.press('Enter');
-          await expect.poll(() => viewer(page).evaluate((map) => map.zoom)).toBe(3);
-          const { lat, lon } = await viewer(page).evaluate((map) => ({
-            lat: map.lat,
-            lon: map.lon
-          }));
-          expect(lat).toBeCloseTo(37, 1);
-          expect(lon).toBeCloseTo(-98, 1);
-          expect(await layerLabels(page)).toEqual(['Links', 'Arizona']);
-          expect(page.url()).toMatch(new RegExp(`/${config.file}$`));
-        });
-      });
-    }
-  );
+      }
+    );
+  }
 }

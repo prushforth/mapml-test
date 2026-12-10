@@ -8,7 +8,10 @@
 // quarantined as Leaflet-only).
 //
 // Here each test loads its own page (D4), in CBMTILE on upstream's fixture and
-// again in OSMTILE on a counterpart, mapElementOSMTILE.html (D3). Items are
+// again in OSMTILE on a counterpart, mapElementOSMTILE.html (D3). Upstream's
+// fixtures are <map is="web-map">s; the tests run again on <mapml-viewer>
+// counterparts (mapElementMapmlViewer*.html), since the context menu isn't
+// the viewer element's own (D3). Items are
 // found by contract data-id, menus by contract class and judged by visibility;
 // the clipboard is read and written directly. Where the map is, is the
 // top-left of the map's extent in TCRS at its zoom, read from the public
@@ -24,7 +27,7 @@
 // pasted layer enabled in the layer control, pasting a GeoJSON Feature, a
 // GeoJSON URL or a MapML URL, and View Map Source.
 import { test, expect } from '@playwright/test';
-import { requires } from '../../helpers/capabilities.js';
+import { requires, viewerNeeds } from '../../helpers/capabilities.js';
 import { expectControls } from '../../helpers/viewer.js';
 
 // Per projection: the fixture and its inline layer; where the map starts and
@@ -33,7 +36,10 @@ import { expectControls } from '../../helpers/viewer.js';
 // one zoom in, and Copy Location's after zooming in, from the map centre.
 const PROJECTIONS = {
   CBMTILE: {
-    file: 'mapElement.html',
+    files: {
+      'web-map': 'mapElement.html',
+      'mapml-viewer': 'mapElementMapmlViewer.html'
+    },
     inline: 'CBMT - INLINE',
     zooms: { min: 0, max: 3 },
     // upstream's
@@ -64,7 +70,10 @@ const PROJECTIONS = {
     mapmlUrl: 'http://localhost:30001/data/cbmt.mapml'
   },
   OSMTILE: {
-    file: 'mapElementOSMTILE.html',
+    files: {
+      'web-map': 'mapElementOSMTILE.html',
+      'mapml-viewer': 'mapElementMapmlViewerOSMTILE.html'
+    },
     inline: 'OSMTILE - INLINE',
     zooms: { min: 2, max: 3 },
     // measured on MapML.js
@@ -90,6 +99,14 @@ const PROJECTIONS = {
     mapmlUrl: 'http://localhost:30001/data/osmtile.mapml'
   }
 };
+
+// Copy Map's text on viewer element `is`: the web-map's, as a <mapml-viewer>.
+const copyMapOf = (copyMap, is) =>
+  is === 'web-map'
+    ? copyMap
+    : copyMap
+        .replace(/^<map (.*) is="web-map"/, '<mapml-viewer $1')
+        .replace(/<\/map>$/, '</mapml-viewer>');
 
 const MENU =
   '.mapml-contextmenu:not(.mapml-layer-menu):not(.mapml-extent-menu):not(#mapml-copy-submenu)';
@@ -186,8 +203,7 @@ async function expectAt(page, { zoom, x, y }) {
 const enabled = (page, ids) =>
   Promise.all(ids.map((id) => item(page, id).isEnabled()));
 
-const clipboard = (page) =>
-  page.evaluate(() => navigator.clipboard.readText());
+const clipboard = (page) => page.evaluate(() => navigator.clipboard.readText());
 const setClipboard = (page, text) =>
   page.evaluate((text) => navigator.clipboard.writeText(text), text);
 
@@ -224,7 +240,9 @@ async function pasteTestLayer(page) {
   await setClipboard(page, await textarea(page, 'layer'));
   await paste(page);
   await expect
-    .poll(() => viewer(page).evaluate((v) => v.layers[v.layers.length - 1]?.label))
+    .poll(() =>
+      viewer(page).evaluate((v) => v.layers[v.layers.length - 1]?.label)
+    )
     .toBe('Test Layer');
 }
 
@@ -252,7 +270,9 @@ function expectExtent(copied, expected) {
 // Copy Location's <map-feature>: MapML.js's markup, at `location` to within
 // about half a pixel, with `cs` and `label`, and `div` in its properties.
 function expectLocation(copied, { projection, location, cs, div }) {
-  const coords = copied.match(/<map-coordinates>(\S+) (\S+)<\/map-coordinates>/);
+  const coords = copied.match(
+    /<map-coordinates>(\S+) (\S+)<\/map-coordinates>/
+  );
   expect(coords, copied).not.toBeNull();
   const [lon, lat] = [coords[1], coords[2]];
   expect(Math.abs(+lon - location.lon), `lon ${lon}`).toBeLessThan(0.1);
@@ -293,527 +313,547 @@ async function toLayerCheckbox(page, name) {
 }
 
 for (const [projection, p] of Object.entries(PROJECTIONS)) {
-  test.describe(
-    `Playwright Map Context Menu Tests (${projection})`,
-    { tag: `@${projection}` },
-    () => {
-      requires(test, projection);
-      test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+  for (const [is, file] of Object.entries(p.files)) {
+    test.describe(
+      `Playwright Map Context Menu Tests (${projection}, ${is})`,
+      { tag: [`@${projection}`, `@${is}`] },
+      () => {
+        requires(test, projection, ...viewerNeeds(is));
+        test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
-      test.beforeEach(async ({ page }) => {
-        await open(page, p.file);
-      });
-
-      test('Context menu dismissed by Escape key', async ({ page }) => {
-        await openMenuByKeyboard(page);
-        await page.keyboard.press('Escape');
-        await expect(menu(page)).toBeHidden();
-      });
-
-      test('Context menu focus on keyboard shortcut', async ({ page }) => {
-        await openMenuByKeyboard(page);
-        // Back, Forward and Reload are disabled at the start.
-        await expect(item(page, 'fullscreen')).toBeFocused();
-        await expect(item(page, 'fullscreen')).toHaveText(
-          'View fullscreen (F)'
-        );
-      });
-
-      test('Context menu tab goes to next item', async ({ page }) => {
-        await openMenuByKeyboard(page);
-        await page.keyboard.press('Tab');
-        await expect(item(page, 'copy')).toBeFocused();
-        await expect(item(page, 'copy')).toHaveText('Copy (C)');
-      });
-
-      test('Submenu opens on C with focus on first item', async ({ page }) => {
-        await openMenuByKeyboard(page);
-        await page.keyboard.press('Tab');
-        await page.keyboard.press('c');
-        await expect(submenu(page)).toBeVisible();
-        await expect(subItem(page, 'copy-map')).toBeFocused();
-        await expect(subItem(page, 'copy-map')).toHaveText('Map');
-      });
-
-      test('Context menu displaying on map', async ({ page }) => {
-        await openMenu(page);
-      });
-
-      test('Context menu, back item', async ({ page }) => {
-        await moveTo(page, p.moveA.to);
-        await choose(page, 'back', p.start.zoom);
-        await expectAt(page, p.start);
-        const extent = await viewer(page).evaluate((v) => ({
-          projection: v.extent.projection,
-          minZoom: v.extent.zoom.minZoom,
-          maxZoom: v.extent.zoom.maxZoom
-        }));
-        expect(extent).toEqual({
-          projection,
-          minZoom: p.zooms.min,
-          maxZoom: p.zooms.max
+        test.beforeEach(async ({ page }) => {
+          await open(page, file);
         });
-      });
 
-      test('Context menu, back and reload item at initial location disabled', async ({
-        page
-      }) => {
-        await openMenu(page);
-        expect(await enabled(page, ['back', 'forward', 'reload'])).toEqual([
-          false,
-          false,
-          false
-        ]);
-      });
-
-      test('Context menu, forward item', async ({ page }) => {
-        await moveTo(page, p.moveA.to);
-        await choose(page, 'back', p.start.zoom);
-        // Back at the start: nothing to go back to, something to go forward to.
-        await openMenu(page);
-        expect(await enabled(page, ['back', 'forward', 'reload'])).toEqual([
-          false,
-          true,
-          false
-        ]);
-        await page.keyboard.press('Escape');
-        await choose(page, 'forward', p.moveA.zoom);
-        await expectAt(page, p.moveA);
-        const zoom = await viewer(page).evaluate((v) => v.extent.zoom);
-        expect([zoom.minZoom, zoom.maxZoom]).toEqual([
-          p.zooms.min,
-          p.zooms.max
-        ]);
-      });
-
-      test('Context menu, forward item at most recent location disabled', async ({
-        page
-      }) => {
-        await moveTo(page, p.moveA.to);
-        await choose(page, 'back', p.start.zoom);
-        await choose(page, 'forward', p.moveA.zoom);
-        await openMenu(page);
-        expect(await enabled(page, ['back', 'forward', 'reload'])).toEqual([
-          true,
-          false,
-          true
-        ]);
-      });
-
-      test('Context menu, reload item empties the history', async ({ page }) => {
-        await moveTo(page, p.moveA.to);
-        await moveTo(page, p.moveB.to);
-        await choose(page, 'back', p.moveA.zoom);
-        await choose(page, 'reload', p.start.zoom);
-        await expectAt(page, p.start);
-        await openMenu(page);
-        expect(await enabled(page, ['back', 'forward', 'reload'])).toEqual([
-          false,
-          false,
-          false
-        ]);
-      });
-
-      test.describe('Context Menu, Toggle Controls ', () => {
-        const shown = {
-          zoom: 'shown',
-          reload: 'shown',
-          fullscreen: 'shown',
-          layer: 'shown',
-          scale: 'shown',
-          attribution: 'shown'
-        };
-        const hidden = {
-          zoom: 'hidden',
-          reload: 'hidden',
-          fullscreen: 'hidden',
-          layer: 'hidden',
-          scale: 'hidden',
-          // MapML.js leaves the attribution
-          attribution: 'shown'
-        };
-        const toggleControls = async (page) => {
-          await openMenu(page);
-          await item(page, 'toggle-controls').click();
+        test('Context menu dismissed by Escape key', async ({ page }) => {
+          await openMenuByKeyboard(page);
+          await page.keyboard.press('Escape');
           await expect(menu(page)).toBeHidden();
-        };
-
-        test('Context menu, toggle controls off', async ({ page }) => {
-          await expectControls(page, shown, viewer(page));
-          await toggleControls(page);
-          await expectControls(page, hidden, viewer(page));
         });
 
-        test('Context menu, toggle controls on', async ({ page }) => {
-          await toggleControls(page);
-          await expectControls(page, hidden, viewer(page));
-          await toggleControls(page);
-          await expectControls(page, shown, viewer(page));
-        });
-
-        test('T toggles controls while the menu is open, and only then', async ({
-          page
-        }) => {
-          await viewer(page).click();
-          await page.keyboard.press('t');
-          await expectControls(page, shown, viewer(page));
-          for (const expected of [hidden, shown]) {
-            await openMenu(page);
-            await page.keyboard.press('t');
-            await expect(menu(page)).toBeHidden();
-            await expectControls(page, expected, viewer(page));
-          }
-        });
-
-        // As MapML.js's _toggleControls, which sets the item when the map
-        // is created (and when controlslist changes), not when controls does.
-        test('Toggle Controls is disabled on a map created without controls', async ({
-          page
-        }) => {
-          await page.evaluate(
-            async ({ projection, zoom }) => {
-              const map = document.createElement('map', { is: 'web-map' });
-              map.setAttribute('is', 'web-map');
-              map.setAttribute('data-testid', 'nocontrols');
-              map.setAttribute('projection', projection);
-              map.setAttribute('lat', '47');
-              map.setAttribute('lon', '-92');
-              map.setAttribute('zoom', zoom);
-              document.body.appendChild(map);
-              await map.whenReady();
-            },
-            { projection, zoom: p.start.zoom }
+        test('Context menu focus on keyboard shortcut', async ({ page }) => {
+          await openMenuByKeyboard(page);
+          // Back, Forward and Reload are disabled at the start.
+          await expect(item(page, 'fullscreen')).toBeFocused();
+          await expect(item(page, 'fullscreen')).toHaveText(
+            'View fullscreen (F)'
           );
-          const other = page.getByTestId('nocontrols');
-          await other.click({ button: 'right' });
-          await expect(other.locator(MENU)).toBeVisible();
-          await expect(
-            other.locator(`${MENU} [data-id="toggle-controls"]`)
-          ).toBeDisabled();
         });
 
-        test('Context menu, toggle controls after changing opacity', async ({
+        test('Context menu tab goes to next item', async ({ page }) => {
+          await openMenuByKeyboard(page);
+          await page.keyboard.press('Tab');
+          await expect(item(page, 'copy')).toBeFocused();
+          await expect(item(page, 'copy')).toHaveText('Copy (C)');
+        });
+
+        test('Submenu opens on C with focus on first item', async ({
           page
         }) => {
-          await layerControl(page).hover();
-          await layerGroup(page, p.inline)
-            .getByRole('button', { expanded: false })
-            .click();
-          await layerGroup(page, p.inline).getByText('Opacity').click();
-          const slider = layerGroup(page, p.inline).getByRole('slider');
-          await slider.fill('0.5');
-          await expect(slider).toHaveValue('0.5');
-          // The same element, once the layer control has collapsed.
-          const sliderEl = await slider.elementHandle();
-
-          await toggleControls(page);
-          await toggleControls(page);
-
-          expect(await sliderEl.evaluate((s) => s.value)).toBe('0.5');
-          expect(
-            await viewer(page).evaluate((v) => v.layers[0].opacity)
-          ).toBe(0.5);
+          await openMenuByKeyboard(page);
+          await page.keyboard.press('Tab');
+          await page.keyboard.press('c');
+          await expect(submenu(page)).toBeVisible();
+          await expect(subItem(page, 'copy-map')).toBeFocused();
+          await expect(subItem(page, 'copy-map')).toHaveText('Map');
         });
-      });
 
-      test('Submenu, copy map (MapML)', async ({ page }) => {
-        expect(await copy(page, 'copy-map')).toEqual(p.copyMap);
-      });
-
-      test(`Submenu, copy extent with zoom level = ${p.start.zoom}`, async ({
-        page
-      }) => {
-        expectExtent(await copy(page, 'copy-extent'), p.extent[p.start.zoom]);
-      });
-
-      test(`Submenu, copy extent with zoom level = ${p.start.zoom + 1}`, async ({
-        page
-      }) => {
-        await zoomIn(page);
-        expectExtent(
-          await copy(page, 'copy-extent'),
-          p.extent[p.start.zoom + 1]
-        );
-      });
-
-      test('Submenu, copy extent in gcrs', async ({ page }) => {
-        await page.evaluate(() => (M.options.defaultExtCoor = 'gcrs'));
-        const copied = await copy(page, 'copy-extent');
-        const expected = await viewer(page).evaluate((v) => {
-          const tL = v.extent.topLeft.gcrs;
-          const bR = v.extent.bottomRight.gcrs;
-          return `<map-meta name="extent" content="top-left-longitude=${tL.horizontal}, top-left-latitude=${tL.vertical}, bottom-right-longitude=${bR.horizontal}, bottom-right-latitude=${bR.vertical}"></map-meta>`;
+        test('Context menu displaying on map', async ({ page }) => {
+          await openMenu(page);
         });
-        expect(copied).toEqual(expected);
-      });
 
-      test('Submenu, copy map location in gcrs (default) coordinates', async ({
-        page
-      }) => {
-        await zoomIn(page);
-        expectLocation(await copy(page, 'copy-location'), {
-          projection,
-          location: p.location,
-          cs: 'gcrs'
+        test('Context menu, back item', async ({ page }) => {
+          await moveTo(page, p.moveA.to);
+          await choose(page, 'back', p.start.zoom);
+          await expectAt(page, p.start);
+          const extent = await viewer(page).evaluate((v) => ({
+            projection: v.extent.projection,
+            minZoom: v.extent.zoom.minZoom,
+            maxZoom: v.extent.zoom.maxZoom
+          }));
+          expect(extent).toEqual({
+            projection,
+            minZoom: p.zooms.min,
+            maxZoom: p.zooms.max
+          });
         });
-      });
 
-      test('Paste map-feature to map', async ({ page }) => {
-        await zoomIn(page);
-        await copy(page, 'copy-location');
-        await paste(page);
-        await expect
-          .poll(() => viewer(page).evaluate((v) => v.layers[1]?.label))
-          .toEqual('Pasted Layer');
-      });
-
-      test('Submenu, copy location in tilematrix coordinates, which is not implemented, so faked with gcrs', async ({
-        page
-      }) => {
-        await zoomIn(page);
-        // The menu reads M.options.defaultLocCoor each time it opens.
-        await page.evaluate(() => (M.options.defaultLocCoor = 'tilematrix'));
-        expectLocation(await copy(page, 'copy-location'), {
-          projection,
-          location: p.location,
-          cs: 'tilematrix',
-          div: p.location.tilematrix
+        test('Context menu, back and reload item at initial location disabled', async ({
+          page
+        }) => {
+          await openMenu(page);
+          expect(await enabled(page, ['back', 'forward', 'reload'])).toEqual([
+            false,
+            false,
+            false
+          ]);
         });
-      });
 
-      test('Paste valid Layer to map', async ({ page }) => {
-        await pasteTestLayer(page);
-        expect(
-          await viewer(page).evaluate((v) => [...v.layers].map((l) => l.label))
-        ).toEqual([p.inline, 'Test Layer']);
-        await layerControl(page).hover();
-        await expect(layerCheckbox(page, 'Test Layer')).toBeEnabled();
-      });
+        test('Context menu, forward item', async ({ page }) => {
+          await moveTo(page, p.moveA.to);
+          await choose(page, 'back', p.start.zoom);
+          // Back at the start: nothing to go back to, something to go forward to.
+          await openMenu(page);
+          expect(await enabled(page, ['back', 'forward', 'reload'])).toEqual([
+            false,
+            true,
+            false
+          ]);
+          await page.keyboard.press('Escape');
+          await choose(page, 'forward', p.moveA.zoom);
+          await expectAt(page, p.moveA);
+          const zoom = await viewer(page).evaluate((v) => v.extent.zoom);
+          expect([zoom.minZoom, zoom.maxZoom]).toEqual([
+            p.zooms.min,
+            p.zooms.max
+          ]);
+        });
 
-      test('Paste invalid element to map', async ({ page }) => {
-        const before = await children(page);
-        await setClipboard(page, await textarea(page, 'invalidLayer'));
-        await paste(page);
-        await expectNothingPasted(page, before);
-      });
+        test('Context menu, forward item at most recent location disabled', async ({
+          page
+        }) => {
+          await moveTo(page, p.moveA.to);
+          await choose(page, 'back', p.start.zoom);
+          await choose(page, 'forward', p.moveA.zoom);
+          await openMenu(page);
+          expect(await enabled(page, ['back', 'forward', 'reload'])).toEqual([
+            true,
+            false,
+            true
+          ]);
+        });
 
-      test('Paste geojson to map', async ({ page }) => {
-        await setClipboard(page, await textarea(page, 'geojson'));
-        await paste(page);
-        const expected = await textarea(page, 'geojsonExpected');
-        await expect
-          .poll(() => viewer(page).evaluate((v) => v.layers[1]?.outerHTML))
-          .toEqual(expected);
-      });
+        test('Context menu, reload item empties the history', async ({
+          page
+        }) => {
+          await moveTo(page, p.moveA.to);
+          await moveTo(page, p.moveB.to);
+          await choose(page, 'back', p.moveA.zoom);
+          await choose(page, 'reload', p.start.zoom);
+          await expectAt(page, p.start);
+          await openMenu(page);
+          expect(await enabled(page, ['back', 'forward', 'reload'])).toEqual([
+            false,
+            false,
+            false
+          ]);
+        });
 
-      test('Paste a geojson Feature to map', async ({ page }) => {
-        await setClipboard(
-          page,
-          JSON.stringify({
-            type: 'Feature',
-            geometry: { type: 'Point', coordinates: [-75.6916809, 45.4186964] },
-            properties: { name: 'Ottawa', pop: 934243 }
-          })
-        );
-        await paste(page);
-        await expect
-          .poll(() => viewer(page).evaluate((v) => v.layers.length))
-          .toBe(2);
-        const layer = await viewer(page).evaluate((v) => {
-          const l = v.layers[1];
-          return {
-            metas: [...l.querySelectorAll(':scope > map-meta')].map((m) =>
-              m.getAttribute('name')
-            ),
-            features: l.querySelectorAll('map-feature').length,
-            coords: l
-              .querySelector('map-geometry > map-point > map-coordinates')
-              ?.textContent.trim(),
-            properties: [
-              ...l.querySelectorAll('map-properties tbody th')
-            ].map((th) => th.textContent)
+        test.describe('Context Menu, Toggle Controls ', () => {
+          const shown = {
+            zoom: 'shown',
+            reload: 'shown',
+            fullscreen: 'shown',
+            layer: 'shown',
+            scale: 'shown',
+            attribution: 'shown'
           };
-        });
-        expect(layer).toEqual({
-          metas: ['extent', 'projection', 'cs'],
-          features: 1,
-          coords: '-75.6916809 45.4186964',
-          properties: ['name', 'pop']
-        });
-      });
+          const hidden = {
+            zoom: 'hidden',
+            reload: 'hidden',
+            fullscreen: 'hidden',
+            layer: 'hidden',
+            scale: 'hidden',
+            // MapML.js leaves the attribution
+            attribution: 'shown'
+          };
+          const toggleControls = async (page) => {
+            await openMenu(page);
+            await item(page, 'toggle-controls').click();
+            await expect(menu(page)).toBeHidden();
+          };
 
-      test('Paste invalid geojson to map', async ({ page }) => {
-        const before = await children(page);
-        await setClipboard(page, await textarea(page, 'geojsonInvalid'));
-        await paste(page);
-        await expectNothingPasted(page, before);
-      });
+          test('Context menu, toggle controls off', async ({ page }) => {
+            await expectControls(page, shown, viewer(page));
+            await toggleControls(page);
+            await expectControls(page, hidden, viewer(page));
+          });
 
-      test('Paste a GeoJSON URL to map', async ({ page }) => {
-        const features = await page.evaluate(
-          async (url) => (await (await fetch(url)).json()).features.length,
-          p.geojsonUrl
-        );
-        await setClipboard(page, p.geojsonUrl);
-        await paste(page);
-        await expect
-          .poll(() =>
-            viewer(page).evaluate(
-              (v) => v.layers[1]?.querySelectorAll('map-feature').length
+          test('Context menu, toggle controls on', async ({ page }) => {
+            await toggleControls(page);
+            await expectControls(page, hidden, viewer(page));
+            await toggleControls(page);
+            await expectControls(page, shown, viewer(page));
+          });
+
+          test('T toggles controls while the menu is open, and only then', async ({
+            page
+          }) => {
+            await viewer(page).click();
+            await page.keyboard.press('t');
+            await expectControls(page, shown, viewer(page));
+            for (const expected of [hidden, shown]) {
+              await openMenu(page);
+              await page.keyboard.press('t');
+              await expect(menu(page)).toBeHidden();
+              await expectControls(page, expected, viewer(page));
+            }
+          });
+
+          // As MapML.js's _toggleControls, which sets the item when the map
+          // is created (and when controlslist changes), not when controls does.
+          test('Toggle Controls is disabled on a map created without controls', async ({
+            page
+          }) => {
+            await page.evaluate(
+              async ({ projection, zoom, is }) => {
+                let map;
+                if (is === 'web-map') {
+                  map = document.createElement('map', { is });
+                  map.setAttribute('is', is);
+                } else {
+                  map = document.createElement(is);
+                }
+                map.setAttribute('data-testid', 'nocontrols');
+                map.setAttribute('projection', projection);
+                map.setAttribute('lat', '47');
+                map.setAttribute('lon', '-92');
+                map.setAttribute('zoom', zoom);
+                document.body.appendChild(map);
+                await map.whenReady();
+              },
+              { projection, zoom: p.start.zoom, is }
+            );
+            const other = page.getByTestId('nocontrols');
+            await other.click({ button: 'right' });
+            await expect(other.locator(MENU)).toBeVisible();
+            await expect(
+              other.locator(`${MENU} [data-id="toggle-controls"]`)
+            ).toBeDisabled();
+          });
+
+          test('Context menu, toggle controls after changing opacity', async ({
+            page
+          }) => {
+            await layerControl(page).hover();
+            await layerGroup(page, p.inline)
+              .getByRole('button', { expanded: false })
+              .click();
+            await layerGroup(page, p.inline).getByText('Opacity').click();
+            const slider = layerGroup(page, p.inline).getByRole('slider');
+            await slider.fill('0.5');
+            await expect(slider).toHaveValue('0.5');
+            // The same element, once the layer control has collapsed.
+            const sliderEl = await slider.elementHandle();
+
+            await toggleControls(page);
+            await toggleControls(page);
+
+            expect(await sliderEl.evaluate((s) => s.value)).toBe('0.5');
+            expect(
+              await viewer(page).evaluate((v) => v.layers[0].opacity)
+            ).toBe(0.5);
+          });
+        });
+
+        test('Submenu, copy map (MapML)', async ({ page }) => {
+          expect(await copy(page, 'copy-map')).toEqual(
+            copyMapOf(p.copyMap, is)
+          );
+        });
+
+        test(`Submenu, copy extent with zoom level = ${p.start.zoom}`, async ({
+          page
+        }) => {
+          expectExtent(await copy(page, 'copy-extent'), p.extent[p.start.zoom]);
+        });
+
+        test(`Submenu, copy extent with zoom level = ${p.start.zoom + 1}`, async ({
+          page
+        }) => {
+          await zoomIn(page);
+          expectExtent(
+            await copy(page, 'copy-extent'),
+            p.extent[p.start.zoom + 1]
+          );
+        });
+
+        test('Submenu, copy extent in gcrs', async ({ page }) => {
+          await page.evaluate(() => (M.options.defaultExtCoor = 'gcrs'));
+          const copied = await copy(page, 'copy-extent');
+          const expected = await viewer(page).evaluate((v) => {
+            const tL = v.extent.topLeft.gcrs;
+            const bR = v.extent.bottomRight.gcrs;
+            return `<map-meta name="extent" content="top-left-longitude=${tL.horizontal}, top-left-latitude=${tL.vertical}, bottom-right-longitude=${bR.horizontal}, bottom-right-latitude=${bR.vertical}"></map-meta>`;
+          });
+          expect(copied).toEqual(expected);
+        });
+
+        test('Submenu, copy map location in gcrs (default) coordinates', async ({
+          page
+        }) => {
+          await zoomIn(page);
+          expectLocation(await copy(page, 'copy-location'), {
+            projection,
+            location: p.location,
+            cs: 'gcrs'
+          });
+        });
+
+        test('Paste map-feature to map', async ({ page }) => {
+          await zoomIn(page);
+          await copy(page, 'copy-location');
+          await paste(page);
+          await expect
+            .poll(() => viewer(page).evaluate((v) => v.layers[1]?.label))
+            .toEqual('Pasted Layer');
+        });
+
+        test('Submenu, copy location in tilematrix coordinates, which is not implemented, so faked with gcrs', async ({
+          page
+        }) => {
+          await zoomIn(page);
+          // The menu reads M.options.defaultLocCoor each time it opens.
+          await page.evaluate(() => (M.options.defaultLocCoor = 'tilematrix'));
+          expectLocation(await copy(page, 'copy-location'), {
+            projection,
+            location: p.location,
+            cs: 'tilematrix',
+            div: p.location.tilematrix
+          });
+        });
+
+        test('Paste valid Layer to map', async ({ page }) => {
+          await pasteTestLayer(page);
+          expect(
+            await viewer(page).evaluate((v) =>
+              [...v.layers].map((l) => l.label)
             )
-          )
-          .toBe(features);
-        expect(
-          await viewer(page).evaluate(
-            (v) =>
+          ).toEqual([p.inline, 'Test Layer']);
+          await layerControl(page).hover();
+          await expect(layerCheckbox(page, 'Test Layer')).toBeEnabled();
+        });
+
+        test('Paste invalid element to map', async ({ page }) => {
+          const before = await children(page);
+          await setClipboard(page, await textarea(page, 'invalidLayer'));
+          await paste(page);
+          await expectNothingPasted(page, before);
+        });
+
+        test('Paste geojson to map', async ({ page }) => {
+          await setClipboard(page, await textarea(page, 'geojson'));
+          await paste(page);
+          const expected = await textarea(page, 'geojsonExpected');
+          await expect
+            .poll(() => viewer(page).evaluate((v) => v.layers[1]?.outerHTML))
+            .toEqual(expected);
+        });
+
+        test('Paste a geojson Feature to map', async ({ page }) => {
+          await setClipboard(
+            page,
+            JSON.stringify({
+              type: 'Feature',
+              geometry: {
+                type: 'Point',
+                coordinates: [-75.6916809, 45.4186964]
+              },
+              properties: { name: 'Ottawa', pop: 934243 }
+            })
+          );
+          await paste(page);
+          await expect
+            .poll(() => viewer(page).evaluate((v) => v.layers.length))
+            .toBe(2);
+          const layer = await viewer(page).evaluate((v) => {
+            const l = v.layers[1];
+            return {
+              metas: [...l.querySelectorAll(':scope > map-meta')].map((m) =>
+                m.getAttribute('name')
+              ),
+              features: l.querySelectorAll('map-feature').length,
+              coords: l
+                .querySelector('map-geometry > map-point > map-coordinates')
+                ?.textContent.trim(),
+              properties: [
+                ...l.querySelectorAll('map-properties tbody th')
+              ].map((th) => th.textContent)
+            };
+          });
+          expect(layer).toEqual({
+            metas: ['extent', 'projection', 'cs'],
+            features: 1,
+            coords: '-75.6916809 45.4186964',
+            properties: ['name', 'pop']
+          });
+        });
+
+        test('Paste invalid geojson to map', async ({ page }) => {
+          const before = await children(page);
+          await setClipboard(page, await textarea(page, 'geojsonInvalid'));
+          await paste(page);
+          await expectNothingPasted(page, before);
+        });
+
+        test('Paste a GeoJSON URL to map', async ({ page }) => {
+          const features = await page.evaluate(
+            async (url) => (await (await fetch(url)).json()).features.length,
+            p.geojsonUrl
+          );
+          await setClipboard(page, p.geojsonUrl);
+          await paste(page);
+          await expect
+            .poll(() =>
+              viewer(page).evaluate(
+                (v) => v.layers[1]?.querySelectorAll('map-feature').length
+              )
+            )
+            .toBe(features);
+          expect(
+            await viewer(page).evaluate((v) =>
               v.layers[1]
                 .querySelector('map-meta[name="projection"]')
                 .getAttribute('content')
-          )
-        ).toBe(projection);
-      });
+            )
+          ).toBe(projection);
+        });
 
-      test('Paste a MapML URL to map', async ({ page }) => {
-        await setClipboard(page, p.mapmlUrl);
-        await paste(page);
-        await expect
-          .poll(() =>
-            viewer(page).evaluate((v) => v.layers[1]?.getAttribute('src'))
-          )
-          .toBe(p.mapmlUrl);
-      });
+        test('Paste a MapML URL to map', async ({ page }) => {
+          await setClipboard(page, p.mapmlUrl);
+          await paste(page);
+          await expect
+            .poll(() =>
+              viewer(page).evaluate((v) => v.layers[1]?.getAttribute('src'))
+            )
+            .toBe(p.mapmlUrl);
+        });
 
-      test('Context menu, click at margin and move mouse out when submenu is visible', async ({
-        page
-      }) => {
-        await page.evaluate(() => window.scrollBy(0, 200));
-        await openMenu(page, { position: { x: 495, y: 550 } });
-        const map = await viewer(page).boundingBox();
-        const box = await menu(page).boundingBox();
-        expect(box.x).toBeGreaterThanOrEqual(map.x);
-        expect(box.y).toBeGreaterThanOrEqual(map.y);
-        expect(box.x + box.width).toBeLessThanOrEqual(map.x + map.width);
-        expect(box.y + box.height).toBeLessThanOrEqual(map.y + map.height);
+        test('Context menu, click at margin and move mouse out when submenu is visible', async ({
+          page
+        }) => {
+          await page.evaluate(() => window.scrollBy(0, 200));
+          await openMenu(page, { position: { x: 495, y: 550 } });
+          const map = await viewer(page).boundingBox();
+          const box = await menu(page).boundingBox();
+          expect(box.x).toBeGreaterThanOrEqual(map.x);
+          expect(box.y).toBeGreaterThanOrEqual(map.y);
+          expect(box.x + box.width).toBeLessThanOrEqual(map.x + map.width);
+          expect(box.y + box.height).toBeLessThanOrEqual(map.y + map.height);
 
-        // move the mouse from "copy" to another item in the menu
-        await item(page, 'copy').hover();
-        await expect(submenu(page)).toBeVisible();
-        await item(page, 'paste').hover();
-        await expect(submenu(page)).toBeHidden();
-      });
+          // move the mouse from "copy" to another item in the menu
+          await item(page, 'copy').hover();
+          await expect(submenu(page)).toBeVisible();
+          await item(page, 'paste').hover();
+          await expect(submenu(page)).toBeHidden();
+        });
 
-      test('Context menu, All buttons enabled when fwd and back history present', async ({
-        page
-      }) => {
-        await moveTo(page, p.moveA.to);
-        await moveTo(page, p.moveB.to);
-        await choose(page, 'back', p.moveA.zoom);
-        await openMenu(page);
-        expect(await enabled(page, ['back', 'forward', 'reload'])).toEqual([
-          true,
-          true,
-          true
-        ]);
-      });
-
-      test('Layer Context menu, Pressing enter on contextmenu focuses on checkbox element', async ({
-        page
-      }) => {
-        await toLayerCheckbox(page, p.inline);
-      });
-
-      test('Layer Context menu, Opening contextmenu focuses on first layer contextmenu', async ({
-        page
-      }) => {
-        await toLayerCheckbox(page, p.inline);
-        await page.keyboard.press('Shift+F10');
-        const zoomTo = viewer(page).locator(
-          '.mapml-layer-menu [data-id="zoom-to-layer"]'
-        );
-        await expect(zoomTo).toBeFocused();
-        await expect(zoomTo).toHaveText('Zoom To Layer (Z)');
-      });
-
-      test('Layer Context menu, escaping from the contextmenu takes you back to the checkbox element', async ({
-        page
-      }) => {
-        await toLayerCheckbox(page, p.inline);
-        await page.keyboard.press('Shift+F10');
-        await page.keyboard.press('Tab');
-        await page.keyboard.press('Escape');
-        await expect(viewer(page).locator('.mapml-layer-menu')).toBeHidden();
-        await expect(layerCheckbox(page, p.inline)).toBeFocused();
-      });
-
-      test('Layer Context menu, Pressing space on checkbox button toggles layer', async ({
-        page
-      }) => {
-        await toLayerCheckbox(page, p.inline);
-        await page.keyboard.press('Space');
-        await expect
-          .poll(() => viewer(page).evaluate((v) => v.layers[0].checked))
-          .toBe(false);
-      });
-
-      test('Checking Context Menu Items Names In Order', async ({ page }) => {
-        const buttons = (selector) =>
-          viewer(page)
-            .locator(`${selector} > button`)
-            .evaluateAll((items) =>
-              items.map((b) => [b.dataset.id, b.textContent])
-            );
-        expect(await buttons(MENU)).toEqual([
-          ['back', 'Back (Alt+Left Arrow)'],
-          ['forward', 'Forward (Alt+Right Arrow)'],
-          ['reload', 'Reload (Ctrl+R)'],
-          ['fullscreen', 'View fullscreen (F)'],
-          ['copy', 'Copy (C)'],
-          ['paste', 'Paste (P)'],
-          ['toggle-controls', 'Toggle Controls (T)'],
-          ['toggle-debug', 'Toggle Debug Mode (D)'],
-          ['view-source', 'View Map Source (V)']
-        ]);
-        expect(await buttons(SUBMENU)).toEqual([
-          ['copy-map', 'Map'],
-          ['copy-extent', 'Extent'],
-          ['copy-location', 'Location']
-        ]);
-        await expect(item(page, 'copy')).toHaveAttribute('aria-haspopup', 'true');
-        await openMenu(page);
-        expect(
-          await enabled(page, [
-            'fullscreen',
-            'copy',
-            'paste',
-            'toggle-controls',
-            'toggle-debug',
-            'view-source'
-          ])
-        ).toEqual([true, true, true, true, true, true]);
-      });
-
-      test('View Map Source shows the map as it was loaded', async ({
-        page,
-        context
-      }) => {
-        // Something added after loading isn't in the source.
-        await pasteTestLayer(page);
-        for (const how of ['click', 'V']) {
+        test('Context menu, All buttons enabled when fwd and back history present', async ({
+          page
+        }) => {
+          await moveTo(page, p.moveA.to);
+          await moveTo(page, p.moveB.to);
+          await choose(page, 'back', p.moveA.zoom);
           await openMenu(page);
-          const [source] = await Promise.all([
-            context.waitForEvent('page'),
-            how === 'click'
-              ? item(page, 'view-source').click()
-              : page.keyboard.press('v')
+          expect(await enabled(page, ['back', 'forward', 'reload'])).toEqual([
+            true,
+            true,
+            true
           ]);
-          await expect(menu(page)).toBeHidden();
-          await source.waitForLoadState();
-          const text = await source.locator('body').innerText();
-          expect(text, how).toContain(`<map-layer label="${p.inline}"`);
-          expect(text, how).not.toContain('Test Layer');
-          await source.close();
-        }
-      });
-    }
-  );
+        });
+
+        test('Layer Context menu, Pressing enter on contextmenu focuses on checkbox element', async ({
+          page
+        }) => {
+          await toLayerCheckbox(page, p.inline);
+        });
+
+        test('Layer Context menu, Opening contextmenu focuses on first layer contextmenu', async ({
+          page
+        }) => {
+          await toLayerCheckbox(page, p.inline);
+          await page.keyboard.press('Shift+F10');
+          const zoomTo = viewer(page).locator(
+            '.mapml-layer-menu [data-id="zoom-to-layer"]'
+          );
+          await expect(zoomTo).toBeFocused();
+          await expect(zoomTo).toHaveText('Zoom To Layer (Z)');
+        });
+
+        test('Layer Context menu, escaping from the contextmenu takes you back to the checkbox element', async ({
+          page
+        }) => {
+          await toLayerCheckbox(page, p.inline);
+          await page.keyboard.press('Shift+F10');
+          await page.keyboard.press('Tab');
+          await page.keyboard.press('Escape');
+          await expect(viewer(page).locator('.mapml-layer-menu')).toBeHidden();
+          await expect(layerCheckbox(page, p.inline)).toBeFocused();
+        });
+
+        test('Layer Context menu, Pressing space on checkbox button toggles layer', async ({
+          page
+        }) => {
+          await toLayerCheckbox(page, p.inline);
+          await page.keyboard.press('Space');
+          await expect
+            .poll(() => viewer(page).evaluate((v) => v.layers[0].checked))
+            .toBe(false);
+        });
+
+        test('Checking Context Menu Items Names In Order', async ({ page }) => {
+          const buttons = (selector) =>
+            viewer(page)
+              .locator(`${selector} > button`)
+              .evaluateAll((items) =>
+                items.map((b) => [b.dataset.id, b.textContent])
+              );
+          expect(await buttons(MENU)).toEqual([
+            ['back', 'Back (Alt+Left Arrow)'],
+            ['forward', 'Forward (Alt+Right Arrow)'],
+            ['reload', 'Reload (Ctrl+R)'],
+            ['fullscreen', 'View fullscreen (F)'],
+            ['copy', 'Copy (C)'],
+            ['paste', 'Paste (P)'],
+            ['toggle-controls', 'Toggle Controls (T)'],
+            ['toggle-debug', 'Toggle Debug Mode (D)'],
+            ['view-source', 'View Map Source (V)']
+          ]);
+          expect(await buttons(SUBMENU)).toEqual([
+            ['copy-map', 'Map'],
+            ['copy-extent', 'Extent'],
+            ['copy-location', 'Location']
+          ]);
+          await expect(item(page, 'copy')).toHaveAttribute(
+            'aria-haspopup',
+            'true'
+          );
+          await openMenu(page);
+          expect(
+            await enabled(page, [
+              'fullscreen',
+              'copy',
+              'paste',
+              'toggle-controls',
+              'toggle-debug',
+              'view-source'
+            ])
+          ).toEqual([true, true, true, true, true, true]);
+        });
+
+        test('View Map Source shows the map as it was loaded', async ({
+          page,
+          context
+        }) => {
+          // Something added after loading isn't in the source.
+          await pasteTestLayer(page);
+          for (const how of ['click', 'V']) {
+            await openMenu(page);
+            const [source] = await Promise.all([
+              context.waitForEvent('page'),
+              how === 'click'
+                ? item(page, 'view-source').click()
+                : page.keyboard.press('v')
+            ]);
+            await expect(menu(page)).toBeHidden();
+            await source.waitForLoadState();
+            const text = await source.locator('body').innerText();
+            expect(text, how).toContain(`<map-layer label="${p.inline}"`);
+            expect(text, how).not.toContain('Test Layer');
+            await source.close();
+          }
+        });
+      }
+    );
+  }
 }
