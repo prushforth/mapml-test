@@ -129,6 +129,7 @@ one after another in that order.
 | MapML.js         | yes (the reference) |
 | MapML-OpenLayers | yes                 |
 | MapML-MapLibre   | yes                 |
+| gcds-ext-map     | no, by its maintainer's choice: it credits the GC Design System (with the Canada flag) and not the Community Group, so the tests that look for that credit fail on it |
 
 ### Fullscreen
 
