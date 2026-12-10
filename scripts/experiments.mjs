@@ -1,6 +1,7 @@
 // Publish one or all MapML.js-derived implementations to the sibling
 // `experiments` checkout, by running each project's own `experiments` target
-// (which builds, then copies dist/ into ../experiments/dist/<name>/dist).
+// (which builds, then copies dist/ into ../experiments/dist/<name>/dist, where
+// <name> is MapML-Leaflet for MapML.js).
 //
 // Usage:
 //   node scripts/experiments.mjs [<impl>... | all] [options]

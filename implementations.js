@@ -56,7 +56,7 @@ export const IMPLEMENTATIONS = [
     include: null, // everything: mapml.css, images/ and pmtilesRules.js too
     entry: 'mapml.js',
     // Its `experiments` target (scripts/experiments.mjs): `build` builds and
-    // copies into ../experiments/dist/MapML.js/dist, `copy` only copies.
+    // copies into ../experiments/dist/MapML-Leaflet/dist, `copy` only copies.
     experiments: {
       build: ['npx', 'grunt', 'experiments'],
       copy: ['npx', 'grunt', 'clean:experiments', 'copy:experiments']
