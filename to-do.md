@@ -1,13 +1,12 @@
-- mapml-test  test development finish it
-- link text justification in attribution panel is different in OL, add a test
-- Add <gcds-ext-map> to mapml-test implementation.js
+- [ ] mapml-test  test development finish it
+- [ ] link text justification in attribution panel is different in OL, add a test
+- [ ] Add <gcds-ext-map> to mapml-test implementation.js
 - Make a list of / review all the changes to MapML.js in cross-port-tests
-- Fix outstanding issues recorded in mapml-test docs
-- Integrate Aliyan's Legend work:
-Prompt with: 
-
-- Upgrade MapML.js, <gcds-ext-map>  to Leaflet 2.0
-- Finish remaking Experiments into use cases and experiments, 3 implementations in framed maps
+- [x] Fix outstanding issues recorded in mapml-test docs
+- [x] Integrate Aliyan's Legend work:
+- [ ] Integrate hreflang support
+- [ ] Upgrade MapML.js, <gcds-ext-map>  to Leaflet 2.0
+- [ ] Finish remaking Experiments into use cases and experiments, 3 implementations in framed maps
 - Set up Apple-specific tests on mapml-test
 - Set up cross-browser tests on mapml-test
 - Web platform tests research
