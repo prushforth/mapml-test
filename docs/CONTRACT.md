@@ -2059,4 +2059,12 @@ As in MapML.js, a `<map-layer src>`'s content (from its `<map-head>` and
 `<map-feature>`s of a `<map-link rel="features">` response are in the link's
 open shadow root.
 
+Only the document of a layer's latest load is put there, once: a layer
+removed and added again while its document loads (a projection change does
+that to every layer), or given another `src`, drops that document when it
+arrives. MapML.js (before its "Drop a remote layer's content when the
+layer was removed while it loaded" commit), gcds-ext-map (before its
+backport of that commit) and MapML-OpenLayers (before its `cross-port:
+mapml-viewer/customTCRS` commit) grafted both documents.
+
 Anything else a spec relies on must be added to this document first.

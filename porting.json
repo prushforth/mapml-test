@@ -81,11 +81,11 @@
           "date": "2026-12-09"
         },
         "gcds-ext-map": {
-          "passed": 34,
-          "failed": 5,
+          "passed": 35,
+          "failed": 4,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@e3cd00c",
+          "build": "cross-port-tests@4bce6eb",
           "date": "2026-12-11"
         }
       },
@@ -2692,38 +2692,38 @@
     },
     "elements/map-layer/layer-src.test.js": {
       "status": "converted",
-      "notes": "Each test loads its own page (D4): upstream's second test built on the inline layer the first left behind, so it now makes the layer inline itself. Fixed waits replaced by whenLayersReady()/whenReady() and polling; the missing await on the disabled assertion added. CBMTILE, upstream's fixture. Going inline is two steps, as upstream (remove src and let the layer settle, then append the <map-extent>): done in one step, MapML.js left the map at the inline extent's min zoom without moving to it. Fixed MapML-OpenLayers and MapML-MapLibre: setting src on an inline layer left its light-DOM content in place (upstream's own spec failed on both); MapML.js empties it (layer.js _onRemove: if (this.src) this.innerHTML = ''). No port-specific tests covered inline/remote transitions (MapML-MapLibre tests/remote-layer.spec.ts Rm.9 changes one remote src to another, among much else). Port tests batch 9, from MapML-MapLibre tests/remote-layer.spec.ts: a src that fails dispatches error (detail.target), grafts nothing, whenReady rejects and the other layers draw on (MapML-OpenLayers fixed: no error event; MapML-MapLibre: no detail.target); a new src replaces the content and the label.",
+      "notes": "Each test loads its own page (D4): upstream's second test built on the inline layer the first left behind, so it now makes the layer inline itself. Fixed waits replaced by whenLayersReady()/whenReady() and polling; the missing await on the disabled assertion added. CBMTILE, upstream's fixture. Going inline is two steps, as upstream (remove src and let the layer settle, then append the <map-extent>): done in one step, MapML.js left the map at the inline extent's min zoom without moving to it. Fixed MapML-OpenLayers and MapML-MapLibre: setting src on an inline layer left its light-DOM content in place (upstream's own spec failed on both); MapML.js empties it (layer.js _onRemove: if (this.src) this.innerHTML = ''). No port-specific tests covered inline/remote transitions (MapML-MapLibre tests/remote-layer.spec.ts Rm.9 changes one remote src to another, among much else). Port tests batch 9, from MapML-MapLibre tests/remote-layer.spec.ts: a src that fails dispatches error (detail.target), grafts nothing, whenReady rejects and the other layers draw on (MapML-OpenLayers fixed: no error event; MapML-MapLibre: no detail.target); a new src replaces the content and the label. Added with MapML.js d509722e (\"Drop a remote layer's content when the layer was removed while it loaded\"): a layer removed and added again, or given another src, while its document loads has that document in its shadow root once, or not at all (CONTRACT.md, Public API). The document requests are held so the stale one arrives last; customTCRS meets the race only by chance. Checked: MapML.js without d509722e and gcds-ext-map without its backport fail both 3 of 3.",
       "results": {
         "MapML.js": {
-          "passed": 4,
+          "passed": 6,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@62e011a",
-          "date": "2026-12-09"
+          "build": "cross-port-tests@4e87520",
+          "date": "2026-12-11"
         },
         "MapML-OpenLayers": {
-          "passed": 4,
+          "passed": 6,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@031ac52",
-          "date": "2026-12-09"
+          "build": "cross-port-tests@0846e2b",
+          "date": "2026-12-11"
         },
         "MapML-MapLibre": {
-          "passed": 4,
+          "passed": 6,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@df97311",
-          "date": "2026-12-09"
+          "build": "cross-port-tests@916c290",
+          "date": "2026-12-11"
         },
         "gcds-ext-map": {
-          "passed": 3,
+          "passed": 5,
           "failed": 1,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@e3cd00c",
+          "build": "cross-port-tests@4bce6eb",
           "date": "2026-12-11"
         }
       }
@@ -3668,11 +3668,11 @@
           "date": "2026-12-09"
         },
         "gcds-ext-map": {
-          "passed": 0,
-          "failed": 5,
+          "passed": 5,
+          "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@e3cd00c",
+          "build": "cross-port-tests@4bce6eb",
           "date": "2026-12-11"
         }
       },
@@ -4787,7 +4787,7 @@
     },
     "mapml-viewer/customTCRS.test.js": {
       "status": "converted",
-      "notes": "Upstream shared one page in a persistent context and slept; each test now loads the page (D4). Upstream counted the first viewer's <map-tile> elements (the fixture's markup, drawn or not): the tiles are now judged by their requests and by where the layer draws, the part of the map their box in \"basic\" covers (D5; within 2px on all three). The four fetched features' SVG `d`s (`_groupEl`, private) became, as in layers/templatedFeatures, each feature styled in a colour nothing else has, painted within 3px of upstream's `d` clipped to the map (within 2px on all three); the fixture data alabama_feature.mapml's default-cs feature gained a `defaultcs` class for its colour. The colon test also checks the page error. Added, from MapML-OpenLayers test/custom-projection-disable.test.js: the mismatched layer's <map-extent> is disabled too, and is in its shadow root once. Fixed MapML-MapLibre: a TCRS whose bounds reach left of or above its origin (\"basic\": origin [0, 0], tiles at negative rows and columns) was drawn from a quad grid starting at its origin, so lat 45, lon -90 was outside MapLibre's world, the map was centred on PCRS 0,0 (lon 10.5) and the layer disabled; the quad grid now starts at the top-left of the origin and the bounds, and such a grid is re-gridded (CONTRACT.md 'Custom projections'). Fixed MapML-OpenLayers: a remote layer re-attached by a projection change while its document was loading grafted it twice (two <map-extent>s), and the stale load could settle the new whenReady (CONTRACT.md 'Projection change'). Checked: without the fixes the first test fails on both. Seen, not fixed: MapML-OpenLayers throws four uncaught TypeErrors (map-layer _calculateBounds, map-tile _createOrGetTileLayer) while a layer names \"basic\" before it is defined; MapML.js doesn't, and nothing drawn is affected.",
+      "notes": "Upstream shared one page in a persistent context and slept; each test now loads the page (D4). Upstream counted the first viewer's <map-tile> elements (the fixture's markup, drawn or not): the tiles are now judged by their requests and by where the layer draws, the part of the map their box in \"basic\" covers (D5; within 2px on all three). The four fetched features' SVG `d`s (`_groupEl`, private) became, as in layers/templatedFeatures, each feature styled in a colour nothing else has, painted within 3px of upstream's `d` clipped to the map (within 2px on all three); the fixture data alabama_feature.mapml's default-cs feature gained a `defaultcs` class for its colour. The colon test also checks the page error. Added, from MapML-OpenLayers test/custom-projection-disable.test.js: the mismatched layer's <map-extent> is disabled too, and is in its shadow root once. Fixed MapML-MapLibre: a TCRS whose bounds reach left of or above its origin (\"basic\": origin [0, 0], tiles at negative rows and columns) was drawn from a quad grid starting at its origin, so lat 45, lon -90 was outside MapLibre's world, the map was centred on PCRS 0,0 (lon 10.5) and the layer disabled; the quad grid now starts at the top-left of the origin and the bounds, and such a grid is re-gridded (CONTRACT.md 'Custom projections'). Fixed MapML-OpenLayers: a remote layer re-attached by a projection change while its document was loading grafted it twice (two <map-extent>s), and the stale load could settle the new whenReady (CONTRACT.md 'Projection change'). Checked: without the fixes the first test fails on both. Seen, not fixed: MapML-OpenLayers throws four uncaught TypeErrors (map-layer _calculateBounds, map-tile _createOrGetTileLayer) while a layer names \"basic\" before it is defined; MapML.js doesn't, and nothing drawn is affected. Fixed gcds-ext-map: defineCustomProjection was only added once a viewer's map was created, which waited for its projection, so a viewer in a projection not yet defined never had it; and whenProjectionDefined rejected at once instead of waiting 5 seconds as MapML.js. Left on gcds-ext-map: its projection property doesn't set the attribute (elements/mapml-viewer/mapml-viewer-unknown-projection fails for the same reason), so the first test fails.",
       "results": {
         "MapML.js": {
           "passed": 3,
@@ -4814,11 +4814,11 @@
           "date": "2026-12-09"
         },
         "gcds-ext-map": {
-          "passed": 0,
-          "failed": 3,
+          "passed": 2,
+          "failed": 1,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@e3cd00c",
+          "build": "cross-port-tests@4bce6eb",
           "date": "2026-12-11"
         }
       }

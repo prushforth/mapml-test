@@ -13,6 +13,12 @@
 // tests/remote-layer.spec.ts: a src that fails dispatches `error` and grafts
 // nothing, the other layers drawing on; and a new src replaces the content
 // and the label.
+//
+// Added with MapML.js's "Drop a remote layer's content when the layer was
+// removed while it loaded": a layer removed and added again, or given
+// another src, while its document loads has that document's content in its
+// shadow root once, or not at all. The requests are held so that the stale
+// document arrives last; customTCRS meets this only by chance.
 import { test, expect } from '@playwright/test';
 import { requires } from '../../../helpers/capabilities.js';
 import {
@@ -43,6 +49,37 @@ const makeInline = async (layer) => {
     l.zoomTo();
   });
 };
+
+// Hold every request for `file` until the test releases it, so a layer's
+// document can be made to arrive after the layer was removed or given
+// another src. Routing also bypasses the HTTP cache, so each load fetches.
+async function holdRequests(page, file) {
+  const held = [];
+  await page.route('**/' + file, (route) => {
+    held.push(route);
+  });
+  return {
+    count: () => held.length,
+    // Let request `i` through and wait until its response has been read.
+    async release(i) {
+      const route = held[i];
+      const response = page.waitForResponse(
+        (r) => r.request() === route.request()
+      );
+      await route.continue();
+      await (await response).finished();
+    }
+  };
+}
+
+// Each <map-extent> in the layer's shadow root, by its zoom input's min:
+// "0" for dummy-cbmtile-cbmt.mapml's, "3" for remote-meta-layer-extent's.
+const extentsOf = (layer) =>
+  layer.evaluate((l) =>
+    [...l.shadowRoot.querySelectorAll('map-extent')].map((e) =>
+      e.querySelector('map-input[type=zoom]').getAttribute('min')
+    )
+  );
 
 test.describe(
   'map-layer local/inline vs remote content/src tests',
@@ -186,6 +223,66 @@ test.describe(
         )
       ).toEqual(['3']);
       expect(await layer.evaluate((l) => l.querySelector('*'))).toBeNull();
+    });
+
+    test('A layer removed and added again while its document loads has it once', async ({
+      page
+    }) => {
+      const documents = await holdRequests(page, 'dummy-cbmtile-cbmt.mapml');
+      await page.evaluate(() => {
+        const layer = document.createElement('map-layer');
+        layer.setAttribute('data-testid', 'reattached');
+        layer.setAttribute('checked', '');
+        layer.setAttribute('src', 'dummy-cbmtile-cbmt.mapml');
+        document.querySelector('mapml-viewer').appendChild(layer);
+      });
+      await expect.poll(documents.count).toBe(1);
+      // A projection change does the same to every layer.
+      const layer = page.getByTestId('reattached');
+      await layer.evaluate((l) => {
+        const viewer = l.parentElement;
+        viewer.appendChild(viewer.removeChild(l));
+      });
+      await expect.poll(documents.count).toBe(2);
+
+      // The load started by the second connection finishes first; the
+      // first connection's document arrives after it.
+      await documents.release(1);
+      await layer.evaluate((l) => l.whenReady());
+      await documents.release(0);
+      // Nothing is expected to happen now: give the late document time to
+      // be grafted, had it been.
+      await page.waitForTimeout(250);
+      expect(await extentsOf(layer)).toEqual(['0']);
+      expect(await layer.evaluate((l) => l.label)).toEqual(REMOTE_TITLE);
+    });
+
+    test('A src changed while its document loads has only the new document', async ({
+      page
+    }) => {
+      const first = await holdRequests(page, 'dummy-cbmtile-cbmt.mapml');
+      await page.evaluate(() => {
+        const layer = document.createElement('map-layer');
+        layer.setAttribute('data-testid', 'changed');
+        layer.setAttribute('checked', '');
+        layer.setAttribute('src', 'dummy-cbmtile-cbmt.mapml');
+        document.querySelector('mapml-viewer').appendChild(layer);
+      });
+      await expect.poll(first.count).toBe(1);
+      const layer = page.getByTestId('changed');
+      await layer.evaluate((l) => (l.src = 'remote-meta-layer-extent.mapml'));
+      await expect
+        .poll(() => layer.evaluate((l) => l.label))
+        .toEqual('Remote content with extent and zoom metas');
+      await layer.evaluate((l) => l.whenReady());
+
+      await first.release(0);
+      // As above: the first document must not be grafted when it arrives.
+      await page.waitForTimeout(250);
+      expect(await extentsOf(layer)).toEqual(['3']);
+      expect(await layer.evaluate((l) => l.label)).toEqual(
+        'Remote content with extent and zoom metas'
+      );
     });
   }
 );
