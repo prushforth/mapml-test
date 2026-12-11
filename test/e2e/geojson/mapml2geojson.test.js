@@ -41,6 +41,8 @@ test.describe('GeoJSON API - mapml2geojson', { tag: '@OSMTILE' }, () => {
     requires(test, 'OSMTILE');
     await page.goto('mapml2geojson.html', { waitUntil: 'networkidle' });
     await page.waitForLoadState('load');
+    // the fixture converts the layers once they are defined and ready
+    await expect(page.locator(`#json${LAYERS.length - 1}`)).not.toBeEmpty();
   });
 
   LAYERS.forEach((name, i) => {

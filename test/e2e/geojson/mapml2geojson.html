@@ -348,7 +348,7 @@
       <p id="exp10"></p>
 
       <script>
-        window.onload = function() {
+        window.onload = async function() {
             // Putting expected output at their relevant spots
             point = JSON.stringify(point);
             document.getElementById('exp0').innerHTML = point;
@@ -372,6 +372,15 @@
             document.getElementById('exp9').innerHTML = transform;
             mapAGeometryCollection = JSON.stringify(mapAGeometryCollection);
             document.getElementById('exp10').innerHTML = mapAGeometryCollection;
+
+            // Wait for the layers to be defined and ready before using their
+            // API: an implementation may define its elements lazily (gcds-ext-map,
+            // a lazily loaded Stencil component). See mapml-test docs/CONTRACT.md,
+            // "Public API that specs may use".
+            await customElements.whenDefined('map-layer');
+            await Promise.allSettled(
+              [...document.querySelectorAll('map-layer')].map((l) => l.whenReady())
+            );
 
             let json;
 
