@@ -1109,6 +1109,21 @@ children are drawn on it.
 | MapML-OpenLayers | yes; its areas are focus stops since its `cross-port: port tests — decisions` commit                                                                                                                                                                                                                                                                                                                             |
 | MapML-MapLibre   | yes, since its `cross-port: port tests — batch 11` commit (`shape` was `''` without the attribute; a `default` area was the map's latitude and longitude box, skewed in a projection like CBMTILE) and its `cross-port: port tests — decisions` commit (an area without an `href` was a stop, its stop showed a tooltip, and the feature index overlay tested its latitude and longitude box, skewed in CBMTILE) |
 
+### A web-map that never upgrades
+
+A browser without customized built-ins (WebKit) never makes a
+`<map is="web-map">` a web map: it stays a plain `<map>`, and its
+`<img usemap="#name">` image map, with any plain `<area>`s, is what the page
+shows. The MapML elements in it are autonomous custom elements and still
+connect, but they leave the page as it is: no errors, no requests (not even
+a `<map-layer src>`), nothing drawn, and the poster stays visible.
+
+| Implementation   | Conforms?                                                                                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| MapML.js         | yes (the reference), since its `cross-port: web-map/mapNotUpgraded` commit (`<map-layer>` and `<map-extent>` called the `<map>`'s missing methods and threw) |
+| MapML-OpenLayers | yes, since its `cross-port: web-map/mapNotUpgraded` commit (likewise, as did `<map-feature>`, `<map-link>`, `<map-style>`)                                   |
+| MapML-MapLibre   | yes, since its `cross-port: web-map/mapNotUpgraded` commit (its elements threw calling the `<map>`'s missing methods, about a dozen errors per page)         |
+
 ## Layer extents: `<map-layer>.extent`, `<map-extent>.extent`
 
 As for `<map-feature>`, `extent` is MapML.js's object, and its `zoom` is

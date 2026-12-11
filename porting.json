@@ -5528,6 +5528,44 @@
         }
       }
     },
+    "web-map/mapNotUpgraded.test.js": {
+      "status": "converted",
+      "results": {
+        "MapML.js": {
+          "passed": 1,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@4e87520",
+          "date": "2026-12-11"
+        },
+        "MapML-OpenLayers": {
+          "passed": 1,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@0846e2b",
+          "date": "2026-12-11"
+        },
+        "MapML-MapLibre": {
+          "passed": 1,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "build": "cross-port-tests@916c290",
+          "date": "2026-12-11"
+        },
+        "gcds-ext-map": {
+          "passed": 0,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 1,
+          "build": "cross-port-tests@4186c66",
+          "date": "2026-12-11"
+        }
+      },
+      "notes": "New: MapML.js has no such spec. A <map is=\"web-map\"> in a browser without customized built-ins (WebKit) stays a plain <map>, and its <img usemap> image map is the page (experiments tms/painting falls back to one). The fixture builds its <map> with a script, setting is=\"web-map\" after creating it, which leaves it a plain <map> in Chromium too. The test asserts no page or console errors, no layer requests (an inline layer's tiles and a remote layer's document), no web-map host div, the poster visible and Tab reaching its <area>; it waits 6 s, past MapML.js's 5 s whenReady() timeout. Requires web-map (D3), so gcds-ext-map skips it. All three threw before their cross-port: web-map/mapNotUpgraded commits (docs/CONTRACT.md \"A web-map that never upgrades\")."
+    },
     "web-map/mapScale.test.js": {
       "status": "converted",
       "notes": "Upstream's duplicate of mapml-viewer/mapml-viewerScale.test.js on <map is=\"web-map\">, with its own fixture (map.html: CBMTILE, 500x500, zoom 2, layer zooms 0 to 4). The scenarios are in mapml-viewer/general/scale.js, shared by both specs; see mapml-viewer/mapml-viewerScale.test.js's notes. Here in CBMTILE on map.html and in OSMTILE on a new counterpart, mapScaleOSMTILE.html (500x500, zoom 2, layer zooms 2 to 4) (D3). Upstream zoomed in to the layer's maximum and pressed zoom in once more, seeing nothing change; the shared zoom in test does the same where the fixture's last zoom is the maximum (here, both), and also checks the button is disabled there (CONTRACT.md, \"Zoom limits\"). Upstream failed on MapML-MapLibre only because it pressed Tab before the page had loaded: the controls weren't there yet, and the second Tab went to a <textarea>. No implementation changes: the scale bar fixes made for mapml-viewer/mapml-viewerScale.test.js apply to web-map too. Port tests batch 7: general/scale.js gained the key zoom test (one level, to its scale).",
