@@ -1035,6 +1035,7 @@ until followed).
 | MapML.js         | yes (the reference), since its `cross-port: port tests — batch 2` commit (following a feature's link by the keyboard left it in `#0000EE`: only the `<g>` was marked visited, not its paths) |
 | MapML-OpenLayers | yes, since its `cross-port: port tests — batch 2` commit (a link was drawn as any feature, and once followed in a 3px `#6c00a2` stroke with no fill)                                         |
 | MapML-MapLibre   | yes, since its `cross-port: port tests — batch 2` commit (a link was drawn as any feature, followed or not)                                                                                  |
+| gcds-ext-map     | no, by its maintainer's choice: it draws links in the GC Design System's link colours (`var(--gcds-link-default, #1f497a)`, and once followed `var(--gcds-link-visited, #4b248f)`), so the tests that look for `#0000EE` and `#6c00a2` fail on it |
 
 ## Anchor elements: `<map-a>`
 

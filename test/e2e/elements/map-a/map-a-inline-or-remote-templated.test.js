@@ -141,6 +141,22 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
         }
       }
 
+      test('a linked feature shows its href in the link preview when hovered after its layer is checked again', async ({
+        page
+      }) => {
+        // Unchecking and checking a layer adds its features to the map again
+        // after their links were set up: the pointer entering the map and
+        // the link with one move still shows the preview.
+        const { layer, link } = LOCATIONS.inline.direct;
+        await keepOnly(page, layer);
+        await page.getByTestId(layer).evaluate((l) => (l.checked = false));
+        await expect(linkedStop(page, link)).toHaveCount(0);
+        await page.getByTestId(layer).evaluate((l) => (l.checked = true));
+        await expect(linkedStop(page, link)).toHaveCount(1);
+        await linkedStop(page, link).hover({ force: true });
+        await expect(preview(page)).toHaveText(link.href);
+      });
+
       test('a linked feature shows its href in the link preview while it has keyboard focus', async ({
         page
       }) => {

@@ -851,12 +851,12 @@
           "date": "2026-12-09"
         },
         "gcds-ext-map": {
-          "passed": 20,
-          "failed": 2,
+          "passed": 22,
+          "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@56ca552",
-          "date": "2026-12-10"
+          "build": "cross-port-tests@e3cd00c",
+          "date": "2026-12-11"
         }
       },
       "notes": "Upstream ran in one headed persistent context (slowMo 1000) where each test started from the page and map position the previous one left, slept after each key, read the results list through Leaflet-specific DOM paths (div > output > span > span:nth-child), and found popups in Leaflet's popup pane (those two tests were quarantined). Now each test loads its own page (D4) and makes the moves it needs, waiting for map-moveend; upstream's scenario runs in CBMTILE (@CBMTILE, upstream's fixture) and again in OSMTILE (D3) on featureIndexOverlayOSMTILE.html, which gained a #map2 (the restaurants, at zoom 13) and whose #map1 now shows the states at zoom 3 from a new data/tiles/osmtile/us_pop_density_osmtile.mapml (the CBMTILE document with OSMTILE projection, extent and zoom metas); those zooms cover about the ground of upstream's CBMTILE zoom 2 and 16, and the expected values were measured on MapML.js (the same except that the pan leaves only Maine). The results list and popups are read through the contract (CONTRACT.md: the 'Feature index overlay' section now describes the rows of .mapml-feature-index-content, and a new 'Feature popups' section names the visible .mapml-popup-content). Upstream's (10, 600) page click is a locator click near #map2's left edge, and the number keys wait for the list to show the restaurants (upstream's slowMo). Added (moved in from MapML-MapLibre tests/feature-index-control.spec.ts): the reticle stays hidden behind a popup opened from the index. MapML-OpenLayers fixes: MapKeyboard panned 128px per arrow with Ctrl dividing by 4, so every keyboard move landed elsewhere (after ArrowRight the reticle missed Maine and Massachusetts); it now pans 80px, Shift x3, Ctrl /5, as MapML.js (Leaflet's panDelta, handlers/keyboard.js). Its number keys were ignored while focus rested on the viewer element itself, which is where Tab leaves it (9 didn't page); the overlay now also takes keys on the host. MapML-MapLibre fixes: it tested the reticle against lng/lat boxes, which in a conic CRS aren't the screen-aligned boxes MapML.js tests, so in CBMTILE it listed a different set (no Connecticut or Rhode Island, so no second page; four states after the pan, not two); the overlap now runs in PCRS against each feature's vertex box (MapML.js's path _bounds, new shapesToVertexPcrsBounds) with Leaflet's strict Bounds.overlaps, and the reticle comes from the viewport's PCRS bounds (renderer.getViewPcrsBounds). Opening a popup from the index hid the results list, because MapLibre's focusAfterOpen moves focus into the popup before the popup's open event; a focusin that leaves the map is now judged a tick later, like focusout, so the list stays, as in MapML.js. Not asserted, left as is: MapML-OpenLayers orders page 1 Maine before Connecticut (MapML.js measures distance from Leaflet's whole-pixel origin, ~0.35px off the true centre, and the two are 1.4 km apart), and it indexes a multi-geometry at its whole box's centre, where MapML.js uses the centre of its member paths' centres (Rhode Island ranks differently; same page). Supersedes the results/paging/number-key/'No features found' tests of MapML-OpenLayers test/feature-index.test.js and the listing and number-key popup tests of MapML-MapLibre tests/feature-index-control.spec.ts (removed). Later added (port tests batch 1): Escape in a popup opened from the index (after another key switched popups) closes it and focuses the map, where the reticle shows; the key of a feature without a popup (a linked one, added where the moves take the map centre) closes the open popup and focuses that feature, the reticle staying hidden; the list follows a zoomTo() made by script; after a mouse drag on the map, with focus outside it before, a number key opens a popup. From MapML-OpenLayers test/feature-index.test.js and MapML-MapLibre tests/feature-index-control.spec.ts. restaurants() takes the expected first row. Fixed MapML.js: the key of a feature without a popup focused it and left the open popup (another feature's) open until Escape (observed in a probe page on featureIndexOverlay.html with a linked feature added: the Hareg Cafe popup stayed visible with focus on the linked feature); FeatureIndexOverlay._onKeyDown now closes it first, as both ports did (decided with the user). CONTRACT.md \"Feature index overlay\" gained that, the rows following a scripted move and the keys working after a mouse press, and a conformance table."
@@ -890,12 +890,12 @@
           "date": "2026-12-10"
         },
         "gcds-ext-map": {
-          "passed": 2,
-          "failed": 14,
+          "passed": 12,
+          "failed": 4,
           "flaky": 0,
           "skipped": 6,
-          "build": "cross-port-tests@56ca552",
-          "date": "2026-12-10"
+          "build": "cross-port-tests@e3cd00c",
+          "date": "2026-12-11"
         }
       }
     },
@@ -1237,12 +1237,12 @@
           "date": "2026-12-10"
         },
         "gcds-ext-map": {
-          "passed": 12,
-          "failed": 4,
+          "passed": 16,
+          "failed": 0,
           "flaky": 0,
           "skipped": 16,
-          "build": "cross-port-tests@56ca552",
-          "date": "2026-12-10"
+          "build": "cross-port-tests@e3cd00c",
+          "date": "2026-12-11"
         }
       }
     },
@@ -2187,50 +2187,50 @@
           "date": "2026-12-09"
         },
         "gcds-ext-map": {
-          "passed": 2,
-          "failed": 4,
+          "passed": 6,
+          "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@56ca552",
-          "date": "2026-12-10"
+          "build": "cross-port-tests@e3cd00c",
+          "date": "2026-12-11"
         }
       }
     },
     "elements/map-a/map-a-inline-or-remote-templated.test.js": {
       "status": "converted",
-      "notes": "Upstream ran in one persistent context (its last test removed three of the four layers for good), judged a feature rendered by Leaflet's private _groupEl, and read the link preview's text without checking it was shown. Now each test loads its own page (D4), in OSMTILE on upstream's fixture and again in CBMTILE on a counterpart, map-aCBMTILE.html with remote-featuresCBMTILE.mapml and remote-rel-featuresCBMTILE.mapml (the same features in gcrs, at zoom 21) (D3). A feature is judged rendered by its focus stop (a link for the <map-a>-wrapped one, a button for the other), with the other layers removed so the stops are the layer's own. Upstream's long-href test is the inline layer's case of a new hover test run for all four content locations: hovering the linked feature shows its href in a visible .mapml-link-preview, hovering the unlinked one or an empty part of the map hides it. Added: the preview shows while the linked stop has keyboard focus (MapML.js shows it on keyup), and goes when an arrow key moves on. CONTRACT.md gains 'Link preview: .mapml-link-preview', and its public API section says where a remote layer's and a templated link's content is (their shadow roots). Fixed MapML-OpenLayers: the keyboard never showed the preview (only the pointer did), and the preview's text was in the page's font rather than MapML.js's 12px Helvetica/Arial. Fixed MapML-MapLibre: it had no link preview at all.",
+      "notes": "Upstream ran in one persistent context (its last test removed three of the four layers for good), judged a feature rendered by Leaflet's private _groupEl, and read the link preview's text without checking it was shown. Now each test loads its own page (D4), in OSMTILE on upstream's fixture and again in CBMTILE on a counterpart, map-aCBMTILE.html with remote-featuresCBMTILE.mapml and remote-rel-featuresCBMTILE.mapml (the same features in gcrs, at zoom 21) (D3). A feature is judged rendered by its focus stop (a link for the <map-a>-wrapped one, a button for the other), with the other layers removed so the stops are the layer's own. Upstream's long-href test is the inline layer's case of a new hover test run for all four content locations: hovering the linked feature shows its href in a visible .mapml-link-preview, hovering the unlinked one or an empty part of the map hides it. Added: the preview shows while the linked stop has keyboard focus (MapML.js shows it on keyup), and goes when an arrow key moves on. CONTRACT.md gains 'Link preview: .mapml-link-preview', and its public API section says where a remote layer's and a templated link's content is (their shadow roots). Fixed MapML-OpenLayers: the keyboard never showed the preview (only the pointer did), and the preview's text was in the page's font rather than MapML.js's 12px Helvetica/Arial. Fixed MapML-MapLibre: it had no link preview at all. Added: a linked feature shows its link preview when hovered after its layer is unchecked and checked again. That adds its features to the map again after their links were set up, and MapML.js then registered its map-level handler (path.js handleMouse) in time to remove the preview for the same mouseover that showed it, every time. Fixed MapML.js and gcds-ext-map (handleMouse ignores the event that showed the preview); on gcds-ext-map the same race, depending on load order, made the hover test flaky (3-12% of runs). MapML-OpenLayers and MapML-MapLibre passed.",
       "results": {
         "MapML.js": {
-          "passed": 18,
+          "passed": 20,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@62e011a",
-          "date": "2026-12-09"
+          "build": "cross-port-tests@67d00d9",
+          "date": "2026-12-11"
         },
         "MapML-OpenLayers": {
-          "passed": 18,
+          "passed": 20,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@031ac52",
-          "date": "2026-12-09"
+          "build": "cross-port-tests@8ae8aa3",
+          "date": "2026-12-11"
         },
         "MapML-MapLibre": {
-          "passed": 18,
+          "passed": 20,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@df97311",
-          "date": "2026-12-09"
+          "build": "cross-port-tests@6f73e28",
+          "date": "2026-12-11"
         },
         "gcds-ext-map": {
-          "passed": 17,
-          "failed": 1,
+          "passed": 20,
+          "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@56ca552",
-          "date": "2026-12-10"
+          "build": "cross-port-tests@e3cd00c",
+          "date": "2026-12-11"
         }
       }
     },
