@@ -2567,12 +2567,12 @@
           "date": "2026-12-09"
         },
         "gcds-ext-map": {
-          "passed": 9,
-          "failed": 4,
+          "passed": 13,
+          "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@56ca552",
-          "date": "2026-12-10"
+          "build": "cross-port-tests@21f7594",
+          "date": "2026-12-11"
         }
       }
     },
@@ -3940,12 +3940,12 @@
           "date": "2026-12-09"
         },
         "gcds-ext-map": {
-          "passed": 16,
-          "failed": 2,
+          "passed": 18,
+          "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@56ca552",
-          "date": "2026-12-10"
+          "build": "cross-port-tests@21f7594",
+          "date": "2026-12-11"
         }
       }
     },
