@@ -4974,11 +4974,11 @@
           "date": "2026-12-09"
         },
         "gcds-ext-map": {
-          "passed": 62,
-          "failed": 4,
+          "passed": 64,
+          "failed": 2,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@abe487e",
+          "build": "cross-port-tests@dfb93d0",
           "date": "2026-12-11"
         }
       }
