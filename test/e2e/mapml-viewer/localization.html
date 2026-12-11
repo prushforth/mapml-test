@@ -36,13 +36,16 @@
       },
       "properties": {"creation": "via map.geojson2mapml"}
     };
-    customElements.whenDefined('mapml-viewer').then(()=>{
+    customElements.whenDefined('mapml-viewer').then(async ()=>{
       let mapEn = document.body.querySelector('[data-testid=english]'),
           mapFr = document.body.querySelector('[data-testid=french]'),
           mapBrowser = document.body.querySelector('[data-testid=ukrainian]');
       mapEn.appendChild(M.geojson2mapml(f1, {projection: 'CBMTILE'}));
       mapFr.appendChild(M.geojson2mapml(f1, {projection: 'CBMTILE'}));
       mapBrowser.appendChild(M.geojson2mapml(f1, {projection: 'CBMTILE'}));
+      // A viewer's API can be relied on once it is defined and its whenReady()
+      // has resolved (docs/CONTRACT.md, "Public API that specs may use").
+      await Promise.all([mapEn, mapFr, mapBrowser].map((m) => m.whenReady()));
       mapEn.geojson2mapml(f2);
       mapFr.geojson2mapml(f2);
       mapBrowser.geojson2mapml(f2);
