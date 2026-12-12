@@ -2984,12 +2984,12 @@
           "date": "2026-12-09"
         },
         "gcds-ext-map": {
-          "passed": 15,
-          "failed": 4,
+          "passed": 19,
+          "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@284fb4c",
-          "date": "2026-12-11"
+          "build": "cross-port-tests@a764bab",
+          "date": "2026-12-12"
         }
       },
       "notes": "Licenses and legends, now in the contract (\"Licenses and legends\"), and the scheme checks on followed <map-a> links (\"Feature focus stops\") and pasted URLs (\"Context menus\"). Upstream read Leaflet's attribution control and the layer's _legendUrl, and called M.Util._pasteLayer and M.Util._handleLink; the attribution-control's links are now clicked, the layer control's names read (by role), the clipboard pasted with the map menu, and <map-a> links followed with Enter on their focus stop (the fixture gained a \"JS links\" layer with javascript: _top and _blank links). Upstream's pan-only link (#zoom,lon,lat) test is core/linkTypes.test.js's. Upstream's three describes shared a page each and ended with a final sentinel test; each test now loads its own page and checks the sentinel itself (D4). OSMTILE only: nothing here depends on the projection. The fixture's license layers now draw the baseline tiles: the ports show a license only for a layer drawn by a tile, image or features link, MapML.js for any checked layer (left for an attribution spec). Moved in from MapML-MapLibre tests/xss-security.spec.ts: a javascript: license href shows its title as text. From MapML-OpenLayers test/legend.test.js and MapML-MapLibre tests/legend-link.spec.ts: a legend link, inline or in a <map-layer src> document (new map-link-security.mapml), makes the layer's name a link, and a layer without one has a plain name. MapML-OpenLayers rendered a javascript: license href as a live javascript: link (fixed, reproduced with a license beside a tile link); both ports' license links lacked title (and OL's noreferrer). Port tests batch 4 moved in from MapML-MapLibre tests/wms-query.spec.ts: a checked layer's license shows whatever it draws (a query link only, inline features only) and goes when it is unchecked; decided (CONTRACT.md Licenses and legends): MapML.js's rule, any checked layer. Fixed MapML-OpenLayers (only licenses on a source drawn in the frame showed) and MapML-MapLibre (only source-backed or query-link layers, and an unchecked query-only layer kept its license). And a query response's scripts don't run: MapML.js and MapML-OpenLayers ran an <img onerror> in an HTML response in the page, because the result shown is grafted into its <map-link>'s shadow root with its <map-properties> (MapML.js's MapFeatureLayer also parsed them into a live div); both now keep that content in a <template> and read the iframe's srcdoc from it (CONTRACT.md Queries). Reproduced on a probe page: the img onerror ran from the MAP-LINK shadow root; <script> never ran; MapML-MapLibre was safe. Port tests batch 9, from MapML-MapLibre tests/remote-layer.spec.ts: a license in a <map-layer src> document's <map-head> shows while the layer is checked. With layers/layerLegend (Maps4HTML/MapML.js#1055): a legend is a link in the layer’s Legend disclosure, holding its image, and the layer’s name is plain text; a javascript: legend gives no disclosure or image; the legend image is requested without a Referer (the fixture’s Good legend, routed to a PNG; fails with Referer http://localhost:30001/ without no-referrer); markup in the label of a layer with a legend (new hostile_legend layer) stays text in the image’s alt."
@@ -3792,8 +3792,8 @@
           "failed": 2,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@284fb4c",
-          "date": "2026-12-11"
+          "build": "cross-port-tests@a764bab",
+          "date": "2026-12-12"
         }
       }
     },
@@ -3864,12 +3864,12 @@
           "date": "2026-12-09"
         },
         "gcds-ext-map": {
-          "passed": 1,
-          "failed": 5,
+          "passed": 6,
+          "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@284fb4c",
-          "date": "2026-12-11"
+          "build": "cross-port-tests@a764bab",
+          "date": "2026-12-12"
         }
       }
     },
