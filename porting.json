@@ -3528,38 +3528,38 @@
     },
     "geojson/geojson2mapml.test.js": {
       "status": "converted",
-      "notes": "Upstream compared each converted layer's markup with the fixture's <template>, in one persistent context after a 1s sleep. Now each test loads its own page (D4) and polls until the markup matches: the comparison includes what the layer then carries, its disabled, which implementations set asynchronously. OSMTILE only, as upstream: the conversion writes GeoJSON's longitudes and latitudes as they are and only names the projection, so another projection would vet nothing more. Fixed MapML-MapLibre: a <map-layer> whose content was inline <map-feature>s or <map-tile>s, all out of view, was never disabled (probe: MapML.js disables the 'Milk River' layer, its one feature at 112W, from load; MapLibre didn't, also after a move or for a copy appended later). Its validateDisabled counted only <map-extent>s; it now also counts each run of adjacent inline features or tiles, as MapML.js counts its MapFeatureLayers and MapTileLayers: in view when the map's zoom is within the run's range and its bounds overlap the map's (CONTRACT.md 'Link elements' already said so). It reads the view's PCRS box through a new viewer.viewPcrsBounds(), because the viewer's extent getter also reads every layer's extent, which throws while a layer's content is still being parsed (elements/map-extent/handleChange-bug caught that). Every converted spec was rerun on MapLibre. No port test is superseded: MapML-MapLibre tests/context-menu.spec.ts and tests/mapml2geojson.spec.ts exercise geojson2mapml through paste and a round trip.",
+      "notes": "Upstream compared each converted layer's markup with the fixture's <template>, in one persistent context after a 1s sleep. Now each test loads its own page (D4) and polls until the markup matches: the comparison includes what the layer then carries, its disabled, which implementations set asynchronously. OSMTILE only, as upstream: the conversion writes GeoJSON's longitudes and latitudes as they are and only names the projection, so another projection would vet nothing more. Fixed MapML-MapLibre: a <map-layer> whose content was inline <map-feature>s or <map-tile>s, all out of view, was never disabled (probe: MapML.js disables the 'Milk River' layer, its one feature at 112W, from load; MapLibre didn't, also after a move or for a copy appended later). Its validateDisabled counted only <map-extent>s; it now also counts each run of adjacent inline features or tiles, as MapML.js counts its MapFeatureLayers and MapTileLayers: in view when the map's zoom is within the run's range and its bounds overlap the map's (CONTRACT.md 'Link elements' already said so). It reads the view's PCRS box through a new viewer.viewPcrsBounds(), because the viewer's extent getter also reads every layer's extent, which throws while a layer's content is still being parsed (elements/map-extent/handleChange-bug caught that). Every converted spec was rerun on MapLibre. No port test is superseded: MapML-MapLibre tests/context-menu.spec.ts and tests/mapml2geojson.spec.ts exercise geojson2mapml through paste and a round trip. The fixture converted on window load, before gcds-ext-map's lazily loaded viewer had geojson2mapml(); it now waits for the viewer's API (CONTRACT.md, \"Public API that specs may use\"). The markup is compared without comment nodes and a hydration class, which a component framework adds to the elements it upgrades (Stencil, in gcds-ext-map: class=\"hydrated\" and <!----> in <map-geometry>); decided 2026-12-12.",
       "results": {
         "MapML.js": {
           "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@62e011a",
-          "date": "2026-12-09"
+          "build": "cross-port-tests@4e87520",
+          "date": "2026-12-12"
         },
         "MapML-OpenLayers": {
           "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@031ac52",
-          "date": "2026-12-09"
+          "build": "cross-port-tests@0846e2b",
+          "date": "2026-12-12"
         },
         "MapML-MapLibre": {
           "passed": 12,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@df97311",
-          "date": "2026-12-09"
+          "build": "cross-port-tests@916c290",
+          "date": "2026-12-12"
         },
         "gcds-ext-map": {
-          "passed": 1,
-          "failed": 11,
+          "passed": 12,
+          "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@361502c",
+          "build": "cross-port-tests@885133f",
           "date": "2026-12-12"
         }
       }
