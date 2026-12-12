@@ -3179,8 +3179,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 5,
-          "build": "cross-port-tests@284fb4c",
-          "date": "2026-12-11"
+          "build": "cross-port-tests@c9a305d",
+          "date": "2026-12-12"
         }
       }
     },
@@ -4700,12 +4700,12 @@
           "date": "2026-12-09"
         },
         "gcds-ext-map": {
-          "passed": 8,
-          "failed": 2,
+          "passed": 9,
+          "failed": 1,
           "flaky": 0,
           "skipped": 9,
-          "build": "cross-port-tests@284fb4c",
-          "date": "2026-12-11"
+          "build": "cross-port-tests@c9a305d",
+          "date": "2026-12-12"
         }
       }
     },
