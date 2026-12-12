@@ -3761,7 +3761,7 @@
     },
     "layers/layerControl.test.js": {
       "status": "converted",
-      "notes": "The layer control while its only layer is hidden, and keyboard toggling of a layer's and an extent's checkbox, which must leave focus on the checkbox. Upstream ran each describe in one persistent context (the second with slowMo 250) where each test went on from the state the previous one left, judged the control hidden by a Leaflet container's hidden attribute (quarantined as Leaflet-only), and pressed a fixed run of Tabs and Enters without checking where focus went. Now each test loads its own page (D4), in OSMTILE on upstream's fixture and again in CBMTILE (D3) on a new counterpart, layerControlCBMTILE.html; the fixture's tiles were tile.openstreetmap.org at z14, now the local OSMTILE tiles at z2 (D8). The control is judged by visibility; the keyboard walk is upstream's keys from the layer control's toggle (reached by Tab, not a fixed count of controls), with focus checked at each step. The slowMo hid that MapML.js focuses the first layer's checkbox a task after Enter (LayerControl _focusFirstLayer's setTimeout); the ports do it at once, and the check waits. New in CONTRACT.md: 'Layer control' (layers listed unless hidden, the order of a layer's buttons and settings, Enter focuses the first checkbox, toggling keeps focus and the settings open); all three conform. Moved in: MapML-OpenLayers test/hidden-toggle.test.js's remaining case (a hidden layer is listed only once unhidden, and unlisted when hidden again; deleted with its fixture), MapML-OpenLayers test/layer-control.test.js 'unchecking a layer hides its group' and MapML-MapLibre tests/smoke.spec.ts 'Clicking the layer checkbox hides and re-shows the raster layer' (now judged by pixels, D5), and MapML-MapLibre tests/smoke.spec.ts 'Toggling the extent checkbox does not collapse the open settings panel'; all deleted. No implementation changes. Port tests batch 10, from MapML-MapLibre tests/smoke.spec.ts: a layer's remove button removes the <map-layer>, its group and its drawing (by pixels); CONTRACT.md 'Layer control' gains it. All three conformed.",
+      "notes": "The layer control while its only layer is hidden, and keyboard toggling of a layer's and an extent's checkbox, which must leave focus on the checkbox. Upstream ran each describe in one persistent context (the second with slowMo 250) where each test went on from the state the previous one left, judged the control hidden by a Leaflet container's hidden attribute (quarantined as Leaflet-only), and pressed a fixed run of Tabs and Enters without checking where focus went. Now each test loads its own page (D4), in OSMTILE on upstream's fixture and again in CBMTILE (D3) on a new counterpart, layerControlCBMTILE.html; the fixture's tiles were tile.openstreetmap.org at z14, now the local OSMTILE tiles at z2 (D8). The control is judged by visibility; the keyboard walk is upstream's keys from the layer control's toggle (reached by Tab, not a fixed count of controls), with focus checked at each step. The slowMo hid that MapML.js focuses the first layer's checkbox a task after Enter (LayerControl _focusFirstLayer's setTimeout); the ports do it at once, and the check waits. New in CONTRACT.md: 'Layer control' (layers listed unless hidden, the order of a layer's buttons and settings, Enter focuses the first checkbox, toggling keeps focus and the settings open); all three conform. Moved in: MapML-OpenLayers test/hidden-toggle.test.js's remaining case (a hidden layer is listed only once unhidden, and unlisted when hidden again; deleted with its fixture), MapML-OpenLayers test/layer-control.test.js 'unchecking a layer hides its group' and MapML-MapLibre tests/smoke.spec.ts 'Clicking the layer checkbox hides and re-shows the raster layer' (now judged by pixels, D5), and MapML-MapLibre tests/smoke.spec.ts 'Toggling the extent checkbox does not collapse the open settings panel'; all deleted. No implementation changes. Port tests batch 10, from MapML-MapLibre tests/smoke.spec.ts: a layer's remove button removes the <map-layer>, its group and its drawing (by pixels); CONTRACT.md 'Layer control' gains it. All three conformed. Fixed gcds-ext-map: a label set on a <map-layer> before it was connected was lost (the layer control showed the default name), and <map-layer>'s hidden was an own property on the element; both now as MapML.js.",
       "results": {
         "MapML.js": {
           "passed": 12,
@@ -3788,11 +3788,11 @@
           "date": "2026-12-09"
         },
         "gcds-ext-map": {
-          "passed": 10,
-          "failed": 2,
+          "passed": 12,
+          "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@361502c",
+          "build": "cross-port-tests@885133f",
           "date": "2026-12-12"
         }
       }
@@ -3875,7 +3875,7 @@
     },
     "layers/layerOpacityAttribute.test.js": {
       "status": "converted",
-      "notes": "A <map-layer>'s opacity attribute sets its opacity, its layer-control opacity slider and how opaque it is drawn. Upstream opened one persistent context and read the slider through Leaflet's control DOM (that test was quarantined as Leaflet-only). Now each test loads its own page (D4), in CBMTILE on upstream's fixture and again in OSMTILE (D3) on a new counterpart, layerOpacityAttributeOSMTILE.html (500x500, whole-world local tiles at z1); the slider is found by role in the layer's settings. Added: the drawing is judged by pixels against captures of the same map in the same run: opacity 0 draws as the unchecked layer, 1 draws something, and the initial 0.8 is, pixel for pixel, 0.8 of the opaque drawing over 0.2 of the unchecked one (to within 3 per channel; new helper countUnblendedPixels in test/helpers/render.js). Moved in: MapML-OpenLayers test/layer-opacity.test.js (no attribute means opacity 1; changing the attribute, or the property, later; the slider moving the layer's opacity, here by ArrowLeft on the focused slider) and the two <map-layer> tests of MapML-MapLibre tests/opacity-attribute.spec.ts (the attribute reflected on the element and in its slider). Added: the property sets the attribute and ignores values outside 0 to 1 (MapML.js's setter). Not asserted: the attribute after the slider moves (MapML.js leaves it; the ports may differ). CONTRACT.md 'Layer control' gains the opacity slider and drawing. Fixed MapML-MapLibre: setting opacity (attribute or property) rebuilt the whole layer control to refresh the slider, which closed the layer's open settings, and the slider with them; it now sets the slider's value in place, as MapML.js's changeOpacity does. Its <map-extent> slider has the same rebuild, left for layers/multipleExtentsOpacity.",
+      "notes": "A <map-layer>'s opacity attribute sets its opacity, its layer-control opacity slider and how opaque it is drawn. Upstream opened one persistent context and read the slider through Leaflet's control DOM (that test was quarantined as Leaflet-only). Now each test loads its own page (D4), in CBMTILE on upstream's fixture and again in OSMTILE (D3) on a new counterpart, layerOpacityAttributeOSMTILE.html (500x500, whole-world local tiles at z1); the slider is found by role in the layer's settings. Added: the drawing is judged by pixels against captures of the same map in the same run: opacity 0 draws as the unchecked layer, 1 draws something, and the initial 0.8 is, pixel for pixel, 0.8 of the opaque drawing over 0.2 of the unchecked one (to within 3 per channel; new helper countUnblendedPixels in test/helpers/render.js). Moved in: MapML-OpenLayers test/layer-opacity.test.js (no attribute means opacity 1; changing the attribute, or the property, later; the slider moving the layer's opacity, here by ArrowLeft on the focused slider) and the two <map-layer> tests of MapML-MapLibre tests/opacity-attribute.spec.ts (the attribute reflected on the element and in its slider). Added: the property sets the attribute and ignores values outside 0 to 1 (MapML.js's setter). Not asserted: the attribute after the slider moves (MapML.js leaves it; the ports may differ). CONTRACT.md 'Layer control' gains the opacity slider and drawing. Fixed MapML-MapLibre: setting opacity (attribute or property) rebuilt the whole layer control to refresh the slider, which closed the layer's open settings, and the slider with them; it now sets the slider's value in place, as MapML.js's changeOpacity does. Its <map-extent> slider has the same rebuild, left for layers/multipleExtentsOpacity. Fixed gcds-ext-map: <map-layer>'s opacity was an own property on the element, which Stencil deletes, keeping the old value, when the opacity attribute changes; it now reads and writes the attribute, as MapML.js.",
       "results": {
         "MapML.js": {
           "passed": 16,
@@ -3902,11 +3902,11 @@
           "date": "2026-12-09"
         },
         "gcds-ext-map": {
-          "passed": 12,
-          "failed": 4,
+          "passed": 16,
+          "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@361502c",
+          "build": "cross-port-tests@885133f",
           "date": "2026-12-12"
         }
       }
@@ -4020,7 +4020,7 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@dda1b00",
+          "build": "cross-port-tests@885133f",
           "date": "2026-12-12"
         }
       }
