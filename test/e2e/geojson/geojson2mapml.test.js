@@ -10,11 +10,12 @@
 // here each test loads its own page (D4) and waits for the markup to settle.
 // The fixture waits for the viewer's API (docs/CONTRACT.md, "Public API that
 // specs may use") before converting, and the markup compared leaves out
-// what a component framework adds (see markup() below).
+// what a component framework adds (helpers/markup.js).
 // OSMTILE only, as upstream: the conversion writes GeoJSON's longitudes and
 // latitudes as they are, and only names the projection.
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
+import { markup } from '../../helpers/markup.js';
 
 // Upstream's tests, by the <map-layer> they compare (its index in the
 // output and the expected <template>), and whether they compare the
@@ -33,32 +34,6 @@ const LAYERS = [
   ['Feature', 'outerHTML']
 ];
 
-// Layer i's outerHTML or innerHTML, in the output or the expected
-// <template>, without what a component framework adds to the elements it
-// upgrades: comment nodes, and a hydration class (Stencil, which
-// gcds-ext-map is built with, marks each element class="hydrated"). The
-// copy is made in a document of its own, where nothing is upgraded.
-function markup({ i, property, expected }) {
-  const layer = expected
-    ? document
-        .querySelector('#expected')
-        .content.querySelector(`map-layer:nth-child(${i + 1})`)
-    : document.querySelectorAll('#output > map-layer')[i];
-  if (!layer) return undefined;
-  const copy = document.implementation
-    .createHTMLDocument('')
-    .importNode(layer, true);
-  const walker = document.createTreeWalker(copy, NodeFilter.SHOW_COMMENT);
-  const comments = [];
-  while (walker.nextNode()) comments.push(walker.currentNode);
-  comments.forEach((c) => c.remove());
-  for (const el of [copy, ...copy.querySelectorAll('*')]) {
-    el.classList.remove('hydrated');
-    if (el.getAttribute('class') === '') el.removeAttribute('class');
-  }
-  return copy[property];
-}
-
 test.describe('GeoJSON API - geojson2mapml', { tag: '@OSMTILE' }, () => {
   test.beforeEach(async ({ page }) => {
     requires(test, 'OSMTILE');
@@ -69,9 +44,23 @@ test.describe('GeoJSON API - geojson2mapml', { tag: '@OSMTILE' }, () => {
 
   LAYERS.forEach(([name, property], i) => {
     test(name, async ({ page }) => {
-      const exp = await page.evaluate(markup, { i, property, expected: true });
+      const exp = await (
+        await page
+          .locator('#expected')
+          .evaluateHandle(
+            (t, i) => t.content.querySelector(`map-layer:nth-child(${i + 1})`),
+            i
+          )
+      ).evaluate(markup, property);
       await expect
-        .poll(() => page.evaluate(markup, { i, property, expected: false }))
+        .poll(async () =>
+          (
+            await page.evaluateHandle(
+              (i) => document.querySelectorAll('#output > map-layer')[i],
+              i
+            )
+          ).evaluate(markup, property)
+        )
         .toEqual(exp);
     });
   });

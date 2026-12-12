@@ -29,6 +29,7 @@
 import { test, expect } from '@playwright/test';
 import { requires, viewerNeeds } from '../../helpers/capabilities.js';
 import { expectControls } from '../../helpers/viewer.js';
+import { markup } from '../../helpers/markup.js';
 
 // Per projection: the fixture and its inline layer; where the map starts and
 // where upstream's moves take it, as the top-left of the map's extent in TCRS
@@ -635,8 +636,13 @@ for (const [projection, p] of Object.entries(PROJECTIONS)) {
           await setClipboard(page, await textarea(page, 'geojson'));
           await paste(page);
           const expected = await textarea(page, 'geojsonExpected');
+          // (helpers/markup.js: without a component framework's additions)
           await expect
-            .poll(() => viewer(page).evaluate((v) => v.layers[1]?.outerHTML))
+            .poll(async () =>
+              (await viewer(page).evaluateHandle((v) => v.layers[1])).evaluate(
+                markup
+              )
+            )
             .toEqual(expected);
         });
 

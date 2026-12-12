@@ -2047,6 +2047,12 @@ gcds-ext-map, a lazily loaded Stencil component, has its viewer's
 MapML.js happens to have them by `DOMContentLoaded`. A fixture that scripts
 the viewer waits for both first.
 
+The markup of an implementation's elements may also carry what its
+component framework adds when it upgrades them: gcds-ext-map, built with
+Stencil, marks each element `class="hydrated"` and leaves empty comments
+(`<!---->`). A spec comparing markup leaves both out
+(`test/helpers/markup.js`; decided 2026-12-12).
+
 As in MapML.js, a viewer's `lat`, `lon` and `zoom` are numbers read from
 its attributes. The map writes the attributes only when it moves, so an
 author's stay as written until then. Setting the properties, or the
