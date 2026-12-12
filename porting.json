@@ -589,8 +589,8 @@
           "failed": 8,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@284fb4c",
-          "date": "2026-12-11"
+          "build": "cross-port-tests@06c61ae",
+          "date": "2026-12-12"
         }
       },
       "notes": "Upstream shared one persistent browser context across the file and slept 1s before reading. Now each test loads its own page (D4) and polls the layer's public extent. Upstream's scenario runs unchanged in CBMTILE (@CBMTILE, upstream's fixture) and again in OSMTILE (D3) on a new counterpart, axisInferringOSMTILE.html: the same four layers and Arizona feature, with extent metas written for OSMTILE's grid; its expected values were measured on MapML.js, as upstream's were. Coordinates are compared to six decimal places rather than exactly: in OSMTILE the implementations agree only to the last few bits (MapML-OpenLayers goes through its resolutions table). MapML-MapLibre runs the CBMTILE run too, since it drew CBMTILE. Fix: MapML-OpenLayers clamped every CRS's latitude to its gcrs area of use before projecting (Proj.CRS.project), so in CBMTILE every gcrs feature south of 40.04N was flattened onto that parallel (Arizona drew as a line) and feature/layer extents were wrong; it now clamps only EPSG:3857, as Leaflet's SphericalMercator does (proj4leaflet CRSs never clamp). Supersedes the OSMTILE axisInferring port at the end of MapML-MapLibre tests/extent-derivation.spec.ts (removed); the rest of that file covers other extent behaviour and stays pending."
@@ -4738,12 +4738,12 @@
           "date": "2026-12-10"
         },
         "gcds-ext-map": {
-          "passed": 20,
-          "failed": 1,
+          "passed": 21,
+          "failed": 0,
           "flaky": 0,
           "skipped": 11,
-          "build": "cross-port-tests@284fb4c",
-          "date": "2026-12-11"
+          "build": "cross-port-tests@06c61ae",
+          "date": "2026-12-12"
         }
       }
     },
@@ -4856,8 +4856,8 @@
           "failed": 1,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@284fb4c",
-          "date": "2026-12-11"
+          "build": "cross-port-tests@06c61ae",
+          "date": "2026-12-12"
         }
       }
     },
@@ -5329,12 +5329,12 @@
           "date": "2026-12-09"
         },
         "gcds-ext-map": {
-          "passed": 0,
-          "failed": 5,
+          "passed": 5,
+          "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@284fb4c",
-          "date": "2026-12-11"
+          "build": "cross-port-tests@06c61ae",
+          "date": "2026-12-12"
         }
       }
     },
