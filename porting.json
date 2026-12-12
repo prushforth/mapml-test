@@ -81,11 +81,11 @@
           "date": "2026-12-09"
         },
         "gcds-ext-map": {
-          "passed": 35,
-          "failed": 4,
+          "passed": 39,
+          "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@885133f",
+          "build": "cross-port-tests@1c68a52",
           "date": "2026-12-12"
         }
       },
