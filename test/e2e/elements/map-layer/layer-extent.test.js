@@ -253,11 +253,14 @@ test.describe(
       const inline = page.getByTestId('inline-layer');
       const before = await inline.evaluate(pcrsBox);
 
-      const feature = await inline.evaluate((l, f) => {
+      const feature = await inline.evaluate(async (l, f) => {
         l.insertAdjacentHTML('beforeend', f);
-        const { topLeft, bottomRight } = l.querySelector(
-          '[data-testid=f1]'
-        ).extent;
+        // (CONTRACT.md "Public API that specs may use": an added element's
+        // API, and its layer's that depends on it, once the element is ready)
+        const added = l.querySelector('[data-testid=f1]');
+        await customElements.whenDefined('map-feature');
+        await added.whenReady?.();
+        const { topLeft, bottomRight } = added.extent;
         return {
           xmin: topLeft.pcrs.horizontal,
           ymin: bottomRight.pcrs.vertical,

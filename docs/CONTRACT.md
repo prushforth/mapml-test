@@ -2047,6 +2047,15 @@ gcds-ext-map, a lazily loaded Stencil component, has its viewer's
 MapML.js happens to have them by `DOMContentLoaded`. A fixture that scripts
 the viewer waits for both first.
 
+The same holds for every element with a `whenReady()` (`<map-layer>`,
+`<map-extent>`, `<map-link>`, `<map-feature>`, ...): a spec or fixture that
+adds one waits for its `whenReady()`, where it has one, before using its
+API, its `extent` included, or a layer's or viewer's API that depends on it.
+MapML.js upgrades an element synchronously as it is inserted, so it often
+has the API at once (MapML-OpenLayers and MapML-MapLibre have it at once,
+and not every element of theirs has a `whenReady()`); gcds-ext-map's lazily
+loaded components have it a moment later (decided 2026-12-12).
+
 The markup of an implementation's elements may also carry what its
 component framework adds when it upgrades them: gcds-ext-map, built with
 Stencil, marks each element `class="hydrated"` and leaves empty comments

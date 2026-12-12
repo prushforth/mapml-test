@@ -45,6 +45,10 @@ const makeInline = async (layer) => {
       .content.querySelector('map-extent')
       .cloneNode(true);
     l.appendChild(ext);
+    // (CONTRACT.md "Public API that specs may use": an added element's API,
+    // and its layer's that depends on it, once the element is ready)
+    await customElements.whenDefined('map-extent');
+    await ext.whenReady?.();
     await l.whenReady();
     l.zoomTo();
   });
