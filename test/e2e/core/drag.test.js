@@ -137,16 +137,25 @@ const domOrder = (page) =>
     .evaluate((viewer) => [...viewer.layers].map((l) => l.label));
 
 // Drag the named layer in the layer control by `steps` places (down if
-// positive), each a move of a bit more than its height, as upstream did.
-async function drag(page, name, steps) {
+// positive), each a move of a bit more than the height of the layer it
+// passes, as upstream did (its layers were all as tall). A layer is passed
+// once the move is longer than that layer is tall, and not much longer, and
+// the layers (`names`) aren't all as tall: a long name may wrap
+// (gcds-ext-map's larger type wraps the CBMT layer's).
+async function drag(page, name, steps, names) {
   await layerControl(page).hover();
-  const box = await layerGroup(page, name).boundingBox();
+  const boxes = {};
+  for (const n of names) boxes[n] = await layerGroup(page, n).boundingBox();
+  const order = [...names].sort((a, b) => boxes[a].y - boxes[b].y);
+  const at = order.indexOf(name);
+  const box = boxes[name];
   const x = box.x + box.width / 2;
   let y = box.y + box.height / 3;
   await page.mouse.move(x, y);
-  for (let i = 0; i < Math.abs(steps); i++) {
+  for (let i = 1; i <= Math.abs(steps); i++) {
+    const passed = boxes[order[at + Math.sign(steps) * i]];
     await page.mouse.down();
-    y += Math.sign(steps) * box.height * 1.1;
+    y += Math.sign(steps) * passed.height * 1.1;
     await page.mouse.move(x, y);
     await page.mouse.up();
   }
@@ -225,7 +234,7 @@ for (const { projection, files, base } of FIXTURES) {
           await open(page, file);
           await expectBaseUnderStates(page, ref);
 
-          await drag(page, base, 1);
+          await drag(page, base, 1, LAYERS);
 
           const moved = [STATIC, base, STATES];
           await expect.poll(() => listed(page, LAYERS)).toEqual(moved);
@@ -238,7 +247,7 @@ for (const { projection, files, base } of FIXTURES) {
           await open(page, file);
           await expectBaseUnderStates(page, ref);
 
-          await drag(page, STATIC, -1);
+          await drag(page, STATIC, -1, LAYERS);
 
           const moved = [STATIC, base, STATES];
           await expect.poll(() => listed(page, LAYERS)).toEqual(moved);
@@ -255,7 +264,7 @@ for (const { projection, files, base } of FIXTURES) {
           await open(page, file);
           const requests = trackRequests(page, /\.mapml(\?|$)/);
 
-          await drag(page, STATES, -1);
+          await drag(page, STATES, -1, LAYERS);
 
           const moved = [base, STATES, STATIC];
           await expect.poll(() => listed(page, LAYERS)).toEqual(moved);
@@ -273,7 +282,7 @@ for (const { projection, files, base } of FIXTURES) {
           expect(await listed(page, LAYERS)).toEqual(LAYERS);
 
           // move the base layer to the top of the layer stack
-          await drag(page, base, 2);
+          await drag(page, base, 2, LAYERS);
           const moved = [STATIC, STATES, base];
           await expect.poll(() => listed(page, LAYERS)).toEqual(moved);
           expect(await domOrder(page)).toEqual(moved);

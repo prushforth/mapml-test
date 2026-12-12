@@ -635,38 +635,38 @@
     },
     "core/drag.test.js": {
       "status": "converted",
-      "notes": "Was quarantined as drag-leaflet.test.js. Upstream counted the layer control's Leaflet fieldsets (.leaflet-control-layers-overlays > fieldset) and read the drawing order from the z-index of Leaflet's layer containers; now the layer control is used by role and name, the DOM order is read from the viewer's layers, and the drawing order is judged from the map's pixels (D5): the base layer is opaque over the middle of the map and the US states translucent over part of it, so with the base layer on top the map matches a capture with only the base layer checked (taken on a page of its own) and below the states it doesn't. The single-step moves check that the base layer still draws below the states; the #955 test that it draws on top after being moved there, unchecked and re-checked, and that the layer control and the DOM keep the new order throughout. Upstream's first test ('Drag and drop of invalid HTML page') dropped nothing, its DataTransfer handle being undefined (setData returns nothing); it now drops the URL of an HTML page and waits for the fetch and for any layer added for it to be removed. Each test loads its own page (D4), on <map is=\"web-map\"> as upstream, in CBMTILE on upstream's fixture and in OSMTILE on a counterpart, dragOSMTILE.html (D3). Fixed MapML-MapLibre: the layer control's layer and extent drag handlers were installed only when viewer.shadowRoot existed, which <map is=\"web-map\"> never has (its shadow root is on an inner div), so nothing in a web-map's layer control could be dragged (observed in a probe page on dragOSMTILE.html against a build without the fix: no drag started; shadowRoot null, renderRoot set); they now use viewer.renderRoot. Fixed MapML-MapLibre: a dropped or pasted URL whose content isn't a MapML layer left a broken layer ('Layer') in the map and the layer control (observed in a probe page: the layer stayed though its whenReady() rejected); it is now removed when its whenReady() rejects, as MapML.js's Util._pasteLayer does. Later added (port tests batch 0): moving a <map-layer src> in the layer control does not fetch its document again (MapML.js sets data-moving on the moved layer so it is not removed and re-added); from MapML-MapLibre tests/layer-reorder.spec.ts. Without the guard (data-moving suppressed) MapML-OpenLayers and MapML-MapLibre re-fetch the document and MapML.js re-adds the layer out of order, so it fails on all three. Runs on both viewer elements (D3): upstream's <map is=\"web-map\"> fixtures, and <mapml-viewer> counterparts (dragMapmlViewer.html, dragMapmlViewerOSMTILE.html), the behaviour not being the element's own; the web-map tests are tagged @web-map and require web-map, so gcds-ext-map runs the <mapml-viewer> ones.",
+      "notes": "Was quarantined as drag-leaflet.test.js. Upstream counted the layer control's Leaflet fieldsets (.leaflet-control-layers-overlays > fieldset) and read the drawing order from the z-index of Leaflet's layer containers; now the layer control is used by role and name, the DOM order is read from the viewer's layers, and the drawing order is judged from the map's pixels (D5): the base layer is opaque over the middle of the map and the US states translucent over part of it, so with the base layer on top the map matches a capture with only the base layer checked (taken on a page of its own) and below the states it doesn't. The single-step moves check that the base layer still draws below the states; the #955 test that it draws on top after being moved there, unchecked and re-checked, and that the layer control and the DOM keep the new order throughout. Upstream's first test ('Drag and drop of invalid HTML page') dropped nothing, its DataTransfer handle being undefined (setData returns nothing); it now drops the URL of an HTML page and waits for the fetch and for any layer added for it to be removed. Each test loads its own page (D4), on <map is=\"web-map\"> as upstream, in CBMTILE on upstream's fixture and in OSMTILE on a counterpart, dragOSMTILE.html (D3). Fixed MapML-MapLibre: the layer control's layer and extent drag handlers were installed only when viewer.shadowRoot existed, which <map is=\"web-map\"> never has (its shadow root is on an inner div), so nothing in a web-map's layer control could be dragged (observed in a probe page on dragOSMTILE.html against a build without the fix: no drag started; shadowRoot null, renderRoot set); they now use viewer.renderRoot. Fixed MapML-MapLibre: a dropped or pasted URL whose content isn't a MapML layer left a broken layer ('Layer') in the map and the layer control (observed in a probe page: the layer stayed though its whenReady() rejected); it is now removed when its whenReady() rejects, as MapML.js's Util._pasteLayer does. Later added (port tests batch 0): moving a <map-layer src> in the layer control does not fetch its document again (MapML.js sets data-moving on the moved layer so it is not removed and re-added); from MapML-MapLibre tests/layer-reorder.spec.ts. Without the guard (data-moving suppressed) MapML-OpenLayers and MapML-MapLibre re-fetch the document and MapML.js re-adds the layer out of order, so it fails on all three. Runs on both viewer elements (D3): upstream's <map is=\"web-map\"> fixtures, and <mapml-viewer> counterparts (dragMapmlViewer.html, dragMapmlViewerOSMTILE.html), the behaviour not being the element's own; the web-map tests are tagged @web-map and require web-map, so gcds-ext-map runs the <mapml-viewer> ones. A drag step is a bit more than the height of the layer it passes, as upstream's was (its layers were all as tall): a layer is passed once the move is longer than that layer, and not much longer, and gcds-ext-map's larger type wraps the CBMT layer's name, making it taller than the others.",
       "results": {
         "MapML.js": {
           "passed": 24,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@365fb26",
-          "date": "2026-12-10"
+          "build": "cross-port-tests@4e87520",
+          "date": "2026-12-12"
         },
         "MapML-OpenLayers": {
           "passed": 24,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@de4407d",
-          "date": "2026-12-10"
+          "build": "cross-port-tests@0846e2b",
+          "date": "2026-12-12"
         },
         "MapML-MapLibre": {
           "passed": 24,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@5268438",
-          "date": "2026-12-10"
+          "build": "cross-port-tests@916c290",
+          "date": "2026-12-12"
         },
         "gcds-ext-map": {
-          "passed": 10,
-          "failed": 2,
+          "passed": 12,
+          "failed": 0,
           "flaky": 0,
           "skipped": 12,
-          "build": "cross-port-tests@885133f",
+          "build": "cross-port-tests@53c4d53",
           "date": "2026-12-12"
         }
       }
