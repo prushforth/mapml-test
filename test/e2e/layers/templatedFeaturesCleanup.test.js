@@ -37,6 +37,12 @@ const MAP = '[data-testid="map"]';
 const SIZE = 300;
 // MapML-MapLibre's GPU compositing can be a level off between captures.
 const TOLERANCE = 2;
+// How many pixels may still differ: gcds-ext-map's features, whose elements
+// load lazily, are drawn over several frames, and a response drawn again
+// can then be anti-aliased a little differently along the states' edges (up
+// to some 25 pixels, by up to 10 levels). A previous response still drawn
+// darkens every state it overlaps, thousands of pixels (decided 2026-12-12).
+const EDGE_NOISE = 50;
 // us_pop_density.mapml's features.
 const FEATURES = 52;
 const RESPONSE = /\/us_pop_density\.mapml/;
@@ -112,7 +118,9 @@ test.describe('Templated features cleanup test @CBMTILE', () => {
       await l.whenReady();
     }, MAP);
     const fresh = await drawn(page, fetches, made);
-    expect(await countDifferingPixels(page, zoomed, fresh, TOLERANCE)).toBe(0);
+    expect(
+      await countDifferingPixels(page, zoomed, fresh, TOLERANCE)
+    ).toBeLessThanOrEqual(EDGE_NOISE);
 
     // And the features are drawn there: hiding the layer changes the map.
     await layer(page).evaluate((l) => (l.checked = false));
@@ -136,8 +144,8 @@ test.describe('Templated features cleanup test @CBMTILE', () => {
     );
     await expect(viewer(page)).toHaveAttribute('zoom', '0');
     const reloaded = await drawn(page, fetches, made);
-    expect(await countDifferingPixels(page, atLoad, reloaded, TOLERANCE)).toBe(
-      0
-    );
+    expect(
+      await countDifferingPixels(page, atLoad, reloaded, TOLERANCE)
+    ).toBeLessThanOrEqual(EDGE_NOISE);
   });
 });
