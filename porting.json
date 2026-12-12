@@ -3452,7 +3452,7 @@
     },
     "elements/mapml-viewer/mapml-viewer-unknown-projection.test.js": {
       "status": "converted",
-      "notes": "Upstream set the projection property to 'unknown', slept 6s in one persistent context and checked the page error. Now each test loads its own page (D4), in CBMTILE on upstream's fixture and in OSMTILE on a new counterpart, mapml-viewer-unknown-projectionOSMTILE.html (D3), waits for the page error 'Undefined projection: unknown' itself, and checks that the viewer is as it was: its projection attribute and property, and what the map draws (D5, a settled capture before and after). CONTRACT.md 'Custom projections' gains the projection property's behaviour (MapML.js's setter: wait for the projection to be defined, then set the attribute; else throw). Fixed MapML-MapLibre: its setter set the attribute at once, and the unknown name was only warned about on the console (probe: MapML.js and MapML-OpenLayers report the page error, MapLibre a console warning; all three end with projection CBMTILE and the map unchanged); MapML.js's setter is ported. MapML-MapLibre tests/smoke.spec.ts 'Setting projection to an unknown value warns to the console' is superseded and deleted.",
+      "notes": "Upstream set the projection property to 'unknown', slept 6s in one persistent context and checked the page error. Now each test loads its own page (D4), in CBMTILE on upstream's fixture and in OSMTILE on a new counterpart, mapml-viewer-unknown-projectionOSMTILE.html (D3), waits for the page error 'Undefined projection: unknown' itself, and checks that the viewer is as it was: its projection attribute and property, and what the map draws (D5, a settled capture before and after). CONTRACT.md 'Custom projections' gains the projection property's behaviour (MapML.js's setter: wait for the projection to be defined, then set the attribute; else throw). Fixed MapML-MapLibre: its setter set the attribute at once, and the unknown name was only warned about on the console (probe: MapML.js and MapML-OpenLayers report the page error, MapLibre a console warning; all three end with projection CBMTILE and the map unchanged); MapML.js's setter is ported. MapML-MapLibre tests/smoke.spec.ts 'Setting projection to an unknown value warns to the console' is superseded and deleted. Fixed gcds-ext-map: its projection property took the unknown name and kept it (a Stencil prop); while a name isn't defined the property now keeps its value, and it and the attribute change only once the projection is defined.",
       "results": {
         "MapML.js": {
           "passed": 2,
@@ -3479,11 +3479,11 @@
           "date": "2026-12-09"
         },
         "gcds-ext-map": {
-          "passed": 0,
-          "failed": 2,
+          "passed": 2,
+          "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@361502c",
+          "build": "cross-port-tests@dfe11bd",
           "date": "2026-12-12"
         }
       }
@@ -4787,7 +4787,7 @@
     },
     "mapml-viewer/customTCRS.test.js": {
       "status": "converted",
-      "notes": "Upstream shared one page in a persistent context and slept; each test now loads the page (D4). Upstream counted the first viewer's <map-tile> elements (the fixture's markup, drawn or not): the tiles are now judged by their requests and by where the layer draws, the part of the map their box in \"basic\" covers (D5; within 2px on all three). The four fetched features' SVG `d`s (`_groupEl`, private) became, as in layers/templatedFeatures, each feature styled in a colour nothing else has, painted within 3px of upstream's `d` clipped to the map (within 2px on all three); the fixture data alabama_feature.mapml's default-cs feature gained a `defaultcs` class for its colour. The colon test also checks the page error. Added, from MapML-OpenLayers test/custom-projection-disable.test.js: the mismatched layer's <map-extent> is disabled too, and is in its shadow root once. Fixed MapML-MapLibre: a TCRS whose bounds reach left of or above its origin (\"basic\": origin [0, 0], tiles at negative rows and columns) was drawn from a quad grid starting at its origin, so lat 45, lon -90 was outside MapLibre's world, the map was centred on PCRS 0,0 (lon 10.5) and the layer disabled; the quad grid now starts at the top-left of the origin and the bounds, and such a grid is re-gridded (CONTRACT.md 'Custom projections'). Fixed MapML-OpenLayers: a remote layer re-attached by a projection change while its document was loading grafted it twice (two <map-extent>s), and the stale load could settle the new whenReady (CONTRACT.md 'Projection change'). Checked: without the fixes the first test fails on both. Seen, not fixed: MapML-OpenLayers throws four uncaught TypeErrors (map-layer _calculateBounds, map-tile _createOrGetTileLayer) while a layer names \"basic\" before it is defined; MapML.js doesn't, and nothing drawn is affected. Fixed gcds-ext-map: defineCustomProjection was only added once a viewer's map was created, which waited for its projection, so a viewer in a projection not yet defined never had it; and whenProjectionDefined rejected at once instead of waiting 5 seconds as MapML.js. Left on gcds-ext-map: its projection property doesn't set the attribute (elements/mapml-viewer/mapml-viewer-unknown-projection fails for the same reason), so the first test fails.",
+      "notes": "Upstream shared one page in a persistent context and slept; each test now loads the page (D4). Upstream counted the first viewer's <map-tile> elements (the fixture's markup, drawn or not): the tiles are now judged by their requests and by where the layer draws, the part of the map their box in \"basic\" covers (D5; within 2px on all three). The four fetched features' SVG `d`s (`_groupEl`, private) became, as in layers/templatedFeatures, each feature styled in a colour nothing else has, painted within 3px of upstream's `d` clipped to the map (within 2px on all three); the fixture data alabama_feature.mapml's default-cs feature gained a `defaultcs` class for its colour. The colon test also checks the page error. Added, from MapML-OpenLayers test/custom-projection-disable.test.js: the mismatched layer's <map-extent> is disabled too, and is in its shadow root once. Fixed MapML-MapLibre: a TCRS whose bounds reach left of or above its origin (\"basic\": origin [0, 0], tiles at negative rows and columns) was drawn from a quad grid starting at its origin, so lat 45, lon -90 was outside MapLibre's world, the map was centred on PCRS 0,0 (lon 10.5) and the layer disabled; the quad grid now starts at the top-left of the origin and the bounds, and such a grid is re-gridded (CONTRACT.md 'Custom projections'). Fixed MapML-OpenLayers: a remote layer re-attached by a projection change while its document was loading grafted it twice (two <map-extent>s), and the stale load could settle the new whenReady (CONTRACT.md 'Projection change'). Checked: without the fixes the first test fails on both. Seen, not fixed: MapML-OpenLayers throws four uncaught TypeErrors (map-layer _calculateBounds, map-tile _createOrGetTileLayer) while a layer names \"basic\" before it is defined; MapML.js doesn't, and nothing drawn is affected. Fixed gcds-ext-map: defineCustomProjection was only added once a viewer's map was created, which waited for its projection, so a viewer in a projection not yet defined never had it; and whenProjectionDefined rejected at once instead of waiting 5 seconds as MapML.js. Fixed gcds-ext-map: its projection property didn't set the attribute, and one set before the viewer loaded built the map in that projection at the attribute's zoom (zoom 6 in \"basic\", outside the layer's zooms, so it was disabled); as MapML.js, whose property reads the attribute, the map now starts in the attribute's projection and the property changes it once the map exists and the projection is defined, then sets the attribute (elements/mapml-viewer/mapml-viewer-unknown-projection failed for the same reason).",
       "results": {
         "MapML.js": {
           "passed": 3,
@@ -4814,11 +4814,11 @@
           "date": "2026-12-09"
         },
         "gcds-ext-map": {
-          "passed": 2,
-          "failed": 1,
+          "passed": 3,
+          "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@361502c",
+          "build": "cross-port-tests@dfe11bd",
           "date": "2026-12-12"
         }
       }
