@@ -176,10 +176,14 @@ test.describe('Touch devices', () => {
     const point = await middle(viewer(page));
     await longPress(page, point);
     await expect(menu(page)).toBeVisible();
-    // On a touch screen the browser's mouse is where the finger last was.
-    // Playwright's stays at (0, 0), and after a tap Chrome replays a mouse
-    // move there, which leaves the menu (MapML.js closes it on mouseleave).
-    await page.mouse.move(point.x, point.y);
+    // A touch screen has no mouse hovering anywhere. Playwright's stays at
+    // (0, 0), and after a tap Chrome replays a mouse move there, which
+    // leaves the map (MapML.js closes the menu on mouseleave). So it is
+    // parked on the map beside the menu: a menu too tall to fit below the
+    // press point is moved up over it, and a move from Copy onto another
+    // item hides the submenu.
+    const box = await menu(page).boundingBox();
+    await page.mouse.move(Math.min(point.x, box.x) - 10, point.y);
     await expect(submenu(page)).toBeHidden();
     // A tap's pointerover/mouseover comes before its click: it must not
     // open the submenu early, or the click lands on the submenu's first

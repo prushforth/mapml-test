@@ -2053,31 +2053,31 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@62e011a",
-          "date": "2026-12-09"
+          "build": "cross-port-tests@4e87520",
+          "date": "2026-12-12"
         },
         "MapML-OpenLayers": {
           "passed": 6,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@031ac52",
-          "date": "2026-12-09"
+          "build": "cross-port-tests@0846e2b",
+          "date": "2026-12-12"
         },
         "MapML-MapLibre": {
           "passed": 6,
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@df97311",
-          "date": "2026-12-09"
+          "build": "cross-port-tests@916c290",
+          "date": "2026-12-12"
         },
         "gcds-ext-map": {
-          "passed": 5,
-          "failed": 1,
+          "passed": 6,
+          "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@0e7a9d3",
+          "build": "cross-port-tests@d8eb3bc",
           "date": "2026-12-12"
         }
       }
