@@ -3186,7 +3186,7 @@
     },
     "elements/map-meta/map-meta-api.test.js": {
       "status": "converted",
-      "notes": "No upstream original (port tests batch 9), from MapML-OpenLayers test/meta.test.js: <map-meta> is a defined element; name and content return their attributes; the name setter takes only projection, extent, cs and zoom, and the content setter on a cs meta only a coordinate system (MapML.js map-meta.js, registered with this batch; CONTRACT.md \"Meta elements\"). Port tests decisions (FINISHING.md 1d): a <map-meta> child of the viewer sets neither its view nor its zoom range (CONTRACT.md \"Meta elements\"), from MapML-MapLibre tests/smoke.spec.ts, which tested the opposite; MapML-MapLibre fixed.",
+      "notes": "No upstream original (port tests batch 9), from MapML-OpenLayers test/meta.test.js: <map-meta> is a defined element; name and content return their attributes; the name setter takes only projection, extent, cs and zoom, and the content setter on a cs meta only a coordinate system (MapML.js map-meta.js, registered with this batch; CONTRACT.md \"Meta elements\"). Port tests decisions (FINISHING.md 1d): a <map-meta> child of the viewer sets neither its view nor its zoom range (CONTRACT.md \"Meta elements\"), from MapML-MapLibre tests/smoke.spec.ts, which tested the opposite; MapML-MapLibre fixed. Fixed gcds-ext-map: name and content were Stencil props, undefined when absent, reflected only on the next render (never on an element not connected), and unchecked; they now read and write the attributes, as MapML.js.",
       "results": {
         "MapML.js": {
           "passed": 5,
@@ -3213,11 +3213,11 @@
           "date": "2026-12-09"
         },
         "gcds-ext-map": {
-          "passed": 2,
-          "failed": 3,
+          "passed": 5,
+          "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@361502c",
+          "build": "cross-port-tests@fd09b4f",
           "date": "2026-12-12"
         }
       }
