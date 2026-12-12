@@ -184,9 +184,20 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
             link.evaluate((a) => {
               const popup = a.closest('[role="dialog"]');
               const dialog = popup.getBoundingClientRect();
-              const content = popup
-                .querySelector('.mapml-popup-content')
-                .getBoundingClientRect();
+              const contentEl = popup.querySelector('.mapml-popup-content');
+              // What shows of the content: a popup whose content is taller
+              // than it allows scrolls it (gcds-ext-map's larger type).
+              let bottom = contentEl.getBoundingClientRect().bottom;
+              for (
+                let e = contentEl.parentElement;
+                e && e !== popup;
+                e = e.parentElement
+              ) {
+                if (getComputedStyle(e).overflowY !== 'visible') {
+                  bottom = Math.min(bottom, e.getBoundingClientRect().bottom);
+                }
+              }
+              const content = { bottom };
               const box = a.getBoundingClientRect();
               const range = document.createRange();
               range.selectNodeContents(a);
