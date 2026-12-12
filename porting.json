@@ -1312,11 +1312,11 @@
           "date": "2026-12-09"
         },
         "gcds-ext-map": {
-          "passed": 12,
-          "failed": 4,
+          "passed": 16,
+          "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@885133f",
+          "build": "cross-port-tests@5d988f6",
           "date": "2026-12-12"
         }
       },
