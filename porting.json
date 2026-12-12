@@ -1506,8 +1506,8 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@284fb4c",
-          "date": "2026-12-11"
+          "build": "cross-port-tests@9887367",
+          "date": "2026-12-12"
         }
       },
       "notes": "Upstream opened one persistent context (slowMo 250), slept, and compared the extents exactly; its two render tests read Leaflet SVG (the layers’ first path having a d) and were quarantined. Now each test loads its own page and waits for whenLayersReady() (D4); the spec stays in CBMTILE (@CBMTILE), since it is about the defaults in a viewer whose projection isn’t MapML.js’s OSMTILE fallback. Fetched layer extent: upstream expected the CBMTILE reading of data/missing_min_max.mapml’s zoom-17 tilematrix <map-meta name=extent> until MapML.js#916, which swapped in what MapML.js then produced: map-extent._calculateBounds and MapLayer._calculateBounds read the meta with Util.getBoundsFromMeta, which falls back to OSMTILE when there’s no projection meta, while map-link.getFallbackBounds read the same meta in the extent’s units, and the layer extent was the union (gcrs 26N to 11S, -164 to 70; layer.zoomTo() went to the Bering Sea though getProjection() said CBMTILE). The pre-#916 values are restored (MapML-MapLibre already produced them). pcrs is compared to the centimetre (MapML-OpenLayers goes through its rounded resolutions table, ~1.5 mm off), gcrs to six decimals. Render tests rewritten (D5): each layer with no <map-meta> is shown alone, the view centred on its point at zoom 8 with zoomTo(), and the capture compared with the same view without it: it must paint, its painted box must cover the point (to 2 px) and nothing may paint more than 50 px away (MapML.js’s pin stands ~47 px tall on its point). Checked: centring 0.3° (about 30 km) away from the point fails both render tests on all three. Fixed MapML.js and MapML-OpenLayers: Util.getBoundsFromMeta takes a fallback projection, the <map-extent>’s units or the layer’s getProjection() (projection meta, then consistent extent units, then the viewer’s), before OSMTILE. MapML.js’s full own suite with the fix: 705 passed, 6 skipped, its metaDefault copy failing only on the old values, which it now carries restored. No port-specific test is superseded: MapML-OpenLayers test/meta.test.js covers the <map-meta> element and OSMTILE extents, MapML-MapLibre’s nearest is a query response’s default cs (layers/queryFeatureCSFallback)."
@@ -2685,8 +2685,8 @@
           "failed": 1,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@284fb4c",
-          "date": "2026-12-11"
+          "build": "cross-port-tests@9887367",
+          "date": "2026-12-12"
         }
       }
     },
@@ -4852,11 +4852,11 @@
           "date": "2026-12-09"
         },
         "gcds-ext-map": {
-          "passed": 3,
-          "failed": 1,
+          "passed": 4,
+          "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@06c61ae",
+          "build": "cross-port-tests@9887367",
           "date": "2026-12-12"
         }
       }
@@ -5333,7 +5333,7 @@
           "failed": 0,
           "flaky": 0,
           "skipped": 0,
-          "build": "cross-port-tests@06c61ae",
+          "build": "cross-port-tests@9887367",
           "date": "2026-12-12"
         }
       }
