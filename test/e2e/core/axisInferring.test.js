@@ -13,14 +13,22 @@
 // layer's extent is that extent unioned with the layer's content (one
 // map-feature, Arizona, in every layer). The expected values were measured
 // on MapML.js, as upstream's were.
+//
+// Upstream's fixtures are <map is="web-map">s; the tests run again on
+// <mapml-viewer> counterparts (axisInferringMapmlViewer*.html), since reading
+// a layer's extent isn't the viewer element's own (D3).
 import { test, expect } from '@playwright/test';
-import { requires } from '../../helpers/capabilities.js';
+import { requires, viewerNeeds } from '../../helpers/capabilities.js';
+import { ANY_VIEWER } from '../../helpers/viewer.js';
 
-// Per projection: the fixture, the zoom whose tilematrix/tcrs the metas are
+// Per projection: the fixtures, the zoom whose tilematrix/tcrs the metas are
 // written in, and each layer's expected corners.
 const PROJECTIONS = {
   CBMTILE: {
-    file: 'axisInferring.html',
+    files: {
+      'web-map': 'axisInferring.html',
+      'mapml-viewer': 'axisInferringMapmlViewer.html'
+    },
     zoom: 0,
     tilematrix: {
       topLeft: { horizontal: 0, vertical: 1 },
@@ -48,7 +56,10 @@ const PROJECTIONS = {
     }
   },
   OSMTILE: {
-    file: 'axisInferringOSMTILE.html',
+    files: {
+      'web-map': 'axisInferringOSMTILE.html',
+      'mapml-viewer': 'axisInferringMapmlViewerOSMTILE.html'
+    },
     zoom: 2,
     tilematrix: {
       topLeft: { horizontal: 0, vertical: 1 },
@@ -78,7 +89,9 @@ const PROJECTIONS = {
 // Wait for the nth layer's extent to have `expected` corners in `cs` (at
 // `zoom` for the zoom-dependent tilematrix and tcrs).
 async function expectExtent(page, nth, cs, zoom, expected) {
-  const layer = page.locator(`body > map > map-layer:nth-child(${nth})`);
+  const layer = page.locator(
+    `body > :is(${ANY_VIEWER}) > map-layer:nth-child(${nth})`
+  );
   for (const corner of ['topLeft', 'bottomRight']) {
     for (const axis of ['horizontal', 'vertical']) {
       await expect
@@ -97,31 +110,33 @@ async function expectExtent(page, nth, cs, zoom, expected) {
 }
 
 for (const [projection, p] of Object.entries(PROJECTIONS)) {
-  test.describe(
-    `Inferring the extent's cs from its axis names (${projection})`,
-    { tag: `@${projection}` },
-    () => {
-      requires(test, projection);
+  for (const [is, file] of Object.entries(p.files)) {
+    test.describe(
+      `Inferring the extent's cs from its axis names (${projection}, ${is})`,
+      { tag: [`@${projection}`, `@${is}`] },
+      () => {
+        requires(test, projection, ...viewerNeeds(is));
 
-      test.beforeEach(async ({ page }) => {
-        await page.goto(p.file, { waitUntil: 'networkidle' });
-      });
+        test.beforeEach(async ({ page }) => {
+          await page.goto(file, { waitUntil: 'networkidle' });
+        });
 
-      test('TileMatrix inferring', async ({ page }) => {
-        await expectExtent(page, 1, 'tilematrix', p.zoom, p.tilematrix);
-      });
+        test('TileMatrix inferring', async ({ page }) => {
+          await expectExtent(page, 1, 'tilematrix', p.zoom, p.tilematrix);
+        });
 
-      test('TCRS inferring', async ({ page }) => {
-        await expectExtent(page, 2, 'tcrs', p.zoom, p.tcrs);
-      });
+        test('TCRS inferring', async ({ page }) => {
+          await expectExtent(page, 2, 'tcrs', p.zoom, p.tcrs);
+        });
 
-      test('PCRS inferring', async ({ page }) => {
-        await expectExtent(page, 3, 'pcrs', null, p.pcrs);
-      });
+        test('PCRS inferring', async ({ page }) => {
+          await expectExtent(page, 3, 'pcrs', null, p.pcrs);
+        });
 
-      test('GCRS inferring', async ({ page }) => {
-        await expectExtent(page, 4, 'gcrs', null, p.gcrs);
-      });
-    }
-  );
+        test('GCRS inferring', async ({ page }) => {
+          await expectExtent(page, 4, 'gcrs', null, p.gcrs);
+        });
+      }
+    );
+  }
 }
